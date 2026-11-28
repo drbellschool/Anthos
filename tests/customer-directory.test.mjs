@@ -99,7 +99,7 @@ test("authenticated admin issues a standalone signup link without inserting any 
    assert.match(dest.pathname,/anthos_signup_invitations$/);
    assert.equal(options.method,"POST");
    const input=JSON.parse(options.body);
-   assert.equal(input.program,"pilot");
+   assert.equal(input.program,"standard");
    assert.match(input.token_hash,/^[a-f0-9]{64}$/);
    return json([{id:"c8b22b5a-b834-43af-89f2-b64e49d8eaf1",...input}],201);
  };
