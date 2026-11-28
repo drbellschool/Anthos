@@ -34,7 +34,7 @@ test("One shared reader uses both participant invitations and no chat panels",()
  assert.match(ui,/if\(!await save\(\)\)return;/);
  const player=source("pilot-v4/player.js");
  assert.match(player,/jj44-sheet/);assert.match(player,/jj44-contributions/);
- assert.match(player,/queue\(key,"illustrate"/);
+ assert.match(player,/performArt\(key,needsArt\.phase_index\)/);
  assert.doesNotMatch(player,/PRIVATE MESSAGE|Send text|private conversation/);
 });
 test("Historical SMS transcript backend remains authenticated",()=>{
