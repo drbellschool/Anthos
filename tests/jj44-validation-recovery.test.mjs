@@ -14,7 +14,7 @@ function run(sequence,{rejectOnce=false,confirmIgnored=false}={}){
   if(args.name==="jj44_director")return plan;
   if(args.name==="jj44_storyboard"){authored++;return page}
   if(args.name==="jj44_editor"){reviews++;return (rejectOnce&&reviews===1||confirmIgnored&&reviews===2)?{pass:false,issues:["Material contribution missing."]}:{pass:true,issues:[]}}
-  if(args.name==="jj44_metadata"){assert.equal(args.input.candidate.story,page.story);const result=sequence[Math.min(metadataCalls++,sequence.length-1)];return args.schema.required.includes("commitments")?result.world:result}
+  if(args.name==="jj44_metadata"){assert.equal(args.input.candidate.story,page.story);const result=sequence[Math.min(metadataCalls++,sequence.length-1)];if(args.schema.required.includes("commitments"))return result.world;if(args.schema.required.some(k=>/^(jack|jill)-\d+$/.test(k)))return Object.fromEntries(args.schema.required.flatMap(k=>{const x=[...result.jack,...result.jill].find(x=>x.id===k);if(!x)return [];const index=args.input.spans.findIndex(span=>span.includes(x.quote)||x.quote.includes(span));return [[k,{disposition:x.disposition,index}]]}));return result}
   throw Error("Unexpected call "+args.name);
  });
  return {promise,calls,counts:()=>({authored,metadataCalls,reviews})};
@@ -25,7 +25,7 @@ for(const [label,broken] of [
  ["fabricated quote",{...metadata,jack:[{...metadata.jack[0],quote:"This quotation never occurred."}]}],
  ["overlong world",{...metadata,world:{...metadata.world,location:"x".repeat(49)}}]
 ])test(label+" repairs metadata without regenerating the story",async()=>{const r=run([broken,metadata]);const result=await r.promise;assert.equal(result.story,page.story);assert.equal(r.counts().authored,1);assert.equal(r.counts().metadataCalls,2);assert.ok(parsePage44(JSON.stringify(result),1))});
-test("metadata exhaustion is bounded without narrative regeneration",async()=>{const r=run([{...metadata,jack:[]}]);await assert.rejects(r.promise,/METADATA_REPAIR_EXHAUSTED/);assert.deepEqual(r.counts(),{authored:1,metadataCalls:3,reviews:1})});
+test("metadata exhaustion is bounded without narrative regeneration",async()=>{const r=run([{...metadata,jack:[]}]);await assert.rejects(r.promise,/METADATA_REPAIR_EXHAUSTED/);assert.deepEqual(r.counts(),{authored:1,metadataCalls:6,reviews:1})});
 test("genuine editor rejection regenerates the narrative",async()=>{const r=run([metadata],{rejectOnce:true});await r.promise;assert.equal(r.counts().authored,2)});
 test("ignored contribution confirmed by editor regenerates narrative",async()=>{const r=run([{...metadata,jack:[{...metadata.jack[0],disposition:"ignored"}]},metadata],{confirmIgnored:true});await r.promise;assert.equal(r.counts().authored,2)});
 test("unsupported ignored verdict retries metadata without rewriting",async()=>{const r=run([{...metadata,jack:[{...metadata.jack[0],disposition:"ignored"}]},metadata]);await r.promise;assert.equal(r.counts().authored,1)});
