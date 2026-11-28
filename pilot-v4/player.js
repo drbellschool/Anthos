@@ -88,7 +88,7 @@ function mount(root,invite,options={}){
      if(artErrors.has(view))holder.append(el("p","jj44-art-note",artErrors.get(view)));
      if(item.artState==="retry"||artErrors.has(view)&&item.artState==="missing")button(holder,"Retry illustration",()=>performArt(key,view));
     }
-    const notes=el("div","jj44-page-notes"),sophia=el("aside","jj44-sophia");const portrait=el("span","jj44-sophia-mark","✿");portrait.setAttribute("aria-hidden","true");const reflectionText=el("div","jj44-sophia-copy");reflectionText.append(el("strong","","Sophia"),el("p","",item.sophiaText));sophia.append(portrait,reflectionText);notes.append(sophia);
+    const notes=el("div","jj44-page-notes"),sophia=el("aside","jj44-sophia");const portrait=el("img","jj44-sophia-portrait");portrait.src="/pilot-v4/sophia-portrait.svg";portrait.alt="Sophia";const reflectionText=el("div","jj44-sophia-copy");reflectionText.append(el("strong","","Sophia"),el("p","",item.sophiaText));sophia.append(portrait,reflectionText);notes.append(sophia);
     if(item.takeawayText){const takeaway=el("aside","jj44-takeaway");takeaway.append(el("strong","","The Takeaway"));appendTakeaways44(takeaway,item.takeawayText);notes.append(takeaway)}page.append(notes);
    }else page.append(el("p","jj44-story-text",s.joined?"Your opening page is being prepared.":"Welcome! Join the chapter and help Jack and Jill write their story."));
    for(const k of keys){
