@@ -314,7 +314,7 @@ export function storybookGenerator44(){
  const key=process.env.OPENAI_API_KEY?.trim();
  if(!key)error("OpenAI is not configured for this pilot.",503);
  const model=process.env.ANTHOS_JJ4_MODEL?.trim()||process.env.OPENAI_MODEL?.trim()||"gpt-4.1-mini";
- return async args=>{const role=args.name==="jj44_director"?"DIRECTOR":args.name==="jj44_editor"?"REVIEWER":args.name==="jj44_sunday"?"SOPHIA":args.name==="jj44_metadata"||args.name==="jj44_page_metadata"?"REVIEWER":"AUTHOR";const selected=process.env["ANTHOS_JJ44_"+role+"_MODEL"]?.trim()||model;const start=Date.now();try{return await generateStructured({...args,key,model:selected,maxTokens:2500,timeout:30000});}finally{console.info("[jj44-stage] "+JSON.stringify({role,model:selected,ms:Date.now()-start}));}};
+ return async args=>{const role=args.name==="jj44_director"?"DIRECTOR":args.name==="jj44_editor"||args.name==="jj44_continuity"?"REVIEWER":args.name==="jj44_sunday"?"SOPHIA":args.name==="jj44_metadata"||args.name==="jj44_page_metadata"?"REVIEWER":"AUTHOR";const selected=process.env["ANTHOS_JJ44_"+role+"_MODEL"]?.trim()||model;const start=Date.now();try{return await generateStructured({...args,key,model:selected,maxTokens:2500,timeout:30000});}finally{console.info("[jj44-stage] "+JSON.stringify({role,model:selected,ms:Date.now()-start}));}};
 }
 // Pending candidates live in the existing private room snapshot. CAS against
 // updated_at protects concurrent artwork writes; the generation token fences stale workers.
