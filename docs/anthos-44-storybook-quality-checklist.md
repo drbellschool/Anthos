@@ -1,0 +1,29 @@
+# Anthos 4.4 — premium illustrated storybook engineering and acceptance checklist
+
+Reference: the owner-provided Great Microwave Disaster Thursday page (Nov 28, 2026). It is a quality target, not a fixed story or a permission to publish the reference image. Keep existing Anthos infrastructure, 4.4 room/version, security, safety, recovery and storage.
+
+## Narrative and skill
+- [ ] Six distinct scenes plus Sunday reflection; opening dilemma, attempted response, credible pressure, turning point, payoff, concrete resolution.
+- [ ] The director sees the actual previous pages, both contributions and previous questions, and identifies every material intention; no fixed plot or replay.
+- [ ] Track commitments separately from actions completed. A plan is tested by a plausible competing priority, habit, practical obstacle or temptation, or proven in visible action. No manufactured fight after earned resolution; a test can be minor or positive.
+- [ ] Lock the primary and supporting skill IDs and learning objective for the entire episode. Specify an observable success/failure/recovery behavior tied to the primary skill on every page; do not just name skills.
+- [ ] Both contributions visibly change action, adaptation, resistance or consequence. No deferral, private-text leakage or fabricated evidence.
+- [ ] Distinct Jack and Jill voices, agency, flaws, situational humor, specificity, natural dialogue, gestures, emotion, affection and consensual romantic payoff when appropriate. No therapy-speak, stereotypes, forced humor or affection as payment.
+- [ ] Establish time, location, objects, knowledge, completed actions, unresolved commitments and new changes. Maintain continuity and source evidence.
+- [ ] Each page has an illustrative focal moment and a memorable beat. Sophia reacts to a specific observed action and its skill meaning with warm wit. Takeaway is concrete, actionable, concise and not a repetition.
+
+## Artwork and composition
+- [ ] Hero illustration captures the exact action and emotional moment, key props and environment; believable body language, same fictional faces and age, painterly warm watercolor/gouache, allowed clothing/location changes. Review pixels against story and canon.
+- [ ] Stable book title, day tracker, chapter/day title, narrative beside large art, readable direct dialogue highlights, Sophia identity and reflection, takeaway with distinct visual hierarchy. Use accessible HTML for text, not baked-in lettering or fabricated dialogue. Responsive to phone and desktop.
+- [ ] Keep visual references private; no new credentials, public bucket or new infrastructure. Art failures never block writing or closure. Existing ready art remains available.
+
+## Engineering and QA
+- [ ] Extend existing director and writer, not a competing engine. Preserve approved immutable narrative; repair only invalid evidence/world metadata. Quality scores are diagnostic, not a new metadata failure gate. Bounded substantive revision only.
+- [ ] Pin quality revision for new rooms; legacy room/scene compatibility; private admin diagnostics for skill, plan test, narrative score and failure reason, no raw coaching in logs.
+- [ ] Test brief and multi-action contributions, conflicting or unexpected suggestions, failed promises, proven commitments, consensual romantic moments, avoiding manufactured conflict, skill drift, repeated scenes, all six pages and Sunday, art failure/late completion, concurrent state, mobile and desktop.
+- [ ] Run real AI pilots (Four-Hundred-Dollar Surprise, Two Different Savers, romance, conflicting contributions, surprising suggestions); capture actual outputs, inspect all illustrations, retire synthetic rooms. No customer messages.
+- [ ] Acceptance: 6/6 scenes, Sunday, at least 5/6 actual images (target 6/6), both contributions every applicable day, primary skill behavior at least 4/6 (target every scene), >=2 meaningful tests or escalations when story warrants, earned payoff, no critical contradictions, privacy or safety failure.
+- [ ] Human reviewer scores continuity, contribution impact, skill fidelity, conflict/proof design, emotional realism, humor/charm, romantic/relational payoff, illustration relevance, visual beauty/layout, Sophia/takeaway 1–10. Average >=8, no critical failure. Score romance as relational payoff when episode is not romantic. Machine scoring is provisional, not evidence of human acceptance.
+
+## Status convention
+Checked items require recorded evidence, not merely prompt changes or passing mocked tests. Do not mark release acceptance until real episodes and images are reviewed. Use the existing QA branch and existing beta deployment workflow.
