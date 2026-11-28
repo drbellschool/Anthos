@@ -107,14 +107,22 @@ export async function recoverApproved44({page,input,day,generate}){
  throw Error("Approved storyboard metadata could not be verified; retry without advancing (METADATA_REPAIR_EXHAUSTED).");
 }
 
-export async function writeStorybookPage44(episode,day,rows,generate){
+export async function writeStorybookPage44(episode,day,rows,generate,{checkpoint=null,saveCheckpoint=async()=>{},clearCheckpoint=async()=>{}}={}){
  const {pages,contributions}=history44(rows,day);
  const beats=["Establish the relatable dilemma and a compelling choice","Act on both contributions and reveal a new complication","Move beyond talk to an actual choice, action or consequence","Introduce a turning point with a concrete change in the situation","Deliver a meaningful payoff or reversal; do not postpone the same problem again","Finish the central arc with a concrete outcome or mutually accepted next step"];
  const directed=episode.storybook44?.directorRevision===1;
  const input={editorial:directed?scopeOpening44(editorial(episode)):editorial(episode),day:STORYBOOK_DAYS[day],phase:DEVELOPMENTAL_PHASES[day],pages,contributions,beat:beats[day],previousPrompts:day?{jack:pages.at(-1).jackPrompt,jill:pages.at(-1).jillPrompt}:null};
  const opening=day===0;
  const evidenceRequired=directed&&!opening;
- if(directed){input.characterBible=CHARACTER_BIBLE44;input.storyWorld=pages.map(p=>p.director?.w?.length?p.director.w:[p.events,p.openThreads]);input.direction=await directStory44(input,day,generate);}
+ if(directed){
+  input.characterBible=CHARACTER_BIBLE44;input.storyWorld=pages.map(p=>p.director?.w?.length?p.director.w:[p.events,p.openThreads]);
+  if(evidenceRequired&&checkpoint?.day===day&&checkpoint?.direction&&validatePage44(checkpoint.page,day)){
+   input.direction=checkpoint.direction;
+   const recovered=await recoverApproved44({page:checkpoint.page,input,day,generate});
+   if(recovered.page)return recovered.page;
+   await clearCheckpoint();
+  }else input.direction=await directStory44(input,day,generate);
+ }
 
  const stageRules=opening?
   "MONDAY OPENING: there are no prior pages or coach contributions. Establish one concrete fictional situation from the premise. Show both characters' perspectives through dialogue or action. Leave a meaningful open choice for each spouse. Do not invent prior coaching, require a solution, or treat the editorial outline as past events.":
@@ -130,8 +138,10 @@ export async function writeStorybookPage44(episode,day,rows,generate){
    "Independent continuity editor. "+(opening?"This is Monday: no prior events or contributions exist. Evaluate the scene as an opening; reasonable fictional details consistent with the premise are allowed. Do not require advice, a prior event, or a resolution. ":"Check the prior committed scenes and both latest contributions in context of previousPrompts. Independently find a concrete on-page consequence of Jack’s input and Jill’s input, and a new event that did not already occur. Reject if either contribution is ignored or merely deferred, if the scene replays an earlier event, or if Saturday leaves the central dilemma at the same status with no concrete outcome or agreed next step. Accept credible character resistance, provided it is dramatized.  ")+
    "Reject ONLY concrete material contradictions, ignored contributions when present, unsafe or coercive content, private-text leakage, unresolved narrative logic that prevents understanding, or an art brief contradicting the scene or requesting written text. Do not reject consensual adult romantic affection, non-graphic sexual-health or relationship discussion, ordinary sleepwear, or implied private intimacy merely because the topic is sexual. Explicit sexual depictions, coercion and nonconsensual behavior presented as desirable remain disallowed. Reject a prompt that addresses the reader as if they were Jack or Jill rather than guiding a character. Do not reject merely because you prefer a different joke, wording, tone, more emotional depth, or a different creative choice. The editorial outline is guidance, not established fact. If no material problem, return pass true and an empty issues array. If rejecting, return specific, actionable repairs grounded in the candidate. Return JSON."});
   if(evidenceRequired&&review?.pass===true&&Array.isArray(review.issues)&&review.issues.length===0){
+   await saveCheckpoint({day,page,direction:input.direction});
    const recovered=await recoverApproved44({page,input,day,generate});
    if(recovered.page)return recovered.page;
+   await clearCheckpoint();
    editorFailures++;issues=recovered.narrativeIssues;previousCandidate=page;
    continue;
   }
