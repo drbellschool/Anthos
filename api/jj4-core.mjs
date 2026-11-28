@@ -88,7 +88,7 @@ export async function createRoom(origin,scenarioId,previousRoomId=null,pilotVers
  const authored=pilotVersion==="4.1.0",developmental=pilotVersion==="4.3.0",weekly=pilotVersion==="4.2.0"||developmental;
  if(!storybook&&!authored&&!weekly&&pilotVersion!=="4.0.0")error("Unsupported Deep Dive pilot version.");
  if(storybook){
-  Object.assign(draft,buildStorybook44(draft,{fastForward:options.fastForward===true,director:true}));
+  Object.assign(draft,buildStorybook44(draft,{fastForward:options.fastForward===true,director:true,premiumQuality:true}));
  }
  if(authored)Object.assign(draft,buildAuthored41(draft));
  if(weekly)Object.assign(draft,(developmental?buildConversation43:buildConversation42)(draft,{
@@ -152,9 +152,9 @@ export async function adminStorybookReview44(roomId){
  if(!room||!isStorybook44(room))error("Storybook room not found.",404);
  const rows=await db(M,{room_id:"eq."+roomId,role:"eq.shared",kind:"eq.scene",order:"id.asc",limit:"6",select:"body,phase_index"});
  const art=room.episode.storybook44.artwork||{};
- return {ok:true,title:room.title,stage:room.stage,revision:room.episode.storybook44.directorRevision||0,pages:(rows||[]).flatMap(row=>{
+ return {ok:true,title:room.title,stage:room.stage,revision:room.episode.storybook44.directorRevision||0,qualityRevision:room.episode.storybook44.qualityRevision||0,pages:(rows||[]).flatMap(row=>{
   const page=parsePage44(row.body,row.phase_index);if(!page)return [];
-  return [{day:STORYBOOK_DAYS[row.phase_index],title:page.title,world:page.director?.w||[],jack:page.director?.j||"",jill:page.director?.l||"",art:publicArt44(art[row.phase_index],digestArt44(row.body)),attempts:art[row.phase_index]?.attempts||0}];
+  return [{day:STORYBOOK_DAYS[row.phase_index],title:page.title,world:page.director?.w||[],jack:page.director?.j||"",jill:page.director?.l||"",art:publicArt44(art[row.phase_index],digestArt44(row.body)),attempts:art[row.phase_index]?.attempts||0,quality:room.episode.storybook44.qualityReviews?.[row.phase_index]||null}];
  })};
 }
 export async function adminPilotReview43(roomId){
@@ -318,12 +318,13 @@ export function storybookGenerator44(){
 }
 // Pending candidates live in the existing private room snapshot. CAS against
 // updated_at protects concurrent artwork writes; the generation token fences stale workers.
-async function storybookCheckpoint44(roomId,claim,phase,checkpoint){
+async function storybookCheckpoint44(roomId,claim,phase,checkpoint,qualityRecord){
  for(let attempt=0;attempt<4;attempt++){
   const room=(await db(R,{id:"eq."+roomId,select:"episode,updated_at,processing_token,stage,phase_index"}))?.[0];
   if(room?.processing_token!==claim||room.stage!=="generating"||room.phase_index!==phase)error("Story generation claim changed; refresh and retry.",409);
   const storybook44={...room.episode.storybook44};
-  if(checkpoint)storybook44.pendingPage=checkpoint;else delete storybook44.pendingPage;
+  if(checkpoint)storybook44.pendingPage=checkpoint;else if(qualityRecord===undefined)delete storybook44.pendingPage;
+  if(qualityRecord!==undefined)storybook44.qualityReviews={...storybook44.qualityReviews,[phase]:qualityRecord};
   const updated_at=new Date(Math.max(Date.now(),(Date.parse(room.updated_at)||0)+1)).toISOString();
   const saved=await db(R,{id:"eq."+roomId,processing_token:"eq."+claim,stage:"eq.generating",phase_index:"eq."+phase,updated_at:"eq."+room.updated_at},{episode:{...room.episode,storybook44},updated_at},"PATCH");
   if(Array.isArray(saved)&&saved.length===1)return;
@@ -343,7 +344,8 @@ async function directScene(room,phaseIndex,claim){
   const page=await writeStorybookPage44(room.episode,phaseIndex,rows||[],generate,{
    checkpoint:room.episode.storybook44.pendingPage,
    saveCheckpoint:checkpoint=>storybookCheckpoint44(room.id,claim,phaseIndex,checkpoint),
-   clearCheckpoint:()=>storybookCheckpoint44(room.id,claim,phaseIndex,null)
+   clearCheckpoint:()=>storybookCheckpoint44(room.id,claim,phaseIndex,null),
+   recordQuality:quality=>storybookCheckpoint44(room.id,claim,phaseIndex,null,quality)
   });
   return {scene:JSON.stringify(page),jackPrompt:page.jackPrompt,jillPrompt:page.jillPrompt};
  }
