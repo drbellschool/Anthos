@@ -316,10 +316,35 @@ export function storybookGenerator44(){
  const model=process.env.ANTHOS_JJ4_MODEL?.trim()||process.env.OPENAI_MODEL?.trim()||"gpt-4.1-mini";
  return async args=>{const role=args.name==="jj44_director"?"DIRECTOR":args.name==="jj44_editor"?"REVIEWER":args.name==="jj44_sunday"?"SOPHIA":args.name==="jj44_metadata"||args.name==="jj44_page_metadata"?"REVIEWER":"AUTHOR";const selected=process.env["ANTHOS_JJ44_"+role+"_MODEL"]?.trim()||model;const start=Date.now();try{return await generateStructured({...args,key,model:selected,maxTokens:2500,timeout:30000});}finally{console.info("[jj44-stage] "+JSON.stringify({role,model:selected,ms:Date.now()-start}));}};
 }
-async function directScene(room,phaseIndex){
+// Pending candidates live in the existing private room snapshot. CAS against
+// updated_at protects concurrent artwork writes; the generation token fences stale workers.
+async function storybookCheckpoint44(roomId,claim,phase,checkpoint){
+ for(let attempt=0;attempt<4;attempt++){
+  const room=(await db(R,{id:"eq."+roomId,select:"episode,updated_at,processing_token,stage,phase_index"}))?.[0];
+  if(room?.processing_token!==claim||room.stage!=="generating"||room.phase_index!==phase)error("Story generation claim changed; refresh and retry.",409);
+  const storybook44={...room.episode.storybook44};
+  if(checkpoint)storybook44.pendingPage=checkpoint;else delete storybook44.pendingPage;
+  const updated_at=new Date(Math.max(Date.now(),(Date.parse(room.updated_at)||0)+1)).toISOString();
+  const saved=await db(R,{id:"eq."+roomId,processing_token:"eq."+claim,stage:"eq.generating",phase_index:"eq."+phase,updated_at:"eq."+room.updated_at},{episode:{...room.episode,storybook44},updated_at},"PATCH");
+  if(Array.isArray(saved)&&saved.length===1)return;
+ }
+ error("Story checkpoint could not be saved; retry this page.",409);
+}
+async function directScene(room,phaseIndex,claim){
  if(isStorybook44(room)){
   const rows=await db(M,{room_id:"eq."+room.id,order:"id.asc",limit:"100",select:"role,kind,phase_index,body"});
-  const page=await writeStorybookPage44(room.episode,phaseIndex,rows||[],storybookGenerator44());
+  const baseGenerate=storybookGenerator44(),deadline=Date.now()+240000;
+  const generate=async args=>{
+   if(Date.now()+35000>deadline)error("Story generation budget reached; retry the same page.",502);
+   const renewed=await db(R,{id:"eq."+room.id,processing_token:"eq."+claim,stage:"eq.generating",phase_index:"eq."+phaseIndex},{processing_at:new Date().toISOString()},"PATCH");
+   if(!Array.isArray(renewed)||renewed.length!==1)error("Story generation claim changed; refresh and retry.",409);
+   return baseGenerate(args);
+  };
+  const page=await writeStorybookPage44(room.episode,phaseIndex,rows||[],generate,{
+   checkpoint:room.episode.storybook44.pendingPage,
+   saveCheckpoint:checkpoint=>storybookCheckpoint44(room.id,claim,phaseIndex,checkpoint),
+   clearCheckpoint:()=>storybookCheckpoint44(room.id,claim,phaseIndex,null)
+  });
   return {scene:JSON.stringify(page),jackPrompt:page.jackPrompt,jillPrompt:page.jillPrompt};
  }
  if(isConversation42(room)){
@@ -798,7 +823,7 @@ export async function advance(token){
   // Recover any score updates from a previously committed open turn before
   // generating the next dialogue. Failure holds the scene, never hides a debt.
   if(isOpen43(latest))await reconcileAtlasOpenTurns(latest);
-  const rendered=await directScene(latest,phase);
+  const rendered=await directScene(latest,phase,claim);
   if(isConversation43(latest)&&phase<5){
    if(!["jack","jill"].includes(rendered.recipient))error("4.3 did not select a private recipient.",502);
    const episode={...latest.episode,
@@ -1112,13 +1137,14 @@ export async function illustrate44(token,day){
  if(!key)error("Illustration AI is not configured in this environment.",503);
  // The first approved illustration and previous scene establish visual canon.
  const references=[];
- for(const prior of [...new Set(day===0?[]:[0,day-1])]){
+ const priorDays=day===0?[]:[...new Set([0,...Array.from({length:day},(_,i)=>day-1-i)])];
+ for(const prior of priorDays){
+  if(references.length===2)break;
   const p=await artPage44(room,prior);
   const entry=room.episode.storybook44.artwork?.[prior];
-  const artState=publicArt44(entry,p.digest);
-  if(artState==="unavailable"||artState==="retry")continue;
-  if(artState!=="ready")error("Illustrate the earlier pages first to preserve character consistency.",409);
-  references.push(await readArt44(artPath44(room.id,prior,p.digest,entry.lease)));
+  if(publicArt44(entry,p.digest)!=="ready")continue;
+  try{references.push(await readArt44(artPath44(room.id,prior,p.digest,entry.lease)));}
+  catch{console.warn("[jj44-art] REFERENCE_UNAVAILABLE day="+day+" prior="+prior);}
  }
  await ensureArtBucket44();
  if(!await patchArt44(room,day,claim))return status(token);
