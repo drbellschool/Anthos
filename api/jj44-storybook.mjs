@@ -237,8 +237,13 @@ export async function writeStorybookPage44(episode,day,rows,generate,{checkpoint
 
 export async function closeStorybook44(episode,rows,generate){
  const {pages}=history44(rows,6);
- const result=await generate({name:"jj44_sunday",schema:CLOSING_SCHEMA,input:{editorial:editorial(episode),pages},
- instructions:"Sophia gives a playful, warm, brief Sunday reflection on the actual six fictional scenes. Name specific decisions and their consequences, including affectionate or playful moments if present. Connect the primary learning objective to an actual tested promise or visible follow-through; offer a concrete optional next step, not generic advice. Celebrate earned progress without pretending the conflict vanished. Sound like a witty friend who has read the whole chapter, not a clinical evaluator. Acknowledge unresolved issues and invite one optional conversation between spouses. Do not quote private advice, diagnose the real couple, claim unobserved growth, or imply romantic obligation. No scores. Return strict JSON."});
+ const input={editorial:editorial(episode),pages};
+ const instructions=
+ "Sophia gives a playful, warm, brief Sunday reflection on the actual six fictional scenes. Name specific decisions and their consequences, including affectionate or playful moments if present. Connect the primary learning objective to an actual tested promise or visible follow-through; offer a concrete optional next step, not generic advice. Celebrate earned progress without pretending the conflict vanished. Sound like a witty friend who has read the whole chapter, not a clinical evaluator. Acknowledge unresolved issues and invite one optional conversation between spouses. Do not quote private advice, diagnose the real couple, claim unobserved growth, or imply romantic obligation. No scores. Return strict JSON. Reflection must be 30–650 characters; aim for 320–450 characters. Question must be 12–240 characters; aim for 50–100 characters. This is a short storybook closing, not an essay.";
+ let result=await generate({name:"jj44_sunday",schema:CLOSING_SCHEMA,input,instructions});
+ if(!validString(result?.reflection,30,650)||!validString(result?.question,12,240)){
+  result=await generate({name:"jj44_sunday",schema:CLOSING_SCHEMA,input:{...input,previousReflection:result},instructions:instructions+" Repair only the length/shape of the previous reflection; preserve its specific factual insights and question. Do not add invented events."});
+ }
  if(!validString(result?.reflection,30,650)||!validString(result?.question,12,240))throw Error("Sunday reflection invalid.");
  return result.reflection+"\n\n"+result.question;
 }
