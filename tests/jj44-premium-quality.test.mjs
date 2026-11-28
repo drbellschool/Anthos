@@ -46,3 +46,13 @@ test("Sunday overlong reflection repairs once with the same six scenes",async()=
  const week=Array.from({length:6},(_,i)=>({role:"shared",kind:"scene",phase_index:i,body:JSON.stringify(i===5?{...page,jackPrompt:"",jillPrompt:""}:page)}));
  let calls=0;const result=await closeStorybook44(episode,week,async args=>{calls++;assert.equal(args.input.pages.length,6);assert.match(args.instructions,/320–450/);return calls===1?{reflection:"x".repeat(680),question:"What could you do together next?"}:{reflection:"Jack switched off the television and they left together; a shared promise became visible action.",question:"What could you do together next?"}});assert.equal(calls,2);assert.match(result,/visible action/);
 });
+
+test("Saturday accepts actual new mutual commitment even when the original plan named an old event",async()=>{
+ const finalPage={...page,story:"Jack closes their notebook. “Every week, we’ll add a new spontaneous moment, no matter how small,” he suggests. Jill nods. “I love that idea. And for our next adventure, let’s explore a random street together.” Jack chuckles. “Sounds perfect.” They tuck the notebook away and walk home together.",jackPrompt:"",jillPrompt:"",events:["They agree to record new spontaneous moments every week.","They agree to explore a random street on their next date."],openThreads:[],artBrief:"Jack and Jill hold hands beneath a streetlight with their notebook.",takeaway:"Specific shared commitments keep spontaneity alive."};
+ const week=Array.from({length:5},(_,i)=>({role:"shared",kind:"scene",phase_index:i,body:JSON.stringify(page)}));
+ for(const role of ["jack","jill"])week.push({kind:"coach",role,phase_index:4,body:"Choose a new adventure together."});
+ const d={...plan,jack:[{...plan.jack[0],id:"jack-1"}],jill:[{...plan.jill[0],id:"jill-1"}],newEvent:"Introduce the notebook again."};
+ const e={...evidence,jack:[{id:"jack-1",disposition:"adapted",quote:"Every week, we’ll add a new spontaneous moment, no matter how small"}],jill:[{id:"jill-1",disposition:"adapted",quote:"let’s explore a random street together."}],newEventQuote:"Not in story",endingQuote:"Not in story"};
+ const result=await writeStorybookPage44(episode,5,week,async args=>{assert.equal(args.name,"jj44_metadata");if(args.schema.required.includes("eventIndex")){assert.equal(args.input.direction,undefined);assert.match(args.instructions,/mutually agreed specific next step/);return {eventIndex:args.input.spans.findIndex(x=>x.includes("Every week")),endingIndex:args.input.spans.findIndex(x=>x.includes("random street"))}}return structuredClone(e)},{checkpoint:{day:5,page:finalPage,direction:d,quality:normalizeQualityReview44(report(9))}});
+ assert.equal(result.story,finalPage.story);
+});
