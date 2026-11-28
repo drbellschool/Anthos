@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {buildStorybook44,writeStorybookPage44} from "../api/jj44-storybook.mjs";
 import {directStory44} from "../api/jj44-director.mjs";
 import {QUALITY_KEYS44,normalizeQualityReview44,qualityRevisionNeeded44} from "../api/jj44-quality.mjs";
@@ -17,3 +18,5 @@ test("one discretionary quality revision; skill remains pinned and approved narr
 test("material skill failure rejects even high quality score; invalid diagnostics are not fabricated",async()=>{assert.equal(normalizeQualityReview44({quality:{scores:{}}}),null);let authors=0;await assert.rejects(writeStorybookPage44(episode,1,rows,async args=>{if(args.name==="jj44_director")return plan;if(args.name==="jj44_storyboard"){authors++;return page}if(args.name==="jj44_editor")return {...report(9),pass:false,issues:["Primary skill not dramatized."]};throw Error(args.name)}),/did not pass/);assert.equal(authors,3)});
 test("accepted checkpoint preserves quality report and skips author, planner and editor",async()=>{let stored;const quality=normalizeQualityReview44(report(9));const out=await writeStorybookPage44(episode,1,rows,async args=>{assert.equal(args.name,"jj44_metadata");return evidence},{checkpoint:{day:1,page,direction:{...plan,jack:[{...plan.jack[0],id:"jack-1"}],jill:[{...plan.jill[0],id:"jill-1"}]},quality},recordQuality:async q=>{stored=q}});assert.equal(out.story,page.story);assert.equal(stored.mean,9)});
 test("illustrator receives actual focal event, reference identity and no private coaching",()=>{const p=illustrationPrompt44(page,true);assert.match(p,/exact focal event/);assert.match(p,/generic posed couple/);assert.match(p,/front door/);assert.match(p,/No letters/);assert.doesNotMatch(p,/Ask to leave now/);});
+
+test("owner benchmark portrait and existing private artwork review are wired into the reader",()=>{const read=p=>readFileSync(new URL(p,import.meta.url),"utf8");const player=read("../pilot-v4/player.js"),portrait=read("../pilot-v4/sophia-portrait.svg"),admin=read("../admin/episode-studio.js");assert.match(player,/sophia-portrait\.svg/);assert.match(portrait,/data:image\/webp;base64,/);assert.match(admin,/View actual illustration/);assert.match(admin,/api\/jack-jill-v4\?artDay=/);assert.match(admin,/x-anthos-v4-invite/);assert.match(admin,/Focal artwork brief/);});
