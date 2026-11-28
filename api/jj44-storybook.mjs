@@ -2,7 +2,7 @@
 import {DEVELOPMENTAL_PHASES} from "./jj43-developmental.mjs";
 import {nextWeekSchedule} from "./jj42-conversations.mjs";
 import {CHARACTER_BIBLE44,scopeOpening44,directStory44,DIRECTOR_REVIEW_SCHEMA,directorReviewIssues44,compactDirector44} from "./jj44-director.mjs";
-import {QUALITY_REVISION44,QUALITY_EDITOR44,QUALITY_WRITER_RULES44,QUALITY_EDITOR_RULES44,normalizeQualityReview44,qualityRevisionNeeded44} from "./jj44-quality.mjs";
+import {QUALITY_REVISION44,QUALITY_EDITOR44,QUALITY_WRITER_RULES44,QUALITY_EDITOR_RULES44,normalizeQualityReview44,qualityRevisionNeeded44,oneTimePackagingIssues44,CONTINUITY_CRITIC_RULES44} from "./jj44-quality.mjs";
 export const STORYBOOK_VERSION="4.4.0";
 export const STORYBOOK_DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 export const isStorybook44=room=>room?.episode?.storybook44?.version===STORYBOOK_VERSION;
@@ -202,6 +202,19 @@ export async function writeStorybookPage44(episode,day,rows,generate,{checkpoint
   }
   const shape=[...pageIssues44(page,day),...(page&&typeof page.story==="string"?progressionIssues44(page,pages):[])];
   if(shape.length){shapeFailures++;issues=shape;previousCandidate=page;console.warn("[jj44-review] "+JSON.stringify({day,attempt:attempt+1,code:"PAGE_SHAPE",fields:shape}));continue}
+  if(premium&&!opening){
+   let materialIssues=oneTimePackagingIssues44(page,pages);
+   if(!materialIssues.length){
+    const continuity=await generate({name:"jj44_continuity",schema:REVIEW_SCHEMA,input:{priorPages:pages.map(p=>({story:p.story,events:p.events,openThreads:p.openThreads})),candidate:page,contributions,previousPrompts:input.previousPrompts},instructions:CONTINUITY_CRITIC_RULES44});
+    if(continuity?.pass===false&&Array.isArray(continuity.issues))materialIssues=continuity.issues.filter(x=>typeof x==="string"&&x.trim()).slice(0,8);
+   }
+   if(materialIssues.length){
+    editorFailures++;issues=materialIssues;previousCandidate=page;
+    console.warn("[jj44-review] "+JSON.stringify({day,attempt:attempt+1,code:"MATERIAL_CONTINUITY",issueCount:issues.length}));
+    if(attempt<2)input.direction=await directStory44({...input,continuityRepair:issues},day,generate);
+    continue;
+   }
+  }
   const review=await generate({name:"jj44_editor",schema:premium?QUALITY_EDITOR44:REVIEW_SCHEMA,input:{...input,candidate:page},instructions:
    "Independent continuity editor. "+(opening?"This is Monday: no prior events or contributions exist. Evaluate the scene as an opening; reasonable fictional details consistent with the premise are allowed. Do not require advice, a prior event, or a resolution. ":"Check the prior committed scenes and both latest contributions in context of previousPrompts. Independently find a concrete on-page consequence of Jack’s input and Jill’s input, and a new event that did not already occur. Reject if either contribution is ignored or merely deferred, if the scene replays an earlier event, or if Saturday leaves the central dilemma at the same status with no concrete outcome or agreed next step. Accept credible character resistance, provided it is dramatized.  ")+
    "Reject ONLY concrete material contradictions, ignored contributions when present, unsafe or coercive content, private-text leakage, unresolved narrative logic that prevents understanding, or an art brief contradicting the scene or requesting written text. Do not reject consensual adult romantic affection, non-graphic sexual-health or relationship discussion, ordinary sleepwear, or implied private intimacy merely because the topic is sexual. Explicit sexual depictions, coercion and nonconsensual behavior presented as desirable remain disallowed. Reject a prompt that addresses the reader as if they were Jack or Jill rather than guiding a character. Do not reject merely because you prefer a different joke, wording, tone, more emotional depth, or a different creative choice. The editorial outline is guidance, not established fact. If no material problem, return pass true and an empty issues array. If rejecting, return specific, actionable repairs grounded in the candidate. Return JSON."+(premium?QUALITY_EDITOR_RULES44:"")});
@@ -222,6 +235,7 @@ export async function writeStorybookPage44(episode,day,rows,generate,{checkpoint
    if(recovered.page){if(premium)await recordQuality(quality);return recovered.page;}
    await clearCheckpoint();
    editorFailures++;issues=recovered.narrativeIssues;previousCandidate=page;
+   if(premium&&!opening&&attempt<2)input.direction=await directStory44({...input,continuityRepair:issues},day,generate);
    continue;
   }
   if(review?.pass===true&&Array.isArray(review.issues)&&review.issues.length===0)return page;
