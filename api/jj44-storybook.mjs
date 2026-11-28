@@ -106,6 +106,25 @@ async function recoverApproved44({page,input,day,generate}){
  for(let attempt=0;attempt<3;attempt++){
   const evidence=await generate({name:"jj44_metadata",schema:DIRECTOR_REVIEW_SCHEMA,input:{...input,candidate:page,previousEvidence,feedback},instructions:"Extract evidence and world metadata from the IMMUTABLE approved story. Do not rewrite or propose alternate dialogue. For each planned intent ID return exactly one disposition and a verbatim story quote up to 160 characters. Compare raw contributions and previous prompts to the plan. If a material intention is missing or the story truly ignores it, report it accurately with pass false and specific issues; do not invent quotes or mark it incorporated. Credible dramatized resistance is valid. If the story covers the intentions, return pass true and no issues, even if formatting needs repair. Extract a literal new event quote and a Saturday ending quote. World time and location must be 1–48 characters each; change and outstanding commitments 1–100 characters each; compact faithfully, do not fabricate or silently discard material facts. Explicitly say none or unchanged only when supported. Return JSON."});
   let problems=directorReviewIssues44(evidence,input.direction,page,day);
+  // Resolve malformed intent records by selecting evidence directly from
+  // the immutable source. IDs are assigned by code, not transcribed by AI.
+  const targets=["jack","jill"].flatMap(role=>input.direction[role].filter(intent=>
+   problems.some(p=>p==="Missing "+role+" intent evidence."||p.startsWith("Show a concrete consequence for "+intent.id+";"))));
+  const explicitIgnored=[...(evidence?.jack||[]),...(evidence?.jill||[])].some(x=>x.disposition==="ignored");
+  if(evidence?.pass===true&&!explicitIgnored&&targets.length){
+   const spans=sourceSpans44(page.story);
+   const selected=await generate({name:"jj44_metadata",schema:obj(Object.fromEntries(targets.map(intent=>[intent.id,obj({disposition:{type:"string",enum:["incorporated","adapted","resisted","ignored"]},index:{type:"integer"}})]))),input:{candidate:page,priorPages:input.pages,contributions:input.contributions,previousPrompts:input.previousPrompts,targets,spans},instructions:"For each fixed intention ID select the zero-based source span that proves its concrete on-page effect. Do not copy or invent quotes. Choose incorporated, adapted, or resisted only if the selected passage actually supports that intention. Otherwise choose ignored and index -1; do not force evidence. Related words alone are not proof."});
+   for(const role of ["jack","jill"]){
+    const existing=Array.isArray(evidence[role])?evidence[role]:[];
+    evidence[role]=input.direction[role].flatMap(intent=>{
+     const pick=selected?.[intent.id];
+     if(pick?.disposition==="ignored")return [{id:intent.id,disposition:"ignored",quote:""}];
+     if(["incorporated","adapted","resisted"].includes(pick?.disposition)&&Number.isInteger(pick.index)&&pick.index>=0&&pick.index<spans.length)return [{id:intent.id,disposition:pick.disposition,quote:spans[pick.index]}];
+     return existing.filter(x=>x.id===intent.id);
+    });
+   }
+   problems=directorReviewIssues44(evidence,input.direction,page,day);
+  }
   const needsEvent=problems.some(p=>p.startsWith("Prove the new event"));
   const needsEnding=problems.some(p=>p.startsWith("Prove the central outcome"));
   if(evidence?.pass===true&&(needsEvent||needsEnding)){
