@@ -470,16 +470,17 @@ test("4.3 HTTP route commits dynamic audiences with the existing room and hides 
 });
 
 
-test("open 4.3: unsolicited husband text, repeated private replies, simultaneous texts, no required daily coach",async()=>{
+test("archived open 4.3: unsolicited partner text, repeated private replies, simultaneous texts, no required daily coach",async()=>{
  const fx=makeFixture({open43:true}),oldFetch=globalThis.fetch,oldKey=process.env.SUPABASE_SECRET_KEY,oldAI=process.env.OPENAI_API_KEY;
  globalThis.fetch=fx.fakeFetch;process.env.SUPABASE_SECRET_KEY="synthetic-only";delete process.env.OPENAI_API_KEY;
  try{
   await fx.request("jack","join",{name:"Husband"});await fx.request("jill","join",{name:"Wife"});
   const first=await fx.request("jill","advance");
   assert.equal(first.weekDay,"Monday");assert.equal(first.canText,true);assert.equal(first.needsReply,false);
-  assert.ok(first.messages.some(m=>m.kind==="prompt"));
+  assert.equal(first.messages.length,0); // Archived open 4.3 now selects Jack for the opening.
   const jackInitially=await fx.request("jack");
-  assert.equal(jackInitially.canText,true);assert.equal(jackInitially.messages.length,0);
+  assert.equal(jackInitially.canText,true);assert.ok(jackInitially.messages.some(m=>m.kind==="prompt"));
+  assert.ok(jackInitially.messages.every(m=>m.role==="jack"));
   await fx.request("jill","text",{message:"Wait. Don't buy it yet.",requestKey:randomUUID()});
   const key=randomUUID(),report="Hey man, our wives were talking. Just fix the microwave.";
   const jack=await fx.request("jack","text",{message:report,requestKey:key});
