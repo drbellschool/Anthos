@@ -14,7 +14,7 @@ function run(sequence,{rejectOnce=false,confirmIgnored=false}={}){
   if(args.name==="jj44_director")return plan;
   if(args.name==="jj44_storyboard"){authored++;return page}
   if(args.name==="jj44_editor"){reviews++;return (rejectOnce&&reviews===1||confirmIgnored&&reviews===2)?{pass:false,issues:["Material contribution missing."]}:{pass:true,issues:[]}}
-  if(args.name==="jj44_metadata"){assert.equal(args.input.candidate.story,page.story);return sequence[Math.min(metadataCalls++,sequence.length-1)]}
+  if(args.name==="jj44_metadata"){assert.equal(args.input.candidate.story,page.story);const result=sequence[Math.min(metadataCalls++,sequence.length-1)];return args.schema.required.includes("commitments")?result.world:result}
   throw Error("Unexpected call "+args.name);
  });
  return {promise,calls,counts:()=>({authored,metadataCalls,reviews})};
