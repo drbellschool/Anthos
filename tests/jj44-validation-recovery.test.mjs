@@ -29,3 +29,19 @@ test("metadata exhaustion is bounded without narrative regeneration",async()=>{c
 test("genuine editor rejection regenerates the narrative",async()=>{const r=run([metadata],{rejectOnce:true});await r.promise;assert.equal(r.counts().authored,2)});
 test("ignored contribution confirmed by editor regenerates narrative",async()=>{const r=run([{...metadata,jack:[{...metadata.jack[0],disposition:"ignored"}]},metadata],{confirmIgnored:true});await r.promise;assert.equal(r.counts().authored,2)});
 test("unsupported ignored verdict retries metadata without rewriting",async()=>{const r=run([{...metadata,jack:[{...metadata.jack[0],disposition:"ignored"}]},metadata]);await r.promise;assert.equal(r.counts().authored,1)});
+
+test("persisted approved checkpoint resumes after metadata exhaustion without author or director",async()=>{
+ let saved=null;
+ const generator=async args=>{
+  if(args.name==="jj44_director")return plan;
+  if(args.name==="jj44_storyboard")return page;
+  if(args.name==="jj44_editor")return {pass:true,issues:[]};
+  if(args.name==="jj44_metadata")return {...metadata,jack:[]};
+  throw Error("Unexpected call "+args.name);
+ };
+ await assert.rejects(writeStorybookPage44(episode,1,rows,generator,{saveCheckpoint:async value=>{saved=value}}),/METADATA_REPAIR_EXHAUSTED/);
+ assert.equal(saved.page.story,page.story);
+ const calls=[];
+ const published=await writeStorybookPage44(episode,1,rows,async args=>{calls.push(args.name);assert.equal(args.input.candidate.story,page.story);return metadata},{checkpoint:saved});
+ assert.deepEqual(calls,["jj44_metadata"]);assert.equal(published.story,page.story);
+});
