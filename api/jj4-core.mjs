@@ -209,6 +209,8 @@ export function open43CanAdvance(room,now=Date.now()){
 }
 export async function status(token){
  const {person,room}=await participant(token);
+ const sceneClaimExpired=isStorybook44(room)&&room.stage==="generating"&&Number.isFinite(Date.parse(room.processing_at))&&Date.now()-Date.parse(room.processing_at)>110000;
+ const closureClaimExpired=isStorybook44(room)&&room.stage==="complete"&&Number.isFinite(Date.parse(room.processing_at))&&Date.now()-Date.parse(room.processing_at)>100000;
  const joined=!!person.joined_at;
  const {scenes,mine,people}=joined?await messages(room,person.role):{scenes:[],mine:[],people:[]};
  const targets=targetRoles(room),needsReply=room.stage==="awaiting"&&targets.includes(person.role)&&person.submitted_phase!==room.phase_index;
@@ -252,7 +254,7 @@ export async function status(token){
  return {ok:true,version:storybook?STORYBOOK_VERSION:isConversation43(room)?"4.3.0":weekly?"4.2.0":authored41?"4.1.0":"4.0.0",title:room.title,role:person.role,
   character:person.role==="jack"?"Jack":"Jill",firstName:person.first_name||"",
   joined,bothJoined,phaseIndex:room.phase_index,phase:PHASES[room.phase_index]?.title||"Reflection",
-  stage:room.stage,needsReply:openConversation?false:needsReply,submitted:person.submitted_phase===room.phase_index,
+  stage:sceneClaimExpired?"needs_scene":room.stage,needsReply:openConversation?false:needsReply,submitted:person.submitted_phase===room.phase_index,
   ...(openConversation?{openConversation:true,timedPilot:!!room.episode.authored42.timedPilot,
    voiceMode:process.env.OPENAI_API_KEY?.trim()?"full-model":"verified-fallback",
    nextDayAt:room.episode.authored42.schedule?.[room.phase_index+1]||null,
@@ -267,11 +269,11 @@ export async function status(token){
   selectedOption:selected41?.id||null,
   paused,pausedBy,
   waitingFor:room.stage==="awaiting"?targets.filter(role=>!people.find(x=>x.role===role&&x.submitted_phase===room.phase_index)):[],
-  canContinue:bothJoined&&!pausedBy.length&&["needs_scene","flow"].includes(room.stage)&&
+  canContinue:bothJoined&&!pausedBy.length&&(["needs_scene","flow"].includes(room.stage)||sceneClaimExpired)&&
    (!weekly||due42(room.episode,room.phase_index+(room.stage==="flow"?1:0)))&&
    (!storybook||dueStorybook44(room.episode,room.phase_index+(room.stage==="flow"?1:0)))&&open43CanAdvance(room),
   scenes:visibleScenes,messages:[...visiblePrivate,...privateTurns],finished:room.stage==="complete",
-  hasSophia,closing:room.stage==="complete"&&!hasSophia&&!!room.processing_token,
+  hasSophia,closing:room.stage==="complete"&&!hasSophia&&!!room.processing_token&&!closureClaimExpired,
   researchSources:hasSophia?(weekly?JJ42_RESEARCH_SOURCES:
    authored41?RESEARCH_SOURCES.filter(x=>/Gottman/.test(x.label)):RESEARCH_SOURCES):[],
   info:storybook?"Shared storybook rehearsal. Each spouse sees the story and their own contribution, not the other spouse’s private text.": "Testing in browser only. Participants' private advice remains in their own private conversations."};
@@ -312,7 +314,7 @@ export function storybookGenerator44(){
  const key=process.env.OPENAI_API_KEY?.trim();
  if(!key)error("OpenAI is not configured for this pilot.",503);
  const model=process.env.ANTHOS_JJ4_MODEL?.trim()||process.env.OPENAI_MODEL?.trim()||"gpt-4.1-mini";
- return async args=>{const role=args.name==="jj44_director"?"DIRECTOR":args.name==="jj44_editor"?"REVIEWER":args.name==="jj44_sunday"?"SOPHIA":"AUTHOR";const selected=process.env["ANTHOS_JJ44_"+role+"_MODEL"]?.trim()||model;const start=Date.now();try{return await generateStructured({...args,key,model:selected,maxTokens:2500,timeout:30000});}finally{console.info("[jj44-stage] "+JSON.stringify({role,model:selected,ms:Date.now()-start}));}};
+ return async args=>{const role=args.name==="jj44_director"?"DIRECTOR":args.name==="jj44_editor"?"REVIEWER":args.name==="jj44_sunday"?"SOPHIA":args.name==="jj44_metadata"||args.name==="jj44_page_metadata"?"REVIEWER":"AUTHOR";const selected=process.env["ANTHOS_JJ44_"+role+"_MODEL"]?.trim()||model;const start=Date.now();try{return await generateStructured({...args,key,model:selected,maxTokens:2500,timeout:30000});}finally{console.info("[jj44-stage] "+JSON.stringify({role,model:selected,ms:Date.now()-start}));}};
 }
 async function directScene(room,phaseIndex){
  if(isStorybook44(room)){
@@ -782,7 +784,7 @@ async function directScene(room,phaseIndex){
 export async function advance(token){
  const {person,room}=await participant(token);
  if(!person.joined_at)error("Join the episode first.",403);
- if(!["needs_scene","flow"].includes(room.stage))return status(token);
+ if(!["needs_scene","flow"].includes(room.stage)&&!(isStorybook44(room)&&room.stage==="generating"&&Number.isFinite(Date.parse(room.processing_at))&&Date.now()-Date.parse(room.processing_at)>110000))return status(token);
  if(isStorybook44(room)&&!dueStorybook44(room.episode,room.phase_index+(room.stage==="flow"?1:0)))return status(token);
  if(isConversation42(room)&&!due42(room.episode,room.phase_index+(room.stage==="flow"?1:0)))return status(token);
  if(!open43CanAdvance(room))return status(token);
