@@ -58,3 +58,6 @@
 .jj44-chapter-page .jj44-dialogue-strip,.jj44-chapter-page .jj44-sophia{margin-bottom:12px}
 @media(max-width:800px){.jj44-spread{grid-template-columns:1fr}.jj44-visual{grid-row:1}.jj44-page-notes{grid-template-columns:1fr}}
 @media print{.jj44-contributions,.jj44-notice,.jj4-button{display:none}.jj44-reader,.jj44-sheet{box-shadow:none;border:0;background:#fff;padding:0}.jj44-chapter-page{break-inside:avoid}}
+
+.jj44-sophia-portrait{display:block;flex:0 0 74px;width:74px;height:88px;object-fit:cover;object-position:center;border-radius:50%;border:2px solid #b9aa82;background:#f6ebd6;box-shadow:0 2px 5px #654b2420}
+@media(max-width:480px){.jj44-sophia-portrait{flex-basis:56px;width:56px;height:69px}}
