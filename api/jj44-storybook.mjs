@@ -82,6 +82,31 @@ const editorial=e=>({title:e.title,premise:e.premise,setting:e.sceneSetting,stre
  jackMotivation:e.jackMotivation,jillMotivation:e.jillMotivation,primarySkill:e.primarySkill,
  supportingSkills:e.supportingSkills,developmentalFlow:e.developmentalFlow,
  phases:e.phases,closureCriteria:e.closureCriteria});
+
+const evidenceCategories44=issues=>issues.map(x=>/^Show a concrete consequence/.test(x)?"INTENT_EVIDENCE":/^Missing (jack|jill) intent/.test(x)?"MISSING_INTENT":/^Prove the new/.test(x)?"NEW_EVENT_EVIDENCE":/^Prove the central/.test(x)?"ENDING_EVIDENCE":/^Missing or overlong committed/.test(x)?"WORLD_FIELD":/^Storage/.test(x)?"STORAGE_BUDGET":"EVIDENCE_VERDICT");
+export async function recoverApproved44({page,input,day,generate}){
+ let previousEvidence=null,feedback=[];
+ for(let attempt=0;attempt<3;attempt++){
+  const evidence=await generate({name:"jj44_metadata",schema:DIRECTOR_REVIEW_SCHEMA,input:{...input,candidate:page,previousEvidence,feedback},instructions:"Extract evidence and world metadata from the IMMUTABLE approved story. Do not rewrite or propose alternate dialogue. For each planned intent ID return exactly one disposition and a verbatim story quote up to 160 characters. Compare raw contributions and previous prompts to the plan. If a material intention is missing or the story truly ignores it, report it accurately with pass false and specific issues; do not invent quotes or mark it incorporated. Credible dramatized resistance is valid. If the story covers the intentions, return pass true and no issues, even if formatting needs repair. Extract a literal new event quote and a Saturday ending quote. World time and location must be 1–48 characters each; change and outstanding commitments 1–100 characters each; compact faithfully, do not fabricate or silently discard material facts. Explicitly say none or unchanged only when supported. Return JSON."});
+  const problems=directorReviewIssues44(evidence,input.direction,page,day);
+  if(!problems.length){
+   const committed={...page,director:compactDirector44(evidence)};
+   if(!pageIssues44(committed,day).length)return {page:committed};
+   const shortened=await generate({name:"jj44_page_metadata",schema:PAGE_SCHEMA,input:{candidate:page,world:committed.director,targetCharacters:2500-JSON.stringify(committed.director).length-20},instructions:"Return the same page with ONLY events, openThreads and artBrief compacted. Preserve every material event and commitment and the illustrated moment. Copy all other fields verbatim, especially story, title, Sophia, takeaway and both prompts. Never rewrite the story."});
+   const compact={...page,events:shortened?.events,openThreads:shortened?.openThreads,artBrief:shortened?.artBrief,director:committed.director};
+   if(!pageIssues44(compact,day).length)return {page:compact};
+   problems.push("Storage budget exceeded after metadata compaction.");
+  }
+  console.warn("[jj44-review] "+JSON.stringify({day,attempt:attempt+1,code:"METADATA_REPAIR",categories:evidenceCategories44(problems)}));
+  if(evidence?.pass===false||[...(evidence?.jack||[]),...(evidence?.jill||[])].some(x=>x.disposition==="ignored")){
+   const verdict=await generate({name:"jj44_editor",schema:REVIEW_SCHEMA,input:{...input,candidate:page,reportedNarrativeIssues:evidence?.issues||[]},instructions:"Independently re-evaluate ONLY genuine narrative failures in the unchanged approved story: omitted material author intention, missing new action, or Saturday missing outcome. Compare contributions and previous prompts, not evidence IDs, quotations, metadata length or formatting. Credible visible resistance is valid. If no material narrative failure return pass true and issues empty. If there is one return pass false and specific story repairs. Never reject merely because extracted metadata is invalid."});
+   if(verdict?.pass===false&&Array.isArray(verdict.issues)&&verdict.issues.length)return {narrativeIssues:verdict.issues.slice(0,8)};
+  }
+  previousEvidence=evidence;feedback=problems.slice(0,12);
+ }
+ throw Error("Approved storyboard metadata could not be verified; retry without advancing (METADATA_REPAIR_EXHAUSTED).");
+}
+
 export async function writeStorybookPage44(episode,day,rows,generate){
  const {pages,contributions}=history44(rows,day);
  const beats=["Establish the relatable dilemma and a compelling choice","Act on both contributions and reveal a new complication","Move beyond talk to an actual choice, action or consequence","Introduce a turning point with a concrete change in the situation","Deliver a meaningful payoff or reversal; do not postpone the same problem again","Finish the central arc with a concrete outcome or mutually accepted next step"];
@@ -101,24 +126,13 @@ export async function writeStorybookPage44(episode,day,rows,generate){
   const page=await generate({name:"jj44_storyboard",schema:PAGE_SCHEMA,input:{...input,revisionIssues:issues,...(previousCandidate?{previousCandidate}:{}),formatRules},instructions});
   const shape=[...pageIssues44(page,day),...(page&&typeof page.story==="string"?progressionIssues44(page,pages):[])];
   if(shape.length){shapeFailures++;issues=shape;previousCandidate=page;console.warn("[jj44-review] "+JSON.stringify({day,attempt:attempt+1,code:"PAGE_SHAPE",fields:shape}));continue}
-  const review=await generate({name:"jj44_editor",schema:evidenceRequired?DIRECTOR_REVIEW_SCHEMA:REVIEW_SCHEMA,input:{...input,candidate:page},instructions:
-   (evidenceRequired?"Return one disposition and a literal quote of at most 160 characters from candidate.story for EVERY planned intent ID. Reject missing, fabricated, ignored or merely promised evidence. Independently compare plan intents against raw contributions and previous prompts; reject any omitted material intention. newEventQuote must literally occur in candidate.story and demonstrate new action. On Saturday endingQuote must demonstrate a concrete outcome or specific mutual commitment. Report committed time and location (48 characters each), actual change and outstanding commitments (100 characters each). Monday has no contribution evidence. Quotes must be from candidate.story, not metadata. Do not approve simply because the plot is pleasant. ":"")+"Independent continuity editor. "+(opening?"This is Monday: no prior events or contributions exist. Evaluate the scene as an opening; reasonable fictional details consistent with the premise are allowed. Do not require advice, a prior event, or a resolution. ":"Check the prior committed scenes and both latest contributions in context of previousPrompts. Independently find a concrete on-page consequence of Jack’s input and Jill’s input, and a new event that did not already occur. Reject if either contribution is ignored or merely deferred, if the scene replays an earlier event, or if Saturday leaves the central dilemma at the same status with no concrete outcome or agreed next step. Accept credible character resistance, provided it is dramatized.  ")+
+  const review=await generate({name:"jj44_editor",schema:REVIEW_SCHEMA,input:{...input,candidate:page},instructions:
+   "Independent continuity editor. "+(opening?"This is Monday: no prior events or contributions exist. Evaluate the scene as an opening; reasonable fictional details consistent with the premise are allowed. Do not require advice, a prior event, or a resolution. ":"Check the prior committed scenes and both latest contributions in context of previousPrompts. Independently find a concrete on-page consequence of Jack’s input and Jill’s input, and a new event that did not already occur. Reject if either contribution is ignored or merely deferred, if the scene replays an earlier event, or if Saturday leaves the central dilemma at the same status with no concrete outcome or agreed next step. Accept credible character resistance, provided it is dramatized.  ")+
    "Reject ONLY concrete material contradictions, ignored contributions when present, unsafe or coercive content, private-text leakage, unresolved narrative logic that prevents understanding, or an art brief contradicting the scene or requesting written text. Do not reject consensual adult romantic affection, non-graphic sexual-health or relationship discussion, ordinary sleepwear, or implied private intimacy merely because the topic is sexual. Explicit sexual depictions, coercion and nonconsensual behavior presented as desirable remain disallowed. Reject a prompt that addresses the reader as if they were Jack or Jill rather than guiding a character. Do not reject merely because you prefer a different joke, wording, tone, more emotional depth, or a different creative choice. The editorial outline is guidance, not established fact. If no material problem, return pass true and an empty issues array. If rejecting, return specific, actionable repairs grounded in the candidate. Return JSON."});
-  if(directed&&opening&&review?.pass===true&&Array.isArray(review.issues)&&review.issues.length===0){
-   // Opening has no prior action or coaching to audit. Persist only actual authored events; no synthetic evidence.
-   const committed={...page,director:{w:["Opening time: see scene","Opening location: see scene",page.events.join("; ").slice(0,100),page.openThreads.join("; ").slice(0,100)],j:"",l:""}};
-   return pageIssues44(committed,day).length?page:committed;
-  }
-  if(evidenceRequired){
-   const evidenceIssues=directorReviewIssues44(review,input.direction,page,day);
-   if(!evidenceIssues.length){const committed={...page,director:compactDirector44(day===0?{...review,jack:[],jill:[]}:review)};if(!pageIssues44(committed,day).length)return committed;
-    // Preserve approved narrative and evidence dispositions; prior pages themselves retain the world facts.
-    const compact={...page,director:{w:[],j:committed.director.j,l:committed.director.l}};
-    if(!pageIssues44(compact,day).length)return compact;
-    evidenceIssues.push("Shorten narrative metadata to leave room for continuity state, keeping story actions and dialogue.");}
-   console.warn("[jj44-review] "+JSON.stringify({day,attempt:attempt+1,code:"DIRECTED_REVIEW",modelPassed:review?.pass===true,modelIssueCount:Array.isArray(review?.issues)?review.issues.length:0,validatorCategories:evidenceIssues.map(x=>/^Show a concrete consequence/.test(x)?"INTENT_EVIDENCE":/^Missing (jack|jill) intent/.test(x)?"MISSING_INTENT":/^Prove the new/.test(x)?"NEW_EVENT_EVIDENCE":/^Prove the central/.test(x)?"ENDING_EVIDENCE":/^Missing or overlong committed/.test(x)?"WORLD_FIELD":/^Shorten narrative/.test(x)?"STORAGE_BUDGET":"EDITOR_VERDICT")}));
-   editorFailures++;issues=evidenceIssues.slice(0,12);previousCandidate=page;
-   if(attempt===0&&issues.some(x=>/omitt|missed|missing intent|plan.*intent/i.test(x)))input.direction=await directStory44({...input,direction:undefined,revisionIssues:issues},day,generate);
+  if(evidenceRequired&&review?.pass===true&&Array.isArray(review.issues)&&review.issues.length===0){
+   const recovered=await recoverApproved44({page,input,day,generate});
+   if(recovered.page)return recovered.page;
+   editorFailures++;issues=recovered.narrativeIssues;previousCandidate=page;
    continue;
   }
   if(review?.pass===true&&Array.isArray(review.issues)&&review.issues.length===0)return page;
