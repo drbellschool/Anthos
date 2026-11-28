@@ -45,3 +45,18 @@ test("persisted approved checkpoint resumes after metadata exhaustion without au
  const published=await writeStorybookPage44(episode,1,rows,async args=>{calls.push(args.name);assert.equal(args.input.candidate.story,page.story);return metadata},{checkpoint:saved});
  assert.deepEqual(calls,["jj44_metadata"]);assert.equal(published.story,page.story);
 });
+
+test("live new event quote mismatch repairs by selecting a literal source span",async()=>{
+ let authors=0,selects=0;
+ const result=await writeStorybookPage44(episode,1,rows,async args=>{
+  if(args.name==="jj44_director")return plan;
+  if(args.name==="jj44_storyboard"){authors++;return page}
+  if(args.name==="jj44_editor")return {pass:true,issues:[]};
+  if(args.schema.required.includes("eventIndex")){
+   selects++;assert.equal(args.input.spans[0],"Jack opened the envelope and read the total aloud.");
+   return {eventIndex:0,endingIndex:-1};
+  }
+  return {...metadata,newEventQuote:"Jack opened the envelope and shared the amount."};
+ });
+ assert.equal(result.story,page.story);assert.equal(authors,1);assert.equal(selects,1);
+});
