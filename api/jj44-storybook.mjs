@@ -84,11 +84,38 @@ const editorial=e=>({title:e.title,premise:e.premise,setting:e.sceneSetting,stre
  phases:e.phases,closureCriteria:e.closureCriteria});
 
 const evidenceCategories44=issues=>issues.map(x=>/^Show a concrete consequence/.test(x)?"INTENT_EVIDENCE":/^Missing (jack|jill) intent/.test(x)?"MISSING_INTENT":/^Prove the new/.test(x)?"NEW_EVENT_EVIDENCE":/^Prove the central/.test(x)?"ENDING_EVIDENCE":/^Missing or overlong committed/.test(x)?"WORLD_FIELD":/^Storage/.test(x)?"STORAGE_BUDGET":"EVIDENCE_VERDICT");
-export async function recoverApproved44({page,input,day,generate}){
+export // The editor already approved progression. Select literal source spans rather
+// than asking the metadata model to transcribe a quotation repeatedly.
+function sourceSpans44(story){
+ const spans=[];
+ for(const line of story.split(/\n+/)){
+  for(const sentence of line.match(/[^.!?]+[.!?]*["”]?/g)||[]){
+   let remaining=sentence.trim();
+   while(remaining.length>160){
+    const cut=remaining.lastIndexOf(" ",150);
+    const end=cut>12?cut:150;
+    spans.push(remaining.slice(0,end));remaining=remaining.slice(end).trim();
+   }
+   if(remaining.length>=12)spans.push(remaining);
+  }
+ }
+ return spans;
+}
+async function recoverApproved44({page,input,day,generate}){
  let previousEvidence=null,feedback=[];
  for(let attempt=0;attempt<3;attempt++){
   const evidence=await generate({name:"jj44_metadata",schema:DIRECTOR_REVIEW_SCHEMA,input:{...input,candidate:page,previousEvidence,feedback},instructions:"Extract evidence and world metadata from the IMMUTABLE approved story. Do not rewrite or propose alternate dialogue. For each planned intent ID return exactly one disposition and a verbatim story quote up to 160 characters. Compare raw contributions and previous prompts to the plan. If a material intention is missing or the story truly ignores it, report it accurately with pass false and specific issues; do not invent quotes or mark it incorporated. Credible dramatized resistance is valid. If the story covers the intentions, return pass true and no issues, even if formatting needs repair. Extract a literal new event quote and a Saturday ending quote. World time and location must be 1–48 characters each; change and outstanding commitments 1–100 characters each; compact faithfully, do not fabricate or silently discard material facts. Explicitly say none or unchanged only when supported. Return JSON."});
-  const problems=directorReviewIssues44(evidence,input.direction,page,day);
+  let problems=directorReviewIssues44(evidence,input.direction,page,day);
+  const needsEvent=problems.some(p=>p.startsWith("Prove the new event"));
+  const needsEnding=problems.some(p=>p.startsWith("Prove the central outcome"));
+  if(evidence?.pass===true&&(needsEvent||needsEnding)){
+   const spans=sourceSpans44(page.story);
+   const selected=await generate({name:"jj44_metadata",schema:obj({eventIndex:{type:"integer"},endingIndex:{type:"integer"}}),input:{priorPages:input.pages,direction:input.direction,spans,needsEvent,needsEnding},instructions:"Choose zero-based indices of exact source spans. Pick a span showing an actual new event compared with prior pages, and if requested a span showing Saturday's concrete outcome. Return -1 if absent or not requested. Do not invent evidence or choose a merely related span."});
+   for(const [needed,index,key] of [[needsEvent,selected?.eventIndex,"newEventQuote"],[needsEnding,selected?.endingIndex,"endingQuote"]]){
+    if(needed&&Number.isInteger(index)&&index>=0&&index<spans.length)evidence[key]=spans[index];
+   }
+   problems=directorReviewIssues44(evidence,input.direction,page,day);
+  }
   if(!problems.length){
    const committed={...page,director:compactDirector44(evidence)};
    if(!pageIssues44(committed,day).length)return {page:committed};
