@@ -51,3 +51,26 @@ The new quality revision is enabled for newly created 4.4 rooms only. Existing r
 - [x] Reconciled nine historical regression fixtures with current production contracts: standard registration program, six-digit phone verification with synthetic signing configuration and SMS disabled in tests, four-panel Studio, progress labels, and archived 4.3 promise-versus-action continuity. No production registration or legacy narrative logic was changed to make the tests pass.
 - [x] Full repository at b7c2757: 748 tests, 737 passing, zero failing, 11 skipped. Includes one new portrait and artwork-review wiring test.
 - [ ] Actual browser rendering, real five-pilot suite and human comparison of actual illustrations against the benchmark remain unverified. QA preview does not have the existing production OpenAI and Supabase environment variables. No new credentials or access rules were created.
+
+## Live production beta evidence — November 28, 2026
+
+Production beta reached commit 3f9e3b2 (Vercel deployment dpl_CMGRKQwDeopKQZJ8Sp8ZFdva9KZT). Five isolated synthetic rooms used the existing production story API; no real customers or SMS. All five rooms were retired after the final measurement.
+
+| Pilot | Scenes | Contributions | Sunday | Images retrieved/reviewed | Provisional page means |
+|---|---:|---:|---:|---:|---|
+| Four-Hundred-Dollar Surprise | 6/6 | 10/10 | yes | 2/6 | 7.9, 8.1, 8.0, 7.3, 8.6, 8.5 |
+| Two Different Savers | 6/6 | 10/10 | yes | 4/6 | 8.4, 8.4, 8.3, 8.3, 8.4, 8.4 |
+| Romantic connection | 5/6 | 10/10 | no | 3/6 | 8.4, 8.0, 8.1, 8.8, 8.4 |
+| Conflicting contributions | 5/6 | 10/10 | no | 4/6 | 8.1, 8.6, 8.5, 8.5, 8.4 |
+| Creative surprise | 6/6 | 10/10 | yes | 2/6 | 8.1, 8.6, 8.1, 8.1, 8.5, 8.6 |
+
+Totals: 28/30 scenes, 50/50 contributions, 3/5 Sunday closures, 15/30 actual illustrations retrieved and visually inspected as downsized contact sheets. This was a rolling beta verification across multiple fixes, not five clean runs on the final build. Final two Saturday retries encountered OpenAI HTTP 429; additional requests were stopped. The final stale-plan evidence correction passes regression but was not live-validated due to the rate limit.
+
+### Observed failures and changes
+- Oversized focal art brief blocked two Monday openings; repaired the art brief independently; both openings then published live.
+- Overlong Sunday reflections blocked closing; explicit size budget and bounded repair; three live closures subsequently persisted.
+- Creative pilot reopened the same microwave box across successive scenes and substituted repeated discussion for actual requested steps; model scores overstated quality. Added a conservative named-package one-time transition guard, focused continuity/contribution critic and replanning on genuine rejection. Regression passes; fresh full-week validation outstanding.
+- Romance Saturday candidate made a concrete new mutual commitment, but stale director plan referred to the already introduced notebook. Evidence selection now compares actual prior prose and actual candidate, not the stale plan. Regression passes; final live retry returned 429.
+- Visual observations: the same fictional adult faces, warm watercolor, identifiable props and atmosphere carried across retrieved images; however, repeated poses and near-identical camera placement remain common. Creative Tuesday image shows the phone/box setup rather than the distinctive auctioneer action. Benchmark has more expressive acting, stronger contrasts and an integrated illustrated spread. Static reader now includes benchmark Sophia portrait and actual dialogue callouts; full browser layout not independently inspected. These are visual gaps, not a passing human quality evaluation.
+
+Final full-suite verification at 3f9e3b2: 753 tests, 742 passed, 0 failed, 11 skipped. Do not mark the human >=8/10 gate passed. Remaining: fresh five-pilot verification on one unchanged final build after rate limit, full artwork coverage and comparison, human quality scoring and stronger focal action/shot variety.
