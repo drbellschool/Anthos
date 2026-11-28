@@ -3,6 +3,21 @@
 "use strict";
 const days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
+// Actual dialogue only: the illustration never contains generated lettering.
+function highlights44(story){
+ const quotes=[...String(story||"").matchAll(/["“]([^"”\n]{16,180})["”]/g)].map(m=>m[1].trim());
+ return [...new Set(quotes)].filter(Boolean).slice(0,2);
+}
+function appendTakeaways44(parent,value){
+ const lines=String(value||"").split(/\n+/).map(x=>x.replace(/^\s*[-•]\s*/,"").trim()).filter(Boolean);
+ if(lines.length>1){const ul=el("ul","jj44-takeaway-list");for(const line of lines.slice(0,4))ul.append(el("li","",line));parent.append(ul)}
+ else if(lines.length)parent.append(el("p","",lines[0]));
+}
+function appendHighlights44(parent,story){
+ const quotes=highlights44(story);if(!quotes.length)return;
+ const strip=el("div","jj44-dialogue-strip");strip.setAttribute("aria-label","Dialogue from this scene");
+ for(const q of quotes)strip.append(el("blockquote","jj44-dialogue-quote","“"+q+"”"));parent.append(strip);
+}
 function mount(root,invite,options={}){
  const tokens={jack:String(invite||"")};if(options.secondInvite)tokens.jill=String(options.secondInvite);
  const states={},drafts={},safetyNotices={},urls=new Map(),requested=new Set(),artErrors=new Map();
@@ -60,21 +75,21 @@ function mount(root,invite,options={}){
    page.replaceChildren();inputs.replaceChildren();
    if(view==="chapter"&&reflection){
     page.append(el("p","jj44-kicker","YOUR COMPLETED CHAPTER"));
-    for(const scene of scenes){const section=el("article","jj44-chapter-page");section.append(el("p","jj44-kicker",days[scene.phase_index]),el("h3","jj44-page-title",scene.storyTitle));const holder=el("div","jj44-art");section.append(holder);if(scene.artState==="ready")image(holder,key,scene);else holder.append(el("p","jj44-art-note","Illustration unavailable."));section.append(el("p","jj44-story-text",scene.storyText));if(scene.takeawayText)section.append(el("p","jj44-takeaway",scene.takeawayText));page.append(section)}
+    for(const scene of scenes){const section=el("article","jj44-chapter-page");section.append(el("p","jj44-kicker",days[scene.phase_index]),el("h3","jj44-page-title",scene.storyTitle));const holder=el("div","jj44-art");section.append(holder);if(scene.artState==="ready")image(holder,key,scene);else holder.append(el("p","jj44-art-note","Illustration unavailable."));section.append(el("p","jj44-story-text",scene.storyText));appendHighlights44(section,scene.storyText);if(scene.sophiaText){const note=el("aside","jj44-sophia");note.append(el("strong","","Sophia"),el("p","",scene.sophiaText));section.append(note)}if(scene.takeawayText){const takeaway=el("aside","jj44-takeaway");takeaway.append(el("strong","","The Takeaway"));appendTakeaways44(takeaway,scene.takeawayText);section.append(takeaway)}page.append(section)}
     page.append(el("h3","jj44-page-title","Sunday · A moment with Sophia"),el("p","jj44-story-text",reflection.body));
    }else if(view===6&&reflection){
     page.append(el("p","jj44-kicker","SUNDAY · YOUR COMPLETED CHAPTER"),el("h3","jj44-page-title","A moment with Sophia"),el("p","jj44-story-text",reflection.body));
     button(page,"Read the complete chapter",()=>{selected="chapter";render()});
    }else if(item){
     page.append(el("p","jj44-kicker",days[view].toUpperCase()+" · PAGE "+(view+1)),el("h3","jj44-page-title",item.storyTitle));
-    const spread=el("div","jj44-spread"),narration=el("div","jj44-narration"),holder=el("div","jj44-art");narration.append(el("p","jj44-story-text",item.storyText));spread.append(narration,holder);page.append(spread);
+    const spread=el("div","jj44-spread"),narration=el("div","jj44-narration"),visual=el("div","jj44-visual"),holder=el("div","jj44-art");narration.append(el("p","jj44-story-text",item.storyText));visual.append(holder);appendHighlights44(visual,item.storyText);spread.append(narration,visual);page.append(spread);
     if(item.artState==="ready")image(holder,key,item);
     else{holder.append(el("p","jj44-art-note",item.artState==="unavailable"?"The artwork could not be approved. Your written page is saved.":"The illustrator is preparing this scene…"));
      if(artErrors.has(view))holder.append(el("p","jj44-art-note",artErrors.get(view)));
      if(item.artState==="retry"||artErrors.has(view)&&item.artState==="missing")button(holder,"Retry illustration",()=>performArt(key,view));
     }
-    const notes=el("div","jj44-page-notes"),sophia=el("aside","jj44-sophia");sophia.append(el("strong","","✿ Sophia"),el("p","",item.sophiaText));notes.append(sophia);
-    if(item.takeawayText){const takeaway=el("aside","jj44-takeaway");takeaway.append(el("strong","","The Takeaway"),el("p","",item.takeawayText));notes.append(takeaway)}page.append(notes);
+    const notes=el("div","jj44-page-notes"),sophia=el("aside","jj44-sophia");const portrait=el("span","jj44-sophia-mark","✿");portrait.setAttribute("aria-hidden","true");const reflectionText=el("div","jj44-sophia-copy");reflectionText.append(el("strong","","Sophia"),el("p","",item.sophiaText));sophia.append(portrait,reflectionText);notes.append(sophia);
+    if(item.takeawayText){const takeaway=el("aside","jj44-takeaway");takeaway.append(el("strong","","The Takeaway"));appendTakeaways44(takeaway,item.takeawayText);notes.append(takeaway)}page.append(notes);
    }else page.append(el("p","jj44-story-text",s.joined?"Your opening page is being prepared.":"Welcome! Join the chapter and help Jack and Jill write their story."));
    for(const k of keys){
     const st=states[k];if(!st)continue;
