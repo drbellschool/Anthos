@@ -5,7 +5,7 @@ const days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunda
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n};
 function mount(root,invite,options={}){
  const tokens={jack:String(invite||"")};if(options.secondInvite)tokens.jill=String(options.secondInvite);
- const states={},drafts={},safetyNotices={},urls=new Map(),requested=new Set();
+ const states={},drafts={},safetyNotices={},urls=new Map(),requested=new Set(),artErrors=new Map();
  let dead=false,busy=false,failed="",signature="",selected=null,auto=null,refreshing=false,syncEpoch=0;
  root.replaceChildren();root.classList.add("jj44-reader");
  const heading=el("header","jj44-heading"),brand=el("p","jj44-kicker","THE ADVENTURES OF JACK & JILL"),title=el("h2","jj44-chapter","Your storybook"),week=el("nav","jj44-week"),notice=el("p","jj44-notice","Opening your chapter…"),page=el("section","jj44-sheet"),inputs=el("section","jj44-contributions");
@@ -19,7 +19,15 @@ function mount(root,invite,options={}){
  }
  function button(parent,text,fn,primary=false){const b=el("button","jj4-button"+(primary?" primary":""),text);b.type="button";b.onclick=()=>{if(!busy&&!dead)fn()};parent.append(b);return b}
  async function sync(){const epoch=++syncEpoch;const entries=await Promise.all(Object.keys(tokens).map(async k=>[k,await api(k)]));if(dead||epoch!==syncEpoch)return;for(const [k,v] of entries)states[k]=v;render()}
+ async function performArt(key,phaseIndex){
+  if(dead||requested.has(phaseIndex))return;
+  requested.add(phaseIndex);artErrors.delete(phaseIndex);
+  try{await api(key,"illustrate",{phaseIndex});}
+  catch(e){artErrors.set(phaseIndex,e.message);}
+  finally{requested.delete(phaseIndex);signature="";if(!dead){try{await sync()}catch{}if(!dead)render()}}
+ }
  async function perform(key,action,details={}){
+  if(action==="illustrate")return performArt(key,details.phaseIndex);
   if(busy||dead)return;busy=true;++syncEpoch;failed="";root.setAttribute("aria-busy","true");
   const labels={advance:"Writing the next page…",illustrate:"Our illustrator is painting this page…",coach:"Saving your contribution…",closure:"Sophia is preparing the final reflection…",join:"Opening your chapter…"};
   say(labels[action]||"Updating the storybook…");
@@ -44,7 +52,7 @@ function mount(root,invite,options={}){
   if(dead)return;const keys=Object.keys(tokens),key=keys.find(k=>states[k]?.joined)||keys[0],s=states[key];if(!s)return;
   const scenes=(s.scenes||[]).filter(x=>x.kind==="scene"),last=scenes.at(-1),reflection=(s.scenes||[]).find(x=>x.kind==="sophia"),active=s.hasSophia?6:(last?.phase_index??0);
   const view=selected===null?active:selected;const item=scenes.find(x=>x.phase_index===view);
-  const fp=JSON.stringify([view,s.title,s.stage,s.phaseIndex,s.canContinue,s.hasSophia,s.closureDue,s.pausedBy,keys.map(k=>safetyNotices[k]),scenes.map(x=>[x.id,x.artState]),keys.map(k=>[states[k]?.joined,states[k]?.firstName,states[k]?.phaseIndex,states[k]?.needsReply,states[k]?.submitted,states[k]?.messages?.filter(m=>m.kind==="prompt").map(m=>m.id)]),failed]);
+  const fp=JSON.stringify([view,s.title,s.stage,s.phaseIndex,s.canContinue,s.hasSophia,s.closureDue,s.pausedBy,keys.map(k=>safetyNotices[k]),scenes.map(x=>[x.id,x.artState,artErrors.get(x.phase_index)]),keys.map(k=>[states[k]?.joined,states[k]?.firstName,states[k]?.phaseIndex,states[k]?.needsReply,states[k]?.submitted,states[k]?.messages?.filter(m=>m.kind==="prompt").map(m=>m.id)]),failed]);
   if(fp!==signature){
    signature=fp;title.textContent=s.title;week.replaceChildren();
    for(let i=0;i<7;i++){const available=scenes.some(x=>x.phase_index===i)||(i===6&&s.hasSophia);const b=el("button","jj44-day"+(i===view?" active":available?" done":""),days[i].slice(0,3));b.type="button";b.disabled=!available;b.setAttribute("aria-label",days[i]);if(i===view)b.setAttribute("aria-current","page");b.onclick=()=>{selected=i===active?null:i;render()};week.append(b)}
@@ -62,7 +70,8 @@ function mount(root,invite,options={}){
     const spread=el("div","jj44-spread"),narration=el("div","jj44-narration"),holder=el("div","jj44-art");narration.append(el("p","jj44-story-text",item.storyText));spread.append(narration,holder);page.append(spread);
     if(item.artState==="ready")image(holder,key,item);
     else{holder.append(el("p","jj44-art-note",item.artState==="unavailable"?"The artwork could not be approved. Your written page is saved.":"The illustrator is preparing this scene…"));
-     if(item.artState==="retry"||failed&&item.artState==="missing")button(holder,"Retry illustration",()=>perform(key,"illustrate",{phaseIndex:view}));
+     if(artErrors.has(view))holder.append(el("p","jj44-art-note",artErrors.get(view)));
+     if(item.artState==="retry"||artErrors.has(view)&&item.artState==="missing")button(holder,"Retry illustration",()=>performArt(key,view));
     }
     const notes=el("div","jj44-page-notes"),sophia=el("aside","jj44-sophia");sophia.append(el("strong","","✿ Sophia"),el("p","",item.sophiaText));notes.append(sophia);
     if(item.takeawayText){const takeaway=el("aside","jj44-takeaway");takeaway.append(el("strong","","The Takeaway"),el("p","",item.takeawayText));notes.append(takeaway)}page.append(notes);
@@ -78,11 +87,11 @@ function mount(root,invite,options={}){
     card.append(el("h4","",(st.firstName||"Your turn")+" — Guide "+character),el("p","jj44-question",prompt.body));
     if(st.submitted||!st.needsReply)card.append(el("p","jj44-saved","✓ Contribution saved"));
     else if(s.pausedBy?.length)card.append(el("p","jj44-art-note","The story is paused."));
-    else if(item.artState==="ready"||item.artState==="unavailable"||item.artState==="retry"){
+    else{
      const field=el("textarea","jj4-advice");field.rows=3;field.maxLength=900;field.placeholder="What should "+character+" do next?";field.setAttribute("aria-label","Your contribution for "+character);
      const dk=k+":"+view;field.setAttribute("data-draft-key",dk);field.value=drafts[dk]||"";field.oninput=()=>{drafts[dk]=field.value};card.append(field);
      button(card,"Contribute to the next page",()=>{if(field.value.trim().length<2){say("Write a suggestion for "+character+".",true);return}perform(k,"coach",{phaseIndex:view,message:field.value.trim(),requestKey:crypto.randomUUID()})},true);
-    }else card.append(el("p","jj44-art-note","Your turn opens when the illustration is ready."));
+    }
     inputs.append(card);
    }
    if(view!==active)button(inputs,"Return to the current page",()=>{selected=null;render()});
@@ -96,11 +105,9 @@ function mount(root,invite,options={}){
   if(failed){say(failed,true);return}
   if(!s.bothJoined){say("Both co-authors need to join before Monday begins.");return}
   if(s.pausedBy?.length){say("The story is paused.");return}
-  const needsArt=scenes.find(x=>x.artState==="missing");
-  if(needsArt&&!requested.has(needsArt.phase_index)&&scenes.filter(x=>x.phase_index<needsArt.phase_index).every(x=>["ready","unavailable","retry"].includes(x.artState))){
-   requested.add(needsArt.phase_index);say("Creating your illustration…");queue(key,"illustrate",{phaseIndex:needsArt.phase_index});return;
-  }
-  if(last&&["missing","generating"].includes(last.artState)){say(last.artState==="retry"?"The illustration needs another try.":"The illustrator is preparing your page…");return}
+  const needsArt=scenes.find(x=>x.artState==="missing"&&!requested.has(x.phase_index)&&!artErrors.has(x.phase_index));
+  if(needsArt&&requested.size===0)void performArt(key,needsArt.phase_index);
+  // Illustration requests never occupy the story action lock or delay a contribution, next page, or Sunday.
   if(s.finished){if(s.hasSophia)say("Your chapter is complete. Read any page above.");else if(s.closureDue){say("Sophia is preparing Sunday’s reflection…");queue(key,"closure")}else say("Your final reflection opens Sunday.");return}
   if(s.canContinue){say("Writing "+(s.nextStoryDay||days[s.phaseIndex])+"…");queue(key,"advance");return}
   if(s.stage==="generating"){say("The next page is being written…");return}
