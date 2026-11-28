@@ -30,12 +30,13 @@ test("director validation rejects missing intentions, ignored advice and fabrica
  assert.ok(directorReviewIssues44({...r,endingQuote:""},d,p,5).length);
 });
 test("six directed pages preserve world state and reject missing contribution evidence before commit",async()=>{
- const rows=[];let rejected=false;
+ const rows=[];let rejected=false;const authoredDays=[];
  for(let day=0;day<6;day++){
   const result=await writeStorybookPage44(ep,day,rows,async args=>{
    if(args.name==="jj44_director"){assert.match(args.input.editorial.premise,/later scenes may progress/);assert.equal(args.input.pages.length,day);return plan(day)}
-   if(args.name==="jj44_storyboard"){assert.equal(args.input.direction.newEvent,"A new event");if(day)assert.equal(args.input.storyWorld.length,day);return page(day)}
-   assert.equal(args.name,"jj44_editor");const r=review(day,args.input.candidate);
+   if(args.name==="jj44_storyboard"){authoredDays.push(day);assert.equal(args.input.direction.newEvent,"A new event");if(day)assert.equal(args.input.storyWorld.length,day);return page(day)}
+   if(args.name==="jj44_editor")return {pass:true,issues:[]};
+   assert.equal(args.name,"jj44_metadata");const r=review(day,args.input.candidate);
    if(day===3&&!rejected){rejected=true;return {...r,jill:[]}}
    return r;
   });
@@ -46,7 +47,7 @@ test("six directed pages preserve world state and reject missing contribution ev
   rows.push({role:"shared",kind:"scene",phase_index:day,body:JSON.stringify(result)});
   if(day<5)for(const role of ["jack","jill"])rows.push({role,kind:"coach",phase_index:day,body:"Choose the next action."});
  }
- assert.equal(rejected,true);
+ assert.equal(rejected,true);assert.deepEqual(authoredDays,[0,1,2,3,4,5]);
  const closure=await closeStorybook44(ep,rows,async()=>({reflection:"They made choices and followed through on a shared plan.",question:"What could you decide together next week?"}));
  assert.match(closure,/decide together/);
 });
