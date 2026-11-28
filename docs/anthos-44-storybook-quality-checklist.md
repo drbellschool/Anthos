@@ -43,3 +43,11 @@ Code baseline: production 86f51aa; quality implementation through e7fa921 on the
 - [ ] Verify Sunday and every contribution in real episodes; human scoring and acceptance remain open. A machine score is not a release authorization.
 
 The new quality revision is enabled for newly created 4.4 rooms only. Existing rooms remain readable. This is an implementation candidate, not a verified 8/10 product.
+
+## Follow-up acceptance evidence — November 28, 2026
+
+- [x] Replaced decorative Sophia emblem with a cropped, reusable portrait from the owner-provided benchmark.
+- [x] Existing private Studio audit now displays the actual shared scene, Sophia, takeaway and focal-art brief; its image viewer uses the same participant-scoped artwork endpoint and current chapter invitation. Storage remains private.
+- [x] Reconciled nine historical regression fixtures with current production contracts: standard registration program, six-digit phone verification with synthetic signing configuration and SMS disabled in tests, four-panel Studio, progress labels, and archived 4.3 promise-versus-action continuity. No production registration or legacy narrative logic was changed to make the tests pass.
+- [x] Full repository at b7c2757: 748 tests, 737 passing, zero failing, 11 skipped. Includes one new portrait and artwork-review wiring test.
+- [ ] Actual browser rendering, real five-pilot suite and human comparison of actual illustrations against the benchmark remain unverified. QA preview does not have the existing production OpenAI and Supabase environment variables. No new credentials or access rules were created.
