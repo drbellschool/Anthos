@@ -27,3 +27,19 @@ Reference: the owner-provided Great Microwave Disaster Thursday page (Nov 28, 20
 
 ## Status convention
 Checked items require recorded evidence, not merely prompt changes or passing mocked tests. Do not mark release acceptance until real episodes and images are reviewed. Use the existing QA branch and existing beta deployment workflow.
+
+## Implementation evidence — November 28, 2026
+
+Code baseline: production 86f51aa; quality implementation through e7fa921 on the existing QA branch.
+
+- [x] Existing director extended with a versioned premium plan: primary skill behavior, prior commitment, pressure/proof, focal moment and tone.
+- [x] Writer and independent editor receive the quality plan and locked episode objectives. Eight provisional narrative scores, one bounded discretionary rewrite, substantive narrative failures still reject; metadata repair remains separate.
+- [x] Quality diagnostics retained in the existing private room JSON, with fenced updates and admin-only review. Legacy room compatibility covered by tests.
+- [x] Focal-action watercolor prompt and visual-review guidance strengthened; existing storage, image references and provider safeguards unchanged.
+- [x] Reader composition: larger hero art, literal dialogue callouts, responsive spread, Sophia and takeaway modules, full-chapter notes, print styling. Sophia uses a consistent decorative mark, not the reference portrait.
+- [x] Targeted automated suite: 57/57; full suite: 747 total, 727 passing, 9 known baseline failures, 11 skipped; no additional failing tests. Syntax checks passed.
+- [ ] Real AI premium-version pilots and verification of stored quality reports with concurrent production updates.
+- [ ] Inspect all actual illustrations and desktop/mobile layout with human eyes; compare against the benchmark.
+- [ ] Verify Sunday and every contribution in real episodes; human scoring and acceptance remain open. A machine score is not a release authorization.
+
+The new quality revision is enabled for newly created 4.4 rooms only. Existing rooms remain readable. This is an implementation candidate, not a verified 8/10 product.
