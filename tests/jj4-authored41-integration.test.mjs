@@ -480,7 +480,7 @@ test("archived open 4.3: unsolicited partner text, repeated private replies, sim
   assert.equal(first.messages.length,0); // Archived open 4.3 now selects Jack for the opening.
   const jackInitially=await fx.request("jack");
   assert.equal(jackInitially.canText,true);assert.ok(jackInitially.messages.some(m=>m.kind==="prompt"));
-  assert.ok(jackInitially.messages.every(m=>m.role==="jack"));
+  assert.equal(jackInitially.messages.filter(m=>m.kind==="prompt").length,1);
   await fx.request("jill","text",{message:"Wait. Don't buy it yet.",requestKey:randomUUID()});
   const key=randomUUID(),report="Hey man, our wives were talking. Just fix the microwave.";
   const jack=await fx.request("jack","text",{message:report,requestKey:key});
