@@ -501,15 +501,19 @@ test("archived open 4.3: unsolicited partner text, repeated private replies, sim
   const wife=await fx.request("jill");
   assert.ok(wife.messages.every(m=>!m.body.includes("our wives were talking")));
   const tuesday=await fx.request("jill","advance");
-  assert.equal(tuesday.weekDay,"Tuesday");assert.ok(tuesday.messages.some(m=>m.kind==="prompt"&&/actually made the repair call/.test(m.body)));
+  assert.equal(tuesday.weekDay,"Tuesday");
+  const tuesdayJack=await fx.request("jack");
+  assert.ok(tuesdayJack.messages.some(m=>m.kind==="prompt"&&m.phase_index===1&&/repair call planned/.test(m.body)));
+  assert.ok(!tuesday.messages.some(m=>m.kind==="prompt"&&m.phase_index===1));
   const world=parseLedger42(fx.messages.filter(x=>x.kind==="scene").at(-1).body).state;
-  assert.equal(world.repairCalled,true);assert.equal(world.repair,"broken");assert.equal(world.box,"absent");
+  assert.equal(world.repairPlan,true);assert.equal(world.repairCalled,false);assert.equal(world.repair,"broken");assert.equal(world.box,"sealed");
   // Silence does not manufacture a coach message or stall the week.
   for(let day=2;day<=5;day++)assert.equal((await fx.request("jack","advance")).phaseIndex,day);
   const end=await fx.request("jack","closure");
   assert.equal(end.finished,true);
   const closing=end.scenes.find(x=>x.kind==="sophia").body;
-  assert.match(closing,/made the call/);
+  assert.match(closing,/planned a repair-shop call/);
+  assert.doesNotMatch(closing,/Jack actually made the repair call/);
   assert.doesNotMatch(closing,/our wives were talking/);
   assert.equal(fx.messages.filter(x=>x.kind==="coach").length,0);
   assert.ok(end.messages.filter(m=>String(m.id).startsWith("open-")).every(m=>m.role==="jack"));
