@@ -830,3 +830,6 @@
 .episode-studio .episode-pilot-lab{min-width:0;max-width:100%;overflow:visible}
 .episode-studio .episode-pilot-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 @media(max-width:650px){.episode-studio .episode-pilot-links{grid-template-columns:1fr}.episode-studio .episode-header-controls,.episode-studio .episode-pilot-buttons{max-width:100%;flex-wrap:wrap}.episode-studio select{min-width:0;max-width:100%}.episode-studio .episode-side-panel{min-width:0}}
+
+/* Private chapter audit displays the actual stored illustration, not a substitute. */
+.episode-audit-story{margin:10px 0}.episode-audit-narration{white-space:pre-wrap;line-height:1.6}.episode-audit-art-image{display:block;width:100%;max-width:900px;height:auto;border-radius:8px;margin-top:10px}.episode-audit-art{margin:10px 0}
