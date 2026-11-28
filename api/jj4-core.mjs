@@ -154,7 +154,7 @@ export async function adminStorybookReview44(roomId){
  const art=room.episode.storybook44.artwork||{};
  return {ok:true,title:room.title,stage:room.stage,revision:room.episode.storybook44.directorRevision||0,qualityRevision:room.episode.storybook44.qualityRevision||0,pages:(rows||[]).flatMap(row=>{
   const page=parsePage44(row.body,row.phase_index);if(!page)return [];
-  return [{day:STORYBOOK_DAYS[row.phase_index],title:page.title,world:page.director?.w||[],jack:page.director?.j||"",jill:page.director?.l||"",art:publicArt44(art[row.phase_index],digestArt44(row.body)),attempts:art[row.phase_index]?.attempts||0,quality:room.episode.storybook44.qualityReviews?.[row.phase_index]||null}];
+  return [{day:STORYBOOK_DAYS[row.phase_index],phaseIndex:row.phase_index,title:page.title,story:page.story,sophia:page.sophia,takeaway:page.takeaway||"",artBrief:page.artBrief,world:page.director?.w||[],jack:page.director?.j||"",jill:page.director?.l||"",art:publicArt44(art[row.phase_index],digestArt44(row.body)),attempts:art[row.phase_index]?.attempts||0,quality:room.episode.storybook44.qualityReviews?.[row.phase_index]||null}];
  })};
 }
 export async function adminPilotReview43(roomId){
