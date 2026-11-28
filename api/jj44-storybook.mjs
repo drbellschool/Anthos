@@ -116,6 +116,18 @@ async function recoverApproved44({page,input,day,generate}){
    }
    problems=directorReviewIssues44(evidence,input.direction,page,day);
   }
+  const worldLimits={time:48,location:48,change:100,commitments:100};
+  if(evidence?.pass===true&&problems.some(p=>p.startsWith("Missing or overlong committed world field:"))){
+   const repaired=await generate({name:"jj44_metadata",schema:obj({time:str,location:str,change:str,commitments:str}),input:{candidate:page,previousPages:input.pages,world:evidence.world,limits:worldLimits},instructions:"Repair ONLY the four continuity fields using the actual scene and previous pages. Time and location max 48 characters; change and commitments max 100. Aim for time/location under 30, change/commitments under 75. Keep facts, actions and promises distinct. Do not invent. Return short clauses, not explanations."});
+   if(repaired&&typeof repaired==="object"){
+    evidence.world={...evidence.world};
+    for(const [key,max] of Object.entries(worldLimits)){
+     if(validString(evidence.world[key],1,max))continue;
+     if(validString(repaired[key]?.trim(),1,max))evidence.world[key]=repaired[key].trim();
+    }
+    problems=directorReviewIssues44(evidence,input.direction,page,day);
+   }
+  }
   if(!problems.length){
    const committed={...page,director:compactDirector44(evidence)};
    if(!pageIssues44(committed,day).length)return {page:committed};
