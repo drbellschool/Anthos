@@ -74,3 +74,13 @@ Totals: 28/30 scenes, 50/50 contributions, 3/5 Sunday closures, 15/30 actual ill
 - Visual observations: the same fictional adult faces, warm watercolor, identifiable props and atmosphere carried across retrieved images; however, repeated poses and near-identical camera placement remain common. Creative Tuesday image shows the phone/box setup rather than the distinctive auctioneer action. Benchmark has more expressive acting, stronger contrasts and an integrated illustrated spread. Static reader now includes benchmark Sophia portrait and actual dialogue callouts; full browser layout not independently inspected. These are visual gaps, not a passing human quality evaluation.
 
 Final full-suite verification at 3f9e3b2: 753 tests, 742 passed, 0 failed, 11 skipped. Do not mark the human >=8/10 gate passed. Remaining: fresh five-pilot verification on one unchanged final build after rate limit, full artwork coverage and comparison, human quality scoring and stronger focal action/shot variety.
+
+## Living World development cycle — November 30, 2026
+New 4.4 rooms pin adventureRevision=1; previous rooms retain their existing behavior. Existing infrastructure and provider settings unchanged.
+- [x] Director explicitly plans solution strength, primary skill depth, natural world response, supporting actor and motivation, time/place transition, action to complete, payoff and shot.
+- [x] Grounded continuity reviewer checks actual prose, not the planned event or scores. The accepted world snapshot is stored privately in the existing per-day quality record; actual completed action evidence is selected by source-span index.
+- [x] Hard Saturday central-resolution gate, replay detection with explicit callback exception, stronger instructions for progression and deeper skill application, supporting actor continuity, and varied illustration framing.
+- [x] Sunday receives committed world snapshots and must distinguish the actual experience from intentions.
+- [x] Regression fixtures for actual romance repeated dialogue, unexperienced concert, holiday external pressure and world snapshot persistence; full suite at 36bc2f4: 760 total, 749 passing, 0 failing, 11 skipped.
+- [ ] Sequential fresh live holiday, romance, microwave pilots, each with human-equivalent scene and actual artwork inspection. No 8/10 acceptance yet.
+The reviewer remains model-assisted; evidence indices prove the cited passage exists, not that the model's semantic interpretation is necessarily correct. No hard-coded week or mandatory conflict after earned resolution.
