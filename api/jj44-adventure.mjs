@@ -17,7 +17,7 @@ export function repeatedDialogueIssues44(page,pages){
  const prior=new Set(pages.flatMap(p=>quotes(p.story)));
  const replay=quotes(page.story).find(q=>prior.has(q));
  // Explicitly signaled callbacks are allowed; the critic still judges context.
- return replay&&!/\b(?:remember|earlier|again|quoting|echoed|repeated|callback|reminded)\b/i.test(page.story)?["A distinctive spoken line already occurred in a prior scene. Do not replay the same exchange as a new event."]: [];
+ return replay&&!/\b(?:remember(?:ed|s|ing)?|earlier|again|quoting|echoed|repeated|callback|reminded)\b/i.test(page.story)?["A distinctive spoken line already occurred in a prior scene. Do not replay the same exchange as a new event."]: [];
 }
 export function verifiedWorld44(review,spans){
  if(review?.pass!==true||!Array.isArray(review.issues)||review.issues.length||!review.world)return null;
