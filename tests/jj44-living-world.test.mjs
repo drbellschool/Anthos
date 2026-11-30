@@ -49,3 +49,10 @@ test("unified reviewer repairs malformed span on same candidate; no competing re
  let recovered=false;const resumed=await writeStorybookPage44(ep,1,rows,async()=>{throw Error("Approved checkpoint must not invoke AI")},{checkpoint:saved,recordQuality:async q=>{recovered=q.unifiedReview===1}});
  assert.equal(resumed.story,page.story);assert.equal(recovered,true);
 });
+
+test("live unified holiday replay cannot pass a call proposal as a completed call",()=>{
+ const advice={jack:"Suggest inviting both families to their home.",jill:"Ask Jack to call his mother together rather than leave it for later."};
+ const live={story:"Jack nods, a spark of relief in his eyes. “That works. Shall we call my mom together? I don’t want her to feel left out or surprised.” They lean toward Jack's phone, the Christmas tree lights twinkling above as they prepare to weave their families’ hopes into one joyful celebration."};
+ assert.equal(explicitCallDeferralIssues44(live,advice).length,1);
+ assert.equal(explicitCallDeferralIssues44({story:"Jack taps the call button. Mom’s voice fills the living room. She says she already set the table."},advice).length,0);
+});
