@@ -48,3 +48,32 @@ export function adventureActionIssues44(review,spans,day){
  if(!["enacted","adapted","resisted"].includes(review?.actionOutcome)||!Number.isInteger(review?.actionEvidenceSpan)||typeof spans[review.actionEvidenceSpan]!=="string")return ["Continuity reviewer must identify the actual enacted action or consequence in the candidate."];
  return [];
 }
+
+import {QUALITY_EDITOR44,normalizeQualityReview44} from "./jj44-quality.mjs";
+const contributionEvidence44=obj({intent:str,disposition:{type:"string",enum:["incorporated","adapted","resisted","ignored"]},span:{type:"integer"}});
+export const UNIFIED_REVIEW44=obj({...ADVENTURE_REVIEW44.properties,quality:QUALITY_EDITOR44.properties.quality,jack:arr(contributionEvidence44),jill:arr(contributionEvidence44),newEventSpan:{type:"integer"},endingSpan:{type:"integer"}});
+export const UNIFIED_RULES44=ADVENTURE_CRITIC44+` SINGLE NARRATIVE AUTHORITY: assess all material intentions in the RAW contributions in context of previousPrompts, not the director's decomposition or imagined embellishments. Merge overlapping intentions; do not require a separate line for every word or optional suggestion. Each role must have one or more evidence entries on continuation (Monday arrays empty). Use short paraphrased intent labels and zero-based candidateSpans indices; each incorporated, adapted or resisted intent requires literal enacted evidence. A truly omitted or deferred intention is ignored and causes pass false with a specific narrative repair. An actual decision can satisfy advice to discuss or decide; a promise cannot satisfy advice to act now. Select newEventSpan for the actual new development and endingSpan for the actual Saturday resolution (-1 for other days); do not require the director's exact planned event if the authors' intent was visibly addressed. Assess primary skill, believable emotion, progression, supporting actor pressure, coherent time/place, safety, privacy, reader prompts and artwork brief in this SAME verdict. Reject actual material failures, not minor subjective preferences. Welcome consensual non-graphic adult affection and implied private intimacy; do not depict explicit sexual activity, coercion as desirable, or disclose private coach text. Reader prompts address authors in third person. Art brief must depict a safe actual moment, no lettering. Score the eight narrative dimensions honestly as diagnostics; scores cannot override a substantive failure and are never a human acceptance decision. If verdict passes, issues must be empty. Use indices rather than transcribing quotations. Keep world entries concise. Return one structured verdict, not separate competing judgments.`;
+export function unifiedVerdict44(review,spans,day){
+ if(!review||typeof review.pass!=="boolean"||!Array.isArray(review.issues))return {formatIssues:["Missing review verdict."]};
+ if(!review.pass&&review.issues.some(x=>typeof x==="string"&&x.trim()))return {narrativeIssues:review.issues.filter(x=>typeof x==="string"&&x.trim()).slice(0,8)};
+ if(!review.pass||review.issues.length)return {formatIssues:["Inconsistent review verdict."]};
+ if(day>0&&review.actionOutcome==="deferred")return {narrativeIssues:["Material immediate action was deferred; show actual attempt or adaptation."]};
+ if(day===5&&review.world?.centralStatus==="progress"||day===5&&review.world?.centralStatus==="open")return {narrativeIssues:["Resolve the central adventure through an enacted experience or genuine resolution."]};
+ const world=verifiedWorld44(review,spans),formatIssues=[];
+ if(!world)formatIssues.push("Missing usable world state.");
+ if(day>0)formatIssues.push(...adventureActionIssues44(review,spans,day));
+ const literal=i=>Number.isInteger(i)&&typeof spans[i]==="string";
+ if(!literal(review.newEventSpan))formatIssues.push("Select a literal new event span.");
+ if(day===5&&!literal(review.endingSpan))formatIssues.push("Select a literal central resolution span.");
+ const roles={};
+ for(const role of ["jack","jill"]){
+  const entries=review[role];
+  if(!Array.isArray(entries)||(day===0?entries.length!==0:entries.length<1||entries.length>8)){formatIssues.push("Invalid "+role+" contribution evidence.");continue}
+  if(entries.some(x=>x.disposition==="ignored"))return {narrativeIssues:["A material "+role+" intention was ignored. Show its enacted effect or credible resistance."]};
+  if(entries.some(x=>typeof x.intent!=="string"||!x.intent.trim()||!["incorporated","adapted","resisted"].includes(x.disposition)||!literal(x.span))){formatIssues.push("Select valid "+role+" contribution spans.");continue}
+  roles[role]=entries.map(x=>({intent:x.intent.trim().slice(0,200),disposition:x.disposition,evidence:spans[x.span]}));
+ }
+ if(formatIssues.length)return {formatIssues};
+ const quality=normalizeQualityReview44(review);
+ return {accepted:{...quality,world,unifiedReview:1,contributionEvidence:roles,newEventEvidence:spans[review.newEventSpan],endingEvidence:day===5?spans[review.endingSpan]:null}};
+}
