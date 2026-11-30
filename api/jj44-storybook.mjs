@@ -3,7 +3,7 @@ import {DEVELOPMENTAL_PHASES} from "./jj43-developmental.mjs";
 import {nextWeekSchedule} from "./jj42-conversations.mjs";
 import {CHARACTER_BIBLE44,scopeOpening44,directStory44,DIRECTOR_REVIEW_SCHEMA,directorReviewIssues44,compactDirector44} from "./jj44-director.mjs";
 import {QUALITY_REVISION44,QUALITY_EDITOR44,QUALITY_WRITER_RULES44,QUALITY_EDITOR_RULES44,normalizeQualityReview44,qualityRevisionNeeded44,oneTimePackagingIssues44,CONTINUITY_CRITIC_RULES44} from "./jj44-quality.mjs";
-import {ADVENTURE_REVISION44,ADVENTURE_REVIEW44,ADVENTURE_WRITER44,ADVENTURE_CRITIC44,repeatedDialogueIssues44,verifiedWorld44} from "./jj44-adventure.mjs";
+import {ADVENTURE_REVISION44,ADVENTURE_REVIEW44,ADVENTURE_WRITER44,ADVENTURE_CRITIC44,repeatedDialogueIssues44,verifiedWorld44,explicitCallDeferralIssues44,adventureActionIssues44} from "./jj44-adventure.mjs";
 export const STORYBOOK_VERSION="4.4.0";
 export const STORYBOOK_DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 export const isStorybook44=room=>room?.episode?.storybook44?.version===STORYBOOK_VERSION;
@@ -208,11 +208,11 @@ export async function writeStorybookPage44(episode,day,rows,generate,{checkpoint
   if(shape.length){shapeFailures++;issues=shape;previousCandidate=page;console.warn("[jj44-review] "+JSON.stringify({day,attempt:attempt+1,code:"PAGE_SHAPE",fields:shape}));continue}
   let acceptedWorld=null;
   if(living||premium&&!opening){
-   let materialIssues=[...oneTimePackagingIssues44(page,pages),...(living?repeatedDialogueIssues44(page,pages):[])];
+   let materialIssues=[...oneTimePackagingIssues44(page,pages),...(living?[...repeatedDialogueIssues44(page,pages),...explicitCallDeferralIssues44(page,contributions)]:[])];
    if(!materialIssues.length){
     const candidateSpans=sourceSpans44(page.story);
     const continuity=await generate({name:"jj44_continuity",schema:living?ADVENTURE_REVIEW44:REVIEW_SCHEMA,input:{priorPages:pages.map(p=>({story:p.story,events:p.events,openThreads:p.openThreads})),candidate:page,contributions,previousPrompts:input.previousPrompts,...(living?{candidateSpans,committedWorld:input.committedWorld,editorial:input.editorial,dayIndex:day,direction:input.direction}: {})},instructions:CONTINUITY_CRITIC_RULES44+(living?ADVENTURE_CRITIC44:"")});
-    if(living){acceptedWorld=verifiedWorld44(continuity,candidateSpans);if(continuity?.pass===true&&!acceptedWorld)materialIssues=["Continuity review returned no usable world state."];else if(continuity?.pass===true&&day===5&&acceptedWorld.centralStatus!=="resolved")materialIssues=["The central adventure is not resolved. Show the experience or its actual alternative, not a promise to begin."];else if(continuity?.pass!==true&&!(continuity?.issues?.length))materialIssues=["Continuity reviewer did not approve the scene."];}
+    if(living){acceptedWorld=verifiedWorld44(continuity,candidateSpans);if(continuity?.pass===true&&adventureActionIssues44(continuity,candidateSpans,day).length)materialIssues=adventureActionIssues44(continuity,candidateSpans,day);else if(continuity?.pass===true&&!acceptedWorld)materialIssues=["Continuity review returned no usable world state."];else if(continuity?.pass===true&&day===5&&acceptedWorld.centralStatus!=="resolved")materialIssues=["The central adventure is not resolved. Show the experience or its actual alternative, not a promise to begin."];else if(continuity?.pass!==true&&!(continuity?.issues?.length))materialIssues=["Continuity reviewer did not approve the scene."];}
     if(continuity?.pass===false&&Array.isArray(continuity.issues))materialIssues=continuity.issues.filter(x=>typeof x==="string"&&x.trim()).slice(0,8);
    }
    if(materialIssues.length){
