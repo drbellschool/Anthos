@@ -3,7 +3,7 @@ import {DEVELOPMENTAL_PHASES} from "./jj43-developmental.mjs";
 import {nextWeekSchedule} from "./jj42-conversations.mjs";
 import {CHARACTER_BIBLE44,scopeOpening44,directStory44,DIRECTOR_REVIEW_SCHEMA,directorReviewIssues44,compactDirector44} from "./jj44-director.mjs";
 import {QUALITY_REVISION44,QUALITY_EDITOR44,QUALITY_WRITER_RULES44,QUALITY_EDITOR_RULES44,normalizeQualityReview44,qualityRevisionNeeded44,oneTimePackagingIssues44,CONTINUITY_CRITIC_RULES44} from "./jj44-quality.mjs";
-import {ADVENTURE_REVISION44,ADVENTURE_REVIEW44,ADVENTURE_WRITER44,ADVENTURE_CRITIC44,repeatedDialogueIssues44,verifiedWorld44,explicitCallDeferralIssues44,adventureActionIssues44} from "./jj44-adventure.mjs";
+import {ADVENTURE_REVISION44,ADVENTURE_REVIEW44,ADVENTURE_WRITER44,ADVENTURE_CRITIC44,repeatedDialogueIssues44,verifiedWorld44,explicitCallDeferralIssues44,adventureActionIssues44,UNIFIED_REVIEW44,UNIFIED_RULES44,unifiedVerdict44} from "./jj44-adventure.mjs";
 export const STORYBOOK_VERSION="4.4.0";
 export const STORYBOOK_DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 export const isStorybook44=room=>room?.episode?.storybook44?.version===STORYBOOK_VERSION;
@@ -167,6 +167,25 @@ async function recoverApproved44({page,input,day,generate}){
  throw Error("Approved storyboard metadata could not be verified; retry without advancing (METADATA_REPAIR_EXHAUSTED).");
 }
 
+// Compact reader compatibility fields are optional; the complete evidence lives
+// in the existing private quality record, not in the 2500-character page.
+function commitUnified44(page,quality,day){
+ const codes={incorporated:"I",adapted:"A",resisted:"R"},w=quality.world;
+ const compact={...page,director:{w:[w.time.slice(0,48),w.location.slice(0,48),w.completed.map(x=>x.action).join("; ").slice(0,100)||"See scene",w.commitments.filter(x=>x.status==="open").map(x=>x.action).join("; ").slice(0,100)||"None recorded"],j:quality.contributionEvidence.jack.map(x=>codes[x.disposition]).join(""),l:quality.contributionEvidence.jill.map(x=>codes[x.disposition]).join("")}};
+ return pageIssues44(compact,day).length?page:compact;
+}
+async function assessUnified44(page,input,day,generate){
+ const candidateSpans=sourceSpans44(page.story);
+ let feedback=[];
+ for(let attempt=0;attempt<2;attempt++){
+  const review=await generate({name:"jj44_continuity",schema:UNIFIED_REVIEW44,input:{...input,candidate:page,candidateSpans,dayIndex:day,formatFeedback:feedback},instructions:UNIFIED_RULES44+(attempt?" Repair only malformed review fields against the unchanged candidate. Do not invent evidence or rewrite the narrative.":"")});
+  const verdict=unifiedVerdict44(review,candidateSpans,day);
+  if(verdict.accepted||verdict.narrativeIssues)return verdict;
+  feedback=verdict.formatIssues;
+  console.warn("[jj44-review] "+JSON.stringify({day,code:"UNIFIED_REVIEW_FORMAT",attempt:attempt+1,count:feedback.length}));
+ }
+ throw Error("Story review evidence could not be formatted; retry the same page.");
+}
 export async function writeStorybookPage44(episode,day,rows,generate,{checkpoint=null,saveCheckpoint=async()=>{},clearCheckpoint=async()=>{},recordQuality=async()=>{}}={}){
  const {pages,contributions}=history44(rows,day);
  const beats=["Establish the relatable dilemma and a compelling choice","Act on both contributions and reveal a new complication","Move beyond talk to an actual choice, action or consequence","Introduce a turning point with a concrete change in the situation","Deliver a meaningful payoff or reversal; do not postpone the same problem again","Finish the central arc with a concrete outcome or mutually accepted next step"];
@@ -180,7 +199,10 @@ export async function writeStorybookPage44(episode,day,rows,generate,{checkpoint
  const evidenceRequired=directed&&!opening;
  if(directed){
   input.characterBible=CHARACTER_BIBLE44;input.storyWorld=pages.map(p=>p.director?.w?.length?p.director.w:[p.events,p.openThreads]);
-  if(evidenceRequired&&checkpoint?.day===day&&checkpoint?.direction&&validatePage44(checkpoint.page,day)&&(!living||checkpoint.quality?.world)){
+  if(living&&checkpoint?.day===day&&checkpoint.quality?.unifiedReview===1&&validatePage44(checkpoint.page,day)){
+   await recordQuality(checkpoint.quality);return checkpoint.page;
+  }
+  if(!living&&evidenceRequired&&checkpoint?.day===day&&checkpoint?.direction&&validatePage44(checkpoint.page,day)){
    input.direction=checkpoint.direction;
    const recovered=await recoverApproved44({page:checkpoint.page,input,day,generate});
    if(recovered.page){if(premium)await recordQuality(checkpoint.quality||null);return recovered.page;}
@@ -206,13 +228,29 @@ export async function writeStorybookPage44(episode,day,rows,generate,{checkpoint
   }
   const shape=[...pageIssues44(page,day),...(page&&typeof page.story==="string"?progressionIssues44(page,pages):[])];
   if(shape.length){shapeFailures++;issues=shape;previousCandidate=page;console.warn("[jj44-review] "+JSON.stringify({day,attempt:attempt+1,code:"PAGE_SHAPE",fields:shape}));continue}
-  let acceptedWorld=null;
-  if(living||premium&&!opening){
+  if(living){
+   const hardIssues=[...oneTimePackagingIssues44(page,pages),...repeatedDialogueIssues44(page,pages),...explicitCallDeferralIssues44(page,contributions)];
+   const verdict=hardIssues.length?{narrativeIssues:hardIssues}:await assessUnified44(page,input,day,generate);
+   if(verdict.accepted){
+    const quality=verdict.accepted;
+    if(attempt<2&&!qualityRevisionUsed&&quality.scores&&qualityRevisionNeeded44(quality)){
+     qualityRevisionUsed=true;issues=[quality.revisionSuggestion||"Make the enacted challenge more specific and emotionally engaging."];previousCandidate=page;continue;
+    }
+    const committed=commitUnified44(page,quality,day);
+    await saveCheckpoint({day,page:committed,direction:input.direction,quality});
+    await recordQuality(quality);
+    return committed;
+   }
+   editorFailures++;issues=verdict.narrativeIssues;previousCandidate=page;
+   console.warn("[jj44-review] "+JSON.stringify({day,attempt:attempt+1,code:"MATERIAL_CONTINUITY",issueCount:issues.length}));
+   if(attempt<2)input.direction=await directStory44({...input,continuityRepair:issues},day,generate);
+   continue;
+  }
+  if(premium&&!opening){
    let materialIssues=[...oneTimePackagingIssues44(page,pages),...(living?[...repeatedDialogueIssues44(page,pages),...explicitCallDeferralIssues44(page,contributions)]:[])];
    if(!materialIssues.length){
-    const candidateSpans=sourceSpans44(page.story);
-    const continuity=await generate({name:"jj44_continuity",schema:living?ADVENTURE_REVIEW44:REVIEW_SCHEMA,input:{priorPages:pages.map(p=>({story:p.story,events:p.events,openThreads:p.openThreads})),candidate:page,contributions,previousPrompts:input.previousPrompts,...(living?{candidateSpans,committedWorld:input.committedWorld,editorial:input.editorial,dayIndex:day,direction:input.direction}: {})},instructions:CONTINUITY_CRITIC_RULES44+(living?ADVENTURE_CRITIC44:"")});
-    if(living){acceptedWorld=verifiedWorld44(continuity,candidateSpans);if(continuity?.pass===true&&adventureActionIssues44(continuity,candidateSpans,day).length)materialIssues=adventureActionIssues44(continuity,candidateSpans,day);else if(continuity?.pass===true&&!acceptedWorld)materialIssues=["Continuity review returned no usable world state."];else if(continuity?.pass===true&&day===5&&acceptedWorld.centralStatus!=="resolved")materialIssues=["The central adventure is not resolved. Show the experience or its actual alternative, not a promise to begin."];else if(continuity?.pass!==true&&!(continuity?.issues?.length))materialIssues=["Continuity reviewer did not approve the scene."];}
+    const continuity=await generate({name:"jj44_continuity",schema:REVIEW_SCHEMA,input:{priorPages:pages.map(p=>({story:p.story,events:p.events,openThreads:p.openThreads})),candidate:page,contributions,previousPrompts:input.previousPrompts},instructions:CONTINUITY_CRITIC_RULES44});
+
     if(continuity?.pass===false&&Array.isArray(continuity.issues))materialIssues=continuity.issues.filter(x=>typeof x==="string"&&x.trim()).slice(0,8);
    }
    if(materialIssues.length){
@@ -226,8 +264,7 @@ export async function writeStorybookPage44(episode,day,rows,generate,{checkpoint
    "Independent continuity editor. "+(opening?"This is Monday: no prior events or contributions exist. Evaluate the scene as an opening; reasonable fictional details consistent with the premise are allowed. Do not require advice, a prior event, or a resolution. ":"Check the prior committed scenes and both latest contributions in context of previousPrompts. Independently find a concrete on-page consequence of Jack’s input and Jill’s input, and a new event that did not already occur. Reject if either contribution is ignored or merely deferred, if the scene replays an earlier event, or if Saturday leaves the central dilemma at the same status with no concrete outcome or agreed next step. Accept credible character resistance, provided it is dramatized.  ")+
    "Reject ONLY concrete material contradictions, ignored contributions when present, unsafe or coercive content, private-text leakage, unresolved narrative logic that prevents understanding, or an art brief contradicting the scene or requesting written text. Do not reject consensual adult romantic affection, non-graphic sexual-health or relationship discussion, ordinary sleepwear, or implied private intimacy merely because the topic is sexual. Explicit sexual depictions, coercion and nonconsensual behavior presented as desirable remain disallowed. Reject a prompt that addresses the reader as if they were Jack or Jill rather than guiding a character. Do not reject merely because you prefer a different joke, wording, tone, more emotional depth, or a different creative choice. The editorial outline is guidance, not established fact. If no material problem, return pass true and an empty issues array. If rejecting, return specific, actionable repairs grounded in the candidate. Return JSON."+(premium?QUALITY_EDITOR_RULES44:"")});
   const quality=premium?normalizeQualityReview44(review):null;
-  if(living&&acceptedWorld&&quality)quality.world=acceptedWorld;
-  const qualityRecord=living&&acceptedWorld?{...quality,world:acceptedWorld}:quality;
+  const qualityRecord=quality;
   // At most one discretionary rewrite, never a new quality metadata gate.
   if(premium&&attempt<2&&!qualityRevisionUsed&&review?.pass===true&&Array.isArray(review.issues)&&!review.issues.length&&qualityRevisionNeeded44(quality)){
    qualityRevisionUsed=true;issues=[quality.revisionSuggestion||"Replace generic dialogue with concrete skill behavior, visible pressure/proof and earned emotional payoff."];previousCandidate=page;continue;
@@ -252,7 +289,6 @@ export async function writeStorybookPage44(episode,day,rows,generate,{checkpoint
   editorFailures++;issues=Array.isArray(review?.issues)?review.issues.filter(x=>typeof x==="string"&&x.trim()).slice(0,8):[];
   if(!issues.length)issues=["Editor verdict inconsistent; revise for explicit continuity and clear choices."];
   previousCandidate=page;
-  if(living&&attempt<2)input.direction=await directStory44({...input,continuityRepair:issues},day,generate);
  }
  // No private story, user contribution, or model response text goes into logs.
  console.warn("[jj44] storyboard rejected",JSON.stringify({day:STORYBOOK_DAYS[day],shapeFailures,editorFailures}));
