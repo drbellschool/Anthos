@@ -56,3 +56,27 @@ test("live unified holiday replay cannot pass a call proposal as a completed cal
  assert.equal(explicitCallDeferralIssues44(live,advice).length,1);
  assert.equal(explicitCallDeferralIssues44({story:"Jack taps the call button. Mom’s voice fills the living room. She says she already set the table."},advice).length,0);
 });
+
+test("fresh Monday unified review has no contribution or resolution fields and does not stall on optional evidence",async()=>{
+ let calls=[],saved;
+ const first={...plan,jack:[],jill:[],adventure:{...plan.adventure,solutionStrength:"opening",skillDepth:"understand"}};
+ const result=await writeStorybookPage44(ep,0,[],async a=>{
+  calls.push(a.name);
+  if(a.name==="jj44_director")return first;
+  if(a.name==="jj44_storyboard")return opening;
+  if(a.name==="jj44_continuity"){
+   assert.ok(!a.schema.required.includes("jack"));
+   assert.ok(!a.schema.required.includes("jill"));
+   assert.ok(!a.schema.required.includes("endingSpan"));
+   assert.match(a.instructions,/No coaching has occurred/);
+   return {...report,world:{...world,time:"",location:""},newEventSpan:-1};
+  }
+  throw Error(a.name);
+ },{recordQuality:async q=>{saved=q}});
+ assert.deepEqual(calls,["jj44_director","jj44_storyboard","jj44_continuity"]);
+ assert.equal(result.story,opening.story);
+ assert.deepEqual(saved.contributionEvidence,{jack:[],jill:[]});
+ assert.equal(saved.newEventEvidence,null);
+ assert.equal(saved.world.time,"Not established");
+ assert.equal(unifiedVerdict44({pass:false,issues:["Opening contradicts premise."]},[],0).narrativeIssues.length,1);
+});
