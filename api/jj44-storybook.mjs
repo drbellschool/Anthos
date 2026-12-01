@@ -3,7 +3,7 @@ import {DEVELOPMENTAL_PHASES} from "./jj43-developmental.mjs";
 import {nextWeekSchedule} from "./jj42-conversations.mjs";
 import {CHARACTER_BIBLE44,scopeOpening44,directStory44,DIRECTOR_REVIEW_SCHEMA,directorReviewIssues44,compactDirector44} from "./jj44-director.mjs";
 import {QUALITY_REVISION44,QUALITY_EDITOR44,QUALITY_WRITER_RULES44,QUALITY_EDITOR_RULES44,normalizeQualityReview44,qualityRevisionNeeded44,oneTimePackagingIssues44,CONTINUITY_CRITIC_RULES44} from "./jj44-quality.mjs";
-import {ADVENTURE_REVISION44,ADVENTURE_REVIEW44,ADVENTURE_WRITER44,ADVENTURE_CRITIC44,repeatedDialogueIssues44,verifiedWorld44,explicitCallDeferralIssues44,adventureActionIssues44,UNIFIED_REVIEW44,UNIFIED_RULES44,unifiedVerdict44,immediateCallRequested44} from "./jj44-adventure.mjs";
+import {ADVENTURE_REVISION44,ADVENTURE_REVIEW44,ADVENTURE_WRITER44,ADVENTURE_CRITIC44,repeatedDialogueIssues44,verifiedWorld44,explicitCallDeferralIssues44,adventureActionIssues44,UNIFIED_REVIEW44,UNIFIED_RULES44,OPENING_REVIEW44,OPENING_RULES44,unifiedVerdict44,immediateCallRequested44} from "./jj44-adventure.mjs";
 export const STORYBOOK_VERSION="4.4.0";
 export const STORYBOOK_DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
 export const isStorybook44=room=>room?.episode?.storybook44?.version===STORYBOOK_VERSION;
@@ -178,11 +178,11 @@ async function assessUnified44(page,input,day,generate){
  const candidateSpans=sourceSpans44(page.story);
  let feedback=[];
  for(let attempt=0;attempt<2;attempt++){
-  const review=await generate({name:"jj44_continuity",schema:UNIFIED_REVIEW44,input:{...input,candidate:page,candidateSpans,dayIndex:day,formatFeedback:feedback},instructions:UNIFIED_RULES44+(attempt?" Repair only malformed review fields against the unchanged candidate. Do not invent evidence or rewrite the narrative.":"")});
+  const review=await generate({name:"jj44_continuity",schema:day===0?OPENING_REVIEW44:UNIFIED_REVIEW44,input:{...input,candidate:page,candidateSpans,dayIndex:day,formatFeedback:feedback},instructions:(day===0?OPENING_RULES44:UNIFIED_RULES44)+(attempt?" Repair only malformed review fields against the unchanged candidate. Do not invent evidence or rewrite the narrative.":"")});
   const verdict=unifiedVerdict44(review,candidateSpans,day);
   if(verdict.accepted||verdict.narrativeIssues)return verdict;
   feedback=verdict.formatIssues;
-  console.warn("[jj44-review] "+JSON.stringify({day,code:"UNIFIED_REVIEW_FORMAT",attempt:attempt+1,count:feedback.length}));
+  console.warn("[jj44-review] "+JSON.stringify({day,code:"UNIFIED_REVIEW_FORMAT",attempt:attempt+1,count:feedback.length,categories:feedback.map(x=>x.includes("world")?"WORLD":x.includes("jack")?"JACK_EVIDENCE":x.includes("jill")?"JILL_EVIDENCE":x.includes("resolution")?"ENDING":x.includes("event")?"EVENT":x.includes("action")?"ACTION":"VERDICT")}));
  }
  throw Error("Story review evidence could not be formatted; retry the same page.");
 }
