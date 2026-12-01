@@ -5,8 +5,19 @@ import {createSignupLink,createOpenSignupLink,previewSignup,submitSignup} from "
 import signupApi from "../api/signup.mjs";
 const id="85a6498d-a3c0-45fa-98dc-fba73accd9d7";
 const prev=process.env.SUPABASE_SECRET_KEY,oldFetch=globalThis.fetch;
+const prevSigning=process.env.THREEFOLD_SESSION_SECRET,prevSms=process.env.TELNYX_REGISTRATION_ENABLED;
+process.env.THREEFOLD_SESSION_SECRET="synthetic-signing-fixture-not-for-production-0123456789";
+process.env.TELNYX_REGISTRATION_ENABLED="false";
+function verifyFixture(url,init){
+ if(!String(url).endsWith("/rpc/anthos_phone_verification_begin"))return null;
+ assert.equal(init.method,"POST");const body=JSON.parse(init.body);
+ assert.match(body.p_token_hash,/^[a-f0-9]{64}$/);assert.match(body.p_code_hash,/^[a-f0-9]{64}$/);
+ assert.ok(body.p_customer_id);assert.match(body.p_phone,/^\+1\d{10}$/);
+ return new Response(JSON.stringify({ok:true}),{status:200});
+}
 test.after(()=>{
  globalThis.fetch=oldFetch;
+ for(const [k,v] of [["THREEFOLD_SESSION_SECRET",prevSigning],["TELNYX_REGISTRATION_ENABLED",prevSms]]){if(v===undefined)delete process.env[k];else process.env[k]=v;}
  if(prev===undefined)delete process.env.SUPABASE_SECRET_KEY;
  else process.env.SUPABASE_SECRET_KEY=prev;
 });
@@ -16,6 +27,7 @@ function mock(){
   phone_e164:null,email_opt_in_at:null,record_status:"pending",signup_token_hash:null,signup_token_consumed_at:null,signup_token_expires_at:null};
  const requests=[];
  globalThis.fetch=async(url,init)=>{
+   const verification=verifyFixture(url,init);if(verification)return verification;
    if(String(url).includes("anthos_signup_invitations"))return new Response("[]",{status:200});
    assert.match(String(url),/supabase.co\/rest\/v1\/anthos_customer_directory/);
    assert.equal(init.headers.apikey,"sb_secret_test_no_real_data");
@@ -52,7 +64,7 @@ test("Secure 72-hour single-use links are generated, hashed at rest and do not s
  assert.equal(preview.email,"sample@example.test");
  assert.equal(preview.phone,"");
  const result=await submitSignup({action:"submit",token,...data});
- assert.equal(result.questionnaireComplete,true);
+ assert.equal(result.questionnaireComplete,true);assert.equal(result.phoneVerification.required,true);assert.equal(result.phoneVerification.sent,false);assert.match(result.phoneVerification.token,/^[A-Za-z0-9_-]{43}$/);
  assert.equal(result.smsConsent,"recorded_unverified");
  assert.equal(result.emailConsent,undefined);
  assert.equal(m.saved.phone_e164,"+19035551234");
@@ -96,7 +108,7 @@ test("Customer UI offers explicit opt-ins without falsely labeling phone or bill
  const js=readFileSync(new URL("../admin/customers.js",import.meta.url),"utf8");
  for(const value of ["smsConsent","confirmPhone","adultAgreement","privacyAgreement",
    "birthDate","weddingDate","spousePhone","spouseFirstName","spouseLastName","specialDates","firstName","lastName"])assert.match(form,new RegExp(value));
- assert.match(form,/Reply STOP/);assert.match(form,/number must still be independently verified/);
+ assert.match(form,/Reply STOP/);assert.match(form,/Verify your phone/);assert.match(form,/six-digit code/);assert.match(form,/if\(r\.verified\)showComplete\(\)/);
  assert.doesNotMatch(form,/name="emailConsent"/);
  assert.match(form,/Your birth date and wedding date are kept privately/);
  assert.match(form,/id="postalCode"[^>]+required/);
@@ -113,12 +125,13 @@ test("blank signup invitation creates no person until the recipient submits all 
  process.env.SUPABASE_SECRET_KEY="sb_secret_test_no_real_data";
  let invite=null,customers=[],events=[];
  globalThis.fetch=async(uri,opts)=>{
+   const verification=verifyFixture(uri,opts);if(verification)return verification;
    const path=new URL(uri).pathname;
    events.push({path,method:opts.method});
    const args=opts.body?JSON.parse(opts.body):null;
    if(path.endsWith("/anthos_signup_invitations")){
      if(opts.method==="POST"){
-       assert.equal(args.program,"pilot");invite={...args,id};return new Response(JSON.stringify([invite]),{status:201});
+       assert.equal(args.program,"standard");invite={...args,id};return new Response(JSON.stringify([invite]),{status:201});
      }
      if(opts.method==="GET"){
        const hash=new URL(uri).searchParams.get("token_hash").slice(3);
@@ -291,6 +304,7 @@ test("partner review submits without re-entering their spouse and cannot redirec
  };
  let storedArgs=null;
  globalThis.fetch=async(uri,opts)=>{
+   const verification=verifyFixture(uri,opts);if(verification)return verification;
    const url=new URL(uri);
    if(url.pathname.endsWith("/anthos_signup_invitations"))
      return new Response(JSON.stringify([{token_hash:hash,expires_at:new Date(Date.now()+3600000).toISOString(),

@@ -13,11 +13,11 @@ const server=read("../api/episode-studio.mjs");
 test("Studio browser script compiles",()=>{
  assert.doesNotThrow(()=>new Function(editor));
 });
-test("Six-panel layout uses one retained grid parent and original fields",()=>{
+test("Four-panel 4.4 layout uses one retained grid parent and original fields",()=>{
  assert.match(editor,/layout\.append\(nav,stage\)/);
  assert.doesNotMatch(editor,/layout\.replaceChildren\(nav,stage\)/);
  assert.doesNotMatch(editor,/cloneNode\(/);
- for(const key of ["foundation","scene","metadata","voice","flow","ending"]){
+ for(const key of ["foundation","story","flow","pilot"]){
   assert.match(editor,new RegExp('panels\\.'+key+'\\.append\\('));
  }
  for(const id of ["learningObjective","jackExample","jillExample","sceneSetting","sceneStress",

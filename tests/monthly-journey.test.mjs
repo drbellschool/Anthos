@@ -25,6 +25,6 @@ test("shared dialogue powers only bounded demo planning hints",()=>{
 test("admin progress includes new scope and does not call a demo customer-ready",()=>{
  assert.match(admin,/Monthly orchestration and planning/);
  assert.match(admin,/Monthly journey: survey/);
- assert.match(admin,/Scoped planning estimates, not live completion/);
+ assert.match(admin,/scope-weighted planning estimates/);assert.match(admin,/no inferred completion percentages/);
  assert.match(admin,/Do not treat the legacy eight-chapter engine as the customer-ready experience/);
 });
