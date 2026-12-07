@@ -12,7 +12,7 @@ import {createSignupLink,createOpenSignupLink} from "./customer-signup.mjs";
 import {listScenarios,saveScenario} from "./jj2-library.mjs";
 import {readEpisodeStudio,saveEpisodeStudio,generateEpisodeStudio} from "./episode-studio.mjs";
 import {generateComicWeek50} from "./jj50-director.mjs";
-import {comicWorkspace50,comicArt50} from "./jj50-workspace.mjs";
+import {comicWorkspace50,comicArt50,comicPage51} from "./jj50-workspace.mjs";
 
 const COOKIE = "threefold_admin_session";
 const TEST_SMS_TEXT = "Threefold test: The adventure awaits! This is a single administrator-requested connectivity check, not an ongoing subscription. Reply STOP to opt out.";
@@ -216,6 +216,10 @@ async function getDevelopmentStatus() {
 export default {
   async fetch(request) {
     if (!["GET","POST"].includes(request.method)) return json({error:"Method not allowed."},405,{Allow:"GET, POST"});
+    if(request.method==="GET" && new URL(request.url).searchParams.get("view")==="comic-page-51"){
+      if(!isAdmin(request))return json({error:"Administrator sign-in required."},401);
+      const p=new URL(request.url).searchParams;try{const bytes=await comicPage51(p.get("id"),Number(p.get("day")));return new Response(bytes,{headers:{"Content-Type":"image/jpeg","Cache-Control":"private, no-store"}})}catch(e){return json({error:e.message},e.status||502)}
+    }
     if(request.method==="GET" && new URL(request.url).searchParams.get("view")==="comic-art-50"){
       if(!isAdmin(request))return json({error:"Administrator sign-in required."},401);
       const p=new URL(request.url).searchParams;try{const bytes=await comicArt50(p.get("id"),Number(p.get("day")),Number(p.get("panel")));return new Response(bytes,{headers:{"Content-Type":"image/jpeg","Cache-Control":"private, no-store"}})}catch(e){return json({error:e.message},e.status||502)}

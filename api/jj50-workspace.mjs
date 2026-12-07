@@ -3,7 +3,8 @@ import {randomUUID,createHash} from "node:crypto";
 import {generateComicWeek50,curriculum50} from "./jj50-director.mjs";
 import {getScenario} from "./jj2-library.mjs";
 import {storySupabaseBase,storySupabaseHeaders,PRODUCTION_URL} from "./jj4-database-config.mjs";
-import {generateIllustration44,ensureArtBucket44,saveArt44,readArt44} from "./jj44-illustration.mjs";
+import {ensureArtBucket44,saveArt44,readArt44} from "./jj44-illustration.mjs";
+import {generateComicPage51,pageReady51,pageReviewIssues51} from "./jj51-page.mjs";
 import {writeChapter50,auditChapter50,assessCompilation50,humanReview50,digest50,chapterIssues50} from "./jj50-comic.mjs";
 const bad=(m,status=400)=>{throw Object.assign(new Error(m),{status})},uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 function enabled(){if(process.env.ANTHOS_COMIC_DRAFTS_ENABLED!=="1")bad("5.0 editorial generation is disabled pending QA.",503);if(process.env.VERCEL_ENV==="preview"&&(process.env.ANTHOS_QA_STRICT_ISOLATION!=="1"||new URL(storySupabaseBase()).origin===PRODUCTION_URL))bad("Preview requires isolated QA storage.",503)}
@@ -15,7 +16,8 @@ async function db(params={},method="GET",body){
 }
 async function verifyStoredArt(row){
  await ensureArtBucket44();
- const state=row.state,all=Object.values(state.chapters).flatMap(c=>c.panels.map(p=>({c,p})));
+ const state=row.state;if(state.renderMode==="page"){for(let d=1;d<=7;d++){const a=state.pageArt?.[d],c=state.chapters[d];if(!c||!pageReady51(a,digest50(c))||pageReviewIssues51(c,a.review).length||!a.path.startsWith("comics51/"+row.id+"/"))bad("Missing or stale comic page.",409);const bytes=await readArt44(a.path);if(createHash("sha256").update(bytes).digest("hex")!==a.digest)bad("Stored comic page digest mismatch.",409)}return}
+ const stateLegacy=row.state,all=Object.values(stateLegacy.chapters).flatMap(c=>c.panels.map(p=>({c,p})));
  for(let i=0;i<all.length;i+=6)await Promise.all(all.slice(i,i+6).map(async({c,p})=>{
   const a=state.art[c.day+":"+p.panelNo];if(a?.state!=="ready"||!a.path.startsWith("comics50/"+row.id+"/")||a.panelDigest!==digest50(p))bad("Missing or stale panel art.",409);
   const bytes=await readArt44(a.path);if(createHash("sha256").update(bytes).digest("hex")!==a.digest)bad("Stored artwork digest mismatch; review required.",409);
@@ -30,18 +32,19 @@ async function compileRPC(row,digest){
 async function get(id){if(!uuid.test(id||""))bad("Invalid workspace.");const rows=await db({id:"eq."+id,select:"*"});if(rows.length!==1)bad("Comic workspace not found.",404);return rows[0]}
 async function patch(row,state){const r=await db({id:"eq."+row.id,revision:"eq."+row.revision},"PATCH",{state,revision:row.revision+1,updated_at:new Date().toISOString()});if(r.length!==1)bad("Workspace changed; reload before retry.",409);return r[0]}
 function modelGenerate(){const key=process.env.OPENAI_API_KEY?.trim(),model=process.env.ANTHOS_STUDIO_MODEL?.trim()||process.env.OPENAI_MODEL?.trim()||"gpt-4.1-mini";if(!key)bad("Existing AI provider not configured.",503);return async({name,schema,input,instructions})=>{const r=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({model,store:false,instructions,input:JSON.stringify(input),max_output_tokens:7500,text:{format:{type:"json_schema",name,strict:true,schema}}}),signal:AbortSignal.timeout(55000)});if(!r.ok)bad("Comic model returned HTTP "+r.status,502);const x=await r.json();if(x.status!=="completed")bad("Comic response incomplete.",502);return JSON.parse((x.output||[]).flatMap(o=>(o.content||[]).filter(c=>c.type==="output_text").map(c=>c.text)).join(""))}}
-const result=row=>({ok:true,workspace:row,compilation:assessCompilation50(row.state)});
+const asPage=row=>row.state.renderMode==="page"?row:{...row,state:{...row.state,renderMode:"page",pageArt:row.state.pageArt||{},review:null}};
+const result=row=>{const normalized=asPage(row);return {ok:true,workspace:normalized,compilation:assessCompilation50(normalized.state)}};
 const prior=(w,d)=>Array.from({length:d-1},(_,i)=>w.chapters[i+1]).filter(Boolean);
 export async function comicWorkspace50(action,b){
  enabled();
  if(action==="list"){if(!uuid.test(b.id||""))bad("Invalid scenario.");return {ok:true,workspaces:await db({scenario_id:"eq."+b.id,select:"id,revision,created_at,updated_at",order:"updated_at.desc",limit:"50"})}}
  if(action==="create"){
-  const p=await generateComicWeek50(b);const state={draft:p.draft,chapters:{},audits:{},art:{},review:null};
+  const p=await generateComicWeek50(b);const state={renderMode:"page",draft:p.draft,chapters:{},audits:{},art:{},pageArt:{},review:null};
   const rows=await db({},"POST",{scenario_id:p.draft.curriculum.scenarioId,state});if(rows.length!==1)bad("Workspace could not be saved.",502);return result(rows[0]);
  }
  let row=await get(b.workspaceId);if(action==="read")return result(row);
  if(b.revision!==row.revision)bad("Reload workspace before editing.",409);
- let w=structuredClone(row.state);const d=b.day;
+ let w=structuredClone(asPage(row).state);w.pageArt??={};const d=b.day;
  // All mutable actions bind to original live curriculum version.
  if(curriculum50(await getScenario(row.scenario_id)).digest!==w.draft.curriculum.digest)bad("Curriculum changed; start a new workspace.",409);
  if(action==="compile"){
@@ -53,34 +56,39 @@ export async function comicWorkspace50(action,b){
   if(!Number.isInteger(d)||d<1||d>7||prior(w,d).length!==d-1)bad("Write chapters in order.");
   if(Object.keys(w.chapters).some(k=>Number(k)>d))bad("Later chapters exist; start a new workspace for upstream rewrite.",409);
   const c=await writeChapter50(w.draft,d,prior(w,d),modelGenerate());
-  w.chapters[d]=c;delete w.audits[d];for(const k of Object.keys(w.art))if(k.startsWith(d+":"))delete w.art[k];w.review=null;
+  w.chapters[d]=c;delete w.pageArt[d];delete w.audits[d];for(const k of Object.keys(w.art))if(k.startsWith(d+":"))delete w.art[k];w.review=null;
  }else if(action==="edit-panel"){
   const c=w.chapters[d],p=c?.panels[b.panelNo-1];if(!p||!Number.isInteger(b.panelNo)||!b.panel||typeof b.panel!=="object")bad("Invalid panel edit.");
   const next={panelNo:p.panelNo,action:b.panel.action,narration:b.panel.narration,dialogue:b.panel.dialogue,visualBrief:b.panel.visualBrief,altText:b.panel.altText};
   const changed={...c,panels:c.panels.map(x=>x.panelNo===p.panelNo?next:x)};
   const issues=chapterIssues50(changed,w.draft.plan.chapters[d-1]);if(issues.length)bad("Panel edit invalid: "+issues.join(", "));
-  w.chapters[d]=changed;delete w.art[d+":"+p.panelNo];for(let i=d;i<=7;i++)delete w.audits[i];w.review=null;
+  w.chapters[d]=changed;delete w.pageArt[d];delete w.art[d+":"+p.panelNo];for(let i=d;i<=7;i++)delete w.audits[i];w.review=null;
  }else if(action==="audit"){
   if(!w.chapters[d])bad("Write chapter first.");
   w.audits[d]=await auditChapter50(w.draft,w.chapters[d],prior(w,d),modelGenerate());w.review=null;
- }else if(action==="art"){
-  const c=w.chapters[d],p=c?.panels[b.panelNo-1];if(!Number.isInteger(d)||d<1||d>7||!Number.isInteger(b.panelNo)||!p||chapterIssues50(c,w.draft.plan.chapters[d-1]).length)bad("Write a structurally valid chapter before rendering draft art.");
-  const k=d+":"+p.panelNo,old=w.art[k],pd=digest50(p);
-  if(old?.state==="ready"&&old.panelDigest===pd)return result(row);
-  if(old?.state==="generating"&&Date.now()-Date.parse(old.at)<300000)bad("Panel already generating.",409);
-  if(old?.panelDigest===pd&&(old.attempts||0)>=3)bad("Panel retry limit reached; revise the draft.",409);
-  const lease=randomUUID();w.art[k]={state:"generating",panelDigest:pd,lease,at:new Date().toISOString(),attempts:old?.panelDigest===pd?(old.attempts||0)+1:1};w.review=null;row=await patch(row,w);
+ }else if(action==="art"){bad("This studio now generates a complete page. Refresh to use the new page controls.",409);
+ }else if(action==="page"){
+  const c=w.chapters[d];if(!Number.isInteger(d)||d<1||d>7||!c||chapterIssues50(c,w.draft.plan.chapters[d-1]).length)bad("Write a structurally valid chapter first.");
+  const old=w.pageArt[d],cd=digest50(c);
+  if(pageReady51(old,cd)&&!b.regenerate)return result(row);
+  if(old?.state==="generating"&&Date.now()-Date.parse(old.at)<300000)bad("This page is already generating.",409);
+  const attempts=old?.chapterDigest===cd?(old.attempts||0):0;
+  if(attempts>=6)bad("Page retry limit reached. Revise the chapter before continuing.",409);
+  const lease=randomUUID();w.pageArt[d]={state:"generating",chapterDigest:cd,lease,at:new Date().toISOString(),attempts:attempts+1,previous:old?.path?{path:old.path,digest:old.digest}:old?.previous||null};w.review=null;row=await patch(row,w);
   let stage="BUCKET";
   try{
-   await ensureArtBucket44();
-   stage="REFERENCES";
-   const reference=Object.entries(w.art).filter(([key,v])=>key!==k&&v.state==="ready").sort(([a],[b])=>{const [ad,ap]=a.split(":").map(Number),[bd,bp]=b.split(":").map(Number);return ad-bd||ap-bp}).map(([,v])=>v);
-   const refs=[...new Set([reference[0]?.path,reference.at(-1)?.path].filter(Boolean))];const referenceBytes=await Promise.all(refs.map(path=>readArt44(path)));stage="IMAGE";const bytes=await generateIllustration44({page:{story:p.action+" "+p.narration+" "+p.dialogue.map(l=>l.speaker+": "+l.text).join(" "),events:[p.action],artBrief:p.visualBrief},references:referenceBytes,apiKey:process.env.OPENAI_API_KEY?.trim(),imageModel:process.env.ANTHOS_COMIC_IMAGE_MODEL?.trim()||"gpt-image-2"});
-   stage="STORAGE";const digest=createHash("sha256").update(bytes).digest("hex"),path="comics50/"+row.id+"/"+d+"-"+p.panelNo+"-"+digest+"-"+lease+".jpg";await saveArt44(path,bytes);
-   w.art[k]={...w.art[k],state:"ready",digest,path};stage="SAVE";return result(await patch(row,w));
-  }catch(e){const code=String(e.artCode||stage+"_FAILED").replace(/[^A-Z0-9_]/g,"").slice(0,80);console.warn("Anthos comic art failure",JSON.stringify({workspaceId:row.id,day:d,panel:p.panelNo,stage,code}));w.art[k]={...w.art[k],state:"failed",error:code};try{await patch(row,w)}catch{}bad("Day "+d+", panel "+p.panelNo+": "+code+". Script and other illustrations retained. Reload saved draft to retry.",502)}
+   await ensureArtBucket44();stage="REFERENCES";
+   const previous=Object.entries(w.pageArt).filter(([day,p])=>Number(day)<d&&p.state==="ready"&&p.path.startsWith("comics51/"+row.id+"/")).sort(([a],[b])=>Number(b)-Number(a))[0]?.[1];
+   const refs=previous?[await readArt44(previous.path)]:[];stage="IMAGE";
+   const feedback=(old?.issues||[]).join("; ")+" "+(old?.review?.issues||[]).join("; ");
+   const candidate=await generateComicPage51({chapter:c,references:refs,feedback,apiKey:process.env.OPENAI_API_KEY?.trim(),imageModel:process.env.ANTHOS_COMIC_IMAGE_MODEL?.trim()||"gpt-image-2"});
+   stage="STORAGE";const digest=createHash("sha256").update(candidate.bytes).digest("hex"),path="comics51/"+row.id+"/"+d+"-"+digest+"-"+lease+".jpg";await saveArt44(path,candidate.bytes);
+   w.pageArt[d]={...w.pageArt[d],state:candidate.issues.length?"needs_review":"ready",digest,path,review:candidate.review,issues:candidate.issues};stage="SAVE";return result(await patch(row,w));
+  }catch(e){const code=String(e.artCode||stage+"_FAILED").replace(/[^A-Z0-9_]/g,"").slice(0,80);console.warn("Anthos comic page failure",JSON.stringify({workspaceId:row.id,day:d,stage,code}));w.pageArt[d]={...w.pageArt[d],state:"failed",error:code};try{await patch(row,w)}catch{}bad("Day "+d+" page: "+code+". Script and previous stored artwork retained.",502)}
  }else if(action==="review"){w.review=humanReview50(w,b.review)}
  else bad("Unknown comic action.");
  return result(await patch(row,w));
 }
 export async function comicArt50(id,day,panel){enabled();const r=await get(id),a=r.state.art[day+":"+panel];if(a?.state!=="ready"||!a.path.startsWith("comics50/"+id+"/"))bad("Artwork unavailable.",404);return readArt44(a.path)}
+
+export async function comicPage51(id,day){enabled();const r=await get(id),a=r.state.pageArt?.[day];if(!Number.isInteger(day)||day<1||day>7||!["ready","needs_review"].includes(a?.state)||a.review?.safe!==true||!a.path.startsWith("comics51/"+id+"/"))bad("Comic page unavailable.",404);return readArt44(a.path)}
