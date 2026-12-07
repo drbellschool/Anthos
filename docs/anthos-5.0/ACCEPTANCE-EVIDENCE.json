@@ -181,7 +181,7 @@
         }
       ],
       "blockers": [
-        "Full production schema compatibility, actual migration and publication enforcement remain outstanding."
+        "Hosted isolated Quality Lab schema applied and verified; production migration not applied; full legacy compatibility and publication enforcement outstanding."
       ]
     },
     "P2.4": {
@@ -210,7 +210,7 @@
         }
       ],
       "blockers": [
-        "Actual artwork, assessments, and production storage not verified."
+        "Hosted draft schema grants verified; actual art, model assessment and browser behavior not yet exercised."
       ]
     },
     "P3.1": {
@@ -239,7 +239,7 @@
         }
       ],
       "blockers": [
-        "Real provider benchmark and deployed human review pending."
+        "Quality Lab restored and original v9 benchmark seeded; private preview requires existing OpenAI provider, Quality Lab service credential and administrator password. No real model run yet."
       ]
     },
     "P3.2": {
@@ -642,6 +642,10 @@
     {
       "ref": "https://vercel.com/the-mind-s-eye/threefold-preview/8beqMxgsEPDEqCZvYAgb39Rmt78S",
       "note": "Development preview READY on d640563. Provider credentials are production-scoped and QA project was inactive; not proof of running authenticated generation."
+    },
+    {
+      "ref": "https://github.com/drbellschool/Anthos/actions/runs/47861869046",
+      "note": "2026-12-07: latest compilation integrity and source recovery workflows passed. Existing Quality Lab restored ACTIVE_HEALTHY; hosted 5.0 draft schema applied only there. Verified benchmark scenario 67588dbf-b108-460d-87aa-c3a10d326d35 v9, source ID and snapshot MD5 26e386c0e08691e0e35832f0975c04aa exactly match production. All 27 skills and 12 petals seeded, previous lab scenario v6 archived. Eight comic-prefixed tables including archive RLS-enabled, anon/auth SELECT denied, service role SELECT and compilation execute allowed. Production scenario identity and content digests match original baseline; zero production comic tables. Branch-only preview isolation and editorial flag configured. OpenAI and lab service credentials and admin password unavailable to this preview; no model call or completed workspace yet."
     }
   ],
   "release": {
