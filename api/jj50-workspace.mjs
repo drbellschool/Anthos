@@ -5,7 +5,7 @@ import {getScenario} from "./jj2-library.mjs";
 import {storySupabaseBase,storySupabaseHeaders,PRODUCTION_URL} from "./jj4-database-config.mjs";
 import {ensureArtBucket44,saveArt44,readArt44} from "./jj44-illustration.mjs";
 import {generateComicPage51,pageReady51,pageReviewIssues51} from "./jj51-page.mjs";
-import {writeChapter50,auditChapter50,assessCompilation50,humanReview50,digest50,chapterIssues50} from "./jj50-comic.mjs";
+import {writeChapter50,auditChapter50,repairAuditQuestions50,assessCompilation50,humanReview50,digest50,chapterIssues50} from "./jj50-comic.mjs";
 const bad=(m,status=400)=>{throw Object.assign(new Error(m),{status})},uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 function enabled(){if(process.env.ANTHOS_COMIC_DRAFTS_ENABLED!=="1")bad("5.0 editorial generation is disabled pending QA.",503);if(process.env.VERCEL_ENV==="preview"&&(process.env.ANTHOS_QA_STRICT_ISOLATION!=="1"||new URL(storySupabaseBase()).origin===PRODUCTION_URL))bad("Preview requires isolated QA storage.",503)}
 async function db(params={},method="GET",body){
@@ -63,6 +63,9 @@ export async function comicWorkspace50(action,b){
   const changed={...c,panels:c.panels.map(x=>x.panelNo===p.panelNo?next:x)};
   const issues=chapterIssues50(changed,w.draft.plan.chapters[d-1]);if(issues.length)bad("Panel edit invalid: "+issues.join(", "));
   w.chapters[d]=changed;delete w.pageArt[d];delete w.art[d+":"+p.panelNo];for(let i=d;i<=7;i++)delete w.audits[i];w.review=null;
+ }else if(action==="repair-questions"){
+  if(!w.chapters[d]||!w.audits[d])bad("Run chapter audit first.");
+  w.audits[d]=await repairAuditQuestions50(w.draft,w.chapters[d],w.audits[d],modelGenerate());w.review=null;
  }else if(action==="audit"){
   if(!w.chapters[d])bad("Write chapter first.");
   w.audits[d]=await auditChapter50(w.draft,w.chapters[d],prior(w,d),modelGenerate());w.review=null;

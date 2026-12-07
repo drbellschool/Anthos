@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {chapterIssues50,auditIssues50,assessCompilation50,humanReview50,digest50} from "../api/jj50-comic.mjs";
+import {chapterIssues50,auditIssues50,auditSchemaFor50,repairAuditQuestions50,assessCompilation50,humanReview50,digest50} from "../api/jj50-comic.mjs";
 const plan={day:1,panels:Array.from({length:6},(_,i)=>({panelNo:i+1}))};
 const chapter={day:1,title:"A decision",sophiaNote:"Notice how they consider each other.",commitmentPrompt:"Name a decision you can discuss.",panels:plan.panels.map(p=>({...p,action:"Jack places the receipt on the counter.",narration:"The kitchen was quiet for a moment.",dialogue:[{speaker:"Jack",text:"Can we talk about this?"}],visualBrief:"Jack holds a receipt beside the kitchen counter.",altText:"Jack holds a receipt"}))};
 const source={primarySkill:"s-decisions",supportingSkills:[]};
@@ -27,3 +27,5 @@ test("complete synthetic draft requires exact human review and nine-category thr
  assert.equal(humanReview50(work,{...review,scores:{...scores,skillAlignment:7}}).accepted,false);
  work.chapters[2].panels[0].action="Edited after review";assert.throws(()=>humanReview50(work,review),/Exact complete/);
 });
+
+test("question schema excludes incidental skills and repairs questions without altering evidence",async()=>{const source2={primarySkill:"s-decisions",supportingSkills:["g-influence"]};assert.deepEqual(auditSchemaFor50(source2).properties.questions.items.properties.skillId.enum,["s-decisions","g-influence"]);const original={...audit,questions:[questions[0],questions[1],{...questions[2],skillId:"g-repair"}]};const priorAudit={report:original,chapterDigest:digest50(chapter),issues:["INVALID_QUESTION"]};const repaired=await repairAuditQuestions50({curriculum:source2},chapter,priorAudit,async req=>{assert.deepEqual(req.schema.properties.questions.items.properties.skillId.enum,["s-decisions","g-influence"]);return {questions}});assert.deepEqual(repaired.issues,[]);assert.deepEqual(repaired.report.evidence,original.evidence);assert.equal(repaired.report.reflectionPrompt,original.reflectionPrompt);assert.equal(original.questions[2].skillId,"g-repair");assert.ok(auditIssues50(original,chapter,source2).includes("QUESTION_3_UNASSIGNED_SKILL_g-repair"))});

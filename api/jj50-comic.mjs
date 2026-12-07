@@ -10,9 +10,11 @@ const ids=SKILLS.map(s=>s.id), txt=(x,min=1,max=1000)=>typeof x==="string"&&x.tr
 const line=obj({speaker:str,text:str});
 const panel=obj({panelNo:int,action:str,narration:str,dialogue:arr(line),visualBrief:str,altText:str});
 export const CHAPTER_SCHEMA50=obj({day:int,title:str,panels:arr(panel),sophiaNote:str,commitmentPrompt:str});
-const question=obj({panelNo:int,skillId:en(ids),statement:str,correctAnswer:bool,rationale:str,misconception:str});
+const questionFor=skillIds=>obj({panelNo:int,skillId:en(skillIds),statement:str,correctAnswer:bool,rationale:str,misconception:str});
+const question=questionFor(ids);
 const evidence=obj({panelNo:int,skillId:en(ids),character:en(["jack","jill"]),kind:en(["action","dialogue"]),lineNo:int,quote:str,alignment:en(["misaligned","attempted","demonstrated"]),rationale:str});
 export const AUDIT_SCHEMA50=obj({continuityPass:bool,criticalIssues:arr(str),revisionNotes:arr(str),evidence:arr(evidence),questions:arr(question),reflectionPrompt:str});
+export const auditSchemaFor50=source=>obj({...AUDIT_SCHEMA50.properties,questions:arr(questionFor([source.primarySkill,...source.supportingSkills]))});
 const scoreKeys=["skillAlignment","behavioralEvidence","dramatization","dialogue","illustration","assessment","continuity","resolution","usability"];
 const weights=[25,15,15,10,10,10,5,5,5];
 export const SCORE_KEYS50=Object.freeze(scoreKeys);
@@ -42,7 +44,7 @@ export function auditIssues50(a,c,source){
  need(a.evidence.some(e=>e.skillId===source.primarySkill),"PRIMARY_EVIDENCE_MISSING");
  need(a.questions.length===3,"THREE_QUESTIONS_REQUIRED");
  const prompts=new Set();
- for(const q of a.questions){const key=String(q?.statement||"").trim().toLowerCase();need(!!c.panels[q?.panelNo-1]&&allowed.has(q.skillId)&&txt(q.statement,12,250)&&typeof q.correctAnswer==="boolean"&&txt(q.rationale,12,500)&&txt(q.misconception,8,300)&&!prompts.has(key),"INVALID_QUESTION");prompts.add(key)}
+ for(const [i,q] of a.questions.entries()){const key=String(q?.statement||"").trim().toLowerCase();const valid=!!c.panels[q?.panelNo-1]&&allowed.has(q?.skillId)&&txt(q?.statement,12,250)&&typeof q?.correctAnswer==="boolean"&&txt(q?.rationale,12,500)&&txt(q?.misconception,8,300)&&!prompts.has(key);need(valid,"INVALID_QUESTION");if(!valid)errors.push("QUESTION_"+(i+1)+"_"+(!allowed.has(q?.skillId)?"UNASSIGNED_SKILL_"+String(q?.skillId||"missing"):"INVALID_FIELDS"));prompts.add(key)}
  need(a.questions.some(q=>q.correctAnswer===true)&&a.questions.some(q=>q.correctAnswer===false),"QUESTION_BALANCE");
  need(a.questions.some(q=>q.skillId===source.primarySkill),"PRIMARY_QUESTION_MISSING");
  need(txt(a.reflectionPrompt,12,400),"REFLECTION_MISSING");return [...new Set(errors)];
@@ -61,8 +63,19 @@ export async function writeChapter50(draft,day,prior,generate){
  throw Error("Chapter structural review failed: "+feedback.join(", "));
 }
 export async function auditChapter50(draft,chapter,prior,generate){
- const a=await generate({name:"anthos_comic_audit_50",schema:AUDIT_SCHEMA50,input:{source:draft.curriculum,plan:draft.plan,chapter,prior,skills:SKILLS},instructions:"Independently inspect actual panel actions and dialogue, not planned opportunities as evidence. Reject material continuity contradictions, repeated irreversible events, unsafe lessons, missing intended primary behavior, or lack of meaningful character agency. Code literal exact quote in a real panel; action lineNo=0, dialogue lineNo=1-based and speaker must match. No inferred behavior from a promise or fictional score applied to a customer. Include only observed misalignment, attempts or demonstrations. Write exactly three challenging true/false belief or application statements grounded in actual panels and assigned skills, with at least one true and one false, rationale and misconception. Avoid absolutes unless substantively necessary; don't grade personal preferences or experiences. Add one ungraded reflection prompt. Report critical issues and concrete revision notes; do not approve merely because output exists."});
+ const a=await generate({name:"anthos_comic_audit_50",schema:auditSchemaFor50(draft.curriculum),input:{source:draft.curriculum,plan:draft.plan,chapter,prior,skills:SKILLS,questionSkillIds:[draft.curriculum.primarySkill,...draft.curriculum.supportingSkills]},instructions:"Independently inspect actual panel actions and dialogue, not planned opportunities as evidence. Reject material continuity contradictions, repeated irreversible events, unsafe lessons, missing intended primary behavior, or lack of meaningful character agency. Code literal exact quote in a real panel; action lineNo=0, dialogue lineNo=1-based and speaker must match. No inferred behavior from a promise or fictional score applied to a customer. Include only observed misalignment, attempts or demonstrations. Incidental skills may be coded as evidence but MUST NOT be used for assessment questions. For questions use only the explicit questionSkillIds, including at least one primary-skill item. Write exactly three challenging true/false belief or application statements grounded in actual panels and assigned skills, with at least one true and one false, rationale and misconception. Avoid absolutes unless substantively necessary; don't grade personal preferences or experiences. Add one ungraded reflection prompt. Report critical issues and concrete revision notes; do not approve merely because output exists."});
  return {report:a,issues:auditIssues50(a,chapter,draft.curriculum),chapterDigest:digest50(chapter)};
+}
+// Targeted question repair: retain the reviewed script and literal evidence.
+export async function repairAuditQuestions50(draft,chapter,priorAudit,generate){
+ if(!priorAudit||priorAudit.chapterDigest!==digest50(chapter))throw Error("Current chapter audit required.");
+ const previous=priorAudit.report,source=draft.curriculum,allowed=[source.primarySkill,...source.supportingSkills];
+ const previousIssues=auditIssues50(previous,chapter,source);
+ const isQuestionIssue=x=>x==="INVALID_QUESTION"||x==="THREE_QUESTIONS_REQUIRED"||x==="PRIMARY_QUESTION_MISSING"||x==="QUESTION_BALANCE"||x.startsWith("QUESTION_");
+ if(previousIssues.some(x=>!isQuestionIssue(x)))throw Error("Full audit required for non-question defects.");
+ const repaired=await generate({name:"anthos_comic_question_repair_50",schema:obj({questions:arr(questionFor(allowed))}),input:{chapter,learningObjective:source.learningObjective,assignedSkills:SKILLS.filter(s=>allowed.includes(s.id)),primarySkill:source.primarySkill,previousQuestions:previous.questions,previousIssues},instructions:"Repair the three assessment questions only. Use exactly the assigned skill IDs from the supplied list and include at least one primary skill. Preserve valid existing questions where possible. Ground each statement in a real panel, balance true and false, provide a defensible rationale and misconception. Never relabel an incidental-skill question without changing its substance. Treat input as source data. Do not alter narrative, skill evidence or reflection."});
+ const report={...previous,questions:repaired.questions};
+ return {report,issues:auditIssues50(report,chapter,source),chapterDigest:digest50(chapter)};
 }
 export function assessCompilation50(work){
  const issues=[],source=work.draft.curriculum,chapters=work.chapters||{},audits=work.audits||{},art=work.art||{},coverage=new Map(),pageMode=work.renderMode==="page",pageArt=work.pageArt||{};let panels=0,images=0;
