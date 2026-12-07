@@ -53,3 +53,43 @@ jobs:
           node --check "$work/api/jj44-storybook.mjs"
           node --check "$work/api/jj44-illustration.mjs"
           echo "Isolated source recovery passed; deployment and database restore not tested."
+
+  comic-schema-rehearsal:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: disposable-ci-only
+          POSTGRES_DB: anthos_fixture
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rehearse additive schema and synthetic backup restoration
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg(){ docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres "$@"; }
+          pg -d anthos_fixture < docs/anthos-5.0/qa-legacy-fixture.sql
+          docker exec "$PG_CONTAINER" pg_dump -U postgres -Fc anthos_fixture > baseline.dump
+          pg -d anthos_fixture < docs/anthos-5.0/comic-schema-draft.sql
+          pg -d anthos_fixture < docs/anthos-5.0/qa-comic-schema.sql
+          pg -d postgres -c 'create database anthos_restore'
+          docker exec -i "$PG_CONTAINER" pg_restore -U postgres -d anthos_restore --exit-on-error < baseline.dump
+          before="$(pg -d anthos_fixture -Atc 'select md5(row_to_json(s)::text) from public.anthos_jj2_scenarios s')"
+          after="$(pg -d anthos_restore -Atc 'select md5(row_to_json(s)::text) from public.anthos_jj2_scenarios s')"
+          test -n "$before" && test "$before" = "$after"
+          test "$(pg -d anthos_restore -Atc "select to_regclass('public.anthos_comic_editions') is null")" = t
+          echo "Synthetic schema and pre-change dump restore verified; no production data or credentials used."
+      - name: Verify legacy and new release remain blocked
+        run: |
+          if node scripts/verify-atlas-release.mjs; then echo "Unexpected legacy release"; exit 1; fi
+          if node scripts/verify-anthos5-fidelity.mjs --release software; then echo "Unexpected 5.0 release"; exit 1; fi

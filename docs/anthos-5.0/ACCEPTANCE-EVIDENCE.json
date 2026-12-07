@@ -48,7 +48,7 @@
         }
       ],
       "blockers": [
-        "PR #135 remains draft; legacy Atlas release gate failed. Do not bypass or merge until the release contract is reconciled and checked."
+        "Main reconciliation PR #135 remains draft; legacy Atlas release is blocked. Scope mapping recorded without bypassing old gate. Verify production branch/auto-assignment and actual legacy retirement before reconciliation."
       ]
     },
     "P1.3": {
@@ -93,10 +93,18 @@
           "note": "Recovery runbook and isolated Git source checkout rehearsal added. No production alias or database changes.",
           "date": "2026-12-07",
           "revision": "51a95bc751a1bb49b781689e933d5a718b9e7081"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47847672576/job/146727683196",
+          "note": "Isolated Git source recovery actually passed; exact tree and required files checked. Database and deployed rollback not verified.",
+          "date": "2026-12-07",
+          "revision": "284f9f8840e7abb06c529a54a13f4d567925a9c8"
         }
       ],
       "blockers": [
-        "Need successful source-recovery CI evidence; isolated database restore and deployed rollback rehearsal have not been performed."
+        "Isolated synthetic PostgreSQL dump/restore rehearsal added; results pending. Actual production backup restore and deployed rollback rehearsal remain unverified."
       ]
     },
     "P2.1": {
@@ -106,6 +114,22 @@
           "kind": "specification",
           "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P2.1",
           "note": "120/120 valid source-story links; 60 shared and 60 individual; validate all assigned skills."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "docs/anthos-5.0/baseline-audit.sql",
+          "note": "Existing 120 curriculum records, story links and skill references audited through read-only query; no migration of original records needed.",
+          "date": "2026-12-07",
+          "revision": "284f9f8840e7abb06c529a54a13f4d567925a9c8"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "docs/anthos-5.0/PHASE-I-BASELINE.json",
+          "note": "Live baseline recorded 60 shared, 60 individual, zero missing source story or primary skill, zero invalid supporting skill references.",
+          "date": "2026-12-07",
+          "revision": "284f9f8840e7abb06c529a54a13f4d567925a9c8"
         }
       ],
       "blockers": []
@@ -117,9 +141,19 @@
           "kind": "specification",
           "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P2.2",
           "note": "Compare exact IDs and source curriculum versions before and after migration; 12 petals, 27 skills."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "docs/anthos-5.0/PHASE-I-BASELINE.json",
+          "note": "Preservation digests recorded for scenario identities, source content and skill IDs; compare after any migration.",
+          "date": "2026-12-07",
+          "revision": "284f9f8840e7abb06c529a54a13f4d567925a9c8"
         }
       ],
-      "blockers": []
+      "blockers": [
+        "Need post-migration digest comparison; no production migration applied."
+      ]
     },
     "P2.3": {
       "records": [
@@ -128,9 +162,19 @@
           "kind": "specification",
           "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P2.3",
           "note": "Seven reading days and closing reflection; immutable editions; legacy compatibility tests."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "docs/anthos-5.0/comic-schema-draft.sql",
+          "note": "Additive versioned comic extension drafted; legacy six-choice chapter contract unchanged. Not deployed.",
+          "date": "2026-12-07",
+          "revision": "284f9f8840e7abb06c529a54a13f4d567925a9c8"
         }
       ],
-      "blockers": []
+      "blockers": [
+        "Isolated PostgreSQL fixture tests pending; production migration and publication enforcement not implemented."
+      ]
     },
     "P2.4": {
       "records": [
@@ -139,9 +183,19 @@
           "kind": "specification",
           "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P2.4",
           "note": "Ordered panel text/art references and skill-linked questions round-trip; independently replaceable."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "docs/anthos-5.0/comic-schema-draft.sql",
+          "note": "Chapter, panel, question and skill evidence draft tables defined with service-only RLS and relational constraints. Not deployed.",
+          "date": "2026-12-07",
+          "revision": "284f9f8840e7abb06c529a54a13f4d567925a9c8"
         }
       ],
-      "blockers": []
+      "blockers": [
+        "Isolated round-trip tests pending; actual artwork and assessments not generated."
+      ]
     },
     "P3.1": {
       "records": [
@@ -426,6 +480,10 @@
     {
       "ref": "docs/anthos-5.0/PHASE-I-BASELINE.json",
       "note": "2026-12-07 domain lookup verified current production alias resolves to pinned 4.4 revision; all curriculum links valid; exact preservation digests captured. Existing baseline tests and focused Atlas tests pass; legacy Atlas release gate remains red."
+    },
+    {
+      "ref": "https://github.com/drbellschool/Anthos/actions/runs/47847672576",
+      "note": "Phase I fidelity and isolated source recovery jobs passed."
     }
   ],
   "release": {
