@@ -1,0 +1,13 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {chapterIssues50,auditIssues50,assessCompilation50,humanReview50,digest50} from "../api/jj50-comic.mjs";
+const plan={day:1,panels:Array.from({length:6},(_,i)=>({panelNo:i+1}))};
+const chapter={day:1,title:"A decision",sophiaNote:"Notice how they consider each other.",commitmentPrompt:"Name a decision you can discuss.",panels:plan.panels.map(p=>({...p,action:"Jack places the receipt on the counter.",narration:"The kitchen was quiet for a moment.",dialogue:[{speaker:"Jack",text:"Can we talk about this?"}],visualBrief:"Jack holds a receipt beside the kitchen counter.",altText:"Jack holds a receipt"}))};
+const source={primarySkill:"s-decisions",supportingSkills:[]};
+const evidence={panelNo:1,skillId:"s-decisions",character:"jack",kind:"dialogue",lineNo:1,quote:"Can we talk about this?",alignment:"attempted",rationale:"Invites a joint discussion."};
+const questions=[true,false,true].map((correctAnswer,i)=>({panelNo:1,skillId:"s-decisions",statement:"Specific assessment statement "+i,correctAnswer,rationale:"A defensible reason for this statement.",misconception:"Avoid deciding alone."}));
+const audit={continuityPass:true,criticalIssues:[],revisionNotes:[],evidence:[evidence],questions,reflectionPrompt:"How could you make room for disagreement?"};
+test("chapter and literal evidence validate",()=>{assert.deepEqual(chapterIssues50(chapter,plan),[]);assert.deepEqual(auditIssues50(audit,chapter,source),[])});
+test("invented quote and wrong speaker cannot become evidence",()=>{assert.ok(auditIssues50({...audit,evidence:[{...evidence,quote:"invented quote",character:"jill"}]},chapter,source).includes("INVALID_EVIDENCE"))});
+test("missing pictures and days cannot compile or be accepted",()=>{const work={draft:{curriculum:source,plan:{chapters:[plan]}},chapters:{1:chapter},audits:{1:{report:audit,issues:[],chapterDigest:digest50(chapter)}},art:{}};const r=assessCompilation50(work);assert.equal(r.readyForHumanReview,false);assert.ok(r.issues.includes("ART_REQUIRED_1_1"));assert.throws(()=>humanReview50(work,{digest:r.digest,confirmed:true}),/Exact complete/)});
+test("invalid question balance and duplicate questions rejected",()=>{assert.ok(auditIssues50({...audit,questions:[questions[0],questions[0],questions[0]]},chapter,source).includes("QUESTION_BALANCE"))});

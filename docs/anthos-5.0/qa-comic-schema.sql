@@ -8,10 +8,13 @@ insert into public.anthos_comic_skill_evidence(edition_id,day,panel_no,skill_id,
 do $$ begin
  if (select count(*) from public.anthos_comic_chapters)<>7 then raise exception 'Roundtrip failed'; end if;
  if has_table_privilege('anon','public.anthos_comic_editions','select') or has_table_privilege('authenticated','public.anthos_comic_questions','select') then raise exception 'Client grants leak'; end if;
- if (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname like 'anthos_comic_%' and c.relkind='r' and c.relrowsecurity)<>5 then raise exception 'RLS missing'; end if;
+ if (select count(*) from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname='public' and c.relname like 'anthos_comic_%' and c.relkind='r' and c.relrowsecurity)<>6 then raise exception 'RLS missing'; end if;
  begin update public.anthos_comic_editions set state='sealed'; raise exception 'Unexpected sealing' using errcode='XX000'; exception when raise_exception then null; end;
  begin update public.anthos_comic_editions set curriculum_version=2; raise exception 'Unexpected mutation' using errcode='XX000'; exception when raise_exception then null; end;
  begin insert into public.anthos_comic_chapters values ('00000000-0000-4000-8000-000000000003',8,'Invalid','','',''); raise exception 'Unexpected day' using errcode='XX000'; exception when check_violation then null; end;
  begin insert into public.anthos_comic_questions(edition_id,day,question_no,kind,prompt,correct_answer,skill_id,panel_no) values ('00000000-0000-4000-8000-000000000003',1,2,'reflection','Private',true,'s-decisions',1); raise exception 'Unexpected graded reflection' using errcode='XX000'; exception when check_violation then null; end;
  if (select count(*) from public.anthos_jj2_scenarios)<>1 then raise exception 'Legacy changed'; end if;
 end $$;
+
+insert into public.anthos_comic_workspaces(scenario_id,state) values ('00000000-0000-4000-8000-000000000002','{"draft":{}}');
+do $$ begin if has_table_privilege('authenticated','public.anthos_comic_workspaces','select') then raise exception 'Workspace client grants leak'; end if; end $$;

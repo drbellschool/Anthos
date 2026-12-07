@@ -3,6 +3,7 @@ import {createHash} from "node:crypto";
 import {SKILLS} from "./episode-studio.mjs";
 import {CHARACTER_BIBLE44,scopeOpening44} from "./jj44-director.mjs";
 import {getScenario} from "./jj2-library.mjs";
+import {storySupabaseBase,PRODUCTION_URL} from "./jj4-database-config.mjs";
 const str={type:"string"},int={type:"integer"},arr=items=>({type:"array",items}),obj=properties=>({type:"object",properties,required:Object.keys(properties),additionalProperties:false});
 const choice=values=>({type:"string",enum:values});
 export const DIRECTOR_VERSION50="5.0.0";
@@ -87,6 +88,7 @@ export async function directComicWeek50(scenario,generate){
 }
 export async function generateComicWeek50(body,{fetchImpl=fetch}={}){
  if(process.env.ANTHOS_COMIC_DRAFTS_ENABLED!=="1")bad("5.0 editorial generation is disabled pending QA.",503);
+ if(process.env.VERCEL_ENV==="preview"&&(process.env.ANTHOS_QA_STRICT_ISOLATION!=="1"||new URL(storySupabaseBase()).origin===PRODUCTION_URL))bad("Preview requires isolated QA storage.",503);
  const scenario=await getScenario(body?.id);
  if(body?.content_version!==scenario.content_version)bad("Reload the scenario before planning.",409);
  const apiKey=process.env.OPENAI_API_KEY?.trim();

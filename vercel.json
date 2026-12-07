@@ -165,6 +165,9 @@
   "functions": {
     "api/jack-jill-v4.mjs": {
       "maxDuration": 300
+    },
+    "api/admin.mjs": {
+      "maxDuration": 300
     }
   }
 }

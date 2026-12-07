@@ -228,10 +228,18 @@
           "note": "Versioned seven-day whole-arc director with existing character bible, curriculum IDs and objectives, bounded structured planning, continuity and skill opportunity validation. Admin draft action feature gated; no publication or writes.",
           "date": "2026-12-07",
           "revision": "a4302e9b5c08f3ccc92df858212f91f47833830d"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47858280039/job/146765079574",
+          "note": "Eight focused director tests passed; real provider quality not verified.",
+          "date": "2026-12-07",
+          "revision": "80dafbdd18b3d2271914743c9022c8a991d9fe43"
         }
       ],
       "blockers": [
-        "Await focused tests and real provider benchmark output; no live editorial acceptance."
+        "Real provider benchmark and deployed human review pending."
       ]
     },
     "P3.2": {
@@ -241,9 +249,19 @@
           "kind": "specification",
           "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P3.2",
           "note": "Seven days of readable sequential dialogue, distinct voices and compelling drama; no customer input."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "api/jj50-comic.mjs",
+          "note": "Panel writing with bounded repair and reading budget.",
+          "date": "2026-12-07",
+          "revision": "80dafbdd18b3d2271914743c9022c8a991d9fe43"
         }
       ],
-      "blockers": []
+      "blockers": [
+        "Focused tests and real model/art output pending; no operational or human acceptance."
+      ]
     },
     "P3.3": {
       "records": [
@@ -252,9 +270,19 @@
           "kind": "specification",
           "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P3.3",
           "note": "Observable action versus intention, chronology and prop checks; targeted repair regressions."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "api/jj50-comic.mjs",
+          "note": "Independent actual-panel continuity audit, literal evidence anchors and existing packaging check.",
+          "date": "2026-12-07",
+          "revision": "80dafbdd18b3d2271914743c9022c8a991d9fe43"
         }
       ],
-      "blockers": []
+      "blockers": [
+        "Focused tests and real model/art output pending; no operational or human acceptance."
+      ]
     },
     "P3.4": {
       "records": [
@@ -263,9 +291,19 @@
           "kind": "specification",
           "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P3.4",
           "note": "Reference consistency, private edition storage, panel retries, failure isolation; actual art inspected."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "api/jj50-workspace.mjs",
+          "note": "Reuse existing art generator, private storage and reference images with panel-scoped leases.",
+          "date": "2026-12-07",
+          "revision": "80dafbdd18b3d2271914743c9022c8a991d9fe43"
         }
       ],
-      "blockers": []
+      "blockers": [
+        "Focused tests and real model/art output pending; no operational or human acceptance."
+      ]
     },
     "P4.1": {
       "records": [
@@ -274,9 +312,19 @@
           "kind": "specification",
           "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P4.1",
           "note": "Independent nine-category rubric with source evidence, thresholds and critical failures."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "api/jj50-comic.mjs",
+          "note": "Nine-category human score and thresholds; independent AI chapter audit; full AI scoring incomplete.",
+          "date": "2026-12-07",
+          "revision": "80dafbdd18b3d2271914743c9022c8a991d9fe43"
         }
       ],
-      "blockers": []
+      "blockers": [
+        "Focused tests and real model/art output pending; no operational or human acceptance."
+      ]
     },
     "P4.2": {
       "records": [
@@ -285,9 +333,19 @@
           "kind": "specification",
           "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P4.2",
           "note": "Panel/line anchors, character, skill, observed behavior and rating; no inferred mastery."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "api/jj50-comic.mjs",
+          "note": "Literal panel action/dialogue evidence and coverage.",
+          "date": "2026-12-07",
+          "revision": "80dafbdd18b3d2271914743c9022c8a991d9fe43"
         }
       ],
-      "blockers": []
+      "blockers": [
+        "Focused tests and real model/art output pending; no operational or human acceptance."
+      ]
     },
     "P4.3": {
       "records": [
@@ -296,9 +354,19 @@
           "kind": "specification",
           "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P4.3",
           "note": "Question rationale, misconception, skill link; image-to-scene and continuity review."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "api/jj50-comic.mjs",
+          "note": "Three true/false questions with rationale, separate reflection, and existing actual-pixel review.",
+          "date": "2026-12-07",
+          "revision": "80dafbdd18b3d2271914743c9022c8a991d9fe43"
         }
       ],
-      "blockers": []
+      "blockers": [
+        "Focused tests and real model/art output pending; no operational or human acceptance."
+      ]
     },
     "P4.4": {
       "records": [
