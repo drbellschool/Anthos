@@ -1,0 +1,63 @@
+{
+  "asOf": "2026-12-07",
+  "source": {
+    "productionCommit": "51a95bc751a1bb49b781689e933d5a718b9e7081",
+    "tree": "4af9ab27a4ed1accf90ec32b9b1bfc084903cfb6",
+    "productionDeployment": "dpl_BKtYWST5b5NQCpcAHNYTzUUAP9aL",
+    "mainCommit": "3f434ba2f2ba0c567c8fd9fed6064ac5d320a3af",
+    "ahead": 404,
+    "behind": 0,
+    "reconciliationPR": 135,
+    "baselineCI": {
+      "run": "https://github.com/drbellschool/Anthos/actions/runs/46568825781",
+      "tests": "success",
+      "atlasTests": "success",
+      "atlasReleaseGate": "failure"
+    }
+  },
+  "database": {
+    "counts": {
+      "scenarios": 120,
+      "shared": 60,
+      "individual": 60,
+      "petals": 12,
+      "skills": 27,
+      "stories": 121,
+      "chapters": 24,
+      "comments": 5
+    },
+    "links": {
+      "missing_story": 0,
+      "missing_primary_skill": 0,
+      "invalid_supporting_skill": 0
+    },
+    "fingerprints": {
+      "skills": "0dd208b9cbb11fbf5650159d8262c927",
+      "story_ids": "29c2c9734cda5bc4e3851cfe69a19ee6",
+      "chapter_ids": "958dbbd639e665aa013e6ca54f580354",
+      "scenario_curriculum": "b3115089990cb1b094e9ecb2d2f963e2",
+      "scenario_identities": "3e90122f26c03d55c1aa781eb4168303",
+      "schema_fingerprint": "92cc8659d9a6fad02ed94f096797744b",
+      "policy_fingerprint": "ce6de76361aa382c2f40eff9c8cb0ab3",
+      "constraint_fingerprint": "191d5181525cbe7d7ac4ba8f9b157d80",
+      "grant_fingerprint": "059b16cdc5da0c352c05743487b4f27b"
+    },
+    "public_tables": 50,
+    "rls_disabled": [],
+    "policy_count": 4,
+    "constraint_count": 656,
+    "grant_count": 364,
+    "storage": [
+      {
+        "id": "anthos-jj44-art",
+        "public": false
+      }
+    ]
+  },
+  "limitations": [
+    "Fingerprints compare identity/content snapshots; they are not backups and do not establish access-control correctness.",
+    "Only aggregate and digests recorded; no customer records exported.",
+    "Source checkout rehearsal does not establish Vercel traffic rollback or database restore.",
+    "Production and main remain unchanged; legacy release gate remains blocked."
+  ]
+}

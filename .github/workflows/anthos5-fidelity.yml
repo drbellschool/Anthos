@@ -25,3 +25,31 @@ jobs:
         run: node scripts/verify-anthos5-fidelity.mjs --release software
       - if: github.event_name == 'workflow_dispatch' && inputs.release == 'library'
         run: node scripts/verify-anthos5-fidelity.mjs --release library
+
+  source-recovery:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify recoverable deployed source without touching production
+        shell: bash
+        run: |
+          set -euo pipefail
+          baseline=51a95bc751a1bb49b781689e933d5a718b9e7081
+          git merge-base --is-ancestor "$baseline" HEAD
+          test "$(git rev-parse "$baseline^{tree}")" = "4af9ab27a4ed1accf90ec32b9b1bfc084903cfb6"
+          work="$(mktemp -d)"
+          trap 'git worktree remove --force "$work" >/dev/null 2>&1 || true; rmdir "$work" 2>/dev/null || true' EXIT
+          git worktree add --detach "$work" "$baseline"
+          test "$(git -C "$work" rev-parse HEAD)" = "$baseline"
+          test -z "$(git -C "$work" status --porcelain)"
+          for file in api/jj44-storybook.mjs api/jj44-illustration.mjs api/episode-studio.mjs admin/index.html experience/yearly-cord.js vercel.json; do
+            test -s "$work/$file"
+          done
+          node --check "$work/api/jj44-storybook.mjs"
+          node --check "$work/api/jj44-illustration.mjs"
+          echo "Isolated source recovery passed; deployment and database restore not tested."
