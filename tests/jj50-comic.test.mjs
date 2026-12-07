@@ -11,3 +11,19 @@ test("chapter and literal evidence validate",()=>{assert.deepEqual(chapterIssues
 test("invented quote and wrong speaker cannot become evidence",()=>{assert.ok(auditIssues50({...audit,evidence:[{...evidence,quote:"invented quote",character:"jill"}]},chapter,source).includes("INVALID_EVIDENCE"))});
 test("missing pictures and days cannot compile or be accepted",()=>{const work={draft:{curriculum:source,plan:{chapters:[plan]}},chapters:{1:chapter},audits:{1:{report:audit,issues:[],chapterDigest:digest50(chapter)}},art:{}};const r=assessCompilation50(work);assert.equal(r.readyForHumanReview,false);assert.ok(r.issues.includes("ART_REQUIRED_1_1"));assert.throws(()=>humanReview50(work,{digest:r.digest,confirmed:true}),/Exact complete/)});
 test("invalid question balance and duplicate questions rejected",()=>{assert.ok(auditIssues50({...audit,questions:[questions[0],questions[0],questions[0]]},chapter,source).includes("QUESTION_BALANCE"))});
+
+test("complete synthetic draft requires exact human review and nine-category thresholds",()=>{
+ const work={draft:{curriculum:source,plan:{chapters:Array.from({length:7},(_,i)=>({...plan,day:i+1}))}},chapters:{},audits:{},art:{}};
+ for(let d=1;d<=7;d++){
+ const c={...structuredClone(chapter),day:d};work.chapters[d]=c;
+ const report={...structuredClone(audit),evidence:[{...evidence,alignment:d===1?"misaligned":d<5?"attempted":"demonstrated"}]};
+ work.audits[d]={report,issues:[],chapterDigest:digest50(c)};
+ for(const p of c.panels)work.art[d+":"+p.panelNo]={state:"ready",panelDigest:digest50(p),digest:"a".repeat(64),path:"synthetic/"+d+"/"+p.panelNo};
+ }
+ const compiled=assessCompilation50(work);assert.equal(compiled.readyForHumanReview,true);assert.equal(compiled.images,42);
+ const scores=Object.fromEntries(["skillAlignment","behavioralEvidence","dramatization","dialogue","illustration","assessment","continuity","resolution","usability"].map(k=>[k,9]));
+ const review={digest:compiled.digest,confirmed:true,reviewer:"Synthetic QA",notes:"Only testing the contract.",scores};
+ const result=humanReview50(work,review);assert.equal(result.score,90);assert.equal(result.accepted,true);assert.equal(result.publicationAllowed,false);
+ assert.equal(humanReview50(work,{...review,scores:{...scores,skillAlignment:7}}).accepted,false);
+ work.chapters[2].panels[0].action="Edited after review";assert.throws(()=>humanReview50(work,review),/Exact complete/);
+});

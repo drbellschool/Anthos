@@ -11,7 +11,7 @@ const request=async(action,data)=>{const res=await fetch("/api/admin",{method:"P
 function btn(t,fn,disabled=false){const b=el("button",t,"button");b.type="button";b.disabled=disabled||busy||batch;b.onclick=fn;return b}
 async function run(action,data={},quiet=false){
  if(busy||!selected)return;busy=true;const token=generation;
- host().querySelectorAll("button,select").forEach(b=>b.disabled=true);
+ host().querySelectorAll("button,select").forEach(b=>{if(b.dataset.batchStop!=="1")b.disabled=true});
  say("Working on "+action+"…");
  try{const r=await request(action,{...data,...(work&&action!=="create"&&action!=="list"&&action!=="read"?{workspaceId:work.id,revision:work.revision}:{})});if(token!==generation)return;
  if(r.workspace){work=r.workspace;compilation=r.compilation;render()}
@@ -26,7 +26,7 @@ function render(){
  $("comic50Create").disabled=busy||batch||!selected;$("comic50Refresh").disabled=busy||batch||!selected;$("comic50Picker").disabled=busy||batch;
  if(!work)return;const w=work.state,read=w.draft.plan,source=w.draft.curriculum;
  area.append(el("h3",read.title),el("p",source.mode+" · curriculum v"+source.curriculumVersion+" · "+source.primarySkill+" / "+source.supportingSkills.join(", ")),el("p",read.dramaticQuestion),el("p","Revision "+work.revision+" · "+Object.keys(w.chapters).length+"/7 chapters · "+compilation.images+"/"+compilation.panels+" illustrations · Draft only"));
- const controls=el("div",undefined,"comic50-controls");controls.append(btn("Reload saved workspace",()=>run("read",{workspaceId:work.id})),btn("Export draft JSON",download));controls.append(btn("Write and audit remaining week",()=>runBatch("script")),btn("Generate missing illustrations",()=>runBatch("art")));if(batch){const stop=el("button","Stop after current request","button");stop.type="button";stop.onclick=()=>{cancelBatch=true;say("Will stop after the active request.");};controls.append(stop)}area.append(controls);
+ const controls=el("div",undefined,"comic50-controls");controls.append(btn("Reload saved workspace",()=>run("read",{workspaceId:work.id})),btn("Export draft JSON",download));controls.append(btn("Write and audit remaining week",()=>runBatch("script")),btn("Generate missing illustrations",()=>runBatch("art")));if(batch){const stop=el("button","Stop after current request","button");stop.type="button";stop.dataset.batchStop="1";stop.onclick=()=>{cancelBatch=true;say("Will stop after the active request.");};controls.append(stop)}area.append(controls);
  for(const plan of read.chapters){
   const d=plan.day,c=w.chapters[d],a=w.audits[d],section=el("details",undefined,"comic50-day");
   section.dataset.day=String(d);section.open=open.has(String(d));section.append(el("summary","Day "+d+" · "+plan.title+" · "+(c?(a?(a.issues.length?"Audit issues":"Audited"):"Written"):"Planned")));

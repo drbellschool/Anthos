@@ -41,3 +41,9 @@ do $$ declare ed uuid; again uuid; begin
  if ed is distinct from again or (select count(*) from public.anthos_comic_panels where edition_id=ed)<>42 or (select count(*) from public.anthos_comic_questions where edition_id=ed)<>28 or (select count(*) from public.anthos_comic_chapters where edition_id=ed)<>7 or (select state from public.anthos_comic_editions where id=ed)<>'in_review' then raise exception 'Compilation failed'; end if;
  begin perform public.anthos_comic_compile_draft('00000000-0000-4000-8000-000000000004',2,repeat('b',64)); raise exception 'Stale revision accepted' using errcode='XX000'; exception when raise_exception then null; end;
 end $$;
+
+do $$ declare ed uuid; begin
+ select edition_id into ed from public.anthos_comic_compilations where workspace_id='00000000-0000-4000-8000-000000000004';
+ begin update public.anthos_comic_panels set narration='tampered' where edition_id=ed; raise exception 'Compiled panel mutation accepted' using errcode='XX000'; exception when raise_exception then null; end;
+ begin update public.anthos_comic_editions set title='tampered' where id=ed; raise exception 'Compiled edition mutation accepted' using errcode='XX000'; exception when raise_exception then null; end;
+end $$;

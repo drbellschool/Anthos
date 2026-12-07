@@ -13,6 +13,14 @@ async function db(params={},method="GET",body){
  const res=await fetch(u,{method,headers:storySupabaseHeaders(key),...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(12000)});
  if(!res.ok)bad("Comic workspace storage rejected request ("+res.status+").",res.status===409?409:502);return res.json();
 }
+async function verifyStoredArt(row){
+ await ensureArtBucket44();
+ const state=row.state,all=Object.values(state.chapters).flatMap(c=>c.panels.map(p=>({c,p})));
+ for(let i=0;i<all.length;i+=6)await Promise.all(all.slice(i,i+6).map(async({c,p})=>{
+  const a=state.art[c.day+":"+p.panelNo];if(a?.state!=="ready"||!a.path.startsWith("comics50/"+row.id+"/")||a.panelDigest!==digest50(p))bad("Missing or stale panel art.",409);
+  const bytes=await readArt44(a.path);if(createHash("sha256").update(bytes).digest("hex")!==a.digest)bad("Stored artwork digest mismatch; review required.",409);
+ }));
+}
 async function compileRPC(row,digest){
  const key=process.env.SUPABASE_SECRET_KEY?.trim()||process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
  const response=await fetch(storySupabaseBase()+"rpc/anthos_comic_compile_draft",{method:"POST",headers:storySupabaseHeaders(key),body:JSON.stringify({p_workspace:row.id,p_revision:row.revision,p_digest:digest}),signal:AbortSignal.timeout(20000)});
@@ -38,6 +46,7 @@ export async function comicWorkspace50(action,b){
  if(curriculum50(await getScenario(row.scenario_id)).digest!==w.draft.curriculum.digest)bad("Curriculum changed; start a new workspace.",409);
  if(action==="compile"){
   const c=assessCompilation50(w);if(!c.readyForHumanReview||!w.review?.accepted||w.review.digest!==c.digest)bad("A complete exact-edition human review is required.",409);
+  await verifyStoredArt(row);
   const editionId=await compileRPC(row,c.digest);return {...result(row),editionId,note:"Normalized draft compiled; not published."};
  }
  if(action==="write"){

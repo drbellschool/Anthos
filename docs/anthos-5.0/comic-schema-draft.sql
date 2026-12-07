@@ -113,6 +113,26 @@ grant select,insert,update,delete on public.anthos_comic_workspaces to service_r
 grant select,insert on public.anthos_comic_compilations to service_role;
 -- Server has independently validated actual panel evidence and human rubric before invoking.
 -- Transaction copies the pinned, stored workspace into normalized draft rows; never publishes.
+-- Compiled in-review artifacts are immutable until a future explicitly designed publication transition.
+create function public.anthos_comic_guard_compiled() returns trigger language plpgsql security invoker set search_path='' as $$
+declare ed uuid;
+begin
+ if tg_table_name='anthos_comic_editions' then
+  if tg_op='DELETE' then ed=old.id; else ed=new.id; end if;
+ else
+  if tg_op='DELETE' then ed=old.edition_id; else ed=new.edition_id; end if;
+ end if;
+ if exists(select 1 from public.anthos_comic_compilations where edition_id=ed) then raise exception 'Compiled edition immutable; create a new revision'; end if;
+ if tg_op='DELETE' then return old; end if;
+ return new;
+end $$;
+do $$ declare t text; begin
+ foreach t in array array['anthos_comic_editions','anthos_comic_chapters','anthos_comic_panels','anthos_comic_questions','anthos_comic_skill_evidence'] loop
+  if t='anthos_comic_editions' then execute format('create trigger comic_compiled_guard before update or delete on public.%I for each row execute function public.anthos_comic_guard_compiled()',t);
+  else execute format('create trigger comic_compiled_guard before insert or update or delete on public.%I for each row execute function public.anthos_comic_guard_compiled()',t); end if;
+ end loop;
+end $$;
+revoke all on function public.anthos_comic_guard_compiled() from public,anon,authenticated;
 create function public.anthos_comic_compile_draft(p_workspace uuid,p_revision integer,p_digest text) returns uuid language plpgsql security invoker set search_path='' as $$
 declare w public.anthos_comic_workspaces%rowtype; s jsonb; src jsonb; rev jsonb; c jsonb; p jsonb; a jsonb; q jsonb; e jsonb; img jsonb; ed uuid; d integer; n integer; v integer; score numeric; k text;
 begin
