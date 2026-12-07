@@ -64,19 +64,21 @@ export async function comicWorkspace50(action,b){
   if(!w.chapters[d])bad("Write chapter first.");
   w.audits[d]=await auditChapter50(w.draft,w.chapters[d],prior(w,d),modelGenerate());w.review=null;
  }else if(action==="art"){
-  const c=w.chapters[d],p=c?.panels[b.panelNo-1],a=w.audits[d];if(!p||!a||a.issues.length||a.chapterDigest!==digest50(c))bad("Pass chapter audit before rendering art.");
+  const c=w.chapters[d],p=c?.panels[b.panelNo-1];if(!Number.isInteger(d)||d<1||d>7||!Number.isInteger(b.panelNo)||!p||chapterIssues50(c,w.draft.plan.chapters[d-1]).length)bad("Write a structurally valid chapter before rendering draft art.");
   const k=d+":"+p.panelNo,old=w.art[k],pd=digest50(p);
   if(old?.state==="ready"&&old.panelDigest===pd)return result(row);
   if(old?.state==="generating"&&Date.now()-Date.parse(old.at)<300000)bad("Panel already generating.",409);
   if(old?.panelDigest===pd&&(old.attempts||0)>=3)bad("Panel retry limit reached; revise the draft.",409);
   const lease=randomUUID();w.art[k]={state:"generating",panelDigest:pd,lease,at:new Date().toISOString(),attempts:old?.panelDigest===pd?(old.attempts||0)+1:1};w.review=null;row=await patch(row,w);
+  let stage="BUCKET";
   try{
    await ensureArtBucket44();
+   stage="REFERENCES";
    const reference=Object.entries(w.art).filter(([key,v])=>key!==k&&v.state==="ready").sort(([a],[b])=>{const [ad,ap]=a.split(":").map(Number),[bd,bp]=b.split(":").map(Number);return ad-bd||ap-bp}).map(([,v])=>v);
-   const refs=[...new Set([reference[0]?.path,reference.at(-1)?.path].filter(Boolean))];const bytes=await generateIllustration44({page:{story:p.action+" "+p.narration+" "+p.dialogue.map(l=>l.speaker+": "+l.text).join(" "),events:[p.action],artBrief:p.visualBrief},references:await Promise.all(refs.map(path=>readArt44(path))),apiKey:process.env.OPENAI_API_KEY?.trim()});
-   const digest=createHash("sha256").update(bytes).digest("hex"),path="comics50/"+row.id+"/"+d+"-"+p.panelNo+"-"+digest+"-"+lease+".jpg";await saveArt44(path,bytes);
-   w.art[k]={...w.art[k],state:"ready",digest,path};return result(await patch(row,w));
-  }catch(e){w.art[k]={...w.art[k],state:"failed",error:String(e.artCode||"ART_FAILED").slice(0,80)};try{await patch(row,w)}catch{}bad("Panel generation failed; approved script retained.",502)}
+   const refs=[...new Set([reference[0]?.path,reference.at(-1)?.path].filter(Boolean))];const referenceBytes=await Promise.all(refs.map(path=>readArt44(path)));stage="IMAGE";const bytes=await generateIllustration44({page:{story:p.action+" "+p.narration+" "+p.dialogue.map(l=>l.speaker+": "+l.text).join(" "),events:[p.action],artBrief:p.visualBrief},references:referenceBytes,apiKey:process.env.OPENAI_API_KEY?.trim(),imageModel:process.env.ANTHOS_COMIC_IMAGE_MODEL?.trim()||"gpt-image-2"});
+   stage="STORAGE";const digest=createHash("sha256").update(bytes).digest("hex"),path="comics50/"+row.id+"/"+d+"-"+p.panelNo+"-"+digest+"-"+lease+".jpg";await saveArt44(path,bytes);
+   w.art[k]={...w.art[k],state:"ready",digest,path};stage="SAVE";return result(await patch(row,w));
+  }catch(e){const code=String(e.artCode||stage+"_FAILED").replace(/[^A-Z0-9_]/g,"").slice(0,80);console.warn("Anthos comic art failure",JSON.stringify({workspaceId:row.id,day:d,panel:p.panelNo,stage,code}));w.art[k]={...w.art[k],state:"failed",error:code};try{await patch(row,w)}catch{}bad("Day "+d+", panel "+p.panelNo+": "+code+". Script and other illustrations retained. Reload saved draft to retry.",502)}
  }else if(action==="review"){w.review=humanReview50(w,b.review)}
  else bad("Unknown comic action.");
  return result(await patch(row,w));
