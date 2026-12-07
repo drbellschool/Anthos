@@ -1,0 +1,27 @@
+name: Anthos 5.0 fidelity
+on:
+  push:
+    branches: ['feature/anthos-5-fidelity', 'main', 'feature/insight-atlas-foundation-20261122']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Explicit release eligibility check'
+        type: choice
+        options: [integrity, software, library]
+        default: integrity
+jobs:
+  fidelity:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check admin/anthos5-fidelity.js && node --test tests/anthos5-fidelity.test.mjs && node scripts/verify-anthos5-fidelity.mjs
+      - if: github.event_name == 'workflow_dispatch' && inputs.release == 'software'
+        run: node scripts/verify-anthos5-fidelity.mjs --release software
+      - if: github.event_name == 'workflow_dispatch' && inputs.release == 'library'
+        run: node scripts/verify-anthos5-fidelity.mjs --release library

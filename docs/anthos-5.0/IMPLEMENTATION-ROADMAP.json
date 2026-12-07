@@ -1,0 +1,394 @@
+{
+  "version": "5.0",
+  "baseline": "51a95bc751a1bb49b781689e933d5a718b9e7081",
+  "levels": [
+    "not-started",
+    "specified",
+    "implemented",
+    "technically-verified",
+    "operationally-verified",
+    "human-accepted"
+  ],
+  "phases": [
+    {
+      "id": "P1",
+      "name": "Production baseline",
+      "milestones": [
+        {
+          "id": "P1.1",
+          "title": "Preserve deployed 4.4 source",
+          "acceptance": "Record immutable deployed SHA; verify recoverable source and baseline tree.",
+          "dependsOn": []
+        },
+        {
+          "id": "P1.2",
+          "title": "Reconcile GitHub production and default branches",
+          "acceptance": "Compare branch histories; reconcile without dropping changes; verify deployment source.",
+          "dependsOn": []
+        },
+        {
+          "id": "P1.3",
+          "title": "Document database and storage contracts",
+          "acceptance": "Inventory schema, IDs, RLS, storage and dependencies; verify read-only snapshot.",
+          "dependsOn": []
+        },
+        {
+          "id": "P1.4",
+          "title": "Establish rollback baseline",
+          "acceptance": "Test recovery in a safe environment including compatible migrations and original deployment.",
+          "dependsOn": []
+        }
+      ]
+    },
+    {
+      "id": "P2",
+      "name": "Curriculum migration",
+      "milestones": [
+        {
+          "id": "P2.1",
+          "title": "Verify all 120 curriculum links",
+          "acceptance": "120/120 valid source-story links; 60 shared and 60 individual; validate all assigned skills.",
+          "dependsOn": [
+            "P1.1",
+            "P1.2",
+            "P1.3",
+            "P1.4"
+          ]
+        },
+        {
+          "id": "P2.2",
+          "title": "Preserve scenario and skill IDs",
+          "acceptance": "Compare exact IDs and source curriculum versions before and after migration; 12 petals, 27 skills.",
+          "dependsOn": [
+            "P1.1",
+            "P1.2",
+            "P1.3",
+            "P1.4"
+          ]
+        },
+        {
+          "id": "P2.3",
+          "title": "Extend versioned stories and chapters",
+          "acceptance": "Seven reading days and closing reflection; immutable editions; legacy compatibility tests.",
+          "dependsOn": [
+            "P1.1",
+            "P1.2",
+            "P1.3",
+            "P1.4"
+          ]
+        },
+        {
+          "id": "P2.4",
+          "title": "Add comic panels and assessments",
+          "acceptance": "Ordered panel text/art references and skill-linked questions round-trip; independently replaceable.",
+          "dependsOn": [
+            "P1.1",
+            "P1.2",
+            "P1.3",
+            "P1.4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P3",
+      "name": "Storybook engine",
+      "milestones": [
+        {
+          "id": "P3.1",
+          "title": "Adapt director for seven-day arcs",
+          "acceptance": "Complete arc with character agency, pressure, continuity and earned resolution.",
+          "dependsOn": [
+            "P2.1",
+            "P2.2",
+            "P2.3",
+            "P2.4"
+          ]
+        },
+        {
+          "id": "P3.2",
+          "title": "Adapt writer for comic panels",
+          "acceptance": "Seven days of readable sequential dialogue, distinct voices and compelling drama; no customer input.",
+          "dependsOn": [
+            "P2.1",
+            "P2.2",
+            "P2.3",
+            "P2.4"
+          ]
+        },
+        {
+          "id": "P3.3",
+          "title": "Preserve continuity and causality validation",
+          "acceptance": "Observable action versus intention, chronology and prop checks; targeted repair regressions.",
+          "dependsOn": [
+            "P2.1",
+            "P2.2",
+            "P2.3",
+            "P2.4"
+          ]
+        },
+        {
+          "id": "P3.4",
+          "title": "Enhance illustration generation and reuse",
+          "acceptance": "Reference consistency, private edition storage, panel retries, failure isolation; actual art inspected.",
+          "dependsOn": [
+            "P2.1",
+            "P2.2",
+            "P2.3",
+            "P2.4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P4",
+      "name": "Quality and curriculum audit",
+      "milestones": [
+        {
+          "id": "P4.1",
+          "title": "Extend existing quality evaluator",
+          "acceptance": "Independent nine-category rubric with source evidence, thresholds and critical failures.",
+          "dependsOn": [
+            "P3.1",
+            "P3.2",
+            "P3.3",
+            "P3.4"
+          ]
+        },
+        {
+          "id": "P4.2",
+          "title": "Add evidence-based qualitative skill coding",
+          "acceptance": "Panel/line anchors, character, skill, observed behavior and rating; no inferred mastery.",
+          "dependsOn": [
+            "P3.1",
+            "P3.2",
+            "P3.3",
+            "P3.4"
+          ]
+        },
+        {
+          "id": "P4.3",
+          "title": "Add assessment validity and visual quality checks",
+          "acceptance": "Question rationale, misconception, skill link; image-to-scene and continuity review.",
+          "dependsOn": [
+            "P3.1",
+            "P3.2",
+            "P3.3",
+            "P3.4"
+          ]
+        },
+        {
+          "id": "P4.4",
+          "title": "Implement human-controlled certification",
+          "acceptance": "Server and DB deny unauthorized or stale publication; approval binds exact immutable edition.",
+          "dependsOn": [
+            "P3.1",
+            "P3.2",
+            "P3.3",
+            "P3.4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P5",
+      "name": "Episode Studio",
+      "milestones": [
+        {
+          "id": "P5.1",
+          "title": "Preserve curriculum fields and locking",
+          "acceptance": "Existing scenario editing and locked fields survive AI revisions.",
+          "dependsOn": [
+            "P4.1",
+            "P4.2",
+            "P4.3",
+            "P4.4"
+          ]
+        },
+        {
+          "id": "P5.2",
+          "title": "Add seven-day comic workspace",
+          "acceptance": "All chapters, panels, assessments and approval states accessible in existing admin.",
+          "dependsOn": [
+            "P4.1",
+            "P4.2",
+            "P4.3",
+            "P4.4"
+          ]
+        },
+        {
+          "id": "P5.3",
+          "title": "Extend editorial comments and revisions",
+          "acceptance": "Targeted edits, revision comparison, comments and dependent approval invalidation.",
+          "dependsOn": [
+            "P4.1",
+            "P4.2",
+            "P4.3",
+            "P4.4"
+          ]
+        },
+        {
+          "id": "P5.4",
+          "title": "Add curriculum-wide coverage and production dashboard",
+          "acceptance": "All 120 scenarios, statuses and skill coverage sourced from records, not guesses.",
+          "dependsOn": [
+            "P4.1",
+            "P4.2",
+            "P4.3",
+            "P4.4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P6",
+      "name": "Customer experience",
+      "milestones": [
+        {
+          "id": "P6.1",
+          "title": "Adapt existing storybook reader",
+          "acceptance": "Responsive authenticated mobile and desktop comic reader; no live AI dependency.",
+          "dependsOn": [
+            "P5.1",
+            "P5.2",
+            "P5.3",
+            "P5.4"
+          ]
+        },
+        {
+          "id": "P6.2",
+          "title": "Add five-minute daily activities",
+          "acceptance": "Human timed readings across benchmark comics; target around five minutes including questions.",
+          "dependsOn": [
+            "P5.1",
+            "P5.2",
+            "P5.3",
+            "P5.4"
+          ]
+        },
+        {
+          "id": "P6.3",
+          "title": "Add private assessment responses",
+          "acceptance": "Separate spouse responses, explicit sharing, persistence, RLS and access isolation.",
+          "dependsOn": [
+            "P5.1",
+            "P5.2",
+            "P5.3",
+            "P5.4"
+          ]
+        },
+        {
+          "id": "P6.4",
+          "title": "Implement shared and individual assignment logic",
+          "acceptance": "Pinned approved editions, independent progress, correct mode and no blocked spouse waiting.",
+          "dependsOn": [
+            "P5.1",
+            "P5.2",
+            "P5.3",
+            "P5.4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P7",
+      "name": "Anthos integration",
+      "milestones": [
+        {
+          "id": "P7.1",
+          "title": "Connect learning evidence to Insight Atlas",
+          "acceptance": "Separate fictional coding, comprehension and voluntary application; no fabricated relationship score.",
+          "dependsOn": [
+            "P6.1",
+            "P6.2",
+            "P6.3",
+            "P6.4"
+          ]
+        },
+        {
+          "id": "P7.2",
+          "title": "Connect verified progress to Threefold Circle",
+          "acceptance": "Server-authoritative 96-checkpoint policy, exact-once concurrent credits, cross-device synchronization.",
+          "dependsOn": [
+            "P6.1",
+            "P6.2",
+            "P6.3",
+            "P6.4"
+          ]
+        },
+        {
+          "id": "P7.3",
+          "title": "Update Sophia and Paraclete handoffs",
+          "acceptance": "Only authorized objectives and opted-in data flow to existing services.",
+          "dependsOn": [
+            "P6.1",
+            "P6.2",
+            "P6.3",
+            "P6.4"
+          ]
+        },
+        {
+          "id": "P7.4",
+          "title": "Safely retire legacy Deep Dive SMS scheduling",
+          "acceptance": "Inventory active rooms, drain or archive safely; non-Deep Dive SMS regression tests.",
+          "dependsOn": [
+            "P6.1",
+            "P6.2",
+            "P6.3",
+            "P6.4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "P8",
+      "name": "Certification and rollout",
+      "milestones": [
+        {
+          "id": "P8.1",
+          "title": "Generate and review three benchmark comics",
+          "acceptance": "Three contrasting original scenarios, actual model and art outputs, full independent human certification.",
+          "dependsOn": [
+            "P7.1",
+            "P7.2",
+            "P7.3",
+            "P7.4"
+          ]
+        },
+        {
+          "id": "P8.2",
+          "title": "Verify privacy and publication controls",
+          "acceptance": "Deployed negative tests: draft access, cross-couple access, unapproved/stale certification.",
+          "dependsOn": [
+            "P7.1",
+            "P7.2",
+            "P7.3",
+            "P7.4"
+          ]
+        },
+        {
+          "id": "P8.3",
+          "title": "Test progress synchronization and duplicate prevention",
+          "acceptance": "Concurrent submissions, repeated requests, retries, device changes and yearly boundaries.",
+          "dependsOn": [
+            "P7.1",
+            "P7.2",
+            "P7.3",
+            "P7.4"
+          ]
+        },
+        {
+          "id": "P8.4",
+          "title": "Certify remaining scenarios in controlled batches",
+          "acceptance": "120/120 independently human-certified editions; separate software launch and full library release.",
+          "dependsOn": [
+            "P7.1",
+            "P7.2",
+            "P7.3",
+            "P7.4"
+          ]
+        }
+      ]
+    }
+  ]
+}

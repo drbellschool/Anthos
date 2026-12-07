@@ -1,0 +1,385 @@
+{
+  "version": "5.0",
+  "baseline": "51a95bc751a1bb49b781689e933d5a718b9e7081",
+  "asOf": "2026-12-07",
+  "milestones": {
+    "P1.1": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P1.1",
+          "note": "Record immutable deployed SHA; verify recoverable source and baseline tree."
+        }
+      ],
+      "blockers": []
+    },
+    "P1.2": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P1.2",
+          "note": "Compare branch histories; reconcile without dropping changes; verify deployment source."
+        }
+      ],
+      "blockers": [
+        "Default branch is behind deployed 4.4; integration review pending."
+      ]
+    },
+    "P1.3": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P1.3",
+          "note": "Inventory schema, IDs, RLS, storage and dependencies; verify read-only snapshot."
+        }
+      ],
+      "blockers": []
+    },
+    "P1.4": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P1.4",
+          "note": "Test recovery in a safe environment including compatible migrations and original deployment."
+        }
+      ],
+      "blockers": [
+        "Rollback rehearsal not performed."
+      ]
+    },
+    "P2.1": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P2.1",
+          "note": "120/120 valid source-story links; 60 shared and 60 individual; validate all assigned skills."
+        }
+      ],
+      "blockers": []
+    },
+    "P2.2": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P2.2",
+          "note": "Compare exact IDs and source curriculum versions before and after migration; 12 petals, 27 skills."
+        }
+      ],
+      "blockers": []
+    },
+    "P2.3": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P2.3",
+          "note": "Seven reading days and closing reflection; immutable editions; legacy compatibility tests."
+        }
+      ],
+      "blockers": []
+    },
+    "P2.4": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P2.4",
+          "note": "Ordered panel text/art references and skill-linked questions round-trip; independently replaceable."
+        }
+      ],
+      "blockers": []
+    },
+    "P3.1": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P3.1",
+          "note": "Complete arc with character agency, pressure, continuity and earned resolution."
+        }
+      ],
+      "blockers": []
+    },
+    "P3.2": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P3.2",
+          "note": "Seven days of readable sequential dialogue, distinct voices and compelling drama; no customer input."
+        }
+      ],
+      "blockers": []
+    },
+    "P3.3": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P3.3",
+          "note": "Observable action versus intention, chronology and prop checks; targeted repair regressions."
+        }
+      ],
+      "blockers": []
+    },
+    "P3.4": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P3.4",
+          "note": "Reference consistency, private edition storage, panel retries, failure isolation; actual art inspected."
+        }
+      ],
+      "blockers": []
+    },
+    "P4.1": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P4.1",
+          "note": "Independent nine-category rubric with source evidence, thresholds and critical failures."
+        }
+      ],
+      "blockers": []
+    },
+    "P4.2": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P4.2",
+          "note": "Panel/line anchors, character, skill, observed behavior and rating; no inferred mastery."
+        }
+      ],
+      "blockers": []
+    },
+    "P4.3": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P4.3",
+          "note": "Question rationale, misconception, skill link; image-to-scene and continuity review."
+        }
+      ],
+      "blockers": []
+    },
+    "P4.4": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P4.4",
+          "note": "Server and DB deny unauthorized or stale publication; approval binds exact immutable edition."
+        }
+      ],
+      "blockers": []
+    },
+    "P5.1": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P5.1",
+          "note": "Existing scenario editing and locked fields survive AI revisions."
+        }
+      ],
+      "blockers": []
+    },
+    "P5.2": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P5.2",
+          "note": "All chapters, panels, assessments and approval states accessible in existing admin."
+        }
+      ],
+      "blockers": []
+    },
+    "P5.3": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P5.3",
+          "note": "Targeted edits, revision comparison, comments and dependent approval invalidation."
+        }
+      ],
+      "blockers": []
+    },
+    "P5.4": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P5.4",
+          "note": "All 120 scenarios, statuses and skill coverage sourced from records, not guesses."
+        }
+      ],
+      "blockers": []
+    },
+    "P6.1": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P6.1",
+          "note": "Responsive authenticated mobile and desktop comic reader; no live AI dependency."
+        }
+      ],
+      "blockers": []
+    },
+    "P6.2": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P6.2",
+          "note": "Human timed readings across benchmark comics; target around five minutes including questions."
+        }
+      ],
+      "blockers": []
+    },
+    "P6.3": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P6.3",
+          "note": "Separate spouse responses, explicit sharing, persistence, RLS and access isolation."
+        }
+      ],
+      "blockers": []
+    },
+    "P6.4": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P6.4",
+          "note": "Pinned approved editions, independent progress, correct mode and no blocked spouse waiting."
+        }
+      ],
+      "blockers": []
+    },
+    "P7.1": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P7.1",
+          "note": "Separate fictional coding, comprehension and voluntary application; no fabricated relationship score."
+        }
+      ],
+      "blockers": []
+    },
+    "P7.2": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P7.2",
+          "note": "Server-authoritative 96-checkpoint policy, exact-once concurrent credits, cross-device synchronization."
+        }
+      ],
+      "blockers": [
+        "Owner must adopt annual credit allocation; existing visualization is not proof of synchronized progress."
+      ]
+    },
+    "P7.3": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P7.3",
+          "note": "Only authorized objectives and opted-in data flow to existing services."
+        }
+      ],
+      "blockers": []
+    },
+    "P7.4": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P7.4",
+          "note": "Inventory active rooms, drain or archive safely; non-Deep Dive SMS regression tests."
+        }
+      ],
+      "blockers": []
+    },
+    "P8.1": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P8.1",
+          "note": "Three contrasting original scenarios, actual model and art outputs, full independent human certification."
+        }
+      ],
+      "blockers": []
+    },
+    "P8.2": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P8.2",
+          "note": "Deployed negative tests: draft access, cross-couple access, unapproved/stale certification."
+        }
+      ],
+      "blockers": []
+    },
+    "P8.3": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P8.3",
+          "note": "Concurrent submissions, repeated requests, retries, device changes and yearly boundaries."
+        }
+      ],
+      "blockers": []
+    },
+    "P8.4": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P8.4",
+          "note": "120/120 independently human-certified editions; separate software launch and full library release."
+        }
+      ],
+      "blockers": []
+    }
+  },
+  "curriculum": {
+    "certified": [],
+    "benchmarks": []
+  },
+  "observations": [
+    {
+      "note": "Production target metadata READY, recorded source revision 51a95bc; main was 404 commits behind and 0 ahead on comparison. Source baseline inspected; deployment behavior and rollback not yet tested.",
+      "ref": "https://github.com/drbellschool/Anthos/tree/51a95bc751a1bb49b781689e933d5a718b9e7081"
+    },
+    {
+      "note": "Prior read-only database inventory confirmed 120 scenarios, 12 petals, 27 skills, 121 versioned stories, 24 chapters, 5 legacy editorial comments. No identity-preservation migration test has yet run.",
+      "ref": "docs/anthos-5.0/DATABASE-CONTRACT.md"
+    }
+  ],
+  "release": {
+    "criticalRegressions": null,
+    "privacyFailures": null,
+    "unauthorizedPublicationPaths": null,
+    "readingLiveAIDependencies": null
+  }
+}

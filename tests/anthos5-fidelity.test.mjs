@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {evaluate,load} from '../scripts/verify-anthos5-fidelity.mjs';
+const read=n=>JSON.parse(fs.readFileSync(new URL('../docs/anthos-5.0/'+n,import.meta.url),'utf8'));
+const fixture=()=>[read('IMPLEMENTATION-ROADMAP.json'),read('ACCEPTANCE-EVIDENCE.json'),read('TRACEABILITY-MATRIX.json')];
+test('canonical register is complete and internally valid',()=>{const r=load();assert.deepEqual(r.errors,[]);assert.equal(Object.keys(r.levels).length,32)});
+test('missing evidence cannot pass',()=>{const a=fixture();delete a[1].milestones['P1.1'];assert.ok(evaluate(...a).errors.length)});
+test('skipping technical stages or unsupported approval fails',()=>{const a=fixture();a[1].milestones['P1.1'].records=[{level:5,kind:'human-acceptance',ref:'x',note:'x'}];assert.ok(evaluate(...a).errors.length)});
+test('unverified release metrics block release',()=>{const a=fixture();a[1].release.privacyFailures=null;assert.equal(evaluate(...a).software,false)});
+test('duplicate certification is rejected',()=>{const a=fixture();const c={scenarioId:'1',editionId:'1',digest:'x',reviewer:'human',ref:'test',date:'2026-12-07',approved:true};a[1].curriculum.certified=[c,c];assert.ok(evaluate(...a).errors.length)});
+test('trace coverage cannot silently disappear',()=>{const a=fixture();a[2]=[];assert.ok(evaluate(...a).errors.length)});
