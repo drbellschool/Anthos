@@ -1,0 +1,2 @@
+# 5.2.2 browser global collision
+Second handset screenshot showed updated HTML but not the first JavaScript startup message. Live asset is HTTP 200 application/javascript; no matching API calls in available logs. Found global function top() conflicts with nonconfigurable Window.top; reproduced SyntaxError in VM with browser-like protected global. Scope entire reader in IIFE and rename progress renderer. Regression tests now define protected top on every browser fixture. Keep same token and pilot state, cache-bust asset. Handset verification remains necessary.

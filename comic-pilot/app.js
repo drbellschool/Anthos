@@ -1,3 +1,4 @@
+;(function(){
 "use strict";
 const $=x=>document.getElementById(x),el=(tag,t,cls)=>{const n=document.createElement(tag);if(t!==undefined)n.textContent=t;if(cls)n.className=cls;return n};
 // A valid invitation must work even when Safari denies web storage.
@@ -16,7 +17,7 @@ const api=async(b,art)=>{
 };
 const button=(t,fn,cls="primary")=>{const b=el("button",t,cls);b.type="button";b.onclick=fn;return b};
 async function image(day){if(!urls.has(day))urls.set(day,URL.createObjectURL(await api(null,day)));return urls.get(day)}
-function top(){ $("count").textContent=step===8?"SOPHIA · REFLECTION":step>8?"COMPLETE":"CHAPTER "+step+" OF 7";$("progress").replaceChildren(...Array.from({length:8},(_,i)=>el("span",undefined,i<data.progress?"done":"")))}
+function renderProgress(){ $("count").textContent=step===8?"SOPHIA · REFLECTION":step>8?"COMPLETE":"CHAPTER "+step+" OF 7";$("progress").replaceChildren(...Array.from({length:8},(_,i)=>el("span",undefined,i<data.progress?"done":"")))}
 function research(){const c=el("ul",undefined,"research");for(const r of data.research){const l=el("li",r.name+" — "+r.strand);c.append(l)}return c}
 function err(e){const p=el("p",e.message,"error");$("app").prepend(p)}
 async function save(b,next){if(busy)return;busy=true;const all=[...$("app").querySelectorAll("button")];all.forEach(x=>x.disabled=true);try{data=await api(b);step=next;await render();return true}catch(e){err(e);all.forEach(x=>x.disabled=false);return false}finally{busy=false}}
@@ -24,7 +25,7 @@ function crop(e,src){const box=el("div",undefined,"panelcrop"),img=el("img");img
 async function highlight(e){const c=el("article",undefined,"card"),r=data.research.find(x=>x.name===e.researcher);c.style.setProperty("--code",r?.color||"#652b3b");c.append(el("h3",e.skill,"code"),el("p",e.researcher+" · "+e.stage+" · Chapter "+e.day+", panel "+e.panel,"muted"));try{const src=await image(e.day),b=button("",()=>{$("zoomContent").replaceChildren(crop(e,src));$("zoom").showModal()},"zoomBtn");b.append(crop(e,src));c.append(b,el("p","Tap to enlarge this panel.","muted"))}catch{c.append(el("p","Panel artwork unavailable.","muted"))}c.append(el("p","“"+e.quote+"”","quote"),el("p",e.note));return c}
 function perspective(host){if(!data.perspectives.length)return;const c=el("section",undefined,"card");c.append(el("h3","Our perspectives"));for(const p of data.perspectives){for(const [k,v] of Object.entries(p.responses)){c.append(el("strong",p.name),el("p",(data.questions[k]?.text||"Shared thought")+": "+(typeof v==="boolean"?(v?"True":"False"):v)))}}host.append(c)}
 function controls(host){host.append(button("Stop for now",()=>{host.replaceChildren(el("h2","Your place is saved"),el("p","Come back whenever you like. Your next link resumes your adventure."),button("Continue reading",()=>{step=Math.min(9,data.progress+1);render()}))},"secondary"));host.append(button(data.textsPaused?"Resume my text reminders":"Pause my text reminders",()=>save({action:data.textsPaused?"resume-texts":"pause-texts"},step),"secondary"))}
-async function render(){const gen=++generation,host=$("app");host.replaceChildren();top();answer=data.responses?.[step];
+async function render(){const gen=++generation,host=$("app");host.replaceChildren();renderProgress();answer=data.responses?.[step];
  if(!data.sharing){host.append(el("h1","Your shared adventure"),el("p","Read at your own pace. This is your personal invitation; please do not forward it. Any answers or ideas you submit are visible to your spouse and may help Paraclete plan your date. You can skip every prompt."),el("p","Private pilot · draft artwork under editorial review.","note"),button("Begin our adventure",()=>save({action:"agree"},step)));return}
  if(step>8){host.append(el("h1","Your adventure is complete"),el("p","Thank you for making time for each other. Your submitted ideas are saved for adventure planning."));perspective(host);host.append(button("Revisit the story",()=>{step=1;render()},"secondary"));return}
  if(step<=7){const ch=data.chapters[step-1];host.append(el("div","ROMANCE & COURTSHIP · PRIVATE PILOT","eyebrow"),el("h1",ch.title));const im=el("img",undefined,"comic");im.alt="Comic page "+step;host.append(im);try{const src=await image(step);if(gen!==generation)return;im.src=src}catch(e){if(gen!==generation)return;err(e);host.append(button("Retry artwork",render));return}
@@ -39,3 +40,5 @@ $("close").onclick=()=>$("zoom").close();
 window.addEventListener("unhandledrejection",e=>{e.preventDefault();startupError(Error("The reader encountered a problem. Please try again."))});
 window.addEventListener("error",()=>startupError(Error("The reader encountered a problem. Please try again.")));
 start();
+
+})();
