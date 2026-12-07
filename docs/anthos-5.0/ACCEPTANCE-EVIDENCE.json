@@ -397,9 +397,19 @@
           "kind": "specification",
           "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P5.2",
           "note": "All chapters, panels, assessments and approval states accessible in existing admin."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "admin/comic50.js",
+          "note": "Existing Episode Studio extension for persisted plans, seven chapters, per-panel artwork, actual text and skill evidence, assessments and exact-edition review.",
+          "date": "2026-12-07",
+          "revision": "6326f912502820a733173f8f8979e6648ab48c3c"
         }
       ],
-      "blockers": []
+      "blockers": [
+        "Browser verification, isolated hosted workspace schema, live provider and image QA pending."
+      ]
     },
     "P5.3": {
       "records": [

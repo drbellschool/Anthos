@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/admin/customers.css">
 <link rel="stylesheet" href="/admin/jj2-manager.css">
 <link rel="stylesheet" href="/admin/episode-studio.css?v=44premium3">
+<link rel="stylesheet" href="/admin/comic50.css">
 <link rel="stylesheet" href="/pilot-v4/player.css?v=44premium2">
 <script src="/content.js" defer></script>
 <script src="/admin/studio-blueprint.js" defer></script>
@@ -20,6 +21,7 @@
 <script src="/admin/anthos5-fidelity.js" defer></script>
 <script src="/admin/jj2-manager.js" defer></script>
 <script src="/pilot-v4/player.js?v=44premium2" defer></script>
+<script src="/admin/comic50.js" defer></script>
 <script src="/admin/episode-studio.js?v=44premium3" defer></script>
 </head>
 <body>
@@ -201,6 +203,7 @@
                   </div>
                 </header>
                 <p id="episodeNotice" class="episode-notice" role="status">Choose a scenario to begin.</p>
+                <details id="comic50Workspace" class="comic50-workspace"><summary>Anthos 5.0 · Comic production &amp; review (editorial preview)</summary><p>Uses the saved curriculum. No customer publishing. Generation is disabled until QA configuration is approved.</p><div class="comic50-controls"><button type="button" class="button primary" id="comic50Create" disabled>Create seven-day comic plan</button><button type="button" class="button" id="comic50Refresh" disabled>Refresh saved drafts</button><select id="comic50Picker" aria-label="Saved comic workspace" disabled><option value="">Choose a saved comic workspace</option></select></div><p id="comic50Status" role="status">Choose a scenario.</p><div id="comic50Content"></div></details>
                 <div class="episode-workflow" aria-label="Editorial workflow"><span class="done">✓ <b>1 Foundation</b><small>Skills &amp; Problem</small></span><span class="active">2 <b>Episode Design</b><small>Scene &amp; Tone</small></span><span>3 <b>Six-Phase Flow</b><small>Story &amp; Delivery</small></span><span>4 <b>Pilot &amp; Review</b><small>Test &amp; Refine</small></span></div><div class="episode-layout">
                   <aside class="episode-pane episode-objectives" aria-label="Assign relationship objectives">
                     <div class="episode-pane-header">

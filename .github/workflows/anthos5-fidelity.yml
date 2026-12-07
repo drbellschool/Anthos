@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check admin/anthos5-fidelity.js && node --check api/jj50-director.mjs && node --check api/admin.mjs && node --check api/jj50-workspace.mjs && node --check api/jj50-comic.mjs && node --test tests/anthos5-fidelity.test.mjs tests/jj50-director.test.mjs tests/jj50-comic.test.mjs && node scripts/verify-anthos5-fidelity.mjs
+      - run: node --check admin/anthos5-fidelity.js && node --check admin/comic50.js && node --check api/jj50-director.mjs && node --check api/admin.mjs && node --check api/jj50-workspace.mjs && node --check api/jj50-comic.mjs && node --test tests/anthos5-fidelity.test.mjs tests/jj50-director.test.mjs tests/jj50-comic.test.mjs && node scripts/verify-anthos5-fidelity.mjs
       - if: github.event_name == 'workflow_dispatch' && inputs.release == 'software'
         run: node scripts/verify-anthos5-fidelity.mjs --release software
       - if: github.event_name == 'workflow_dispatch' && inputs.release == 'library'
