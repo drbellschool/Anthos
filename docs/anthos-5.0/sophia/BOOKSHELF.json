@@ -1,0 +1,228 @@
+{
+  "asOf": "2026-12-07",
+  "affiliateTag": "anthos04-20",
+  "disclosure": "As an Amazon Associate I earn from qualifying purchases.",
+  "status": "draft",
+  "books": [
+    {
+      "id": "gottman-1",
+      "strand": "Gottman",
+      "title": "The Seven Principles for Making Marriage Work",
+      "authors": "John Gottman, Nan Silver",
+      "audience": "couples",
+      "affiliateUrl": "https://www.amazon.com/s?k=The%20Seven%20Principles%20for%20Making%20Marriage%20Work%20John%20Gottman&tag=anthos04-20",
+      "linkType": "tagged-title-search",
+      "editionVerified": false,
+      "bibliographySource": "https://www.gottman.com/about/john-julie-gottman/"
+    },
+    {
+      "id": "gottman-2",
+      "strand": "Gottman",
+      "title": "Eight Dates",
+      "authors": "John Gottman, Julie Schwartz Gottman, Doug Abrams, Rachel Carlton Abrams",
+      "audience": "couples",
+      "affiliateUrl": "https://www.amazon.com/s?k=Eight%20Dates%20John%20Gottman&tag=anthos04-20",
+      "linkType": "tagged-title-search",
+      "editionVerified": false,
+      "bibliographySource": "https://www.gottman.com/about/john-julie-gottman/"
+    },
+    {
+      "id": "gottman-3",
+      "strand": "Gottman",
+      "title": "Fight Right",
+      "authors": "John Gottman, Julie Schwartz Gottman",
+      "audience": "couples",
+      "affiliateUrl": "https://www.amazon.com/s?k=Fight%20Right%20John%20Gottman&tag=anthos04-20",
+      "linkType": "tagged-title-search",
+      "editionVerified": false,
+      "bibliographySource": "https://www.gottman.com/about/john-julie-gottman/"
+    },
+    {
+      "id": "gottman-4",
+      "strand": "Gottman",
+      "title": "The Love Prescription",
+      "authors": "John Gottman, Julie Schwartz Gottman",
+      "audience": "couples",
+      "affiliateUrl": "https://www.amazon.com/s?k=The%20Love%20Prescription%20John%20Gottman&tag=anthos04-20",
+      "linkType": "tagged-title-search",
+      "editionVerified": false,
+      "bibliographySource": "https://www.gottman.com/about/john-julie-gottman/"
+    },
+    {
+      "id": "gottman-5",
+      "strand": "Gottman",
+      "title": "The Relationship Cure",
+      "authors": "John Gottman, Joan DeClaire",
+      "audience": "couples",
+      "affiliateUrl": "https://www.amazon.com/s?k=The%20Relationship%20Cure%20John%20Gottman&tag=anthos04-20",
+      "linkType": "tagged-title-search",
+      "editionVerified": false,
+      "bibliographySource": "https://www.gottman.com/about/john-julie-gottman/"
+    },
+    {
+      "id": "gottman-6",
+      "strand": "Gottman",
+      "title": "Why Marriages Succeed or Fail",
+      "authors": "John Gottman, Nan Silver",
+      "audience": "couples",
+      "affiliateUrl": "https://www.amazon.com/s?k=Why%20Marriages%20Succeed%20or%20Fail%20John%20Gottman&tag=anthos04-20",
+      "linkType": "tagged-title-search",
+      "editionVerified": false,
+      "bibliographySource": "https://www.gottman.com/about/john-julie-gottman/"
+    },
+    {
+      "id": "gottman-7",
+      "strand": "Gottman",
+      "title": "What Makes Love Last?",
+      "authors": "John Gottman, Nan Silver",
+      "audience": "couples",
+      "affiliateUrl": "https://www.amazon.com/s?k=What%20Makes%20Love%20Last%3F%20John%20Gottman&tag=anthos04-20",
+      "linkType": "tagged-title-search",
+      "editionVerified": false,
+      "bibliographySource": "https://www.gottman.com/about/john-julie-gottman/"
+    },
+    {
+      "id": "gottman-8",
+      "strand": "Gottman",
+      "title": "The Science of Trust",
+      "authors": "John Gottman",
+      "audience": "professional",
+      "affiliateUrl": "https://www.amazon.com/s?k=The%20Science%20of%20Trust%20John%20Gottman&tag=anthos04-20",
+      "linkType": "tagged-title-search",
+      "editionVerified": false,
+      "bibliographySource": "https://www.gottman.com/about/john-julie-gottman/"
+    },
+    {
+      "id": "gottman-9",
+      "strand": "Gottman",
+      "title": "Ten Lessons to Transform Your Marriage",
+      "authors": "John Gottman, Julie Schwartz Gottman, Joan DeClaire",
+      "audience": "couples",
+      "affiliateUrl": "https://www.amazon.com/s?k=Ten%20Lessons%20to%20Transform%20Your%20Marriage%20John%20Gottman&tag=anthos04-20",
+      "linkType": "tagged-title-search",
+      "editionVerified": false,
+      "bibliographySource": "https://www.gottman.com/about/john-julie-gottman/"
+    },
+    {
+      "id": "gottman-10",
+      "strand": "Gottman",
+      "title": "And Baby Makes Three",
+      "authors": "John Gottman, Julie Schwartz Gottman",
+      "audience": "parents",
+      "affiliateUrl": "https://www.amazon.com/s?k=And%20Baby%20Makes%20Three%20John%20Gottman&tag=anthos04-20",
+      "linkType": "tagged-title-search",
+      "editionVerified": false,
+      "bibliographySource": "https://www.gottman.com/about/john-julie-gottman/"
+    },
+    {
+      "id": "gottman-11",
+      "strand": "Gottman",
+      "title": "The Marriage Clinic",
+      "authors": "John Gottman",
+      "audience": "professional",
+      "affiliateUrl": "https://www.amazon.com/s?k=The%20Marriage%20Clinic%20John%20Gottman&tag=anthos04-20",
+      "linkType": "tagged-title-search",
+      "editionVerified": false,
+      "bibliographySource": "https://www.gottman.com/about/john-julie-gottman/"
+    },
+    {
+      "id": "gottman-12",
+      "strand": "Gottman",
+      "title": "Raising an Emotionally Intelligent Child",
+      "authors": "John Gottman, Joan DeClaire",
+      "audience": "parents",
+      "affiliateUrl": "https://www.amazon.com/s?k=Raising%20an%20Emotionally%20Intelligent%20Child%20John%20Gottman&tag=anthos04-20",
+      "linkType": "tagged-title-search",
+      "editionVerified": false,
+      "bibliographySource": "https://www.gottman.com/about/john-julie-gottman/"
+    },
+    {
+      "id": "gottman-13",
+      "strand": "Gottman",
+      "title": "The Man's Guide to Women",
+      "authors": "John Gottman, Julie Schwartz Gottman, Doug Abrams, Rachel Carlton Abrams",
+      "audience": "couples",
+      "affiliateUrl": "https://www.amazon.com/s?k=The%20Man's%20Guide%20to%20Women%20John%20Gottman&tag=anthos04-20",
+      "linkType": "tagged-title-search",
+      "editionVerified": false,
+      "bibliographySource": "https://www.gottman.com/about/john-julie-gottman/"
+    },
+    {
+      "id": "schnarch-1",
+      "strand": "Schnarch",
+      "title": "Passionate Marriage",
+      "authors": "David Schnarch",
+      "audience": "couples",
+      "affiliateUrl": "https://www.amazon.com/s?k=Passionate%20Marriage%20David%20Schnarch&tag=anthos04-20",
+      "linkType": "tagged-title-search",
+      "editionVerified": false,
+      "bibliographySource": "https://www.crucible4points.com/books/"
+    },
+    {
+      "id": "schnarch-2",
+      "strand": "Schnarch",
+      "title": "Intimacy & Desire",
+      "authors": "David Schnarch",
+      "audience": "couples",
+      "affiliateUrl": "https://www.amazon.com/s?k=Intimacy%20%26%20Desire%20David%20Schnarch&tag=anthos04-20",
+      "linkType": "tagged-title-search",
+      "editionVerified": false,
+      "bibliographySource": "https://www.crucible4points.com/books/"
+    },
+    {
+      "id": "schnarch-3",
+      "strand": "Schnarch",
+      "title": "Resurrecting Sex",
+      "authors": "David Schnarch",
+      "audience": "couples",
+      "affiliateUrl": "https://www.amazon.com/s?k=Resurrecting%20Sex%20David%20Schnarch&tag=anthos04-20",
+      "linkType": "tagged-title-search",
+      "editionVerified": false,
+      "bibliographySource": "https://www.crucible4points.com/books/"
+    },
+    {
+      "id": "schnarch-4",
+      "strand": "Schnarch",
+      "title": "Constructing the Sexual Crucible",
+      "authors": "David Schnarch",
+      "audience": "professional",
+      "affiliateUrl": "https://www.amazon.com/s?k=Constructing%20the%20Sexual%20Crucible%20David%20Schnarch&tag=anthos04-20",
+      "linkType": "tagged-title-search",
+      "editionVerified": false,
+      "bibliographySource": "https://www.crucible4points.com/books/"
+    },
+    {
+      "id": "schnarch-5",
+      "strand": "Schnarch",
+      "title": "Brain Talk",
+      "authors": "David Schnarch",
+      "audience": "professional",
+      "affiliateUrl": "https://www.amazon.com/s?k=Brain%20Talk%20David%20Schnarch&tag=anthos04-20",
+      "linkType": "tagged-title-search",
+      "editionVerified": false,
+      "bibliographySource": "https://www.crucible4points.com/books/"
+    },
+    {
+      "id": "aron-1",
+      "strand": "Aron",
+      "title": "Love and the Expansion of Self: Understanding Attraction and Satisfaction",
+      "authors": "Arthur Aron, Elaine Aron",
+      "audience": "academic",
+      "affiliateUrl": "https://www.amazon.com/s?k=Love%20and%20the%20Expansion%20of%20Self%3A%20Understanding%20Attraction%20and%20Satisfaction%20Arthur%20Aron&tag=anthos04-20",
+      "linkType": "tagged-title-search",
+      "editionVerified": false,
+      "bibliographySource": "https://aron.socialpsychology.org/publications"
+    },
+    {
+      "id": "aron-2",
+      "strand": "Aron",
+      "title": "The Heart of Social Psychology",
+      "authors": "Arthur Aron, Elaine Aron",
+      "audience": "academic",
+      "affiliateUrl": "https://www.amazon.com/s?k=The%20Heart%20of%20Social%20Psychology%20Arthur%20Aron&tag=anthos04-20",
+      "linkType": "tagged-title-search",
+      "editionVerified": false,
+      "bibliographySource": "https://aron.socialpsychology.org/publications"
+    }
+  ]
+}

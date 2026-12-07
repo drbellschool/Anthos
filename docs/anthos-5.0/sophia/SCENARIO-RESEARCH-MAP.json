@@ -1,0 +1,5191 @@
+{
+  "asOf": "2026-12-07",
+  "status": "draft-candidate-mapping",
+  "count": 120,
+  "scenarios": [
+    {
+      "scenarioId": "43857ea6-a80d-4b59-989f-52ccc8f109d7",
+      "scenarioVersion": 4,
+      "petal": "adventure-play",
+      "mode": "individual",
+      "primarySkill": "a-new",
+      "supportingSkills": [
+        "g-influence"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "a-new",
+          "sourceIds": [
+            "AR26",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "AR26"
+      ],
+      "candidateSourceIds": [
+        "AR26",
+        "AR22",
+        "G24",
+        "C26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "15e776c4-eb00-4f8e-92b2-eb3161999fe7",
+      "scenarioVersion": 3,
+      "petal": "adventure-play",
+      "mode": "individual",
+      "primarySkill": "a-new",
+      "supportingSkills": [
+        "s-discomfort"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "a-new",
+          "sourceIds": [
+            "AR26",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "s-discomfort",
+          "sourceIds": [
+            "D22",
+            "D23"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "AR26"
+      ],
+      "candidateSourceIds": [
+        "AR26",
+        "AR22",
+        "D22",
+        "D23"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "07cc7ae0-aeca-4f0b-844d-c8e1cebb31fa",
+      "scenarioVersion": 3,
+      "petal": "adventure-play",
+      "mode": "individual",
+      "primarySkill": "a-curiosity",
+      "supportingSkills": [
+        "a-new"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "a-curiosity",
+          "sourceIds": [
+            "AR22",
+            "P24"
+          ]
+        },
+        {
+          "skill": "a-new",
+          "sourceIds": [
+            "AR26",
+            "AR22"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "AR26"
+      ],
+      "candidateSourceIds": [
+        "AR22",
+        "P24",
+        "AR26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "49c4140d-7ff4-4e90-a448-dfff9d56fb47",
+      "scenarioVersion": 3,
+      "petal": "adventure-play",
+      "mode": "individual",
+      "primarySkill": "a-routines",
+      "supportingSkills": [
+        "g-influence"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "a-routines",
+          "sourceIds": [
+            "AR26",
+            "AR25"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "AR26"
+      ],
+      "candidateSourceIds": [
+        "AR26",
+        "AR25",
+        "G24",
+        "C26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "c26864b5-8c6f-4198-bca6-c807be9b4352",
+      "scenarioVersion": 3,
+      "petal": "adventure-play",
+      "mode": "individual",
+      "primarySkill": "s-diff",
+      "supportingSkills": [
+        "a-new",
+        "g-bids"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "a-new",
+          "sourceIds": [
+            "AR26",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "g-bids",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "AR26"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "AR26",
+        "AR22",
+        "P24",
+        "C26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "a718d5e5-31bd-4bfa-9aa6-1712505015d1",
+      "scenarioVersion": 4,
+      "petal": "adventure-play",
+      "mode": "shared",
+      "primarySkill": "s-diff",
+      "supportingSkills": [
+        "g-influence",
+        "a-curiosity"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "a-curiosity",
+          "sourceIds": [
+            "AR22",
+            "P24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "AR26"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "G24",
+        "C26",
+        "AR22",
+        "P24",
+        "AR26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "206ef474-b611-4758-9565-e5a28fab0bac",
+      "scenarioVersion": 4,
+      "petal": "adventure-play",
+      "mode": "shared",
+      "primarySkill": "g-influence",
+      "supportingSkills": [
+        "a-challenge",
+        "g-repair"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "a-challenge",
+          "sourceIds": [
+            "AR26",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "AR26"
+      ],
+      "candidateSourceIds": [
+        "G24",
+        "C26",
+        "AR26",
+        "AR22",
+        "R24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "ac72fa73-6ad6-4a7b-a34d-a93c4f0ca11b",
+      "scenarioVersion": 3,
+      "petal": "adventure-play",
+      "mode": "shared",
+      "primarySkill": "s-diff",
+      "supportingSkills": [
+        "g-start",
+        "a-new"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-start",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "a-new",
+          "sourceIds": [
+            "AR26",
+            "AR22"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "AR26"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "G24",
+        "C26",
+        "AR26",
+        "AR22"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "b39f9c86-aaac-4857-92da-c12d4b1334a2",
+      "scenarioVersion": 3,
+      "petal": "adventure-play",
+      "mode": "shared",
+      "primarySkill": "a-new",
+      "supportingSkills": [
+        "s-discomfort",
+        "g-influence"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "a-new",
+          "sourceIds": [
+            "AR26",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "s-discomfort",
+          "sourceIds": [
+            "D22",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "AR26"
+      ],
+      "candidateSourceIds": [
+        "AR26",
+        "AR22",
+        "D22",
+        "D23",
+        "G24",
+        "C26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "a420fc16-59d2-4a5e-959c-0cf8bfdd5fa7",
+      "scenarioVersion": 3,
+      "petal": "adventure-play",
+      "mode": "shared",
+      "primarySkill": "a-challenge",
+      "supportingSkills": [
+        "g-influence",
+        "g-meaning"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "a-challenge",
+          "sourceIds": [
+            "AR26",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-meaning",
+          "sourceIds": [
+            "G24",
+            "AR22"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "AR26"
+      ],
+      "candidateSourceIds": [
+        "AR26",
+        "AR22",
+        "G24",
+        "C26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "d850373f-6510-4294-bb8b-9edabbc2de20",
+      "scenarioVersion": 3,
+      "petal": "communication-understanding",
+      "mode": "individual",
+      "primarySkill": "s-react",
+      "supportingSkills": [
+        "g-world"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-react",
+          "sourceIds": [
+            "D22",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "D22",
+        "C26",
+        "G24",
+        "P24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "3802ef73-07c2-4696-9f94-034551877c2b",
+      "scenarioVersion": 3,
+      "petal": "communication-understanding",
+      "mode": "individual",
+      "primarySkill": "g-repair",
+      "supportingSkills": [
+        "s-own",
+        "g-start"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        },
+        {
+          "skill": "s-own",
+          "sourceIds": [
+            "D22",
+            "R24"
+          ]
+        },
+        {
+          "skill": "g-start",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "R24",
+        "G24",
+        "D22",
+        "C26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "1aa2501d-3a4e-46a4-9515-9c407717bdee",
+      "scenarioVersion": 3,
+      "petal": "communication-understanding",
+      "mode": "individual",
+      "primarySkill": "g-bids",
+      "supportingSkills": [
+        "s-diff",
+        "g-world"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-bids",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "P24",
+        "C26",
+        "D26",
+        "D23",
+        "G24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "79e50924-1e7a-4e59-a53d-360d7079e33e",
+      "scenarioVersion": 3,
+      "petal": "communication-understanding",
+      "mode": "individual",
+      "primarySkill": "s-react",
+      "supportingSkills": [
+        "g-start",
+        "g-repair"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-react",
+          "sourceIds": [
+            "D22",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-start",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "D22",
+        "C26",
+        "G24",
+        "R24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "c0a325b4-52e2-4230-8d44-c1fcf5df02a2",
+      "scenarioVersion": 3,
+      "petal": "communication-understanding",
+      "mode": "individual",
+      "primarySkill": "g-start",
+      "supportingSkills": [
+        "g-world"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-start",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "G24",
+        "C26",
+        "P24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "5564c921-cb24-42a5-bddc-c7d90a3a8bfb",
+      "scenarioVersion": 4,
+      "petal": "communication-understanding",
+      "mode": "shared",
+      "primarySkill": "g-repair",
+      "supportingSkills": [
+        "s-self"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        },
+        {
+          "skill": "s-self",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "R24",
+        "G24",
+        "D26",
+        "D23",
+        "C26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "a7acaa82-e28d-446a-837a-b7908797873f",
+      "scenarioVersion": 3,
+      "petal": "communication-understanding",
+      "mode": "shared",
+      "primarySkill": "s-soothe",
+      "supportingSkills": [
+        "g-start",
+        "g-influence"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-soothe",
+          "sourceIds": [
+            "D22",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-start",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "D22",
+        "C26",
+        "G24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "d161ebb0-0ffe-46cf-95f1-0b2caab632ce",
+      "scenarioVersion": 3,
+      "petal": "communication-understanding",
+      "mode": "shared",
+      "primarySkill": "g-appreciation",
+      "supportingSkills": [
+        "g-bids"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-appreciation",
+          "sourceIds": [
+            "P24",
+            "H22"
+          ]
+        },
+        {
+          "skill": "g-bids",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "P24",
+        "H22",
+        "C26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "c5a11941-8691-4f05-a02b-48cb818acc8d",
+      "scenarioVersion": 3,
+      "petal": "communication-understanding",
+      "mode": "shared",
+      "primarySkill": "g-world",
+      "supportingSkills": [
+        "g-influence"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "G24",
+        "P24",
+        "C26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "77885c66-5b6a-40a0-af9f-196cb8e9984d",
+      "scenarioVersion": 3,
+      "petal": "communication-understanding",
+      "mode": "shared",
+      "primarySkill": "s-soothe",
+      "supportingSkills": [
+        "g-world",
+        "g-start"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-soothe",
+          "sourceIds": [
+            "D22",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        },
+        {
+          "skill": "g-start",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "D22",
+        "C26",
+        "G24",
+        "P24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "3667f2aa-2434-4b11-a15b-8aca4f02d860",
+      "scenarioVersion": 3,
+      "petal": "conflict-repair",
+      "mode": "individual",
+      "primarySkill": "s-decisions",
+      "supportingSkills": [
+        "g-influence",
+        "g-repair"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-decisions",
+          "sourceIds": [
+            "D23",
+            "D22"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "R24"
+      ],
+      "candidateSourceIds": [
+        "D23",
+        "D22",
+        "G24",
+        "C26",
+        "R24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "4c27ab9c-10eb-407e-bdd9-fa06858786d2",
+      "scenarioVersion": 3,
+      "petal": "conflict-repair",
+      "mode": "individual",
+      "primarySkill": "s-own",
+      "supportingSkills": [
+        "g-repair"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-own",
+          "sourceIds": [
+            "D22",
+            "R24"
+          ]
+        },
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "R24"
+      ],
+      "candidateSourceIds": [
+        "D22",
+        "R24",
+        "G24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "bb9f5ced-eb3b-4868-b17d-677a5a7e03fd",
+      "scenarioVersion": 3,
+      "petal": "conflict-repair",
+      "mode": "individual",
+      "primarySkill": "s-own",
+      "supportingSkills": [
+        "g-appreciation",
+        "g-repair"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-own",
+          "sourceIds": [
+            "D22",
+            "R24"
+          ]
+        },
+        {
+          "skill": "g-appreciation",
+          "sourceIds": [
+            "P24",
+            "H22"
+          ]
+        },
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "R24"
+      ],
+      "candidateSourceIds": [
+        "D22",
+        "R24",
+        "P24",
+        "H22",
+        "G24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "371767b2-735e-426d-9d2e-18414b23f5ba",
+      "scenarioVersion": 3,
+      "petal": "conflict-repair",
+      "mode": "individual",
+      "primarySkill": "g-repair",
+      "supportingSkills": [
+        "s-decisions"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        },
+        {
+          "skill": "s-decisions",
+          "sourceIds": [
+            "D23",
+            "D22"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "R24"
+      ],
+      "candidateSourceIds": [
+        "R24",
+        "G24",
+        "D23",
+        "D22"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "a7aef248-246b-4340-9bc3-f79fd68cc856",
+      "scenarioVersion": 3,
+      "petal": "conflict-repair",
+      "mode": "individual",
+      "primarySkill": "s-react",
+      "supportingSkills": [
+        "g-repair"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-react",
+          "sourceIds": [
+            "D22",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "R24"
+      ],
+      "candidateSourceIds": [
+        "D22",
+        "C26",
+        "R24",
+        "G24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "56957287-3146-4da7-96d2-32fe3f25c0cb",
+      "scenarioVersion": 4,
+      "petal": "conflict-repair",
+      "mode": "shared",
+      "primarySkill": "s-soothe",
+      "supportingSkills": [
+        "g-repair",
+        "s-own"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-soothe",
+          "sourceIds": [
+            "D22",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        },
+        {
+          "skill": "s-own",
+          "sourceIds": [
+            "D22",
+            "R24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "R24"
+      ],
+      "candidateSourceIds": [
+        "D22",
+        "C26",
+        "R24",
+        "G24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "a1ee00e2-762f-4d96-b865-d494bc9bcaaf",
+      "scenarioVersion": 3,
+      "petal": "conflict-repair",
+      "mode": "shared",
+      "primarySkill": "g-influence",
+      "supportingSkills": [
+        "s-react",
+        "g-repair"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-react",
+          "sourceIds": [
+            "D22",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "R24"
+      ],
+      "candidateSourceIds": [
+        "G24",
+        "C26",
+        "D22",
+        "R24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "10a2defe-04b7-429c-a0c9-90f672c00552",
+      "scenarioVersion": 3,
+      "petal": "conflict-repair",
+      "mode": "shared",
+      "primarySkill": "s-soothe",
+      "supportingSkills": [
+        "g-repair",
+        "s-react"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-soothe",
+          "sourceIds": [
+            "D22",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        },
+        {
+          "skill": "s-react",
+          "sourceIds": [
+            "D22",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "R24"
+      ],
+      "candidateSourceIds": [
+        "D22",
+        "C26",
+        "R24",
+        "G24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "09362aa2-74c9-46c0-a66b-5d325cfedec5",
+      "scenarioVersion": 3,
+      "petal": "conflict-repair",
+      "mode": "shared",
+      "primarySkill": "g-patterns",
+      "supportingSkills": [
+        "s-own",
+        "g-start"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-patterns",
+          "sourceIds": [
+            "C26",
+            "G26"
+          ]
+        },
+        {
+          "skill": "s-own",
+          "sourceIds": [
+            "D22",
+            "R24"
+          ]
+        },
+        {
+          "skill": "g-start",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "R24"
+      ],
+      "candidateSourceIds": [
+        "C26",
+        "G26",
+        "D22",
+        "R24",
+        "G24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "1847dbcc-18e8-4ae5-a1d2-425ca7755dbd",
+      "scenarioVersion": 3,
+      "petal": "conflict-repair",
+      "mode": "shared",
+      "primarySkill": "g-repair",
+      "supportingSkills": [
+        "s-own",
+        "g-patterns"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        },
+        {
+          "skill": "s-own",
+          "sourceIds": [
+            "D22",
+            "R24"
+          ]
+        },
+        {
+          "skill": "g-patterns",
+          "sourceIds": [
+            "C26",
+            "G26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "R24"
+      ],
+      "candidateSourceIds": [
+        "R24",
+        "G24",
+        "D22",
+        "C26",
+        "G26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "20bc61f6-d367-4c95-9b12-52770e86dfd6",
+      "scenarioVersion": 3,
+      "petal": "desire-physical-intimacy",
+      "mode": "individual",
+      "primarySkill": "s-diff",
+      "supportingSkills": [
+        "s-honesty",
+        "g-bids"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "s-honesty",
+          "sourceIds": [
+            "D23",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-bids",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "I23",
+        "I24"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "C26",
+        "P24",
+        "I23",
+        "I24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "141d8e75-f798-43c8-a4f5-7d23a77e9561",
+      "scenarioVersion": 3,
+      "petal": "desire-physical-intimacy",
+      "mode": "individual",
+      "primarySkill": "g-bids",
+      "supportingSkills": [
+        "a-routines",
+        "s-diff"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-bids",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "a-routines",
+          "sourceIds": [
+            "AR26",
+            "AR25"
+          ]
+        },
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "I23",
+        "I24"
+      ],
+      "candidateSourceIds": [
+        "P24",
+        "C26",
+        "AR26",
+        "AR25",
+        "D26",
+        "D23",
+        "I23",
+        "I24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "8d88df8b-734a-4207-abef-23fcbdb95b39",
+      "scenarioVersion": 3,
+      "petal": "desire-physical-intimacy",
+      "mode": "individual",
+      "primarySkill": "s-honesty",
+      "supportingSkills": [
+        "s-soothe",
+        "g-toward"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-honesty",
+          "sourceIds": [
+            "D23",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-soothe",
+          "sourceIds": [
+            "D22",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-toward",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "I23",
+        "I24"
+      ],
+      "candidateSourceIds": [
+        "D23",
+        "C26",
+        "D22",
+        "P24",
+        "I23",
+        "I24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "bab2cc4a-4d91-43f0-ba40-e7312a1be70b",
+      "scenarioVersion": 3,
+      "petal": "desire-physical-intimacy",
+      "mode": "individual",
+      "primarySkill": "s-diff",
+      "supportingSkills": [
+        "s-honesty",
+        "g-world"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "s-honesty",
+          "sourceIds": [
+            "D23",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "I23",
+        "I24"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "C26",
+        "G24",
+        "P24",
+        "I23",
+        "I24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "2c0cfc3f-4ed7-4bb8-b6b5-516d5360c0cd",
+      "scenarioVersion": 3,
+      "petal": "desire-physical-intimacy",
+      "mode": "individual",
+      "primarySkill": "g-toward",
+      "supportingSkills": [
+        "s-diff",
+        "s-soothe"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-toward",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "s-soothe",
+          "sourceIds": [
+            "D22",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "I23",
+        "I24"
+      ],
+      "candidateSourceIds": [
+        "P24",
+        "C26",
+        "D26",
+        "D23",
+        "D22",
+        "I23",
+        "I24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "e916da82-cea3-44ad-bbc3-a0da6f4fc218",
+      "scenarioVersion": 3,
+      "petal": "desire-physical-intimacy",
+      "mode": "shared",
+      "primarySkill": "s-honesty",
+      "supportingSkills": [
+        "g-start",
+        "s-react"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-honesty",
+          "sourceIds": [
+            "D23",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-start",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-react",
+          "sourceIds": [
+            "D22",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "I23",
+        "I24"
+      ],
+      "candidateSourceIds": [
+        "D23",
+        "C26",
+        "G24",
+        "D22",
+        "I23",
+        "I24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "4fdf920d-7f88-4419-a600-a89df8ede83b",
+      "scenarioVersion": 7,
+      "petal": "desire-physical-intimacy",
+      "mode": "shared",
+      "primarySkill": "s-diff",
+      "supportingSkills": [
+        "s-honesty",
+        "a-routines"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "s-honesty",
+          "sourceIds": [
+            "D23",
+            "C26"
+          ]
+        },
+        {
+          "skill": "a-routines",
+          "sourceIds": [
+            "AR26",
+            "AR25"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "I23",
+        "I24"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "C26",
+        "AR26",
+        "AR25",
+        "I23",
+        "I24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "ceb607ec-7be8-4f6a-90b7-47a95f9c6231",
+      "scenarioVersion": 3,
+      "petal": "desire-physical-intimacy",
+      "mode": "shared",
+      "primarySkill": "s-honesty",
+      "supportingSkills": [
+        "s-self",
+        "g-toward"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-honesty",
+          "sourceIds": [
+            "D23",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-self",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-toward",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "I23",
+        "I24"
+      ],
+      "candidateSourceIds": [
+        "D23",
+        "C26",
+        "D26",
+        "P24",
+        "I23",
+        "I24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "9c21b8e2-70e7-4e2e-88dd-fb07f459f2b4",
+      "scenarioVersion": 3,
+      "petal": "desire-physical-intimacy",
+      "mode": "shared",
+      "primarySkill": "s-diff",
+      "supportingSkills": [
+        "s-soothe",
+        "g-repair"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "s-soothe",
+          "sourceIds": [
+            "D22",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "I23",
+        "I24"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "D22",
+        "C26",
+        "R24",
+        "G24",
+        "I23",
+        "I24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "86f68b79-82eb-45eb-a5e2-53258b61aabb",
+      "scenarioVersion": 5,
+      "petal": "desire-physical-intimacy",
+      "mode": "shared",
+      "primarySkill": "g-world",
+      "supportingSkills": [
+        "a-curiosity",
+        "s-diff"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        },
+        {
+          "skill": "a-curiosity",
+          "sourceIds": [
+            "AR22",
+            "P24"
+          ]
+        },
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "I23",
+        "I24"
+      ],
+      "candidateSourceIds": [
+        "G24",
+        "P24",
+        "AR22",
+        "D26",
+        "D23",
+        "I23",
+        "I24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "30b808ee-f5ba-459b-b1d8-d78c2fc6d544",
+      "scenarioVersion": 3,
+      "petal": "emotional-safety-vulnerability",
+      "mode": "individual",
+      "primarySkill": "g-bids",
+      "supportingSkills": [
+        "g-toward",
+        "s-honesty"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-bids",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-toward",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-honesty",
+          "sourceIds": [
+            "D23",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "P24",
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "P24",
+        "C26",
+        "D23"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "7118a724-f367-4b9b-94ae-c786f9f5d10f",
+      "scenarioVersion": 3,
+      "petal": "emotional-safety-vulnerability",
+      "mode": "individual",
+      "primarySkill": "s-diff",
+      "supportingSkills": [
+        "g-world"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "P24",
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "G24",
+        "P24",
+        "C26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "8f90308b-2b94-46de-9e26-057d624e9577",
+      "scenarioVersion": 3,
+      "petal": "emotional-safety-vulnerability",
+      "mode": "individual",
+      "primarySkill": "g-toward",
+      "supportingSkills": [
+        "g-world"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-toward",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "P24",
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "P24",
+        "C26",
+        "G24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "1584cde7-1e46-40eb-8799-e4d71acdc0a2",
+      "scenarioVersion": 3,
+      "petal": "emotional-safety-vulnerability",
+      "mode": "individual",
+      "primarySkill": "g-repair",
+      "supportingSkills": [
+        "g-bids",
+        "s-own"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        },
+        {
+          "skill": "g-bids",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-own",
+          "sourceIds": [
+            "D22",
+            "R24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "P24",
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "R24",
+        "G24",
+        "P24",
+        "C26",
+        "D22"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "a5c01669-96ad-481b-9189-3dc4cbaf65de",
+      "scenarioVersion": 3,
+      "petal": "emotional-safety-vulnerability",
+      "mode": "individual",
+      "primarySkill": "s-diff",
+      "supportingSkills": [
+        "s-react"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "s-react",
+          "sourceIds": [
+            "D22",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "P24",
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "D22",
+        "C26",
+        "P24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "0b3df202-96b0-4991-90a1-bac52dde1389",
+      "scenarioVersion": 3,
+      "petal": "emotional-safety-vulnerability",
+      "mode": "shared",
+      "primarySkill": "g-toward",
+      "supportingSkills": [
+        "s-diff",
+        "g-world"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-toward",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "P24",
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "P24",
+        "C26",
+        "D26",
+        "D23",
+        "G24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "24b5f13d-a1b6-4728-a18e-cc7c6ab76156",
+      "scenarioVersion": 3,
+      "petal": "emotional-safety-vulnerability",
+      "mode": "shared",
+      "primarySkill": "s-honesty",
+      "supportingSkills": [
+        "s-own",
+        "s-react"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-honesty",
+          "sourceIds": [
+            "D23",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-own",
+          "sourceIds": [
+            "D22",
+            "R24"
+          ]
+        },
+        {
+          "skill": "s-react",
+          "sourceIds": [
+            "D22",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "P24",
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "D23",
+        "C26",
+        "D22",
+        "R24",
+        "P24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "fb27dcdf-4f6c-4755-a96b-76fbdf4582c9",
+      "scenarioVersion": 3,
+      "petal": "emotional-safety-vulnerability",
+      "mode": "shared",
+      "primarySkill": "g-world",
+      "supportingSkills": [
+        "s-diff",
+        "g-bids"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        },
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-bids",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "P24",
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "G24",
+        "P24",
+        "D26",
+        "D23",
+        "C26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "78d58502-cdf0-42a0-8671-36ade14a8de1",
+      "scenarioVersion": 3,
+      "petal": "emotional-safety-vulnerability",
+      "mode": "shared",
+      "primarySkill": "g-toward",
+      "supportingSkills": [
+        "s-honesty",
+        "s-soothe"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-toward",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-honesty",
+          "sourceIds": [
+            "D23",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-soothe",
+          "sourceIds": [
+            "D22",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "P24",
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "P24",
+        "C26",
+        "D23",
+        "D22"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "20a882db-37c8-4631-a16c-31261315fda4",
+      "scenarioVersion": 3,
+      "petal": "emotional-safety-vulnerability",
+      "mode": "shared",
+      "primarySkill": "s-honesty",
+      "supportingSkills": [
+        "s-soothe",
+        "g-toward"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-honesty",
+          "sourceIds": [
+            "D23",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-soothe",
+          "sourceIds": [
+            "D22",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-toward",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "P24",
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "D23",
+        "C26",
+        "D22",
+        "P24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "d8d8c03f-eccf-4e85-99a6-4194d87dfe14",
+      "scenarioVersion": 3,
+      "petal": "faith-purpose",
+      "mode": "individual",
+      "primarySkill": "s-diff",
+      "supportingSkills": [
+        "g-influence",
+        "g-meaning"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-meaning",
+          "sourceIds": [
+            "G24",
+            "AR22"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "F26"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "G24",
+        "C26",
+        "AR22",
+        "F26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "6d827d46-2d38-4bb4-99b9-eb847fd8f4c9",
+      "scenarioVersion": 3,
+      "petal": "faith-purpose",
+      "mode": "individual",
+      "primarySkill": "s-decisions",
+      "supportingSkills": [
+        "a-support",
+        "g-influence"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-decisions",
+          "sourceIds": [
+            "D23",
+            "D22"
+          ]
+        },
+        {
+          "skill": "a-support",
+          "sourceIds": [
+            "AR25",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "F26"
+      ],
+      "candidateSourceIds": [
+        "D23",
+        "D22",
+        "AR25",
+        "AR22",
+        "G24",
+        "C26",
+        "F26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "8dc196e6-db90-4fbe-a86c-271869122c84",
+      "scenarioVersion": 3,
+      "petal": "faith-purpose",
+      "mode": "individual",
+      "primarySkill": "g-meaning",
+      "supportingSkills": [
+        "g-world"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-meaning",
+          "sourceIds": [
+            "G24",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "F26"
+      ],
+      "candidateSourceIds": [
+        "G24",
+        "AR22",
+        "P24",
+        "F26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "16cd5577-cf4e-45b3-9500-2035816706ad",
+      "scenarioVersion": 3,
+      "petal": "faith-purpose",
+      "mode": "individual",
+      "primarySkill": "s-diff",
+      "supportingSkills": [
+        "g-world",
+        "s-react"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        },
+        {
+          "skill": "s-react",
+          "sourceIds": [
+            "D22",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "F26"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "G24",
+        "P24",
+        "D22",
+        "C26",
+        "F26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "d788c298-781a-41a7-945a-90a0810c6a20",
+      "scenarioVersion": 3,
+      "petal": "faith-purpose",
+      "mode": "individual",
+      "primarySkill": "g-meaning",
+      "supportingSkills": [
+        "s-own"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-meaning",
+          "sourceIds": [
+            "G24",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "s-own",
+          "sourceIds": [
+            "D22",
+            "R24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "F26"
+      ],
+      "candidateSourceIds": [
+        "G24",
+        "AR22",
+        "D22",
+        "R24",
+        "F26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "279330f5-b235-4ce5-bf32-5ab6b4475aad",
+      "scenarioVersion": 3,
+      "petal": "faith-purpose",
+      "mode": "shared",
+      "primarySkill": "s-decisions",
+      "supportingSkills": [
+        "g-influence",
+        "s-self"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-decisions",
+          "sourceIds": [
+            "D23",
+            "D22"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-self",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "F26"
+      ],
+      "candidateSourceIds": [
+        "D23",
+        "D22",
+        "G24",
+        "C26",
+        "D26",
+        "F26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "258f9b29-2ccd-4a5d-9884-a307ec890709",
+      "scenarioVersion": 3,
+      "petal": "faith-purpose",
+      "mode": "shared",
+      "primarySkill": "s-diff",
+      "supportingSkills": [
+        "g-repair",
+        "s-decisions"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        },
+        {
+          "skill": "s-decisions",
+          "sourceIds": [
+            "D23",
+            "D22"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "F26"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "R24",
+        "G24",
+        "D22",
+        "F26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "794c6c29-5fba-48bf-b8e5-c82804a19a9f",
+      "scenarioVersion": 3,
+      "petal": "faith-purpose",
+      "mode": "shared",
+      "primarySkill": "g-influence",
+      "supportingSkills": [
+        "s-own",
+        "g-meaning"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-own",
+          "sourceIds": [
+            "D22",
+            "R24"
+          ]
+        },
+        {
+          "skill": "g-meaning",
+          "sourceIds": [
+            "G24",
+            "AR22"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "F26"
+      ],
+      "candidateSourceIds": [
+        "G24",
+        "C26",
+        "D22",
+        "R24",
+        "AR22",
+        "F26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "0660eefc-ac8b-48a4-b801-c7677e440b16",
+      "scenarioVersion": 3,
+      "petal": "faith-purpose",
+      "mode": "shared",
+      "primarySkill": "g-bids",
+      "supportingSkills": [
+        "s-diff",
+        "g-meaning"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-bids",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-meaning",
+          "sourceIds": [
+            "G24",
+            "AR22"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "F26"
+      ],
+      "candidateSourceIds": [
+        "P24",
+        "C26",
+        "D26",
+        "D23",
+        "G24",
+        "AR22",
+        "F26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "8970e869-f04c-4a9c-a0de-555eb40675c6",
+      "scenarioVersion": 3,
+      "petal": "faith-purpose",
+      "mode": "shared",
+      "primarySkill": "s-diff",
+      "supportingSkills": [
+        "g-toward",
+        "g-world"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-toward",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "F26"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "P24",
+        "C26",
+        "G24",
+        "F26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "b889b4c1-9bf7-4381-ac4e-84e68482967d",
+      "scenarioVersion": 3,
+      "petal": "friendship-admiration",
+      "mode": "individual",
+      "primarySkill": "g-bids",
+      "supportingSkills": [
+        "g-toward"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-bids",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-toward",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "P24"
+      ],
+      "candidateSourceIds": [
+        "P24",
+        "C26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "10455dde-fdb8-489f-946f-cdc745f26c9d",
+      "scenarioVersion": 3,
+      "petal": "friendship-admiration",
+      "mode": "individual",
+      "primarySkill": "g-world",
+      "supportingSkills": [
+        "a-curiosity"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        },
+        {
+          "skill": "a-curiosity",
+          "sourceIds": [
+            "AR22",
+            "P24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "P24"
+      ],
+      "candidateSourceIds": [
+        "G24",
+        "P24",
+        "AR22"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "6760e485-eb3e-427e-93b7-6f534d6a7556",
+      "scenarioVersion": 3,
+      "petal": "friendship-admiration",
+      "mode": "individual",
+      "primarySkill": "a-routines",
+      "supportingSkills": [
+        "g-bids"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "a-routines",
+          "sourceIds": [
+            "AR26",
+            "AR25"
+          ]
+        },
+        {
+          "skill": "g-bids",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "P24"
+      ],
+      "candidateSourceIds": [
+        "AR26",
+        "AR25",
+        "P24",
+        "C26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "bfaad1ea-61ab-40e4-a8ec-a84aca2e9372",
+      "scenarioVersion": 3,
+      "petal": "friendship-admiration",
+      "mode": "individual",
+      "primarySkill": "a-curiosity",
+      "supportingSkills": [
+        "g-world"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "a-curiosity",
+          "sourceIds": [
+            "AR22",
+            "P24"
+          ]
+        },
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "P24"
+      ],
+      "candidateSourceIds": [
+        "AR22",
+        "P24",
+        "G24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "7a630a17-61e7-4df9-8bc0-5f78a711c476",
+      "scenarioVersion": 3,
+      "petal": "friendship-admiration",
+      "mode": "individual",
+      "primarySkill": "s-diff",
+      "supportingSkills": [
+        "g-influence"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "P24"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "G24",
+        "C26",
+        "P24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "614dccd7-2314-42c0-beaf-3459767d1dea",
+      "scenarioVersion": 3,
+      "petal": "friendship-admiration",
+      "mode": "shared",
+      "primarySkill": "g-appreciation",
+      "supportingSkills": [
+        "g-bids"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-appreciation",
+          "sourceIds": [
+            "P24",
+            "H22"
+          ]
+        },
+        {
+          "skill": "g-bids",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "P24"
+      ],
+      "candidateSourceIds": [
+        "P24",
+        "H22",
+        "C26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "4ad68d27-3c76-4437-b043-b019fd701eb0",
+      "scenarioVersion": 3,
+      "petal": "friendship-admiration",
+      "mode": "shared",
+      "primarySkill": "g-bids",
+      "supportingSkills": [
+        "g-world"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-bids",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "P24"
+      ],
+      "candidateSourceIds": [
+        "P24",
+        "C26",
+        "G24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "6bc6c1fe-9c48-48ad-acdd-e906a8c15785",
+      "scenarioVersion": 3,
+      "petal": "friendship-admiration",
+      "mode": "shared",
+      "primarySkill": "a-support",
+      "supportingSkills": [
+        "g-appreciation",
+        "g-world"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "a-support",
+          "sourceIds": [
+            "AR25",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "g-appreciation",
+          "sourceIds": [
+            "P24",
+            "H22"
+          ]
+        },
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "P24"
+      ],
+      "candidateSourceIds": [
+        "AR25",
+        "AR22",
+        "P24",
+        "H22",
+        "G24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "a0fe5113-94d4-4240-9f1f-7fdddfa08dca",
+      "scenarioVersion": 3,
+      "petal": "friendship-admiration",
+      "mode": "shared",
+      "primarySkill": "s-diff",
+      "supportingSkills": [
+        "g-meaning",
+        "g-influence"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-meaning",
+          "sourceIds": [
+            "G24",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "P24"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "G24",
+        "AR22",
+        "C26",
+        "P24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "19641888-85fd-445c-bd5b-b2df843f0280",
+      "scenarioVersion": 3,
+      "petal": "friendship-admiration",
+      "mode": "shared",
+      "primarySkill": "a-curiosity",
+      "supportingSkills": [
+        "g-world"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "a-curiosity",
+          "sourceIds": [
+            "AR22",
+            "P24"
+          ]
+        },
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "P24"
+      ],
+      "candidateSourceIds": [
+        "AR22",
+        "P24",
+        "G24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "ae04e312-fe33-4924-be1d-fc0284b1564b",
+      "scenarioVersion": 3,
+      "petal": "individuality-growth",
+      "mode": "individual",
+      "primarySkill": "s-diff",
+      "supportingSkills": [
+        "s-self",
+        "g-influence"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "s-self",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "D26",
+        "AR25"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "G24",
+        "C26",
+        "AR25"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "d64df161-2f50-4f2b-aeae-d2c8aba062e1",
+      "scenarioVersion": 3,
+      "petal": "individuality-growth",
+      "mode": "individual",
+      "primarySkill": "s-self",
+      "supportingSkills": [
+        "g-world",
+        "g-meaning"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-self",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        },
+        {
+          "skill": "g-meaning",
+          "sourceIds": [
+            "G24",
+            "AR22"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "D26",
+        "AR25"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "G24",
+        "P24",
+        "AR22",
+        "AR25"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "64dd72ba-7a71-464e-9aa2-b73a880bebb6",
+      "scenarioVersion": 3,
+      "petal": "individuality-growth",
+      "mode": "individual",
+      "primarySkill": "s-own",
+      "supportingSkills": [
+        "s-react",
+        "g-repair"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-own",
+          "sourceIds": [
+            "D22",
+            "R24"
+          ]
+        },
+        {
+          "skill": "s-react",
+          "sourceIds": [
+            "D22",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "D26",
+        "AR25"
+      ],
+      "candidateSourceIds": [
+        "D22",
+        "R24",
+        "C26",
+        "G24",
+        "D26",
+        "AR25"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "720acfc8-06be-4400-bf9b-71e96ac8ea5f",
+      "scenarioVersion": 3,
+      "petal": "individuality-growth",
+      "mode": "individual",
+      "primarySkill": "a-support",
+      "supportingSkills": [
+        "a-curiosity",
+        "g-world"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "a-support",
+          "sourceIds": [
+            "AR25",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "a-curiosity",
+          "sourceIds": [
+            "AR22",
+            "P24"
+          ]
+        },
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "D26",
+        "AR25"
+      ],
+      "candidateSourceIds": [
+        "AR25",
+        "AR22",
+        "P24",
+        "G24",
+        "D26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "d07d19e9-9869-44bc-88d4-142f56b7b336",
+      "scenarioVersion": 3,
+      "petal": "individuality-growth",
+      "mode": "individual",
+      "primarySkill": "s-diff",
+      "supportingSkills": [
+        "s-soothe",
+        "g-bids"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "s-soothe",
+          "sourceIds": [
+            "D22",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-bids",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "D26",
+        "AR25"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "D22",
+        "C26",
+        "P24",
+        "AR25"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "49e86f3b-36ae-41ae-9c1d-5574787b4237",
+      "scenarioVersion": 3,
+      "petal": "individuality-growth",
+      "mode": "shared",
+      "primarySkill": "s-honesty",
+      "supportingSkills": [
+        "s-self",
+        "g-toward"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-honesty",
+          "sourceIds": [
+            "D23",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-self",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-toward",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "D26",
+        "AR25"
+      ],
+      "candidateSourceIds": [
+        "D23",
+        "C26",
+        "D26",
+        "P24",
+        "AR25"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "0c3389b0-0191-4eef-9580-56429e7d8642",
+      "scenarioVersion": 3,
+      "petal": "individuality-growth",
+      "mode": "shared",
+      "primarySkill": "a-support",
+      "supportingSkills": [
+        "s-diff",
+        "g-influence"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "a-support",
+          "sourceIds": [
+            "AR25",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "D26",
+        "AR25"
+      ],
+      "candidateSourceIds": [
+        "AR25",
+        "AR22",
+        "D26",
+        "D23",
+        "G24",
+        "C26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "b949c566-a91a-4e28-9903-6ebc69d7770e",
+      "scenarioVersion": 3,
+      "petal": "individuality-growth",
+      "mode": "shared",
+      "primarySkill": "g-meaning",
+      "supportingSkills": [
+        "s-decisions",
+        "a-support"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-meaning",
+          "sourceIds": [
+            "G24",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "s-decisions",
+          "sourceIds": [
+            "D23",
+            "D22"
+          ]
+        },
+        {
+          "skill": "a-support",
+          "sourceIds": [
+            "AR25",
+            "AR22"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "D26",
+        "AR25"
+      ],
+      "candidateSourceIds": [
+        "G24",
+        "AR22",
+        "D23",
+        "D22",
+        "AR25",
+        "D26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "e1a6358b-1628-46d3-9ccc-119f2b65a891",
+      "scenarioVersion": 3,
+      "petal": "individuality-growth",
+      "mode": "shared",
+      "primarySkill": "a-support",
+      "supportingSkills": [
+        "g-influence",
+        "s-decisions"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "a-support",
+          "sourceIds": [
+            "AR25",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-decisions",
+          "sourceIds": [
+            "D23",
+            "D22"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "D26",
+        "AR25"
+      ],
+      "candidateSourceIds": [
+        "AR25",
+        "AR22",
+        "G24",
+        "C26",
+        "D23",
+        "D22",
+        "D26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "3cd2a589-6b0b-4149-b7d1-193349c9c828",
+      "scenarioVersion": 3,
+      "petal": "individuality-growth",
+      "mode": "shared",
+      "primarySkill": "s-diff",
+      "supportingSkills": [
+        "a-support",
+        "g-world"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "a-support",
+          "sourceIds": [
+            "AR25",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "D26",
+        "AR25"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "AR25",
+        "AR22",
+        "G24",
+        "P24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "2069d636-d4cf-4a98-a472-9d29e2ecdb2a",
+      "scenarioVersion": 3,
+      "petal": "money-stewardship",
+      "mode": "individual",
+      "primarySkill": "g-meaning",
+      "supportingSkills": [
+        "g-influence",
+        "s-decisions"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-meaning",
+          "sourceIds": [
+            "G24",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-decisions",
+          "sourceIds": [
+            "D23",
+            "D22"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "M24"
+      ],
+      "candidateSourceIds": [
+        "G24",
+        "AR22",
+        "C26",
+        "D23",
+        "D22",
+        "M24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "8bac1f81-b9e3-4e06-81c6-a057effcc66c",
+      "scenarioVersion": 3,
+      "petal": "money-stewardship",
+      "mode": "individual",
+      "primarySkill": "s-honesty",
+      "supportingSkills": [
+        "s-soothe",
+        "g-start"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-honesty",
+          "sourceIds": [
+            "D23",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-soothe",
+          "sourceIds": [
+            "D22",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-start",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "M24"
+      ],
+      "candidateSourceIds": [
+        "D23",
+        "C26",
+        "D22",
+        "G24",
+        "M24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "e7864543-1fad-4068-a41d-061a4c31d83b",
+      "scenarioVersion": 3,
+      "petal": "money-stewardship",
+      "mode": "individual",
+      "primarySkill": "g-influence",
+      "supportingSkills": [
+        "s-decisions",
+        "g-meaning"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-decisions",
+          "sourceIds": [
+            "D23",
+            "D22"
+          ]
+        },
+        {
+          "skill": "g-meaning",
+          "sourceIds": [
+            "G24",
+            "AR22"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "M24"
+      ],
+      "candidateSourceIds": [
+        "G24",
+        "C26",
+        "D23",
+        "D22",
+        "AR22",
+        "M24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "acc3b760-e63c-4919-9396-fb9209b8de23",
+      "scenarioVersion": 3,
+      "petal": "money-stewardship",
+      "mode": "individual",
+      "primarySkill": "s-diff",
+      "supportingSkills": [
+        "s-honesty",
+        "g-influence"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "s-honesty",
+          "sourceIds": [
+            "D23",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "M24"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "C26",
+        "G24",
+        "M24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "72b690be-1703-4b47-bba4-10f444dc1f36",
+      "scenarioVersion": 3,
+      "petal": "money-stewardship",
+      "mode": "individual",
+      "primarySkill": "g-meaning",
+      "supportingSkills": [
+        "g-world"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-meaning",
+          "sourceIds": [
+            "G24",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "M24"
+      ],
+      "candidateSourceIds": [
+        "G24",
+        "AR22",
+        "P24",
+        "M24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "ce675d99-b566-4393-94aa-ed4e7770ee86",
+      "scenarioVersion": 3,
+      "petal": "money-stewardship",
+      "mode": "shared",
+      "primarySkill": "g-influence",
+      "supportingSkills": [
+        "g-meaning",
+        "s-decisions"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-meaning",
+          "sourceIds": [
+            "G24",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "s-decisions",
+          "sourceIds": [
+            "D23",
+            "D22"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "M24"
+      ],
+      "candidateSourceIds": [
+        "G24",
+        "C26",
+        "AR22",
+        "D23",
+        "D22",
+        "M24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "e5078b4a-81d6-464c-b9c8-eadb3aef3dcb",
+      "scenarioVersion": 3,
+      "petal": "money-stewardship",
+      "mode": "shared",
+      "primarySkill": "g-start",
+      "supportingSkills": [
+        "s-react",
+        "g-influence"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-start",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-react",
+          "sourceIds": [
+            "D22",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "M24"
+      ],
+      "candidateSourceIds": [
+        "G24",
+        "C26",
+        "D22",
+        "M24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "67588dbf-b108-460d-87aa-c3a10d326d35",
+      "scenarioVersion": 9,
+      "petal": "money-stewardship",
+      "mode": "shared",
+      "primarySkill": "s-decisions",
+      "supportingSkills": [
+        "g-start",
+        "g-influence"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-decisions",
+          "sourceIds": [
+            "D23",
+            "D22"
+          ]
+        },
+        {
+          "skill": "g-start",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "M24"
+      ],
+      "candidateSourceIds": [
+        "D23",
+        "D22",
+        "G24",
+        "C26",
+        "M24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "be28a427-6382-4c8a-9bf0-423b02d73f47",
+      "scenarioVersion": 3,
+      "petal": "money-stewardship",
+      "mode": "shared",
+      "primarySkill": "s-own",
+      "supportingSkills": [
+        "g-repair",
+        "s-decisions"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-own",
+          "sourceIds": [
+            "D22",
+            "R24"
+          ]
+        },
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        },
+        {
+          "skill": "s-decisions",
+          "sourceIds": [
+            "D23",
+            "D22"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "M24"
+      ],
+      "candidateSourceIds": [
+        "D22",
+        "R24",
+        "G24",
+        "D23",
+        "M24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "7556ff33-b1ff-4cfe-8721-3d2f9330f66c",
+      "scenarioVersion": 3,
+      "petal": "money-stewardship",
+      "mode": "shared",
+      "primarySkill": "s-diff",
+      "supportingSkills": [
+        "g-meaning",
+        "g-influence"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-meaning",
+          "sourceIds": [
+            "G24",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "M24"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "G24",
+        "AR22",
+        "C26",
+        "M24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "305e54dd-5fcc-4878-a669-1d8c9dca2d42",
+      "scenarioVersion": 3,
+      "petal": "partnership-family",
+      "mode": "individual",
+      "primarySkill": "s-decisions",
+      "supportingSkills": [
+        "g-influence",
+        "a-support"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-decisions",
+          "sourceIds": [
+            "D23",
+            "D22"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "a-support",
+          "sourceIds": [
+            "AR25",
+            "AR22"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "H26",
+        "H22"
+      ],
+      "candidateSourceIds": [
+        "D23",
+        "D22",
+        "G24",
+        "C26",
+        "AR25",
+        "AR22",
+        "H26",
+        "H22"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "87276922-08d3-4d64-8337-40a2fcecfb7d",
+      "scenarioVersion": 3,
+      "petal": "partnership-family",
+      "mode": "individual",
+      "primarySkill": "s-own",
+      "supportingSkills": [
+        "g-repair",
+        "s-decisions"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-own",
+          "sourceIds": [
+            "D22",
+            "R24"
+          ]
+        },
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        },
+        {
+          "skill": "s-decisions",
+          "sourceIds": [
+            "D23",
+            "D22"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "H26",
+        "H22"
+      ],
+      "candidateSourceIds": [
+        "D22",
+        "R24",
+        "G24",
+        "D23",
+        "H26",
+        "H22"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "96c654ab-320a-4bed-8dbd-e9ce53635f8b",
+      "scenarioVersion": 3,
+      "petal": "partnership-family",
+      "mode": "individual",
+      "primarySkill": "g-influence",
+      "supportingSkills": [
+        "g-appreciation",
+        "s-own"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-appreciation",
+          "sourceIds": [
+            "P24",
+            "H22"
+          ]
+        },
+        {
+          "skill": "s-own",
+          "sourceIds": [
+            "D22",
+            "R24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "H26",
+        "H22"
+      ],
+      "candidateSourceIds": [
+        "G24",
+        "C26",
+        "P24",
+        "H22",
+        "D22",
+        "R24",
+        "H26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "0f4ce793-9425-48e9-a454-eb4f1c94f428",
+      "scenarioVersion": 3,
+      "petal": "partnership-family",
+      "mode": "individual",
+      "primarySkill": "g-influence",
+      "supportingSkills": [
+        "s-diff",
+        "g-start"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-start",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "H26",
+        "H22"
+      ],
+      "candidateSourceIds": [
+        "G24",
+        "C26",
+        "D26",
+        "D23",
+        "H26",
+        "H22"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "8a28e892-b8b6-4c86-b889-9b8681cebbbb",
+      "scenarioVersion": 3,
+      "petal": "partnership-family",
+      "mode": "individual",
+      "primarySkill": "s-decisions",
+      "supportingSkills": [
+        "g-influence"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-decisions",
+          "sourceIds": [
+            "D23",
+            "D22"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "H26",
+        "H22"
+      ],
+      "candidateSourceIds": [
+        "D23",
+        "D22",
+        "G24",
+        "C26",
+        "H26",
+        "H22"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "e8f7a2a3-e18d-405c-a57d-b8af22ff56c3",
+      "scenarioVersion": 3,
+      "petal": "partnership-family",
+      "mode": "shared",
+      "primarySkill": "g-meaning",
+      "supportingSkills": [
+        "s-diff",
+        "g-influence"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-meaning",
+          "sourceIds": [
+            "G24",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "H26",
+        "H22"
+      ],
+      "candidateSourceIds": [
+        "G24",
+        "AR22",
+        "D26",
+        "D23",
+        "C26",
+        "H26",
+        "H22"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "c46f91fc-e174-49ca-ad56-e6787ef4fe2d",
+      "scenarioVersion": 3,
+      "petal": "partnership-family",
+      "mode": "shared",
+      "primarySkill": "g-influence",
+      "supportingSkills": [
+        "s-decisions"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-decisions",
+          "sourceIds": [
+            "D23",
+            "D22"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "H26",
+        "H22"
+      ],
+      "candidateSourceIds": [
+        "G24",
+        "C26",
+        "D23",
+        "D22",
+        "H26",
+        "H22"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "c7d1d4d8-8147-447d-afa7-4bc92477ff91",
+      "scenarioVersion": 3,
+      "petal": "partnership-family",
+      "mode": "shared",
+      "primarySkill": "s-self",
+      "supportingSkills": [
+        "g-influence",
+        "g-meaning"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-self",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-meaning",
+          "sourceIds": [
+            "G24",
+            "AR22"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "H26",
+        "H22"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "G24",
+        "C26",
+        "AR22",
+        "H26",
+        "H22"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "c48e55d8-96fa-49dc-9400-17d00e804ffe",
+      "scenarioVersion": 3,
+      "petal": "partnership-family",
+      "mode": "shared",
+      "primarySkill": "s-own",
+      "supportingSkills": [
+        "g-appreciation",
+        "g-repair"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-own",
+          "sourceIds": [
+            "D22",
+            "R24"
+          ]
+        },
+        {
+          "skill": "g-appreciation",
+          "sourceIds": [
+            "P24",
+            "H22"
+          ]
+        },
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "H26",
+        "H22"
+      ],
+      "candidateSourceIds": [
+        "D22",
+        "R24",
+        "P24",
+        "H22",
+        "G24",
+        "H26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "8988d80d-6059-4d43-9f3f-ca6c0229d900",
+      "scenarioVersion": 3,
+      "petal": "partnership-family",
+      "mode": "shared",
+      "primarySkill": "s-decisions",
+      "supportingSkills": [
+        "g-influence",
+        "s-diff"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-decisions",
+          "sourceIds": [
+            "D23",
+            "D22"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "H26",
+        "H22"
+      ],
+      "candidateSourceIds": [
+        "D23",
+        "D22",
+        "G24",
+        "C26",
+        "D26",
+        "H26",
+        "H22"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "e2f13e84-ccdd-45cf-9fc9-ed2b0114c001",
+      "scenarioVersion": 3,
+      "petal": "romance-courtship",
+      "mode": "individual",
+      "primarySkill": "g-appreciation",
+      "supportingSkills": [
+        "g-bids"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-appreciation",
+          "sourceIds": [
+            "P24",
+            "H22"
+          ]
+        },
+        {
+          "skill": "g-bids",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "AR26"
+      ],
+      "candidateSourceIds": [
+        "P24",
+        "H22",
+        "C26",
+        "AR26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "0ce4cfe3-f83d-4116-9b9c-cfbeb012c4ad",
+      "scenarioVersion": 3,
+      "petal": "romance-courtship",
+      "mode": "individual",
+      "primarySkill": "s-own",
+      "supportingSkills": [
+        "g-meaning",
+        "g-repair"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-own",
+          "sourceIds": [
+            "D22",
+            "R24"
+          ]
+        },
+        {
+          "skill": "g-meaning",
+          "sourceIds": [
+            "G24",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "AR26"
+      ],
+      "candidateSourceIds": [
+        "D22",
+        "R24",
+        "G24",
+        "AR22",
+        "AR26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "0777e802-a5be-46ac-882c-54f9c175bd45",
+      "scenarioVersion": 3,
+      "petal": "romance-courtship",
+      "mode": "individual",
+      "primarySkill": "g-bids",
+      "supportingSkills": [
+        "g-toward"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-bids",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-toward",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "AR26"
+      ],
+      "candidateSourceIds": [
+        "P24",
+        "C26",
+        "AR26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "a30bcfe0-7af5-4c07-b183-d74c1fc9bb73",
+      "scenarioVersion": 3,
+      "petal": "romance-courtship",
+      "mode": "individual",
+      "primarySkill": "g-meaning",
+      "supportingSkills": [
+        "g-bids"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-meaning",
+          "sourceIds": [
+            "G24",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "g-bids",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "AR26"
+      ],
+      "candidateSourceIds": [
+        "G24",
+        "AR22",
+        "P24",
+        "C26",
+        "AR26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "c8084c99-c30c-4f96-a39f-5651a8409bc1",
+      "scenarioVersion": 3,
+      "petal": "romance-courtship",
+      "mode": "individual",
+      "primarySkill": "g-influence",
+      "supportingSkills": [
+        "g-meaning",
+        "s-diff"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-meaning",
+          "sourceIds": [
+            "G24",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "AR26"
+      ],
+      "candidateSourceIds": [
+        "G24",
+        "C26",
+        "AR22",
+        "D26",
+        "D23",
+        "AR26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "aa8f9aa4-d097-4c79-b05e-f3a09e76da67",
+      "scenarioVersion": 3,
+      "petal": "romance-courtship",
+      "mode": "shared",
+      "primarySkill": "g-meaning",
+      "supportingSkills": [
+        "a-routines",
+        "g-influence"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-meaning",
+          "sourceIds": [
+            "G24",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "a-routines",
+          "sourceIds": [
+            "AR26",
+            "AR25"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "AR26"
+      ],
+      "candidateSourceIds": [
+        "G24",
+        "AR22",
+        "AR26",
+        "AR25",
+        "C26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "aae8b108-3704-4699-a76f-42ef344edfe5",
+      "scenarioVersion": 3,
+      "petal": "romance-courtship",
+      "mode": "shared",
+      "primarySkill": "a-routines",
+      "supportingSkills": [
+        "g-toward"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "a-routines",
+          "sourceIds": [
+            "AR26",
+            "AR25"
+          ]
+        },
+        {
+          "skill": "g-toward",
+          "sourceIds": [
+            "P24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "AR26"
+      ],
+      "candidateSourceIds": [
+        "AR26",
+        "AR25",
+        "P24",
+        "C26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "30c0f999-571f-4334-b36f-4e1268a6e4e8",
+      "scenarioVersion": 3,
+      "petal": "romance-courtship",
+      "mode": "shared",
+      "primarySkill": "g-repair",
+      "supportingSkills": [
+        "g-world",
+        "s-own"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        },
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        },
+        {
+          "skill": "s-own",
+          "sourceIds": [
+            "D22",
+            "R24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "AR26"
+      ],
+      "candidateSourceIds": [
+        "R24",
+        "G24",
+        "P24",
+        "D22",
+        "AR26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "a2c0d669-f330-425b-bd06-a86cbd172973",
+      "scenarioVersion": 3,
+      "petal": "romance-courtship",
+      "mode": "shared",
+      "primarySkill": "g-world",
+      "supportingSkills": [
+        "a-curiosity",
+        "g-appreciation"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-world",
+          "sourceIds": [
+            "G24",
+            "P24"
+          ]
+        },
+        {
+          "skill": "a-curiosity",
+          "sourceIds": [
+            "AR22",
+            "P24"
+          ]
+        },
+        {
+          "skill": "g-appreciation",
+          "sourceIds": [
+            "P24",
+            "H22"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "AR26"
+      ],
+      "candidateSourceIds": [
+        "G24",
+        "P24",
+        "AR22",
+        "H22",
+        "AR26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "a6dd97ab-40cb-4031-b26c-ab8ec7f506a3",
+      "scenarioVersion": 3,
+      "petal": "romance-courtship",
+      "mode": "shared",
+      "primarySkill": "a-new",
+      "supportingSkills": [
+        "g-influence",
+        "g-meaning"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "a-new",
+          "sourceIds": [
+            "AR26",
+            "AR22"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-meaning",
+          "sourceIds": [
+            "G24",
+            "AR22"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "AR26"
+      ],
+      "candidateSourceIds": [
+        "AR26",
+        "AR22",
+        "G24",
+        "C26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "dadda8be-8e88-46dd-a84d-d7f6e611b573",
+      "scenarioVersion": 3,
+      "petal": "trust-commitment",
+      "mode": "individual",
+      "primarySkill": "s-honesty",
+      "supportingSkills": [
+        "s-self",
+        "g-repair"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-honesty",
+          "sourceIds": [
+            "D23",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-self",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "D23",
+        "C26",
+        "D26",
+        "R24",
+        "G24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "bd335325-8acd-4000-b57d-773fdc3ba1a1",
+      "scenarioVersion": 3,
+      "petal": "trust-commitment",
+      "mode": "individual",
+      "primarySkill": "s-honesty",
+      "supportingSkills": [
+        "s-own",
+        "g-repair"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-honesty",
+          "sourceIds": [
+            "D23",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-own",
+          "sourceIds": [
+            "D22",
+            "R24"
+          ]
+        },
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "D23",
+        "C26",
+        "D22",
+        "R24",
+        "G24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "b935c0fd-8477-41b2-8f99-7bf9b353c550",
+      "scenarioVersion": 3,
+      "petal": "trust-commitment",
+      "mode": "individual",
+      "primarySkill": "s-decisions",
+      "supportingSkills": [
+        "s-own",
+        "g-influence"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-decisions",
+          "sourceIds": [
+            "D23",
+            "D22"
+          ]
+        },
+        {
+          "skill": "s-own",
+          "sourceIds": [
+            "D22",
+            "R24"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "D23",
+        "D22",
+        "R24",
+        "G24",
+        "C26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "91e1e486-7bd8-4304-9f02-ec340dc9db50",
+      "scenarioVersion": 3,
+      "petal": "trust-commitment",
+      "mode": "individual",
+      "primarySkill": "s-self",
+      "supportingSkills": [
+        "g-influence",
+        "s-decisions"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-self",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-decisions",
+          "sourceIds": [
+            "D23",
+            "D22"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "G24",
+        "C26",
+        "D22"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "8eeb3a6f-a8a9-417a-9c9c-c1a6218ba645",
+      "scenarioVersion": 3,
+      "petal": "trust-commitment",
+      "mode": "individual",
+      "primarySkill": "g-repair",
+      "supportingSkills": [
+        "s-discomfort",
+        "s-own"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        },
+        {
+          "skill": "s-discomfort",
+          "sourceIds": [
+            "D22",
+            "D23"
+          ]
+        },
+        {
+          "skill": "s-own",
+          "sourceIds": [
+            "D22",
+            "R24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "R24",
+        "G24",
+        "D22",
+        "D23",
+        "C26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "a5e3a907-d1a1-4653-8044-56772d380d8a",
+      "scenarioVersion": 3,
+      "petal": "trust-commitment",
+      "mode": "shared",
+      "primarySkill": "s-diff",
+      "supportingSkills": [
+        "s-honesty",
+        "g-influence"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-diff",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "s-honesty",
+          "sourceIds": [
+            "D23",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "C26",
+        "G24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "3227980e-6a68-45d8-88ab-55c3f16abc18",
+      "scenarioVersion": 3,
+      "petal": "trust-commitment",
+      "mode": "shared",
+      "primarySkill": "s-self",
+      "supportingSkills": [
+        "s-honesty",
+        "g-influence"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-self",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "s-honesty",
+          "sourceIds": [
+            "D23",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "C26",
+        "G24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "24d8edc3-2b31-4951-93f8-17f826fdfa1d",
+      "scenarioVersion": 3,
+      "petal": "trust-commitment",
+      "mode": "shared",
+      "primarySkill": "s-honesty",
+      "supportingSkills": [
+        "g-influence",
+        "s-own"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-honesty",
+          "sourceIds": [
+            "D23",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "s-own",
+          "sourceIds": [
+            "D22",
+            "R24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "D23",
+        "C26",
+        "G24",
+        "D22",
+        "R24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "4cc100ba-89b0-4dd2-b98c-364ed7798635",
+      "scenarioVersion": 3,
+      "petal": "trust-commitment",
+      "mode": "shared",
+      "primarySkill": "s-own",
+      "supportingSkills": [
+        "g-repair"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-own",
+          "sourceIds": [
+            "D22",
+            "R24"
+          ]
+        },
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "D22",
+        "R24",
+        "G24",
+        "C26"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    },
+    {
+      "scenarioId": "54c9eb74-106f-4a40-a930-8522a376f392",
+      "scenarioVersion": 3,
+      "petal": "trust-commitment",
+      "mode": "shared",
+      "primarySkill": "s-self",
+      "supportingSkills": [
+        "g-influence",
+        "g-repair"
+      ],
+      "skillCandidates": [
+        {
+          "skill": "s-self",
+          "sourceIds": [
+            "D26",
+            "D23"
+          ]
+        },
+        {
+          "skill": "g-influence",
+          "sourceIds": [
+            "G24",
+            "C26"
+          ]
+        },
+        {
+          "skill": "g-repair",
+          "sourceIds": [
+            "R24",
+            "G24"
+          ]
+        }
+      ],
+      "contextCandidates": [
+        "C26"
+      ],
+      "candidateSourceIds": [
+        "D26",
+        "D23",
+        "G24",
+        "C26",
+        "R24"
+      ],
+      "reviewStatus": "needs-episode-specific-claim-review"
+    }
+  ]
+}
