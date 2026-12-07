@@ -15,7 +15,7 @@ async function run(action,data={},quiet=false){
  say("Working on "+action+"…");
  try{const r=await request(action,{...data,...(work&&action!=="create"&&action!=="list"&&action!=="read"?{workspaceId:work.id,revision:work.revision}:{})});if(token!==generation)return;
  if(r.workspace){work=r.workspace;compilation=r.compilation;render()}
- if(!quiet)say("Saved on server · "+action+" complete");return r;
+ if(!quiet)say(r.editionId?"Compiled draft edition "+r.editionId+" · Not published":"Saved on server · "+action+" complete");return r;
  }catch(e){if(token===generation){say(e.message+" Reload the workspace if a request may have completed.");render()}return null}
  finally{busy=false;if(token===generation)render();else refresh()}
 }
@@ -39,7 +39,7 @@ function render(){
   section.append(inner);area.append(section);
  }
  area.append(el("h3","Compile and human review"),el("p",compilation.readyForHumanReview?"All structural compilation checks passed. Inspect the entire draft and every actual image before scoring.":"Unresolved compilation checks: "+compilation.issues.join(" · ")));
- if(w.review)area.append(el("p","Recorded human score: "+w.review.score+"/100 · "+(w.review.accepted?"Editorially accepted":"Revision required")+" · Not published."));
+ if(w.review){area.append(el("p","Recorded human score: "+w.review.score+"/100 · "+(w.review.accepted?"Editorially accepted":"Revision required")+" · Not published."));if(w.review.accepted&&compilation.readyForHumanReview)area.append(btn("Compile reviewed edition into library draft",()=>run("compile")))}
  if(compilation.readyForHumanReview){const form=el("div",undefined,"comic50-inner"),reviewer=el("input"),notes=el("textarea"),confirmBox=el("input");reviewer.placeholder="Human reviewer name";notes.placeholder="Review findings and any unresolved concerns";confirmBox.type="checkbox";form.append(el("p","Exact edition digest: "+compilation.digest),el("label","Reviewer"),reviewer,el("label","Findings"),notes);const scores={};keys.forEach((k,i)=>{const label=el("label",labels[i]),s=el("select");s.append(new Option("Not scored",""));for(let n=0;n<=10;n++)s.append(new Option(String(n),String(n)));label.append(s);form.append(label);scores[k]=s});const consent=el("label","I personally reviewed every panel, question, skill code and the actual illustrations.");consent.prepend(confirmBox);form.append(consent,btn("Record exact-edition human review",()=>{if(!confirmBox.checked||!reviewer.value.trim()||!notes.value.trim()||keys.some(k=>scores[k].value==="")){say("Complete all review fields.");return}run("review",{review:{digest:compilation.digest,reviewer:reviewer.value,notes:notes.value,confirmed:true,scores:Object.fromEntries(keys.map(k=>[k,Number(scores[k].value)]))}})}));area.append(form)}
 }
 function init(){if(!host())return;

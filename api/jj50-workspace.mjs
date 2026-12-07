@@ -13,6 +13,12 @@ async function db(params={},method="GET",body){
  const res=await fetch(u,{method,headers:storySupabaseHeaders(key),...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(12000)});
  if(!res.ok)bad("Comic workspace storage rejected request ("+res.status+").",res.status===409?409:502);return res.json();
 }
+async function compileRPC(row,digest){
+ const key=process.env.SUPABASE_SECRET_KEY?.trim()||process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+ const response=await fetch(storySupabaseBase()+"rpc/anthos_comic_compile_draft",{method:"POST",headers:storySupabaseHeaders(key),body:JSON.stringify({p_workspace:row.id,p_revision:row.revision,p_digest:digest}),signal:AbortSignal.timeout(20000)});
+ if(!response.ok)bad("Database compilation rejected; draft retained.",502);
+ const editionId=await response.json();if(!uuid.test(editionId||""))bad("Invalid compiled edition response.",502);return editionId;
+}
 async function get(id){if(!uuid.test(id||""))bad("Invalid workspace.");const rows=await db({id:"eq."+id,select:"*"});if(rows.length!==1)bad("Comic workspace not found.",404);return rows[0]}
 async function patch(row,state){const r=await db({id:"eq."+row.id,revision:"eq."+row.revision},"PATCH",{state,revision:row.revision+1,updated_at:new Date().toISOString()});if(r.length!==1)bad("Workspace changed; reload before retry.",409);return r[0]}
 function modelGenerate(){const key=process.env.OPENAI_API_KEY?.trim(),model=process.env.ANTHOS_STUDIO_MODEL?.trim()||process.env.OPENAI_MODEL?.trim()||"gpt-4.1-mini";if(!key)bad("Existing AI provider not configured.",503);return async({name,schema,input,instructions})=>{const r=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({model,store:false,instructions,input:JSON.stringify(input),max_output_tokens:7500,text:{format:{type:"json_schema",name,strict:true,schema}}}),signal:AbortSignal.timeout(55000)});if(!r.ok)bad("Comic model returned HTTP "+r.status,502);const x=await r.json();if(x.status!=="completed")bad("Comic response incomplete.",502);return JSON.parse((x.output||[]).flatMap(o=>(o.content||[]).filter(c=>c.type==="output_text").map(c=>c.text)).join(""))}}
@@ -30,6 +36,10 @@ export async function comicWorkspace50(action,b){
  let w=structuredClone(row.state);const d=b.day;
  // All mutable actions bind to original live curriculum version.
  if(curriculum50(await getScenario(row.scenario_id)).digest!==w.draft.curriculum.digest)bad("Curriculum changed; start a new workspace.",409);
+ if(action==="compile"){
+  const c=assessCompilation50(w);if(!c.readyForHumanReview||!w.review?.accepted||w.review.digest!==c.digest)bad("A complete exact-edition human review is required.",409);
+  const editionId=await compileRPC(row,c.digest);return {...result(row),editionId,note:"Normalized draft compiled; not published."};
+ }
  if(action==="write"){
   if(!Number.isInteger(d)||d<1||d>7||prior(w,d).length!==d-1)bad("Write chapters in order.");
   if(Object.keys(w.chapters).some(k=>Number(k)>d))bad("Later chapters exist; start a new workspace for upstream rewrite.",409);
