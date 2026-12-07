@@ -9,6 +9,6 @@ export default {async fetch(request){
  const expected=Buffer.from("Bearer "+(secret||"")),actual=Buffer.from(request.headers.get("authorization")||"");
  if(process.env.VERCEL_ENV!=="production"||!secret||actual.length!==expected.length||!timingSafeEqual(actual,expected))
   return response({ok:false},401);
- try{const legacy=await tickActivePilotSms();const comic=await tickComicPilots().catch(()=>({error:"Comic clock unavailable"}));return response({...legacy,comic})}
+ try{const legacy=await tickActivePilotSms().catch(()=>({ok:false,error:"Legacy pilot clock unavailable"}));const comic=await tickComicPilots().catch(()=>({error:"Comic clock unavailable"}));return response({...legacy,comic})}
  catch{return response({ok:false,error:"Pilot clock unavailable."},503)}
 }};
