@@ -11,6 +11,7 @@ import {getAdminHomeMetrics} from "./admin-home-metrics.mjs";
 import {createSignupLink,createOpenSignupLink} from "./customer-signup.mjs";
 import {listScenarios,saveScenario} from "./jj2-library.mjs";
 import {readEpisodeStudio,saveEpisodeStudio,generateEpisodeStudio} from "./episode-studio.mjs";
+import {generateComicWeek50} from "./jj50-director.mjs";
 
 const COOKIE = "threefold_admin_session";
 const TEST_SMS_TEXT = "Threefold test: The adventure awaits! This is a single administrator-requested connectivity check, not an ongoing subscription. Reply STOP to opt out.";
@@ -317,6 +318,10 @@ export default {
     if(action==="episode-studio-sms-status"){
       return json({ok:true,enabled:pilotSmsReady(),
        requiresIndividualJoin:false,usesExistingSignupConsent:true,registeredCampaignRequired:true});
+    }
+    if(action==="episode-studio-comic-plan-50"){
+      try{return json(await generateComicWeek50(body));}
+      catch(e){return json({error:e.message||"Comic planning failed."},e.status||502);}
     }
     if(action==="episode-studio-generate"){
       try{return json(await generateEpisodeStudio(body))}

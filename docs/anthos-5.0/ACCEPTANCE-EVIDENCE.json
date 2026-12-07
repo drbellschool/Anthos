@@ -104,7 +104,7 @@
         }
       ],
       "blockers": [
-        "Isolated synthetic PostgreSQL dump/restore rehearsal added; results pending. Actual production backup restore and deployed rollback rehearsal remain unverified."
+        "Synthetic pre-change database dump/restore passed; actual production backup availability, isolated authorized data restore and deployed rollback rehearsal remain unverified."
       ]
     },
     "P2.1": {
@@ -170,10 +170,18 @@
           "note": "Additive versioned comic extension drafted; legacy six-choice chapter contract unchanged. Not deployed.",
           "date": "2026-12-07",
           "revision": "284f9f8840e7abb06c529a54a13f4d567925a9c8"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47856324541/job/146758149903",
+          "note": "Disposable PostgreSQL 17 schema rehearsal passed against synthetic minimal legacy fixture; seven chapter rows and draft-only sealing checks exercised. Full production compatibility not established.",
+          "date": "2026-12-07",
+          "revision": "a4302e9b5c08f3ccc92df858212f91f47833830d"
         }
       ],
       "blockers": [
-        "Isolated PostgreSQL fixture tests pending; production migration and publication enforcement not implemented."
+        "Full production schema compatibility, actual migration and publication enforcement remain outstanding."
       ]
     },
     "P2.4": {
@@ -191,10 +199,18 @@
           "note": "Chapter, panel, question and skill evidence draft tables defined with service-only RLS and relational constraints. Not deployed.",
           "date": "2026-12-07",
           "revision": "284f9f8840e7abb06c529a54a13f4d567925a9c8"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47856324541/job/146758149903",
+          "note": "Synthetic panel, question, evidence round-trip, RLS/grant and invalid day/reflection checks passed. Real model output and art not generated.",
+          "date": "2026-12-07",
+          "revision": "a4302e9b5c08f3ccc92df858212f91f47833830d"
         }
       ],
       "blockers": [
-        "Isolated round-trip tests pending; actual artwork and assessments not generated."
+        "Actual artwork, assessments, and production storage not verified."
       ]
     },
     "P3.1": {
@@ -204,9 +220,19 @@
           "kind": "specification",
           "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P3.1",
           "note": "Complete arc with character agency, pressure, continuity and earned resolution."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "api/jj50-director.mjs",
+          "note": "Versioned seven-day whole-arc director with existing character bible, curriculum IDs and objectives, bounded structured planning, continuity and skill opportunity validation. Admin draft action feature gated; no publication or writes.",
+          "date": "2026-12-07",
+          "revision": "a4302e9b5c08f3ccc92df858212f91f47833830d"
         }
       ],
-      "blockers": []
+      "blockers": [
+        "Await focused tests and real provider benchmark output; no live editorial acceptance."
+      ]
     },
     "P3.2": {
       "records": [
@@ -484,6 +510,10 @@
     {
       "ref": "https://github.com/drbellschool/Anthos/actions/runs/47847672576",
       "note": "Phase I fidelity and isolated source recovery jobs passed."
+    },
+    {
+      "ref": "https://github.com/drbellschool/Anthos/actions/runs/47856324541/job/146758149903",
+      "note": "Synthetic PostgreSQL schema and recovery rehearsal completed successfully. Not a production restore."
     }
   ],
   "release": {
