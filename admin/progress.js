@@ -4,12 +4,12 @@
 const tasks=[
 ["A","Repository and admin access","verified","Code and admin access confirmed.","Review session security.",4],
 ["A","Supabase data and privacy","audit","Schema, consent and permissions need verification.","Audit RLS and per-spouse access.",4],
-["A","Telnyx and messaging","audit","Replacement campaign CQ5D1EI reached MNO_PROVISIONED on Nov 10; end-to-end delivery and consent handling are not yet verified.","Test number assignment, delivery, replies, STOP/HELP, and consent records.",4],
+["A","Telnyx and messaging","audit","Private 5.2 comic SMS pilot launched through existing Telnyx; actual handset reader and one participant completion confirmed. Shared response, scheduled reminder and STOP/HELP acceptance still pending.","Test number assignment, delivery, replies, STOP/HELP, and consent records.",4],
 ["A","Cost telemetry","audit","Admin usage dashboard was deployed Nov 10, but OpenAI organization-level usage requires credential verification.","Verify secure admin credential and reconcile actual Telnyx/OpenAI usage.",4],
 ["B","Sophia and Paraclete","designed","Companion coaching and concierge handoff.","Implement shared context and privacy rules.",4],
 ["B","Monthly journey: survey → team dive → solo dive → adventure","designing","New local-only /journey/ prototype follows the monthly cadence. No live spouse accounts, SMS or concierge booking.","Test prototype, then connect individually authenticated couples and consent boundaries.",31],
-["B","Live interactive eight-chapter Team Deep Dive beta","designing","Compact shared dialogue, Sophia responding across fresh exchanges, two-spouse readiness before AI story consequences, responsive branching scenes and private beta comments. Automated checks pass; real couple QA for conversation pacing and readiness is pending.","Pilot repeated Sophia replies and both-spouse ready/keep-talking flow; review whether dialogue feels natural and consent remains clear.",31],
-["B","Team Deep Dive and personality discovery","designing","Real pilot captures a shared conversation, but structured relationship insights and Paraclete handoff are not yet wired.","Design consented shared preference extraction and separate partner-private profiles.",31],
+["B","Live interactive eight-chapter Team Deep Dive beta","designing","Legacy interactive SMS Deep Dive superseded in private pilot by 5.2.3 self-paced seven-page comic and Sophia reflection. Public release and full couple testing remain open.","Finish two-spouse comic pilot, certify benchmark and verify shared learning and progress.",31],
+["B","Team Deep Dive and personality discovery","designing","Comic pilot saves individual progress and shared submitted answers; Paraclete ideas export exists. Automatic planner and Insight Atlas handoffs not yet wired.","Design consented shared preference extraction and separate partner-private profiles.",31],
 ["B","Private solo Deep Dive and Love Whispers","designing","Three options plus fourth free-text choice are demonstrated locally. Solo replies are not revealed.","Implement individualized private delivery and editable AI boundaries.",31],
 ["B","Deep Dives and Whispers","designed","Eight-chapter story reviewer exists, but the customer flow is being redesigned around two shorter weekly dives.","Do not treat the legacy eight-chapter engine as the customer-ready experience.",4],
 ["C","Themed Petal Journeys","designing","Deep Dives teach, Whispers reinforce, Adventures practice.","Finalize petal objectives and themed sequencing.",9],
@@ -43,7 +43,7 @@ function scoreReadiness(){
  const product=document.getElementById("productCompletion");
  const scope=document.getElementById("readinessScope");
  if(product)product.textContent=score+"%";
- if(scope)scope.textContent=workstreams.length+" workstreams · "+total+" weighted scope points · Score baseline: 31 Oct 2026 · Evidence notes reviewed: 12 Nov 2026 · Percentages still require manual verification";
+ if(scope)scope.textContent=workstreams.length+" workstreams · "+total+" weighted scope points · Historical planning estimate only (Oct–Nov 2026). See current Anthos 5.x evidence tracker below; whole-product score not reassessed.";
 }
 scoreReadiness();
 // Historical scores are deliberately versioned in source, never inferred from commits.
