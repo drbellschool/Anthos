@@ -12,6 +12,7 @@ import {createSignupLink,createOpenSignupLink} from "./customer-signup.mjs";
 import {listScenarios,saveScenario} from "./jj2-library.mjs";
 import {readEpisodeStudio,saveEpisodeStudio,generateEpisodeStudio} from "./episode-studio.mjs";
 import {generateComicWeek50} from "./jj50-director.mjs";
+import {startComicPilot,stopComicPilot,listComicPilots,comicPilotIdeas} from "./comic-pilot-core.mjs";
 import {comicWorkspace50,comicArt50,comicPage51} from "./jj50-workspace.mjs";
 
 const COOKIE = "threefold_admin_session";
@@ -328,6 +329,7 @@ export default {
       return json({ok:true,enabled:pilotSmsReady(),
        requiresIndividualJoin:false,usesExistingSignupConsent:true,registeredCampaignRequired:true});
     }
+    if(action==="comic-pilot-start"||action==="comic-pilot-stop"||action==="comic-pilot-list"||action==="comic-pilot-ideas"){try{return json(await ({"comic-pilot-start":startComicPilot,"comic-pilot-stop":stopComicPilot,"comic-pilot-list":listComicPilots,"comic-pilot-ideas":comicPilotIdeas}[action])(body))}catch(e){return json({error:e.message||"Comic pilot unavailable."},e.status||502)}}
     if(action.startsWith("comic-50-")){
       try{return json(await comicWorkspace50(action.slice(9),body));}catch(e){return json({error:e.message||"Comic action failed."},e.status||502);}
     }

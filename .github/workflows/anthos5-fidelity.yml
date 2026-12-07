@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check admin/anthos5-fidelity.js && node --check admin/comic50.js && node --check api/jj50-director.mjs && node --check api/admin.mjs && node --check api/jj50-workspace.mjs && node --check api/jj50-comic.mjs && node --check api/jj51-page.mjs && node --test tests/anthos5-fidelity.test.mjs tests/jj50-director.test.mjs tests/jj50-comic.test.mjs tests/jj51-page.test.mjs && node scripts/verify-anthos5-fidelity.mjs
+      - run: node --check admin/anthos5-fidelity.js && node --check admin/comic50.js && node --check api/comic-pilot-core.mjs && node --check api/comic-pilot.mjs && node --check comic-pilot/app.js && node --check api/jj50-director.mjs && node --check api/admin.mjs && node --check api/jj50-workspace.mjs && node --check api/jj50-comic.mjs && node --check api/jj51-page.mjs && node --test tests/anthos5-fidelity.test.mjs tests/jj50-director.test.mjs tests/jj50-comic.test.mjs tests/jj51-page.test.mjs tests/comic-pilot-policy.test.mjs && node scripts/verify-anthos5-fidelity.mjs
       - if: github.event_name == 'workflow_dispatch' && inputs.release == 'software'
         run: node scripts/verify-anthos5-fidelity.mjs --release software
       - if: github.event_name == 'workflow_dispatch' && inputs.release == 'library'
@@ -84,6 +84,8 @@ jobs:
           pg -d anthos_fixture < docs/anthos-5.0/qa-comic-schema.sql
           pg -d anthos_fixture < docs/anthos-5.0/comic-page-51-migration.sql
           pg -d anthos_fixture < docs/anthos-5.0/qa-comic-page-51.sql
+          pg -d anthos_fixture < docs/anthos-5.0/comic-pilot-52.sql
+          pg -d anthos_fixture -Atc "select not has_table_privilege('anon','public.anthos_comic_pilots','select') and not has_table_privilege('authenticated','public.anthos_comic_pilots','select')" | grep -x t
           pg -d postgres -c 'create database anthos_restore'
           docker exec -i "$PG_CONTAINER" pg_restore -U postgres -d anthos_restore --exit-on-error < baseline.dump
           before="$(pg -d anthos_fixture -Atc 'select md5(row_to_json(s)::text) from public.anthos_jj2_scenarios s')"
