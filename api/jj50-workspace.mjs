@@ -4,7 +4,7 @@ import {generateComicWeek50,curriculum50} from "./jj50-director.mjs";
 import {getScenario} from "./jj2-library.mjs";
 import {storySupabaseBase,storySupabaseHeaders,PRODUCTION_URL} from "./jj4-database-config.mjs";
 import {generateIllustration44,ensureArtBucket44,saveArt44,readArt44} from "./jj44-illustration.mjs";
-import {writeChapter50,auditChapter50,assessCompilation50,humanReview50,digest50} from "./jj50-comic.mjs";
+import {writeChapter50,auditChapter50,assessCompilation50,humanReview50,digest50,chapterIssues50} from "./jj50-comic.mjs";
 const bad=(m,status=400)=>{throw Object.assign(new Error(m),{status})},uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 function enabled(){if(process.env.ANTHOS_COMIC_DRAFTS_ENABLED!=="1")bad("5.0 editorial generation is disabled pending QA.",503);if(process.env.VERCEL_ENV==="preview"&&(process.env.ANTHOS_QA_STRICT_ISOLATION!=="1"||new URL(storySupabaseBase()).origin===PRODUCTION_URL))bad("Preview requires isolated QA storage.",503)}
 async function db(params={},method="GET",body){
@@ -45,6 +45,12 @@ export async function comicWorkspace50(action,b){
   if(Object.keys(w.chapters).some(k=>Number(k)>d))bad("Later chapters exist; start a new workspace for upstream rewrite.",409);
   const c=await writeChapter50(w.draft,d,prior(w,d),modelGenerate());
   w.chapters[d]=c;delete w.audits[d];for(const k of Object.keys(w.art))if(k.startsWith(d+":"))delete w.art[k];w.review=null;
+ }else if(action==="edit-panel"){
+  const c=w.chapters[d],p=c?.panels[b.panelNo-1];if(!p||!Number.isInteger(b.panelNo)||!b.panel||typeof b.panel!=="object")bad("Invalid panel edit.");
+  const next={panelNo:p.panelNo,action:b.panel.action,narration:b.panel.narration,dialogue:b.panel.dialogue,visualBrief:b.panel.visualBrief,altText:b.panel.altText};
+  const changed={...c,panels:c.panels.map(x=>x.panelNo===p.panelNo?next:x)};
+  const issues=chapterIssues50(changed,w.draft.plan.chapters[d-1]);if(issues.length)bad("Panel edit invalid: "+issues.join(", "));
+  w.chapters[d]=changed;delete w.art[d+":"+p.panelNo];for(let i=d;i<=7;i++)delete w.audits[i];w.review=null;
  }else if(action==="audit"){
   if(!w.chapters[d])bad("Write chapter first.");
   w.audits[d]=await auditChapter50(w.draft,w.chapters[d],prior(w,d),modelGenerate());w.review=null;

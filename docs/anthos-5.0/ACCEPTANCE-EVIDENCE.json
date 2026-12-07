@@ -257,10 +257,18 @@
           "note": "Panel writing with bounded repair and reading budget.",
           "date": "2026-12-07",
           "revision": "80dafbdd18b3d2271914743c9022c8a991d9fe43"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47861104258/job/146775114383",
+          "note": "Focused chapter validation tests passed; actual provider script unverified.",
+          "date": "2026-12-07",
+          "revision": "d640563fa61db65b1fc156f58e9c99418d3e67cc"
         }
       ],
       "blockers": [
-        "Focused tests and real model/art output pending; no operational or human acceptance."
+        "Real-model output and human review pending."
       ]
     },
     "P3.3": {
@@ -278,10 +286,18 @@
           "note": "Independent actual-panel continuity audit, literal evidence anchors and existing packaging check.",
           "date": "2026-12-07",
           "revision": "80dafbdd18b3d2271914743c9022c8a991d9fe43"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47861104258/job/146775114383",
+          "note": "Literal source and repeated/invalid question validation passed; semantic live model test pending.",
+          "date": "2026-12-07",
+          "revision": "d640563fa61db65b1fc156f58e9c99418d3e67cc"
         }
       ],
       "blockers": [
-        "Focused tests and real model/art output pending; no operational or human acceptance."
+        "Real-model output and human review pending."
       ]
     },
     "P3.4": {
@@ -341,10 +357,18 @@
           "note": "Literal panel action/dialogue evidence and coverage.",
           "date": "2026-12-07",
           "revision": "80dafbdd18b3d2271914743c9022c8a991d9fe43"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47861104258/job/146775114383",
+          "note": "Invalid fabricated quote/speaker rejection passed.",
+          "date": "2026-12-07",
+          "revision": "d640563fa61db65b1fc156f58e9c99418d3e67cc"
         }
       ],
       "blockers": [
-        "Focused tests and real model/art output pending; no operational or human acceptance."
+        "Real-model output and human review pending."
       ]
     },
     "P4.3": {
@@ -362,10 +386,18 @@
           "note": "Three true/false questions with rationale, separate reflection, and existing actual-pixel review.",
           "date": "2026-12-07",
           "revision": "80dafbdd18b3d2271914743c9022c8a991d9fe43"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47861104258/job/146775114383",
+          "note": "Question balance, duplicate detection and structural validation passed; actual visual review remains pending.",
+          "date": "2026-12-07",
+          "revision": "d640563fa61db65b1fc156f58e9c99418d3e67cc"
         }
       ],
       "blockers": [
-        "Focused tests and real model/art output pending; no operational or human acceptance."
+        "Real-model output and human review pending."
       ]
     },
     "P4.4": {
@@ -418,9 +450,19 @@
           "kind": "specification",
           "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P5.3",
           "note": "Targeted edits, revision comparison, comments and dependent approval invalidation."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "api/jj50-workspace.mjs",
+          "note": "Panel-level manual revision with dependent audit and artwork invalidation; resumable per-component generation. Version comparison/comment persistence outstanding.",
+          "date": "2026-12-07",
+          "revision": "d640563fa61db65b1fc156f58e9c99418d3e67cc"
         }
       ],
-      "blockers": []
+      "blockers": [
+        "Browser and API tests pending; compare and comment workflow not yet complete."
+      ]
     },
     "P5.4": {
       "records": [
@@ -592,6 +634,14 @@
     {
       "ref": "https://github.com/drbellschool/Anthos/actions/runs/47856324541/job/146758149903",
       "note": "Synthetic PostgreSQL schema and recovery rehearsal completed successfully. Not a production restore."
+    },
+    {
+      "ref": "https://github.com/drbellschool/Anthos/actions/runs/47861104258/job/146775115000",
+      "note": "Corrected SQL rehearsal passed: 7 days, 42 synthetic panels, 28 assessment/reflection records, duplicate-safe normalized compilation and synthetic restoration. No actual images, provider call or human certification."
+    },
+    {
+      "ref": "https://vercel.com/the-mind-s-eye/threefold-preview/8beqMxgsEPDEqCZvYAgb39Rmt78S",
+      "note": "Development preview READY on d640563. Provider credentials are production-scoped and QA project was inactive; not proof of running authenticated generation."
     }
   ],
   "release": {
