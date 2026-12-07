@@ -27,30 +27,7 @@ begin
   if (c->>'day')::int is distinct from d or jsonb_typeof(c->'panels') is distinct from 'array' or jsonb_array_length(c->'panels') not between 6 and 10 or a->'issues' is distinct from '[]'::jsonb or a->'report'->>'continuityPass' is distinct from 'true' then raise exception 'Incomplete chapter or audit: %',d; end if;
   if page_mode then
    page_img=s->'pageArt'->d::text;
-   if page_img->>'state' is distinct from 'ready' or page_img->'review'->>'safe' is distinct from 'true' or page_img->'issues' is distinct from '[]'::jsonb or coalesce(page_img->>'path','') not like 'comics51/'||p_workspace::text||'/%' or coalesce(page_img->>'digest','') !~ '^[0-9a-f]{64}
-  n=0;
-  for p in select value from jsonb_array_elements(c->'panels') loop
-   n=n+1; img=s->'art'->(d::text||':'||n::text);
-   if (p->>'panelNo')::int is distinct from n or (not page_mode and (img->>'state' is distinct from 'ready' or coalesce(img->>'path','') not like 'comics50/'||p_workspace::text||'/%')) then raise exception 'Artwork or panel missing'; end if;
-   insert into public.anthos_comic_panels(edition_id,day,panel_no,visual_brief,dialogue,narration,action_text,art_path,art_digest,alt_text) values(ed,d,n,p->>'visualBrief',p->'dialogue',p->>'narration',p->>'action',case when page_mode then null else img->>'path' end,case when page_mode then null else img->>'digest' end,p->>'altText');
-  end loop;
-  if jsonb_typeof(a->'report'->'questions') is distinct from 'array' or jsonb_array_length(a->'report'->'questions')<>3 then raise exception 'Three questions required'; end if;
-  n=0;
-  for q in select value from jsonb_array_elements(a->'report'->'questions') loop
-   n=n+1; insert into public.anthos_comic_questions(edition_id,day,question_no,kind,prompt,correct_answer,rationale,misconception,skill_id,panel_no) values(ed,d,n,'true_false',q->>'statement',(q->>'correctAnswer')::boolean,q->>'rationale',q->>'misconception',q->>'skillId',(q->>'panelNo')::smallint);
-  end loop;
-  insert into public.anthos_comic_questions(edition_id,day,question_no,kind,prompt,skill_id,panel_no) values(ed,d,4,'reflection',a->'report'->>'reflectionPrompt',src->>'primarySkill',1);
-  for e in select value from jsonb_array_elements(a->'report'->'evidence') loop
-   insert into public.anthos_comic_skill_evidence(edition_id,day,panel_no,skill_id,character_key,evidence_kind,source_anchor,alignment,rationale) values(ed,d,(e->>'panelNo')::smallint,e->>'skillId',e->>'character',e->>'kind',e->>'quote',e->>'alignment',e->>'rationale');
-  end loop;
- end loop;
- update public.anthos_comic_editions set state='in_review' where id=ed;
- insert into public.anthos_comic_compilations(workspace_id,digest,edition_id,workspace_revision,review) values(p_workspace,p_digest,ed,p_revision,rev);
- return ed;
-end $$;
-revoke all on function public.anthos_comic_compile_draft(uuid,integer,text) from public,anon,authenticated;
-grant execute on function public.anthos_comic_compile_draft(uuid,integer,text) to service_role;
- then raise exception 'Reviewed full page required: %',d; end if;
+   if page_img->>'state' is distinct from 'ready' or page_img->'review'->>'safe' is distinct from 'true' or page_img->'issues' is distinct from '[]'::jsonb or coalesce(page_img->>'path','') not like 'comics51/'||p_workspace::text||'/%' or coalesce(page_img->>'digest','') !~ '^[0-9a-f]{64}$' then raise exception 'Reviewed full page required: %',d; end if;
    insert into public.anthos_comic_chapters(edition_id,day,title,sophia_note,commitment_prompt,page_art_path,page_art_digest,page_visual_review) values(ed,d,c->>'title',c->>'sophiaNote',c->>'commitmentPrompt',page_img->>'path',page_img->>'digest',page_img->'review');
   else
    insert into public.anthos_comic_chapters(edition_id,day,title,sophia_note,commitment_prompt) values(ed,d,c->>'title',c->>'sophiaNote',c->>'commitmentPrompt');
@@ -58,8 +35,8 @@ grant execute on function public.anthos_comic_compile_draft(uuid,integer,text) t
   n=0;
   for p in select value from jsonb_array_elements(c->'panels') loop
    n=n+1; img=s->'art'->(d::text||':'||n::text);
-   if (p->>'panelNo')::int is distinct from n or img->>'state' is distinct from 'ready' or coalesce(img->>'path','') not like 'comics50/'||p_workspace::text||'/%' then raise exception 'Artwork or panel missing'; end if;
-   insert into public.anthos_comic_panels(edition_id,day,panel_no,visual_brief,dialogue,narration,action_text,art_path,art_digest,alt_text) values(ed,d,n,p->>'visualBrief',p->'dialogue',p->>'narration',p->>'action',img->>'path',img->>'digest',p->>'altText');
+   if (p->>'panelNo')::int is distinct from n or (not page_mode and (img->>'state' is distinct from 'ready' or coalesce(img->>'path','') not like 'comics50/'||p_workspace::text||'/%')) then raise exception 'Artwork or panel missing'; end if;
+   insert into public.anthos_comic_panels(edition_id,day,panel_no,visual_brief,dialogue,narration,action_text,art_path,art_digest,alt_text) values(ed,d,n,p->>'visualBrief',p->'dialogue',p->>'narration',p->>'action',case when page_mode then null else img->>'path' end,case when page_mode then null else img->>'digest' end,p->>'altText');
   end loop;
   if jsonb_typeof(a->'report'->'questions') is distinct from 'array' or jsonb_array_length(a->'report'->'questions')<>3 then raise exception 'Three questions required'; end if;
   n=0;
