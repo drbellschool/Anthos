@@ -12,7 +12,7 @@ const css=source("admin/episode-studio.css");
 const api=source("api/admin.mjs");
 
 test("The visible studio offers only the shared storybook launch",()=>{
- assert.match(html,/ANTHOS · DEEP DIVE STUDIO 4\.4/);
+ assert.match(html,/ANTHOS · DEEP DIVE STUDIO 5\.4/);
  assert.match(html,/id="episodeLaunchPilot44"/);
  assert.match(html,/id="episodeSharedPlayer"/);
  assert.doesNotMatch(html,/4\.3|id="episodeLaunchPilot43|id="episodePilotSms|id="episodeHusbandPlayer"|id="episodeWifePlayer"/);
