@@ -18,11 +18,18 @@
           "sourceIds": [
             "AR26",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "AR26"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -37,7 +44,14 @@
         "G24",
         "C26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "AR26",
+        "G24",
+        "C26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "15e776c4-eb00-4f8e-92b2-eb3161999fe7",
@@ -54,11 +68,18 @@
           "sourceIds": [
             "AR26",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "AR26"
           ]
         },
         {
           "skill": "s-discomfort",
           "sourceIds": [
+            "D22",
+            "D23"
+          ],
+          "freeTextCandidateIds": [
             "D22",
             "D23"
           ]
@@ -73,7 +94,14 @@
         "D22",
         "D23"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "AR26",
+        "D22",
+        "D23"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "07cc7ae0-aeca-4f0b-844d-c8e1cebb31fa",
@@ -90,6 +118,9 @@
           "sourceIds": [
             "AR22",
             "P24"
+          ],
+          "freeTextCandidateIds": [
+            "P24"
           ]
         },
         {
@@ -97,6 +128,9 @@
           "sourceIds": [
             "AR26",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "AR26"
           ]
         }
       ],
@@ -108,7 +142,13 @@
         "P24",
         "AR26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "P24",
+        "AR26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "49c4140d-7ff4-4e90-a448-dfff9d56fb47",
@@ -125,11 +165,19 @@
           "sourceIds": [
             "AR26",
             "AR25"
+          ],
+          "freeTextCandidateIds": [
+            "AR26",
+            "AR25"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -144,7 +192,15 @@
         "G24",
         "C26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "AR26",
+        "AR25",
+        "G24",
+        "C26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "c26864b5-8c6f-4198-bca6-c807be9b4352",
@@ -162,6 +218,9 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
@@ -169,11 +228,18 @@
           "sourceIds": [
             "AR26",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "AR26"
           ]
         },
         {
           "skill": "g-bids",
           "sourceIds": [
+            "P24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "P24",
             "C26"
           ]
@@ -190,7 +256,15 @@
         "P24",
         "C26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "AR26",
+        "P24",
+        "C26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "a718d5e5-31bd-4bfa-9aa6-1712505015d1",
@@ -208,11 +282,18 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -221,6 +302,9 @@
           "skill": "a-curiosity",
           "sourceIds": [
             "AR22",
+            "P24"
+          ],
+          "freeTextCandidateIds": [
             "P24"
           ]
         }
@@ -237,7 +321,16 @@
         "P24",
         "AR26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "G24",
+        "C26",
+        "P24",
+        "AR26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "206ef474-b611-4758-9565-e5a28fab0bac",
@@ -255,6 +348,10 @@
           "sourceIds": [
             "G24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "C26"
           ]
         },
         {
@@ -262,13 +359,23 @@
           "sourceIds": [
             "AR26",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "AR26"
           ]
         },
         {
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         }
       ],
@@ -280,9 +387,18 @@
         "C26",
         "AR26",
         "AR22",
-        "R24"
+        "R24",
+        "R25"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "C26",
+        "AR26",
+        "R25"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "ac72fa73-6ad6-4a7b-a34d-a93c4f0ca11b",
@@ -300,11 +416,18 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "g-start",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -314,6 +437,9 @@
           "sourceIds": [
             "AR26",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "AR26"
           ]
         }
       ],
@@ -328,7 +454,15 @@
         "AR26",
         "AR22"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "G24",
+        "C26",
+        "AR26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "b39f9c86-aaac-4857-92da-c12d4b1334a2",
@@ -346,6 +480,9 @@
           "sourceIds": [
             "AR26",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "AR26"
           ]
         },
         {
@@ -353,11 +490,19 @@
           "sourceIds": [
             "D22",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "D23"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -374,7 +519,16 @@
         "G24",
         "C26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "AR26",
+        "D22",
+        "D23",
+        "G24",
+        "C26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "a420fc16-59d2-4a5e-959c-0cf8bfdd5fa7",
@@ -392,11 +546,18 @@
           "sourceIds": [
             "AR26",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "AR26"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -406,6 +567,9 @@
           "sourceIds": [
             "G24",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "G24"
           ]
         }
       ],
@@ -418,7 +582,14 @@
         "G24",
         "C26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "AR26",
+        "G24",
+        "C26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "d850373f-6510-4294-bb8b-9edabbc2de20",
@@ -435,11 +606,19 @@
           "sourceIds": [
             "D22",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "C26"
           ]
         },
         {
           "skill": "g-world",
           "sourceIds": [
+            "G24",
+            "P24"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "P24"
           ]
@@ -454,7 +633,15 @@
         "G24",
         "P24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D22",
+        "C26",
+        "G24",
+        "P24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "3802ef73-07c2-4696-9f94-034551877c2b",
@@ -471,19 +658,35 @@
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         },
         {
           "skill": "s-own",
           "sourceIds": [
             "D22",
-            "R24"
+            "R24",
+            "R25"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "R25"
           ]
         },
         {
           "skill": "g-start",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -495,10 +698,19 @@
       "candidateSourceIds": [
         "R24",
         "G24",
-        "D22",
-        "C26"
+        "R25",
+        "C26",
+        "D22"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "R25",
+        "C26",
+        "D22"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "1aa2501d-3a4e-46a4-9515-9c407717bdee",
@@ -516,6 +728,10 @@
           "sourceIds": [
             "P24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "P24",
+            "C26"
           ]
         },
         {
@@ -523,11 +739,18 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "g-world",
           "sourceIds": [
+            "G24",
+            "P24"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "P24"
           ]
@@ -543,7 +766,15 @@
         "D23",
         "G24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "P24",
+        "C26",
+        "D23",
+        "G24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "79e50924-1e7a-4e59-a53d-360d7079e33e",
@@ -561,11 +792,19 @@
           "sourceIds": [
             "D22",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "C26"
           ]
         },
         {
           "skill": "g-start",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -574,7 +813,14 @@
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         }
       ],
@@ -585,9 +831,18 @@
         "D22",
         "C26",
         "G24",
-        "R24"
+        "R24",
+        "R25"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D22",
+        "C26",
+        "G24",
+        "R25"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "c0a325b4-52e2-4230-8d44-c1fcf5df02a2",
@@ -604,11 +859,19 @@
           "sourceIds": [
             "G24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "C26"
           ]
         },
         {
           "skill": "g-world",
           "sourceIds": [
+            "G24",
+            "P24"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "P24"
           ]
@@ -622,7 +885,14 @@
         "C26",
         "P24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "C26",
+        "P24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "5564c921-cb24-42a5-bddc-c7d90a3a8bfb",
@@ -638,13 +908,23 @@
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         },
         {
           "skill": "s-self",
           "sourceIds": [
             "D26",
+            "D23"
+          ],
+          "freeTextCandidateIds": [
             "D23"
           ]
         }
@@ -655,11 +935,20 @@
       "candidateSourceIds": [
         "R24",
         "G24",
+        "R25",
+        "C26",
         "D26",
-        "D23",
-        "C26"
+        "D23"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "R25",
+        "C26",
+        "D23"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "a7acaa82-e28d-446a-837a-b7908797873f",
@@ -677,6 +966,10 @@
           "sourceIds": [
             "D22",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "C26"
           ]
         },
         {
@@ -684,11 +977,19 @@
           "sourceIds": [
             "G24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "C26"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -702,7 +1003,14 @@
         "C26",
         "G24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D22",
+        "C26",
+        "G24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "d161ebb0-0ffe-46cf-95f1-0b2caab632ce",
@@ -719,11 +1027,18 @@
           "sourceIds": [
             "P24",
             "H22"
+          ],
+          "freeTextCandidateIds": [
+            "P24"
           ]
         },
         {
           "skill": "g-bids",
           "sourceIds": [
+            "P24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "P24",
             "C26"
           ]
@@ -737,7 +1052,13 @@
         "H22",
         "C26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "P24",
+        "C26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "c5a11941-8691-4f05-a02b-48cb818acc8d",
@@ -754,11 +1075,19 @@
           "sourceIds": [
             "G24",
             "P24"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "P24"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -772,7 +1101,14 @@
         "P24",
         "C26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "P24",
+        "C26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "77885c66-5b6a-40a0-af9f-196cb8e9984d",
@@ -790,6 +1126,10 @@
           "sourceIds": [
             "D22",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "C26"
           ]
         },
         {
@@ -797,11 +1137,19 @@
           "sourceIds": [
             "G24",
             "P24"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "P24"
           ]
         },
         {
           "skill": "g-start",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -816,7 +1164,15 @@
         "G24",
         "P24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D22",
+        "C26",
+        "G24",
+        "P24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "3667f2aa-2434-4b11-a15b-8aca4f02d860",
@@ -834,11 +1190,19 @@
           "sourceIds": [
             "D23",
             "D22"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "D22"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -847,21 +1211,40 @@
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         }
       ],
       "contextCandidates": [
-        "R24"
+        "R24",
+        "R25",
+        "C26"
       ],
       "candidateSourceIds": [
         "D23",
         "D22",
         "G24",
         "C26",
-        "R24"
+        "R24",
+        "R25"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "D22",
+        "G24",
+        "C26",
+        "R25"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "4c27ab9c-10eb-407e-bdd9-fa06858786d2",
@@ -877,26 +1260,50 @@
           "skill": "s-own",
           "sourceIds": [
             "D22",
-            "R24"
+            "R24",
+            "R25"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "R25"
           ]
         },
         {
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         }
       ],
       "contextCandidates": [
-        "R24"
+        "R24",
+        "R25",
+        "C26"
       ],
       "candidateSourceIds": [
         "D22",
         "R24",
-        "G24"
+        "R25",
+        "G24",
+        "C26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D22",
+        "R25",
+        "G24",
+        "C26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "bb9f5ced-eb3b-4868-b17d-677a5a7e03fd",
@@ -913,7 +1320,12 @@
           "skill": "s-own",
           "sourceIds": [
             "D22",
-            "R24"
+            "R24",
+            "R25"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "R25"
           ]
         },
         {
@@ -921,27 +1333,50 @@
           "sourceIds": [
             "P24",
             "H22"
+          ],
+          "freeTextCandidateIds": [
+            "P24"
           ]
         },
         {
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         }
       ],
       "contextCandidates": [
-        "R24"
+        "R24",
+        "R25",
+        "C26"
       ],
       "candidateSourceIds": [
         "D22",
         "R24",
+        "R25",
         "P24",
         "H22",
-        "G24"
+        "G24",
+        "C26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D22",
+        "R25",
+        "P24",
+        "G24",
+        "C26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "371767b2-735e-426d-9d2e-18414b23f5ba",
@@ -957,7 +1392,14 @@
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         },
         {
@@ -965,19 +1407,36 @@
           "sourceIds": [
             "D23",
             "D22"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "D22"
           ]
         }
       ],
       "contextCandidates": [
-        "R24"
+        "R24",
+        "R25",
+        "C26"
       ],
       "candidateSourceIds": [
         "R24",
         "G24",
+        "R25",
+        "C26",
         "D23",
         "D22"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "R25",
+        "C26",
+        "D23",
+        "D22"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "a7aef248-246b-4340-9bc3-f79fd68cc856",
@@ -994,26 +1453,48 @@
           "sourceIds": [
             "D22",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "C26"
           ]
         },
         {
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         }
       ],
       "contextCandidates": [
-        "R24"
+        "R24",
+        "R25",
+        "C26"
       ],
       "candidateSourceIds": [
         "D22",
         "C26",
         "R24",
-        "G24"
+        "G24",
+        "R25"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D22",
+        "C26",
+        "G24",
+        "R25"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "56957287-3146-4da7-96d2-32fe3f25c0cb",
@@ -1031,33 +1512,60 @@
           "sourceIds": [
             "D22",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "C26"
           ]
         },
         {
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         },
         {
           "skill": "s-own",
           "sourceIds": [
             "D22",
-            "R24"
+            "R24",
+            "R25"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "R25"
           ]
         }
       ],
       "contextCandidates": [
-        "R24"
+        "R24",
+        "R25",
+        "C26"
       ],
       "candidateSourceIds": [
         "D22",
         "C26",
         "R24",
-        "G24"
+        "G24",
+        "R25"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D22",
+        "C26",
+        "G24",
+        "R25"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "a1ee00e2-762f-4d96-b865-d494bc9bcaaf",
@@ -1075,11 +1583,19 @@
           "sourceIds": [
             "G24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "C26"
           ]
         },
         {
           "skill": "s-react",
           "sourceIds": [
+            "D22",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "D22",
             "C26"
           ]
@@ -1088,20 +1604,38 @@
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         }
       ],
       "contextCandidates": [
-        "R24"
+        "R24",
+        "R25",
+        "C26"
       ],
       "candidateSourceIds": [
         "G24",
         "C26",
         "D22",
-        "R24"
+        "R24",
+        "R25"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "C26",
+        "D22",
+        "R25"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "10a2defe-04b7-429c-a0c9-90f672c00552",
@@ -1119,13 +1653,24 @@
           "sourceIds": [
             "D22",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "C26"
           ]
         },
         {
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         },
         {
@@ -1133,19 +1678,34 @@
           "sourceIds": [
             "D22",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "C26"
           ]
         }
       ],
       "contextCandidates": [
-        "R24"
+        "R24",
+        "R25",
+        "C26"
       ],
       "candidateSourceIds": [
         "D22",
         "C26",
         "R24",
-        "G24"
+        "G24",
+        "R25"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D22",
+        "C26",
+        "G24",
+        "R25"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "09362aa2-74c9-46c0-a66b-5d325cfedec5",
@@ -1163,13 +1723,21 @@
           "sourceIds": [
             "C26",
             "G26"
+          ],
+          "freeTextCandidateIds": [
+            "C26"
           ]
         },
         {
           "skill": "s-own",
           "sourceIds": [
             "D22",
-            "R24"
+            "R24",
+            "R25"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "R25"
           ]
         },
         {
@@ -1177,20 +1745,35 @@
           "sourceIds": [
             "G24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "C26"
           ]
         }
       ],
       "contextCandidates": [
-        "R24"
+        "R24",
+        "R25",
+        "C26"
       ],
       "candidateSourceIds": [
         "C26",
         "G26",
         "D22",
         "R24",
+        "R25",
         "G24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "C26",
+        "D22",
+        "R25",
+        "G24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "1847dbcc-18e8-4ae5-a1d2-425ca7755dbd",
@@ -1207,14 +1790,26 @@
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         },
         {
           "skill": "s-own",
           "sourceIds": [
             "D22",
-            "R24"
+            "R24",
+            "R25"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "R25"
           ]
         },
         {
@@ -1222,20 +1817,34 @@
           "sourceIds": [
             "C26",
             "G26"
+          ],
+          "freeTextCandidateIds": [
+            "C26"
           ]
         }
       ],
       "contextCandidates": [
-        "R24"
+        "R24",
+        "R25",
+        "C26"
       ],
       "candidateSourceIds": [
         "R24",
         "G24",
-        "D22",
+        "R25",
         "C26",
+        "D22",
         "G26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "R25",
+        "C26",
+        "D22"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "20bc61f6-d367-4c95-9b12-52770e86dfd6",
@@ -1253,6 +1862,9 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
@@ -1260,11 +1872,19 @@
           "sourceIds": [
             "D23",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "C26"
           ]
         },
         {
           "skill": "g-bids",
           "sourceIds": [
+            "P24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "P24",
             "C26"
           ]
@@ -1282,7 +1902,15 @@
         "I23",
         "I24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "C26",
+        "P24",
+        "I24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "141d8e75-f798-43c8-a4f5-7d23a77e9561",
@@ -1300,11 +1928,19 @@
           "sourceIds": [
             "P24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "P24",
+            "C26"
           ]
         },
         {
           "skill": "a-routines",
           "sourceIds": [
+            "AR26",
+            "AR25"
+          ],
+          "freeTextCandidateIds": [
             "AR26",
             "AR25"
           ]
@@ -1313,6 +1949,9 @@
           "skill": "s-diff",
           "sourceIds": [
             "D26",
+            "D23"
+          ],
+          "freeTextCandidateIds": [
             "D23"
           ]
         }
@@ -1331,7 +1970,17 @@
         "I23",
         "I24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "P24",
+        "C26",
+        "AR26",
+        "AR25",
+        "D23",
+        "I24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "8d88df8b-734a-4207-abef-23fcbdb95b39",
@@ -1349,6 +1998,10 @@
           "sourceIds": [
             "D23",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "C26"
           ]
         },
         {
@@ -1356,11 +2009,19 @@
           "sourceIds": [
             "D22",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "C26"
           ]
         },
         {
           "skill": "g-toward",
           "sourceIds": [
+            "P24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "P24",
             "C26"
           ]
@@ -1378,7 +2039,16 @@
         "I23",
         "I24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "C26",
+        "D22",
+        "P24",
+        "I24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "bab2cc4a-4d91-43f0-ba40-e7312a1be70b",
@@ -1396,6 +2066,9 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
@@ -1403,11 +2076,19 @@
           "sourceIds": [
             "D23",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "C26"
           ]
         },
         {
           "skill": "g-world",
           "sourceIds": [
+            "G24",
+            "P24"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "P24"
           ]
@@ -1426,7 +2107,16 @@
         "I23",
         "I24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "C26",
+        "G24",
+        "P24",
+        "I24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "2c0cfc3f-4ed7-4bb8-b6b5-516d5360c0cd",
@@ -1444,6 +2134,10 @@
           "sourceIds": [
             "P24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "P24",
+            "C26"
           ]
         },
         {
@@ -1451,11 +2145,18 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "s-soothe",
           "sourceIds": [
+            "D22",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "D22",
             "C26"
           ]
@@ -1474,7 +2175,16 @@
         "I23",
         "I24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "P24",
+        "C26",
+        "D23",
+        "D22",
+        "I24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "e916da82-cea3-44ad-bbc3-a0da6f4fc218",
@@ -1492,6 +2202,10 @@
           "sourceIds": [
             "D23",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "C26"
           ]
         },
         {
@@ -1499,11 +2213,19 @@
           "sourceIds": [
             "G24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "C26"
           ]
         },
         {
           "skill": "s-react",
           "sourceIds": [
+            "D22",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "D22",
             "C26"
           ]
@@ -1521,7 +2243,16 @@
         "I23",
         "I24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "C26",
+        "G24",
+        "D22",
+        "I24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "4fdf920d-7f88-4419-a600-a89df8ede83b",
@@ -1539,6 +2270,9 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
@@ -1546,11 +2280,19 @@
           "sourceIds": [
             "D23",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "C26"
           ]
         },
         {
           "skill": "a-routines",
           "sourceIds": [
+            "AR26",
+            "AR25"
+          ],
+          "freeTextCandidateIds": [
             "AR26",
             "AR25"
           ]
@@ -1569,7 +2311,16 @@
         "I23",
         "I24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "C26",
+        "AR26",
+        "AR25",
+        "I24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "ceb607ec-7be8-4f6a-90b7-47a95f9c6231",
@@ -1587,6 +2338,10 @@
           "sourceIds": [
             "D23",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "C26"
           ]
         },
         {
@@ -1594,11 +2349,18 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "g-toward",
           "sourceIds": [
+            "P24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "P24",
             "C26"
           ]
@@ -1616,7 +2378,15 @@
         "I23",
         "I24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "C26",
+        "P24",
+        "I24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "9c21b8e2-70e7-4e2e-88dd-fb07f459f2b4",
@@ -1634,11 +2404,18 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "s-soothe",
           "sourceIds": [
+            "D22",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "D22",
             "C26"
           ]
@@ -1647,7 +2424,14 @@
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         }
       ],
@@ -1662,10 +2446,21 @@
         "C26",
         "R24",
         "G24",
+        "R25",
         "I23",
         "I24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "D22",
+        "C26",
+        "G24",
+        "R25",
+        "I24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "86f68b79-82eb-45eb-a5e2-53258b61aabb",
@@ -1683,6 +2478,10 @@
           "sourceIds": [
             "G24",
             "P24"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "P24"
           ]
         },
         {
@@ -1690,12 +2489,18 @@
           "sourceIds": [
             "AR22",
             "P24"
+          ],
+          "freeTextCandidateIds": [
+            "P24"
           ]
         },
         {
           "skill": "s-diff",
           "sourceIds": [
             "D26",
+            "D23"
+          ],
+          "freeTextCandidateIds": [
             "D23"
           ]
         }
@@ -1713,7 +2518,15 @@
         "I23",
         "I24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "P24",
+        "D23",
+        "I24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "30b808ee-f5ba-459b-b1d8-d78c2fc6d544",
@@ -1731,6 +2544,10 @@
           "sourceIds": [
             "P24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "P24",
+            "C26"
           ]
         },
         {
@@ -1738,11 +2555,19 @@
           "sourceIds": [
             "P24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "P24",
+            "C26"
           ]
         },
         {
           "skill": "s-honesty",
           "sourceIds": [
+            "D23",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "D23",
             "C26"
           ]
@@ -1757,7 +2582,14 @@
         "C26",
         "D23"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "P24",
+        "C26",
+        "D23"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "7118a724-f367-4b9b-94ae-c786f9f5d10f",
@@ -1774,11 +2606,18 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "g-world",
           "sourceIds": [
+            "G24",
+            "P24"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "P24"
           ]
@@ -1795,7 +2634,15 @@
         "P24",
         "C26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "G24",
+        "P24",
+        "C26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "8f90308b-2b94-46de-9e26-057d624e9577",
@@ -1812,11 +2659,19 @@
           "sourceIds": [
             "P24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "P24",
+            "C26"
           ]
         },
         {
           "skill": "g-world",
           "sourceIds": [
+            "G24",
+            "P24"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "P24"
           ]
@@ -1831,7 +2686,14 @@
         "C26",
         "G24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "P24",
+        "C26",
+        "G24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "1584cde7-1e46-40eb-8799-e4d71acdc0a2",
@@ -1848,12 +2710,23 @@
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         },
         {
           "skill": "g-bids",
           "sourceIds": [
+            "P24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "P24",
             "C26"
           ]
@@ -1862,7 +2735,12 @@
           "skill": "s-own",
           "sourceIds": [
             "D22",
-            "R24"
+            "R24",
+            "R25"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "R25"
           ]
         }
       ],
@@ -1873,11 +2751,21 @@
       "candidateSourceIds": [
         "R24",
         "G24",
-        "P24",
+        "R25",
         "C26",
+        "P24",
         "D22"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "R25",
+        "C26",
+        "P24",
+        "D22"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "a5c01669-96ad-481b-9189-3dc4cbaf65de",
@@ -1894,11 +2782,18 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "s-react",
           "sourceIds": [
+            "D22",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "D22",
             "C26"
           ]
@@ -1915,7 +2810,15 @@
         "C26",
         "P24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "D22",
+        "C26",
+        "P24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "0b3df202-96b0-4991-90a1-bac52dde1389",
@@ -1933,6 +2836,10 @@
           "sourceIds": [
             "P24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "P24",
+            "C26"
           ]
         },
         {
@@ -1940,11 +2847,18 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "g-world",
           "sourceIds": [
+            "G24",
+            "P24"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "P24"
           ]
@@ -1961,7 +2875,15 @@
         "D23",
         "G24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "P24",
+        "C26",
+        "D23",
+        "G24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "24b5f13d-a1b6-4728-a18e-cc7c6ab76156",
@@ -1979,18 +2901,31 @@
           "sourceIds": [
             "D23",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "C26"
           ]
         },
         {
           "skill": "s-own",
           "sourceIds": [
             "D22",
-            "R24"
+            "R24",
+            "R25"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "R25"
           ]
         },
         {
           "skill": "s-react",
           "sourceIds": [
+            "D22",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "D22",
             "C26"
           ]
@@ -2005,9 +2940,19 @@
         "C26",
         "D22",
         "R24",
+        "R25",
         "P24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "C26",
+        "D22",
+        "R25",
+        "P24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "fb27dcdf-4f6c-4755-a96b-76fbdf4582c9",
@@ -2025,6 +2970,10 @@
           "sourceIds": [
             "G24",
             "P24"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "P24"
           ]
         },
         {
@@ -2032,11 +2981,18 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "g-bids",
           "sourceIds": [
+            "P24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "P24",
             "C26"
           ]
@@ -2053,7 +3009,15 @@
         "D23",
         "C26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "P24",
+        "D23",
+        "C26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "78d58502-cdf0-42a0-8671-36ade14a8de1",
@@ -2071,6 +3035,10 @@
           "sourceIds": [
             "P24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "P24",
+            "C26"
           ]
         },
         {
@@ -2078,11 +3046,19 @@
           "sourceIds": [
             "D23",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "C26"
           ]
         },
         {
           "skill": "s-soothe",
           "sourceIds": [
+            "D22",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "D22",
             "C26"
           ]
@@ -2098,7 +3074,15 @@
         "D23",
         "D22"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "P24",
+        "C26",
+        "D23",
+        "D22"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "20a882db-37c8-4631-a16c-31261315fda4",
@@ -2116,6 +3100,10 @@
           "sourceIds": [
             "D23",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "C26"
           ]
         },
         {
@@ -2123,11 +3111,19 @@
           "sourceIds": [
             "D22",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "C26"
           ]
         },
         {
           "skill": "g-toward",
           "sourceIds": [
+            "P24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "P24",
             "C26"
           ]
@@ -2143,7 +3139,15 @@
         "D22",
         "P24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "C26",
+        "D22",
+        "P24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "d8d8c03f-eccf-4e85-99a6-4194d87dfe14",
@@ -2161,11 +3165,18 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -2175,11 +3186,15 @@
           "sourceIds": [
             "G24",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "G24"
           ]
         }
       ],
       "contextCandidates": [
-        "F26"
+        "F26",
+        "F24"
       ],
       "candidateSourceIds": [
         "D26",
@@ -2187,9 +3202,18 @@
         "G24",
         "C26",
         "AR22",
-        "F26"
+        "F26",
+        "F24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "G24",
+        "C26",
+        "F24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "6d827d46-2d38-4bb4-99b9-eb847fd8f4c9",
@@ -2207,6 +3231,10 @@
           "sourceIds": [
             "D23",
             "D22"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "D22"
           ]
         },
         {
@@ -2214,6 +3242,9 @@
           "sourceIds": [
             "AR25",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "AR25"
           ]
         },
         {
@@ -2221,11 +3252,16 @@
           "sourceIds": [
             "G24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "C26"
           ]
         }
       ],
       "contextCandidates": [
-        "F26"
+        "F26",
+        "F24"
       ],
       "candidateSourceIds": [
         "D23",
@@ -2234,9 +3270,20 @@
         "AR22",
         "G24",
         "C26",
-        "F26"
+        "F26",
+        "F24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "D22",
+        "AR25",
+        "G24",
+        "C26",
+        "F24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "8dc196e6-db90-4fbe-a86c-271869122c84",
@@ -2253,6 +3300,9 @@
           "sourceIds": [
             "G24",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "G24"
           ]
         },
         {
@@ -2260,19 +3310,32 @@
           "sourceIds": [
             "G24",
             "P24"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "P24"
           ]
         }
       ],
       "contextCandidates": [
-        "F26"
+        "F26",
+        "F24"
       ],
       "candidateSourceIds": [
         "G24",
         "AR22",
         "P24",
-        "F26"
+        "F26",
+        "F24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "P24",
+        "F24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "16cd5577-cf4e-45b3-9500-2035816706ad",
@@ -2290,11 +3353,18 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "g-world",
           "sourceIds": [
+            "G24",
+            "P24"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "P24"
           ]
@@ -2304,11 +3374,16 @@
           "sourceIds": [
             "D22",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "C26"
           ]
         }
       ],
       "contextCandidates": [
-        "F26"
+        "F26",
+        "F24"
       ],
       "candidateSourceIds": [
         "D26",
@@ -2317,9 +3392,20 @@
         "P24",
         "D22",
         "C26",
-        "F26"
+        "F26",
+        "F24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "G24",
+        "P24",
+        "D22",
+        "C26",
+        "F24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "d788c298-781a-41a7-945a-90a0810c6a20",
@@ -2336,27 +3422,46 @@
           "sourceIds": [
             "G24",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "G24"
           ]
         },
         {
           "skill": "s-own",
           "sourceIds": [
             "D22",
-            "R24"
+            "R24",
+            "R25"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "R25"
           ]
         }
       ],
       "contextCandidates": [
-        "F26"
+        "F26",
+        "F24"
       ],
       "candidateSourceIds": [
         "G24",
         "AR22",
         "D22",
         "R24",
-        "F26"
+        "R25",
+        "F26",
+        "F24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "D22",
+        "R25",
+        "F24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "279330f5-b235-4ce5-bf32-5ab6b4475aad",
@@ -2374,11 +3479,19 @@
           "sourceIds": [
             "D23",
             "D22"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "D22"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -2388,11 +3501,15 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         }
       ],
       "contextCandidates": [
-        "F26"
+        "F26",
+        "F24"
       ],
       "candidateSourceIds": [
         "D23",
@@ -2400,9 +3517,19 @@
         "G24",
         "C26",
         "D26",
-        "F26"
+        "F26",
+        "F24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "D22",
+        "G24",
+        "C26",
+        "F24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "258f9b29-2ccd-4a5d-9884-a307ec890709",
@@ -2420,13 +3547,23 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         },
         {
@@ -2434,21 +3571,39 @@
           "sourceIds": [
             "D23",
             "D22"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "D22"
           ]
         }
       ],
       "contextCandidates": [
-        "F26"
+        "F26",
+        "F24"
       ],
       "candidateSourceIds": [
         "D26",
         "D23",
         "R24",
         "G24",
+        "R25",
+        "C26",
         "D22",
-        "F26"
+        "F26",
+        "F24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "G24",
+        "R25",
+        "C26",
+        "D22",
+        "F24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "794c6c29-5fba-48bf-b8e5-c82804a19a9f",
@@ -2466,13 +3621,22 @@
           "sourceIds": [
             "G24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "C26"
           ]
         },
         {
           "skill": "s-own",
           "sourceIds": [
             "D22",
-            "R24"
+            "R24",
+            "R25"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "R25"
           ]
         },
         {
@@ -2480,21 +3644,36 @@
           "sourceIds": [
             "G24",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "G24"
           ]
         }
       ],
       "contextCandidates": [
-        "F26"
+        "F26",
+        "F24"
       ],
       "candidateSourceIds": [
         "G24",
         "C26",
         "D22",
         "R24",
+        "R25",
         "AR22",
-        "F26"
+        "F26",
+        "F24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "C26",
+        "D22",
+        "R25",
+        "F24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "0660eefc-ac8b-48a4-b801-c7677e440b16",
@@ -2512,12 +3691,19 @@
           "sourceIds": [
             "P24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "P24",
+            "C26"
           ]
         },
         {
           "skill": "s-diff",
           "sourceIds": [
             "D26",
+            "D23"
+          ],
+          "freeTextCandidateIds": [
             "D23"
           ]
         },
@@ -2526,11 +3712,15 @@
           "sourceIds": [
             "G24",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "G24"
           ]
         }
       ],
       "contextCandidates": [
-        "F26"
+        "F26",
+        "F24"
       ],
       "candidateSourceIds": [
         "P24",
@@ -2539,9 +3729,19 @@
         "D23",
         "G24",
         "AR22",
-        "F26"
+        "F26",
+        "F24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "P24",
+        "C26",
+        "D23",
+        "G24",
+        "F24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "8970e869-f04c-4a9c-a0de-555eb40675c6",
@@ -2559,11 +3759,18 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "g-toward",
           "sourceIds": [
+            "P24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "P24",
             "C26"
           ]
@@ -2573,11 +3780,16 @@
           "sourceIds": [
             "G24",
             "P24"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "P24"
           ]
         }
       ],
       "contextCandidates": [
-        "F26"
+        "F26",
+        "F24"
       ],
       "candidateSourceIds": [
         "D26",
@@ -2585,9 +3797,19 @@
         "P24",
         "C26",
         "G24",
-        "F26"
+        "F26",
+        "F24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "P24",
+        "C26",
+        "G24",
+        "F24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "b889b4c1-9bf7-4381-ac4e-84e68482967d",
@@ -2604,11 +3826,19 @@
           "sourceIds": [
             "P24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "P24",
+            "C26"
           ]
         },
         {
           "skill": "g-toward",
           "sourceIds": [
+            "P24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "P24",
             "C26"
           ]
@@ -2621,7 +3851,13 @@
         "P24",
         "C26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "P24",
+        "C26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "10455dde-fdb8-489f-946f-cdc745f26c9d",
@@ -2638,12 +3874,19 @@
           "sourceIds": [
             "G24",
             "P24"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "P24"
           ]
         },
         {
           "skill": "a-curiosity",
           "sourceIds": [
             "AR22",
+            "P24"
+          ],
+          "freeTextCandidateIds": [
             "P24"
           ]
         }
@@ -2656,7 +3899,13 @@
         "P24",
         "AR22"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "P24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "6760e485-eb3e-427e-93b7-6f534d6a7556",
@@ -2673,11 +3922,19 @@
           "sourceIds": [
             "AR26",
             "AR25"
+          ],
+          "freeTextCandidateIds": [
+            "AR26",
+            "AR25"
           ]
         },
         {
           "skill": "g-bids",
           "sourceIds": [
+            "P24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "P24",
             "C26"
           ]
@@ -2692,7 +3949,15 @@
         "P24",
         "C26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "AR26",
+        "AR25",
+        "P24",
+        "C26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "bfaad1ea-61ab-40e4-a8ec-a84aca2e9372",
@@ -2709,11 +3974,18 @@
           "sourceIds": [
             "AR22",
             "P24"
+          ],
+          "freeTextCandidateIds": [
+            "P24"
           ]
         },
         {
           "skill": "g-world",
           "sourceIds": [
+            "G24",
+            "P24"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "P24"
           ]
@@ -2727,7 +3999,13 @@
         "P24",
         "G24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "P24",
+        "G24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "7a630a17-61e7-4df9-8bc0-5f78a711c476",
@@ -2744,11 +4022,18 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -2764,7 +4049,15 @@
         "C26",
         "P24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "G24",
+        "C26",
+        "P24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "614dccd7-2314-42c0-beaf-3459767d1dea",
@@ -2781,11 +4074,18 @@
           "sourceIds": [
             "P24",
             "H22"
+          ],
+          "freeTextCandidateIds": [
+            "P24"
           ]
         },
         {
           "skill": "g-bids",
           "sourceIds": [
+            "P24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "P24",
             "C26"
           ]
@@ -2799,7 +4099,13 @@
         "H22",
         "C26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "P24",
+        "C26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "4ad68d27-3c76-4437-b043-b019fd701eb0",
@@ -2816,11 +4122,19 @@
           "sourceIds": [
             "P24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "P24",
+            "C26"
           ]
         },
         {
           "skill": "g-world",
           "sourceIds": [
+            "G24",
+            "P24"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "P24"
           ]
@@ -2834,7 +4148,14 @@
         "C26",
         "G24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "P24",
+        "C26",
+        "G24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "6bc6c1fe-9c48-48ad-acdd-e906a8c15785",
@@ -2852,6 +4173,9 @@
           "sourceIds": [
             "AR25",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "AR25"
           ]
         },
         {
@@ -2859,11 +4183,18 @@
           "sourceIds": [
             "P24",
             "H22"
+          ],
+          "freeTextCandidateIds": [
+            "P24"
           ]
         },
         {
           "skill": "g-world",
           "sourceIds": [
+            "G24",
+            "P24"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "P24"
           ]
@@ -2879,7 +4210,14 @@
         "H22",
         "G24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "AR25",
+        "P24",
+        "G24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "a0fe5113-94d4-4240-9f1f-7fdddfa08dca",
@@ -2897,6 +4235,9 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
@@ -2904,11 +4245,18 @@
           "sourceIds": [
             "G24",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "G24"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -2925,7 +4273,15 @@
         "C26",
         "P24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "G24",
+        "C26",
+        "P24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "19641888-85fd-445c-bd5b-b2df843f0280",
@@ -2942,11 +4298,18 @@
           "sourceIds": [
             "AR22",
             "P24"
+          ],
+          "freeTextCandidateIds": [
+            "P24"
           ]
         },
         {
           "skill": "g-world",
           "sourceIds": [
+            "G24",
+            "P24"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "P24"
           ]
@@ -2960,7 +4323,13 @@
         "P24",
         "G24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "P24",
+        "G24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "ae04e312-fe33-4924-be1d-fc0284b1564b",
@@ -2978,6 +4347,9 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
@@ -2985,11 +4357,18 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -3006,7 +4385,15 @@
         "C26",
         "AR25"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "G24",
+        "C26",
+        "AR25"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "d64df161-2f50-4f2b-aeae-d2c8aba062e1",
@@ -3024,11 +4411,18 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "g-world",
           "sourceIds": [
+            "G24",
+            "P24"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "P24"
           ]
@@ -3038,6 +4432,9 @@
           "sourceIds": [
             "G24",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "G24"
           ]
         }
       ],
@@ -3053,7 +4450,15 @@
         "AR22",
         "AR25"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "G24",
+        "P24",
+        "AR25"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "64dd72ba-7a71-464e-9aa2-b73a880bebb6",
@@ -3070,12 +4475,21 @@
           "skill": "s-own",
           "sourceIds": [
             "D22",
-            "R24"
+            "R24",
+            "R25"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "R25"
           ]
         },
         {
           "skill": "s-react",
           "sourceIds": [
+            "D22",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "D22",
             "C26"
           ]
@@ -3084,7 +4498,14 @@
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         }
       ],
@@ -3095,12 +4516,22 @@
       "candidateSourceIds": [
         "D22",
         "R24",
+        "R25",
         "C26",
         "G24",
         "D26",
         "AR25"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D22",
+        "R25",
+        "C26",
+        "G24",
+        "AR25"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "720acfc8-06be-4400-bf9b-71e96ac8ea5f",
@@ -3118,6 +4549,9 @@
           "sourceIds": [
             "AR25",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "AR25"
           ]
         },
         {
@@ -3125,11 +4559,18 @@
           "sourceIds": [
             "AR22",
             "P24"
+          ],
+          "freeTextCandidateIds": [
+            "P24"
           ]
         },
         {
           "skill": "g-world",
           "sourceIds": [
+            "G24",
+            "P24"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "P24"
           ]
@@ -3146,7 +4587,14 @@
         "G24",
         "D26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "AR25",
+        "P24",
+        "G24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "d07d19e9-9869-44bc-88d4-142f56b7b336",
@@ -3164,6 +4612,9 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
@@ -3171,11 +4622,19 @@
           "sourceIds": [
             "D22",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "C26"
           ]
         },
         {
           "skill": "g-bids",
           "sourceIds": [
+            "P24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "P24",
             "C26"
           ]
@@ -3193,7 +4652,16 @@
         "P24",
         "AR25"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "D22",
+        "C26",
+        "P24",
+        "AR25"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "49e86f3b-36ae-41ae-9c1d-5574787b4237",
@@ -3211,6 +4679,10 @@
           "sourceIds": [
             "D23",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "C26"
           ]
         },
         {
@@ -3218,11 +4690,18 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "g-toward",
           "sourceIds": [
+            "P24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "P24",
             "C26"
           ]
@@ -3239,7 +4718,15 @@
         "P24",
         "AR25"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "C26",
+        "P24",
+        "AR25"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "0c3389b0-0191-4eef-9580-56429e7d8642",
@@ -3257,6 +4744,9 @@
           "sourceIds": [
             "AR25",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "AR25"
           ]
         },
         {
@@ -3264,11 +4754,18 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -3286,7 +4783,15 @@
         "G24",
         "C26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "AR25",
+        "D23",
+        "G24",
+        "C26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "b949c566-a91a-4e28-9903-6ebc69d7770e",
@@ -3304,11 +4809,18 @@
           "sourceIds": [
             "G24",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "G24"
           ]
         },
         {
           "skill": "s-decisions",
           "sourceIds": [
+            "D23",
+            "D22"
+          ],
+          "freeTextCandidateIds": [
             "D23",
             "D22"
           ]
@@ -3318,6 +4830,9 @@
           "sourceIds": [
             "AR25",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "AR25"
           ]
         }
       ],
@@ -3333,7 +4848,15 @@
         "AR25",
         "D26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "D23",
+        "D22",
+        "AR25"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "e1a6358b-1628-46d3-9ccc-119f2b65a891",
@@ -3351,6 +4874,9 @@
           "sourceIds": [
             "AR25",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "AR25"
           ]
         },
         {
@@ -3358,11 +4884,19 @@
           "sourceIds": [
             "G24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "C26"
           ]
         },
         {
           "skill": "s-decisions",
           "sourceIds": [
+            "D23",
+            "D22"
+          ],
+          "freeTextCandidateIds": [
             "D23",
             "D22"
           ]
@@ -3381,7 +4915,16 @@
         "D22",
         "D26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "AR25",
+        "G24",
+        "C26",
+        "D23",
+        "D22"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "3cd2a589-6b0b-4149-b7d1-193349c9c828",
@@ -3399,6 +4942,9 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
@@ -3406,11 +4952,18 @@
           "sourceIds": [
             "AR25",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "AR25"
           ]
         },
         {
           "skill": "g-world",
           "sourceIds": [
+            "G24",
+            "P24"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "P24"
           ]
@@ -3428,7 +4981,15 @@
         "G24",
         "P24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "AR25",
+        "G24",
+        "P24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "2069d636-d4cf-4a98-a472-9d29e2ecdb2a",
@@ -3446,11 +5007,18 @@
           "sourceIds": [
             "G24",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "G24"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -3460,11 +5028,17 @@
           "sourceIds": [
             "D23",
             "D22"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "D22"
           ]
         }
       ],
       "contextCandidates": [
-        "M24"
+        "M24",
+        "M23",
+        "M26"
       ],
       "candidateSourceIds": [
         "G24",
@@ -3472,9 +5046,21 @@
         "C26",
         "D23",
         "D22",
-        "M24"
+        "M24",
+        "M23",
+        "M26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "C26",
+        "D23",
+        "D22",
+        "M23",
+        "M26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "8bac1f81-b9e3-4e06-81c6-a057effcc66c",
@@ -3492,11 +5078,19 @@
           "sourceIds": [
             "D23",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "C26"
           ]
         },
         {
           "skill": "s-soothe",
           "sourceIds": [
+            "D22",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "D22",
             "C26"
           ]
@@ -3506,20 +5100,38 @@
           "sourceIds": [
             "G24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "C26"
           ]
         }
       ],
       "contextCandidates": [
-        "M24"
+        "M24",
+        "M23",
+        "M26"
       ],
       "candidateSourceIds": [
         "D23",
         "C26",
         "D22",
         "G24",
-        "M24"
+        "M24",
+        "M23",
+        "M26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "C26",
+        "D22",
+        "G24",
+        "M23",
+        "M26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "e7864543-1fad-4068-a41d-061a4c31d83b",
@@ -3537,11 +5149,19 @@
           "sourceIds": [
             "G24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "C26"
           ]
         },
         {
           "skill": "s-decisions",
           "sourceIds": [
+            "D23",
+            "D22"
+          ],
+          "freeTextCandidateIds": [
             "D23",
             "D22"
           ]
@@ -3551,11 +5171,16 @@
           "sourceIds": [
             "G24",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "G24"
           ]
         }
       ],
       "contextCandidates": [
-        "M24"
+        "M24",
+        "M23",
+        "M26"
       ],
       "candidateSourceIds": [
         "G24",
@@ -3563,9 +5188,21 @@
         "D23",
         "D22",
         "AR22",
-        "M24"
+        "M24",
+        "M23",
+        "M26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "C26",
+        "D23",
+        "D22",
+        "M23",
+        "M26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "acc3b760-e63c-4919-9396-fb9209b8de23",
@@ -3583,11 +5220,18 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "s-honesty",
           "sourceIds": [
+            "D23",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "D23",
             "C26"
           ]
@@ -3597,20 +5241,37 @@
           "sourceIds": [
             "G24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "C26"
           ]
         }
       ],
       "contextCandidates": [
-        "M24"
+        "M24",
+        "M23",
+        "M26"
       ],
       "candidateSourceIds": [
         "D26",
         "D23",
         "C26",
         "G24",
-        "M24"
+        "M24",
+        "M23",
+        "M26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "C26",
+        "G24",
+        "M23",
+        "M26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "72b690be-1703-4b47-bba4-10f444dc1f36",
@@ -3627,6 +5288,9 @@
           "sourceIds": [
             "G24",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "G24"
           ]
         },
         {
@@ -3634,19 +5298,35 @@
           "sourceIds": [
             "G24",
             "P24"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "P24"
           ]
         }
       ],
       "contextCandidates": [
-        "M24"
+        "M24",
+        "M23",
+        "M26"
       ],
       "candidateSourceIds": [
         "G24",
         "AR22",
         "P24",
-        "M24"
+        "M24",
+        "M23",
+        "M26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "P24",
+        "M23",
+        "M26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "ce675d99-b566-4393-94aa-ed4e7770ee86",
@@ -3664,6 +5344,10 @@
           "sourceIds": [
             "G24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "C26"
           ]
         },
         {
@@ -3671,6 +5355,9 @@
           "sourceIds": [
             "G24",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "G24"
           ]
         },
         {
@@ -3678,11 +5365,17 @@
           "sourceIds": [
             "D23",
             "D22"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "D22"
           ]
         }
       ],
       "contextCandidates": [
-        "M24"
+        "M24",
+        "M23",
+        "M26"
       ],
       "candidateSourceIds": [
         "G24",
@@ -3690,9 +5383,21 @@
         "AR22",
         "D23",
         "D22",
-        "M24"
+        "M24",
+        "M23",
+        "M26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "C26",
+        "D23",
+        "D22",
+        "M23",
+        "M26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "e5078b4a-81d6-464c-b9c8-eadb3aef3dcb",
@@ -3710,11 +5415,19 @@
           "sourceIds": [
             "G24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "C26"
           ]
         },
         {
           "skill": "s-react",
           "sourceIds": [
+            "D22",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "D22",
             "C26"
           ]
@@ -3724,19 +5437,36 @@
           "sourceIds": [
             "G24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "C26"
           ]
         }
       ],
       "contextCandidates": [
-        "M24"
+        "M24",
+        "M23",
+        "M26"
       ],
       "candidateSourceIds": [
         "G24",
         "C26",
         "D22",
-        "M24"
+        "M24",
+        "M23",
+        "M26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "C26",
+        "D22",
+        "M23",
+        "M26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "67588dbf-b108-460d-87aa-c3a10d326d35",
@@ -3754,11 +5484,19 @@
           "sourceIds": [
             "D23",
             "D22"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "D22"
           ]
         },
         {
           "skill": "g-start",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -3768,20 +5506,38 @@
           "sourceIds": [
             "G24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "C26"
           ]
         }
       ],
       "contextCandidates": [
-        "M24"
+        "M24",
+        "M23",
+        "M26"
       ],
       "candidateSourceIds": [
         "D23",
         "D22",
         "G24",
         "C26",
-        "M24"
+        "M24",
+        "M23",
+        "M26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "D22",
+        "G24",
+        "C26",
+        "M23",
+        "M26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "be28a427-6382-4c8a-9bf0-423b02d73f47",
@@ -3798,14 +5554,26 @@
           "skill": "s-own",
           "sourceIds": [
             "D22",
-            "R24"
+            "R24",
+            "R25"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "R25"
           ]
         },
         {
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         },
         {
@@ -3813,20 +5581,41 @@
           "sourceIds": [
             "D23",
             "D22"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "D22"
           ]
         }
       ],
       "contextCandidates": [
-        "M24"
+        "M24",
+        "M23",
+        "M26"
       ],
       "candidateSourceIds": [
         "D22",
         "R24",
+        "R25",
         "G24",
+        "C26",
         "D23",
-        "M24"
+        "M24",
+        "M23",
+        "M26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D22",
+        "R25",
+        "G24",
+        "C26",
+        "D23",
+        "M23",
+        "M26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "7556ff33-b1ff-4cfe-8721-3d2f9330f66c",
@@ -3844,6 +5633,9 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
@@ -3851,6 +5643,9 @@
           "sourceIds": [
             "G24",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "G24"
           ]
         },
         {
@@ -3858,11 +5653,17 @@
           "sourceIds": [
             "G24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "C26"
           ]
         }
       ],
       "contextCandidates": [
-        "M24"
+        "M24",
+        "M23",
+        "M26"
       ],
       "candidateSourceIds": [
         "D26",
@@ -3870,9 +5671,20 @@
         "G24",
         "AR22",
         "C26",
-        "M24"
+        "M24",
+        "M23",
+        "M26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "G24",
+        "C26",
+        "M23",
+        "M26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "305e54dd-5fcc-4878-a669-1d8c9dca2d42",
@@ -3890,11 +5702,19 @@
           "sourceIds": [
             "D23",
             "D22"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "D22"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -3904,6 +5724,9 @@
           "sourceIds": [
             "AR25",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "AR25"
           ]
         }
       ],
@@ -3921,7 +5744,17 @@
         "H26",
         "H22"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "D22",
+        "G24",
+        "C26",
+        "AR25",
+        "H26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "87276922-08d3-4d64-8337-40a2fcecfb7d",
@@ -3938,19 +5771,35 @@
           "skill": "s-own",
           "sourceIds": [
             "D22",
-            "R24"
+            "R24",
+            "R25"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "R25"
           ]
         },
         {
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         },
         {
           "skill": "s-decisions",
           "sourceIds": [
+            "D23",
+            "D22"
+          ],
+          "freeTextCandidateIds": [
             "D23",
             "D22"
           ]
@@ -3963,12 +5812,24 @@
       "candidateSourceIds": [
         "D22",
         "R24",
+        "R25",
         "G24",
+        "C26",
         "D23",
         "H26",
         "H22"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D22",
+        "R25",
+        "G24",
+        "C26",
+        "D23",
+        "H26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "96c654ab-320a-4bed-8dbd-e9ce53635f8b",
@@ -3986,6 +5847,10 @@
           "sourceIds": [
             "G24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "C26"
           ]
         },
         {
@@ -3993,13 +5858,21 @@
           "sourceIds": [
             "P24",
             "H22"
+          ],
+          "freeTextCandidateIds": [
+            "P24"
           ]
         },
         {
           "skill": "s-own",
           "sourceIds": [
             "D22",
-            "R24"
+            "R24",
+            "R25"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "R25"
           ]
         }
       ],
@@ -4014,9 +5887,20 @@
         "H22",
         "D22",
         "R24",
+        "R25",
         "H26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "C26",
+        "P24",
+        "D22",
+        "R25",
+        "H26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "0f4ce793-9425-48e9-a454-eb4f1c94f428",
@@ -4034,6 +5918,10 @@
           "sourceIds": [
             "G24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "C26"
           ]
         },
         {
@@ -4041,11 +5929,18 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "g-start",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -4063,7 +5958,15 @@
         "H26",
         "H22"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "C26",
+        "D23",
+        "H26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "8a28e892-b8b6-4c86-b889-9b8681cebbbb",
@@ -4080,11 +5983,19 @@
           "sourceIds": [
             "D23",
             "D22"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "D22"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -4102,7 +6013,16 @@
         "H26",
         "H22"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "D22",
+        "G24",
+        "C26",
+        "H26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "e8f7a2a3-e18d-405c-a57d-b8af22ff56c3",
@@ -4120,6 +6040,9 @@
           "sourceIds": [
             "G24",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "G24"
           ]
         },
         {
@@ -4127,11 +6050,18 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -4150,7 +6080,15 @@
         "H26",
         "H22"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "D23",
+        "C26",
+        "H26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "c46f91fc-e174-49ca-ad56-e6787ef4fe2d",
@@ -4167,11 +6105,19 @@
           "sourceIds": [
             "G24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "C26"
           ]
         },
         {
           "skill": "s-decisions",
           "sourceIds": [
+            "D23",
+            "D22"
+          ],
+          "freeTextCandidateIds": [
             "D23",
             "D22"
           ]
@@ -4189,7 +6135,16 @@
         "H26",
         "H22"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "C26",
+        "D23",
+        "D22",
+        "H26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "c7d1d4d8-8147-447d-afa7-4bc92477ff91",
@@ -4207,11 +6162,18 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -4221,6 +6183,9 @@
           "sourceIds": [
             "G24",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "G24"
           ]
         }
       ],
@@ -4237,7 +6202,15 @@
         "H26",
         "H22"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "G24",
+        "C26",
+        "H26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "c48e55d8-96fa-49dc-9400-17d00e804ffe",
@@ -4254,7 +6227,12 @@
           "skill": "s-own",
           "sourceIds": [
             "D22",
-            "R24"
+            "R24",
+            "R25"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "R25"
           ]
         },
         {
@@ -4262,13 +6240,23 @@
           "sourceIds": [
             "P24",
             "H22"
+          ],
+          "freeTextCandidateIds": [
+            "P24"
           ]
         },
         {
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         }
       ],
@@ -4279,12 +6267,24 @@
       "candidateSourceIds": [
         "D22",
         "R24",
+        "R25",
         "P24",
         "H22",
         "G24",
+        "C26",
         "H26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D22",
+        "R25",
+        "P24",
+        "G24",
+        "C26",
+        "H26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "8988d80d-6059-4d43-9f3f-ca6c0229d900",
@@ -4302,11 +6302,19 @@
           "sourceIds": [
             "D23",
             "D22"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "D22"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -4315,6 +6323,9 @@
           "skill": "s-diff",
           "sourceIds": [
             "D26",
+            "D23"
+          ],
+          "freeTextCandidateIds": [
             "D23"
           ]
         }
@@ -4332,7 +6343,16 @@
         "H26",
         "H22"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "D22",
+        "G24",
+        "C26",
+        "H26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "e2f13e84-ccdd-45cf-9fc9-ed2b0114c001",
@@ -4349,11 +6369,18 @@
           "sourceIds": [
             "P24",
             "H22"
+          ],
+          "freeTextCandidateIds": [
+            "P24"
           ]
         },
         {
           "skill": "g-bids",
           "sourceIds": [
+            "P24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "P24",
             "C26"
           ]
@@ -4368,7 +6395,14 @@
         "C26",
         "AR26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "P24",
+        "C26",
+        "AR26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "0ce4cfe3-f83d-4116-9b9c-cfbeb012c4ad",
@@ -4385,7 +6419,12 @@
           "skill": "s-own",
           "sourceIds": [
             "D22",
-            "R24"
+            "R24",
+            "R25"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "R25"
           ]
         },
         {
@@ -4393,13 +6432,23 @@
           "sourceIds": [
             "G24",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "G24"
           ]
         },
         {
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         }
       ],
@@ -4409,11 +6458,22 @@
       "candidateSourceIds": [
         "D22",
         "R24",
+        "R25",
         "G24",
         "AR22",
+        "C26",
         "AR26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D22",
+        "R25",
+        "G24",
+        "C26",
+        "AR26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "0777e802-a5be-46ac-882c-54f9c175bd45",
@@ -4430,11 +6490,19 @@
           "sourceIds": [
             "P24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "P24",
+            "C26"
           ]
         },
         {
           "skill": "g-toward",
           "sourceIds": [
+            "P24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "P24",
             "C26"
           ]
@@ -4448,7 +6516,14 @@
         "C26",
         "AR26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "P24",
+        "C26",
+        "AR26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "a30bcfe0-7af5-4c07-b183-d74c1fc9bb73",
@@ -4465,11 +6540,18 @@
           "sourceIds": [
             "G24",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "G24"
           ]
         },
         {
           "skill": "g-bids",
           "sourceIds": [
+            "P24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "P24",
             "C26"
           ]
@@ -4485,7 +6567,15 @@
         "C26",
         "AR26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "P24",
+        "C26",
+        "AR26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "c8084c99-c30c-4f96-a39f-5651a8409bc1",
@@ -4503,6 +6593,10 @@
           "sourceIds": [
             "G24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "C26"
           ]
         },
         {
@@ -4510,12 +6604,18 @@
           "sourceIds": [
             "G24",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "G24"
           ]
         },
         {
           "skill": "s-diff",
           "sourceIds": [
             "D26",
+            "D23"
+          ],
+          "freeTextCandidateIds": [
             "D23"
           ]
         }
@@ -4531,7 +6631,15 @@
         "D23",
         "AR26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "C26",
+        "D23",
+        "AR26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "aa8f9aa4-d097-4c79-b05e-f3a09e76da67",
@@ -4549,6 +6657,9 @@
           "sourceIds": [
             "G24",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "G24"
           ]
         },
         {
@@ -4556,11 +6667,19 @@
           "sourceIds": [
             "AR26",
             "AR25"
+          ],
+          "freeTextCandidateIds": [
+            "AR26",
+            "AR25"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -4576,7 +6695,15 @@
         "AR25",
         "C26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "AR26",
+        "AR25",
+        "C26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "aae8b108-3704-4699-a76f-42ef344edfe5",
@@ -4593,11 +6720,19 @@
           "sourceIds": [
             "AR26",
             "AR25"
+          ],
+          "freeTextCandidateIds": [
+            "AR26",
+            "AR25"
           ]
         },
         {
           "skill": "g-toward",
           "sourceIds": [
+            "P24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "P24",
             "C26"
           ]
@@ -4612,7 +6747,15 @@
         "P24",
         "C26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "AR26",
+        "AR25",
+        "P24",
+        "C26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "30c0f999-571f-4334-b36f-4e1268a6e4e8",
@@ -4629,12 +6772,23 @@
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         },
         {
           "skill": "g-world",
           "sourceIds": [
+            "G24",
+            "P24"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "P24"
           ]
@@ -4643,7 +6797,12 @@
           "skill": "s-own",
           "sourceIds": [
             "D22",
-            "R24"
+            "R24",
+            "R25"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "R25"
           ]
         }
       ],
@@ -4653,11 +6812,23 @@
       "candidateSourceIds": [
         "R24",
         "G24",
+        "R25",
+        "C26",
         "P24",
         "D22",
         "AR26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "R25",
+        "C26",
+        "P24",
+        "D22",
+        "AR26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "a2c0d669-f330-425b-bd06-a86cbd172973",
@@ -4675,12 +6846,19 @@
           "sourceIds": [
             "G24",
             "P24"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "P24"
           ]
         },
         {
           "skill": "a-curiosity",
           "sourceIds": [
             "AR22",
+            "P24"
+          ],
+          "freeTextCandidateIds": [
             "P24"
           ]
         },
@@ -4689,6 +6867,9 @@
           "sourceIds": [
             "P24",
             "H22"
+          ],
+          "freeTextCandidateIds": [
+            "P24"
           ]
         }
       ],
@@ -4702,7 +6883,14 @@
         "H22",
         "AR26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "P24",
+        "AR26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "a6dd97ab-40cb-4031-b26c-ab8ec7f506a3",
@@ -4720,11 +6908,18 @@
           "sourceIds": [
             "AR26",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "AR26"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -4734,6 +6929,9 @@
           "sourceIds": [
             "G24",
             "AR22"
+          ],
+          "freeTextCandidateIds": [
+            "G24"
           ]
         }
       ],
@@ -4746,7 +6944,14 @@
         "G24",
         "C26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "AR26",
+        "G24",
+        "C26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "dadda8be-8e88-46dd-a84d-d7f6e611b573",
@@ -4764,6 +6969,10 @@
           "sourceIds": [
             "D23",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "C26"
           ]
         },
         {
@@ -4771,13 +6980,23 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         }
       ],
@@ -4789,9 +7008,18 @@
         "C26",
         "D26",
         "R24",
-        "G24"
+        "G24",
+        "R25"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "C26",
+        "G24",
+        "R25"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "bd335325-8acd-4000-b57d-773fdc3ba1a1",
@@ -4809,20 +7037,36 @@
           "sourceIds": [
             "D23",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "C26"
           ]
         },
         {
           "skill": "s-own",
           "sourceIds": [
             "D22",
-            "R24"
+            "R24",
+            "R25"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "R25"
           ]
         },
         {
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         }
       ],
@@ -4834,9 +7078,19 @@
         "C26",
         "D22",
         "R24",
+        "R25",
         "G24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "C26",
+        "D22",
+        "R25",
+        "G24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "b935c0fd-8477-41b2-8f99-7bf9b353c550",
@@ -4854,18 +7108,31 @@
           "sourceIds": [
             "D23",
             "D22"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "D22"
           ]
         },
         {
           "skill": "s-own",
           "sourceIds": [
             "D22",
-            "R24"
+            "R24",
+            "R25"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "R25"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -4878,10 +7145,20 @@
         "D23",
         "D22",
         "R24",
+        "R25",
         "G24",
         "C26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "D22",
+        "R25",
+        "G24",
+        "C26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "91e1e486-7bd8-4304-9f02-ec340dc9db50",
@@ -4899,6 +7176,9 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
@@ -4906,11 +7186,19 @@
           "sourceIds": [
             "G24",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "C26"
           ]
         },
         {
           "skill": "s-decisions",
           "sourceIds": [
+            "D23",
+            "D22"
+          ],
+          "freeTextCandidateIds": [
             "D23",
             "D22"
           ]
@@ -4926,7 +7214,15 @@
         "C26",
         "D22"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "G24",
+        "C26",
+        "D22"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "8eeb3a6f-a8a9-417a-9c9c-c1a6218ba645",
@@ -4943,12 +7239,23 @@
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         },
         {
           "skill": "s-discomfort",
           "sourceIds": [
+            "D22",
+            "D23"
+          ],
+          "freeTextCandidateIds": [
             "D22",
             "D23"
           ]
@@ -4957,7 +7264,12 @@
           "skill": "s-own",
           "sourceIds": [
             "D22",
-            "R24"
+            "R24",
+            "R25"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "R25"
           ]
         }
       ],
@@ -4967,11 +7279,21 @@
       "candidateSourceIds": [
         "R24",
         "G24",
+        "R25",
+        "C26",
         "D22",
-        "D23",
-        "C26"
+        "D23"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "G24",
+        "R25",
+        "C26",
+        "D22",
+        "D23"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "a5e3a907-d1a1-4653-8044-56772d380d8a",
@@ -4989,6 +7311,9 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
@@ -4996,11 +7321,19 @@
           "sourceIds": [
             "D23",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "C26"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -5015,7 +7348,14 @@
         "C26",
         "G24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "C26",
+        "G24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "3227980e-6a68-45d8-88ab-55c3f16abc18",
@@ -5033,6 +7373,9 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
@@ -5040,11 +7383,19 @@
           "sourceIds": [
             "D23",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "C26"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -5059,7 +7410,14 @@
         "C26",
         "G24"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "C26",
+        "G24"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "24d8edc3-2b31-4951-93f8-17f826fdfa1d",
@@ -5077,11 +7435,19 @@
           "sourceIds": [
             "D23",
             "C26"
+          ],
+          "freeTextCandidateIds": [
+            "D23",
+            "C26"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -5090,7 +7456,12 @@
           "skill": "s-own",
           "sourceIds": [
             "D22",
-            "R24"
+            "R24",
+            "R25"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "R25"
           ]
         }
       ],
@@ -5102,9 +7473,19 @@
         "C26",
         "G24",
         "D22",
-        "R24"
+        "R24",
+        "R25"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "C26",
+        "G24",
+        "D22",
+        "R25"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "4cc100ba-89b0-4dd2-b98c-364ed7798635",
@@ -5120,14 +7501,26 @@
           "skill": "s-own",
           "sourceIds": [
             "D22",
-            "R24"
+            "R24",
+            "R25"
+          ],
+          "freeTextCandidateIds": [
+            "D22",
+            "R25"
           ]
         },
         {
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         }
       ],
@@ -5137,10 +7530,19 @@
       "candidateSourceIds": [
         "D22",
         "R24",
+        "R25",
         "G24",
         "C26"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D22",
+        "R25",
+        "G24",
+        "C26"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     },
     {
       "scenarioId": "54c9eb74-106f-4a40-a930-8522a376f392",
@@ -5158,11 +7560,18 @@
           "sourceIds": [
             "D26",
             "D23"
+          ],
+          "freeTextCandidateIds": [
+            "D23"
           ]
         },
         {
           "skill": "g-influence",
           "sourceIds": [
+            "G24",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
             "G24",
             "C26"
           ]
@@ -5171,7 +7580,14 @@
           "skill": "g-repair",
           "sourceIds": [
             "R24",
-            "G24"
+            "G24",
+            "R25",
+            "C26"
+          ],
+          "freeTextCandidateIds": [
+            "G24",
+            "R25",
+            "C26"
           ]
         }
       ],
@@ -5183,9 +7599,19 @@
         "D23",
         "G24",
         "C26",
-        "R24"
+        "R24",
+        "R25"
       ],
-      "reviewStatus": "needs-episode-specific-claim-review"
+      "reviewStatus": "needs-episode-specific-claim-review",
+      "freeTextCandidateIds": [
+        "D23",
+        "G24",
+        "C26",
+        "R25"
+      ],
+      "accessReviewStatus": "free-text-candidates-located",
+      "customerApprovedSourceIds": []
     }
-  ]
+  ],
+  "accessPolicy": "Only free-text candidates may advance to claim-level approval; no customer-facing citations approved by this access pass."
 }
