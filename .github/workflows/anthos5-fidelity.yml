@@ -21,6 +21,8 @@ jobs:
         with:
           node-version: '22'
       - run: node --check admin/anthos5-fidelity.js && node --check admin/comic50.js && node --check admin/episode-studio.js && node --check api/comic-pilot-core.mjs && node --check api/comic-pilot.mjs && node --check comic-pilot/app.js && node --check api/jj50-director.mjs && node --check api/admin.mjs && node --check api/jj50-workspace.mjs && node --check api/jj50-comic.mjs && node --check api/jj51-page.mjs && node --test tests/anthos5-fidelity.test.mjs tests/jj50-director.test.mjs tests/jj54-contract.test.mjs tests/jj54-edit.test.mjs tests/jj50-comic.test.mjs tests/jj51-page.test.mjs tests/comic-pilot-policy.test.mjs tests/comic-pilot-snapshot.test.mjs tests/comic-pilot-startup.test.mjs && node scripts/verify-anthos5-fidelity.mjs
+      - name: Real-browser unified studio smoke test
+        run: node scripts/verify-anthos54-browser.mjs
       - if: github.event_name == 'workflow_dispatch' && inputs.release == 'software'
         run: node scripts/verify-anthos5-fidelity.mjs --release software
       - if: github.event_name == 'workflow_dispatch' && inputs.release == 'library'
