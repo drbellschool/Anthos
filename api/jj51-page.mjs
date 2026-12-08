@@ -3,7 +3,7 @@ const days=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunda
 const str={type:"string"},bool={type:"boolean"},obj=properties=>({type:"object",properties,required:Object.keys(properties),additionalProperties:false});
 const item=obj({panelNo:{type:"integer"},transcription:str,speakerCorrect:bool,legible:bool,visualMatches:bool});
 export const PAGE_REVIEW_SCHEMA51=obj({safe:bool,layoutCorrect:bool,titleCorrect:bool,panels:{type:"array",items:item},issues:{type:"array",items:str}});
-const normalize=v=>String(v??"").normalize("NFKC").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g," ").trim();
+const normalize=v=>String(v??"").normalize("NFKC").replace(/[‘’]/g,"'").replace(/[“”]/g,'"').replace(/\s+/g," ").replace(/\s*([—–])\s*/g,"$1").trim();
 const orderedText=p=>[p.narration,...p.dialogue.map(l=>l.text)].filter(t=>t?.trim()).join(" ");
 export function pageReviewIssues51(chapter,review){
  if(!review||review.safe!==true)return ["SAFETY_REVIEW_REQUIRED"];
