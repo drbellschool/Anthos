@@ -8,3 +8,36 @@
 
 /* Use container width rather than screen width for inspector placement. */
 .comic50-workspace{container-type:inline-size}.comic50-editor,.comic50-expanded .comic50-editor{grid-template-columns:minmax(115px,.65fr) minmax(210px,1.45fr) minmax(225px,1.25fr)}.comic50-inspector{grid-column:auto}@container(max-width:650px){.comic50-editor,.comic50-expanded .comic50-editor{grid-template-columns:minmax(125px,.65fr) minmax(210px,1.35fr)}.comic50-inspector{grid-column:1/-1}}@container(max-width:390px){.comic50-editor,.comic50-expanded .comic50-editor{grid-template-columns:1fr}.comic50-inspector{grid-column:auto}}
+
+/* 5.4.1: keep the editorial canvas out of the site's outer main layout.
+   Explicit alignment also guards against inherited/global main styles. */
+.comic50-editor{align-items:start;align-content:start;grid-auto-rows:max-content}
+.comic50-editor>.comic50-canvas,.comic50-editor>.comic50-sidebar,.comic50-editor>.comic50-inspector{align-self:start;margin:0;max-width:none;width:100%;box-sizing:border-box;min-width:0}
+.comic50-editor>.comic50-canvas{padding:9px;background:#fbf3e5}
+.comic50-workspace{padding:5px;background:#faf4e9}
+.comic50-workspace #comic50Status{font-size:11px;margin:3px 0 5px;color:#647468}
+.comic54-workspace-picker{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 5px;padding:5px;background:#f3e8d7}
+.comic54-workspace-picker select{flex:1 1 200px;width:auto!important;min-width:130px;max-width:100%;margin:0}
+.comic50-workspace .comic50-controls .button{min-height:30px;padding:6px 9px;font-size:11px}
+.comic50-workspace .comic50-controls{margin:5px 0 8px;padding:5px;gap:5px}
+.comic50-title{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin:6px 0}
+.comic50-title h2{font:600 clamp(17px,1.5vw,23px)/1.2 Georgia,serif;margin:0;color:#652b3b}
+.comic50-title p{font-size:11px;color:#647468;margin:0}
+.comic50-banner{padding:6px 9px;font-size:11px}
+#comicPilotLaunch:empty{display:none}
+.comic50-canvas-bar{align-items:center;gap:6px;margin:0 0 4px;font-size:11px}
+.comic50-canvas-bar strong{font:600 17px/1.2 Georgia,serif;letter-spacing:0}
+.comic50-canvas-bar span{white-space:nowrap}
+.comic51-canvas-status{display:none}
+.comic51-spread{gap:7px}
+.comic51-spread .comic50-page{max-width:570px;margin:0 auto}
+.comic50-sidebar,.comic50-inspector{padding:9px}
+.comic50-day-choice{min-height:56px;margin:4px 0;padding:6px!important;align-items:center}
+.comic50-day-choice strong,.comic50-day-choice small{line-height:1.25}
+.comic54-crop{width:min(100%,210px);margin:0 auto;aspect-ratio:1.04}
+.comic50-inspector label{margin:5px 0}
+.comic50-inspector textarea{margin-top:2px}
+.episode-studio .episode-side-panel:has(#comic50Workspace) .episode-side-heading{padding:7px 11px!important;margin-bottom:6px!important}
+.episode-studio .episode-side-panel:has(#comic50Workspace){padding:8px!important}
+.episode-studio .episode-side-panel:has(#comic50Workspace) .episode-side-heading h4{font-size:17px}
+@container(min-width:651px){.comic50-editor,.comic50-expanded .comic50-editor{grid-template-columns:minmax(110px,.68fr) minmax(220px,1.7fr) minmax(205px,1.25fr)}}
