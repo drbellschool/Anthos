@@ -611,7 +611,11 @@ function setup(){
   ["01","Foundation","foundation","♡","Primary skill, supporting skills and conflict"],
   ["02","Story Design","story","⌖","Premise, character voices, setting and humor"],
   ["03","Weekly Rhythm","flow","▤","Six daily pages and Sunday reflection"],
-  ["04","Storybook Preview","pilot","▤","One illustrated chapter, two authors"]
+  ["04","Comic Studio","comic","▤","Pages, dialogue and artwork"],
+  ["05","Sophia & Research","sophia","✿","Analysis, evidence and reading"],
+  ["06","Certification & Pilot","certify","✓","Audit, compile and launch"],
+  ["07","User Stats & Responses","stats","▥","Participation and shared ideas"],
+  ["Legacy","Storybook Preview","pilot","▤","Archived 4.4 preview"]
  ];
  const panels={};
  for(const [number,title,key,symbol,description] of specs){
@@ -640,6 +644,8 @@ function setup(){
    if(active)tab.setAttribute("aria-current","step");else tab.removeAttribute("aria-current");
   }
   for(const item of stage.children)item.hidden=item!==chosen;
+  if(["comic","sophia","certify","stats"].includes(key))chosen.append($("comic50Workspace"));
+  document.dispatchEvent(new CustomEvent("anthos-studio-section",{detail:{section:key}}));
   stage.scrollTop=0;
  };
 
@@ -819,6 +825,7 @@ function setup(){
  for(const old of Array.from(layout.children))if(old!==nav&&old!==stage)old.remove();
  studio.querySelector(".episode-workflow").hidden=true;
  panels.flow.prepend(readinessHost);
+ panels.comic.append($("comic50Workspace"));
  showStudioSection("foundation");
  document.querySelectorAll("[data-episode-field]").forEach(input=>input.addEventListener("input",markDirty));
  // Mode controls update the saved episode mode only after Save; existing pilot rooms remain snapshots.

@@ -35,6 +35,26 @@ function modelGenerate(){const key=process.env.OPENAI_API_KEY?.trim(),model=proc
 const asPage=row=>row.state.renderMode==="page"?row:{...row,state:{...row.state,renderMode:"page",pageArt:row.state.pageArt||{},review:null}};
 const result=row=>{const normalized=asPage(row);return {ok:true,workspace:normalized,compilation:assessCompilation50(normalized.state)}};
 const prior=(w,d)=>Array.from({length:d-1},(_,i)=>w.chapters[i+1]).filter(Boolean);
+export function applyPanelEdits54(w,d,edits){
+ const c=w.chapters[d];if(!Number.isInteger(d)||d<1||d>7||!c||!Array.isArray(edits)||edits.length<1||edits.length>6)bad("Invalid panel edits.");
+ if(w.pageArt?.[d]?.state==="generating"&&Date.now()-Date.parse(w.pageArt[d].at)<300000)bad("Page generation is active; reload before editing.",409);
+ const seen=new Set(),changes=new Map();
+ for(const {panelNo,panel} of edits){
+  if(!Number.isInteger(panelNo)||!c.panels[panelNo-1]||seen.has(panelNo)||!panel||typeof panel!=="object")bad("Invalid or duplicate panel edit.");
+  seen.add(panelNo);changes.set(panelNo,{panelNo,action:panel.action,narration:panel.narration,dialogue:panel.dialogue,visualBrief:panel.visualBrief,altText:panel.altText});
+ }
+ const changed={...c,panels:c.panels.map(p=>changes.get(p.panelNo)||p)};
+ const issues=chapterIssues50(changed,w.draft.plan.chapters[d-1]);if(issues.length)bad("Panel edits invalid: "+issues.join(", "));
+ if(digest50(changed)===digest50(c))return;
+ w.chapters[d]=changed;w.pageArt??={};const old=w.pageArt[d];
+ if(old){w.pageArt[d]={...old,state:"stale",issues:["SCRIPT_CHANGED"],lease:null};}
+ for(const n of seen)delete w.art[d+":"+n];for(let i=d;i<=7;i++)delete w.audits[i];w.review=null;
+}
+export function displayPage54(a){
+ if(a?.path&&a.review?.safe===true&&["ready","needs_review","stale"].includes(a.state))return a;
+ if(a?.previous?.path&&a.previous.review?.safe===true)return a.previous;
+ return null;
+}
 export async function comicWorkspace50(action,b){
  enabled();
  if(action==="list"){if(!uuid.test(b.id||""))bad("Invalid scenario.");return {ok:true,workspaces:await db({scenario_id:"eq."+b.id,select:"id,revision,created_at,updated_at",order:"updated_at.desc",limit:"50"})}}
@@ -57,12 +77,8 @@ export async function comicWorkspace50(action,b){
   if(Object.keys(w.chapters).some(k=>Number(k)>d))bad("Later chapters exist; start a new workspace for upstream rewrite.",409);
   const c=await writeChapter50(w.draft,d,prior(w,d),modelGenerate());
   w.chapters[d]=c;delete w.pageArt[d];delete w.audits[d];for(const k of Object.keys(w.art))if(k.startsWith(d+":"))delete w.art[k];w.review=null;
- }else if(action==="edit-panel"){
-  const c=w.chapters[d],p=c?.panels[b.panelNo-1];if(!p||!Number.isInteger(b.panelNo)||!b.panel||typeof b.panel!=="object")bad("Invalid panel edit.");
-  const next={panelNo:p.panelNo,action:b.panel.action,narration:b.panel.narration,dialogue:b.panel.dialogue,visualBrief:b.panel.visualBrief,altText:b.panel.altText};
-  const changed={...c,panels:c.panels.map(x=>x.panelNo===p.panelNo?next:x)};
-  const issues=chapterIssues50(changed,w.draft.plan.chapters[d-1]);if(issues.length)bad("Panel edit invalid: "+issues.join(", "));
-  w.chapters[d]=changed;delete w.pageArt[d];delete w.art[d+":"+p.panelNo];for(let i=d;i<=7;i++)delete w.audits[i];w.review=null;
+ }else if(action==="edit-panel"||action==="edit-panels"){
+  applyPanelEdits54(w,d,action==="edit-panel"?[{panelNo:b.panelNo,panel:b.panel}]:b.edits);
  }else if(action==="repair-questions"){
   if(!w.chapters[d]||!w.audits[d])bad("Run chapter audit first.");
   w.audits[d]=await repairAuditQuestions50(w.draft,w.chapters[d],w.audits[d],modelGenerate());w.review=null;
@@ -77,7 +93,7 @@ export async function comicWorkspace50(action,b){
   if(old?.state==="generating"&&Date.now()-Date.parse(old.at)<300000)bad("This page is already generating.",409);
   const attempts=old?.chapterDigest===cd?(old.attempts||0):0;
   if(attempts>=6)bad("Page retry limit reached. Revise the chapter before continuing.",409);
-  const lease=randomUUID();w.pageArt[d]={state:"generating",chapterDigest:cd,lease,at:new Date().toISOString(),attempts:attempts+1,previous:old?.path?{path:old.path,digest:old.digest}:old?.previous||null};w.review=null;row=await patch(row,w);
+  const lease=randomUUID();w.pageArt[d]={state:"generating",chapterDigest:cd,lease,at:new Date().toISOString(),attempts:attempts+1,previous:(()=>{const p=displayPage54(old);return p?{path:p.path,digest:p.digest,review:p.review,chapterDigest:p.chapterDigest}:null})()};w.review=null;row=await patch(row,w);
   let stage="BUCKET";
   try{
    await ensureArtBucket44();stage="REFERENCES";
@@ -94,4 +110,4 @@ export async function comicWorkspace50(action,b){
 }
 export async function comicArt50(id,day,panel){enabled();const r=await get(id),a=r.state.art[day+":"+panel];if(a?.state!=="ready"||!a.path.startsWith("comics50/"+id+"/"))bad("Artwork unavailable.",404);return readArt44(a.path)}
 
-export async function comicPage51(id,day){enabled();const r=await get(id),a=r.state.pageArt?.[day];if(!Number.isInteger(day)||day<1||day>7||!["ready","needs_review"].includes(a?.state)||a.review?.safe!==true||!a.path.startsWith("comics51/"+id+"/"))bad("Comic page unavailable.",404);return readArt44(a.path)}
+export async function comicPage51(id,day){enabled();const r=await get(id),a=displayPage54(r.state.pageArt?.[day]);if(!Number.isInteger(day)||day<1||day>7||!a?.path.startsWith("comics51/"+id+"/"))bad("Comic page unavailable.",404);return readArt44(a.path)}
