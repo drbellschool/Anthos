@@ -144,6 +144,27 @@
           "value": "default-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; connect-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob:; upgrade-insecure-requests"
         }
       ]
+    },
+    {
+      "source": "/comic-pilot/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        },
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; upgrade-insecure-requests"
+        }
+      ]
     }
   ],
   "rewrites": [
@@ -164,6 +185,9 @@
   ],
   "functions": {
     "api/jack-jill-v4.mjs": {
+      "maxDuration": 300
+    },
+    "api/admin.mjs": {
       "maxDuration": 300
     }
   }

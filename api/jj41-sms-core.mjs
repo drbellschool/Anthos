@@ -89,7 +89,7 @@ function parseInvite(url,origin){
 }
 // Source of truth: the existing account's optional SMS consent + verified mobile.
 // A paid subscription by itself is never treated as SMS consent.
-async function eligiblePairs(){
+export async function eligiblePairs(){
  const rows=await sql("anthos_customer_directory",{
   select:"id,display_name,phone_e164,spouse_phone_e164,group_id,program,record_status,phone_verified_at,sms_consent_at,sms_disclosure_version",
   program:"eq.standard",record_status:"neq.archived",limit:"1000"
@@ -183,7 +183,7 @@ export async function registerPilotSms({origin,roomId,husbandCustomerId,invitati
   sender:process.env.TELNYX_FROM_NUMBER,
   message:"The verified couple's private Deep Dive "+(open43?"4.3 (10 minutes per fictional day)":"4.1")+" texts were submitted to Telnyx. STOP remains available at any time; provider acceptance is not proof of handset delivery."};
 }
-async function sendSms(phone,text){
+export async function sendSms(phone,text){
  needConfig();
  if(!PHONE.test(phone))throw new Error("Invalid recipient phone.");
  const response=await fetch("https://api.telnyx.com/v2/messages",{

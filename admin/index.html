@@ -7,7 +7,8 @@
 <link rel="stylesheet" href="/admin/admin.css">
 <link rel="stylesheet" href="/admin/customers.css">
 <link rel="stylesheet" href="/admin/jj2-manager.css">
-<link rel="stylesheet" href="/admin/episode-studio.css?v=44premium3">
+<link rel="stylesheet" href="/admin/episode-studio.css?v=551visual1">
+<link rel="stylesheet" href="/admin/comic50.css?v=550">
 <link rel="stylesheet" href="/pilot-v4/player.css?v=44premium2">
 <script src="/content.js" defer></script>
 <script src="/admin/studio-blueprint.js" defer></script>
@@ -16,10 +17,12 @@
 <script src="/admin/studio.js" defer></script>
 <script src="/admin/customers.js" defer></script>
 <script src="/admin/couples.js" defer></script>
-<script src="/admin/progress.js" defer></script>
+<script src="/admin/progress.js?v=5231" defer></script>
+<script src="/admin/anthos5-fidelity.js?v=5231" defer></script>
 <script src="/admin/jj2-manager.js" defer></script>
 <script src="/pilot-v4/player.js?v=44premium2" defer></script>
-<script src="/admin/episode-studio.js?v=44premium3" defer></script>
+<script src="/admin/comic50.js?v=551" defer></script>
+<script src="/admin/episode-studio.js?v=551visual1" defer></script>
 </head>
 <body>
 <div class="shell">
@@ -187,8 +190,8 @@
                 <header class="episode-studio-head">
                   <div class="episode-heading">
                     <button type="button" id="episodeBack" class="episode-quiet">← Episode library</button>
-                    <p class="eyebrow">ANTHOS · DEEP DIVE STUDIO 4.4</p>
-                    <h3 id="episodeStudioTitle">Storybook Studio 4.4</h3>
+                    <p class="eyebrow">ANTHOS · DEEP DIVE STUDIO 5.5</p>
+                    <h3 id="episodeStudioTitle">Anthos 5.4 · Unified Episode Studio</h3>
                     <p id="episodeMeta" class="episode-meta"></p>
                   </div>
                   <div class="episode-header-controls"><label class="episode-switcher">Petal <select id="episodeStudioPetal" aria-label="Filter episodes by petal"><option value="">All petals</option></select></label><label class="episode-switcher">Episode <select id="episodeStudioPicker" aria-label="Choose episode within the Studio"><option value="">Select an episode…</option></select></label>
@@ -200,6 +203,7 @@
                   </div>
                 </header>
                 <p id="episodeNotice" class="episode-notice" role="status">Choose a scenario to begin.</p>
+                <section id="comic50Workspace" class="comic50-workspace"><div class="comic50-controls comic54-workspace-picker"><button type="button" class="button primary" id="comic50Create" disabled>New comic plan</button><button type="button" class="button" id="comic50Refresh" disabled>Refresh drafts</button><select id="comic50Picker" aria-label="Saved comic workspace" disabled><option value="">Choose a saved comic workspace</option></select></div><p id="comic50Status" role="status">Choose a scenario.</p><div id="comic50Content"></div></section>
                 <div class="episode-workflow" aria-label="Editorial workflow"><span class="done">✓ <b>1 Foundation</b><small>Skills &amp; Problem</small></span><span class="active">2 <b>Episode Design</b><small>Scene &amp; Tone</small></span><span>3 <b>Six-Phase Flow</b><small>Story &amp; Delivery</small></span><span>4 <b>Pilot &amp; Review</b><small>Test &amp; Refine</small></span></div><div class="episode-layout">
                   <aside class="episode-pane episode-objectives" aria-label="Assign relationship objectives">
                     <div class="episode-pane-header">
@@ -400,10 +404,11 @@
         </section>
 
         <section data-studio-page="progress" class="studio-page progress-console" hidden>
+          <section id="anthos5Fidelity" class="progress-panel" aria-live="polite"><h3>Anthos 5.0 — Implementation fidelity</h3><p>Loading evidence register…</p></section>
           <div class="progress-heading"><div><div class="page-kicker">PRODUCT OPERATIONS / 25 OCT 2026</div><h2 class="studio-title">Implementation <em>command center.</em></h2><p>Feature status snapshot · Live GitHub issue updates</p></div><a href="https://github.com/drbellschool/Anthos/issues/4" class="button primary" target="_blank" rel="noopener noreferrer">GitHub tracker ↗</a></div>
           <div class="readiness-scorecard" aria-label="Commercial readiness scorecard">
             <div class="readiness-main">
-              <div><span class="readiness-label">PRODUCT COMPLETION · WEIGHTED ESTIMATE</span><strong id="productCompletion">—</strong><small>Scope-adjusted planning estimate; not a deployment metric</small></div>
+              <div><span class="readiness-label">HISTORICAL WHOLE-PRODUCT PLANNING ESTIMATE</span><strong id="productCompletion">—</strong><small>Scope-adjusted planning estimate; not a deployment metric</small></div>
               <div><span class="readiness-label">PAID-LAUNCH READINESS · ESTIMATE</span><strong id="paidReadiness">10%</strong><small>Not cleared to sell until launch gates pass</small></div>
               <div><span class="readiness-label">RELEASE BLOCKERS</span><strong id="releaseBlockers">4</strong><small>Accounts · Messaging · Billing · End-to-end testing</small></div>
             </div>

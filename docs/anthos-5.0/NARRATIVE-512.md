@@ -1,0 +1,2 @@
+# Narrative fidelity
+The observed romance plan postpones the opening sitter deadline to day three and repeats it day five. Add independent full-week review, bounded repair, specific deadline regression, proportional motives and consequential interruptions. Existing draft remains intact; generate a new plan before writing further chapters from a defective outline. General semantic quality requires human review. No real-model quality pass claimed.

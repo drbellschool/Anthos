@@ -1,0 +1,604 @@
+{
+  "asOf": "2026-12-07",
+  "status": "editorial-candidates",
+  "papers": [
+    {
+      "id": "AR22",
+      "year": 2022,
+      "title": "Self-expansion motivation and inclusion of others in self: An updated review",
+      "url": "https://doi.org/10.1177/02654075221110630",
+      "attribution": "Aron and colleagues",
+      "type": "review",
+      "scope": "Updated framework; relevant to novelty, shared growth and inclusion of partner perspectives; not a direct test of each Anthos skill.",
+      "verification": "publisher-or-index-abstract-screened",
+      "reviewStatus": "candidate-full-text-and-claim-review-required",
+      "access": {
+        "status": "free-full-text-unverified",
+        "fullTextUrl": null,
+        "checkedOn": "2026-12-07",
+        "basis": "No confirmed legitimate free full-text route; retain for internal editorial review only.",
+        "customerEligible": false
+      }
+    },
+    {
+      "id": "AR26",
+      "year": 2026,
+      "title": "Self-Expansion Activities with a Partner as One Path to Well-Being",
+      "url": "https://doi.org/10.3390/bs16050700",
+      "attribution": "Aron and colleagues",
+      "type": "review",
+      "scope": "Novel and challenging shared activities may support relationship quality; does not guarantee benefit for a particular couple.",
+      "verification": "publisher-or-index-abstract-screened",
+      "reviewStatus": "candidate-full-text-and-claim-review-required",
+      "access": {
+        "status": "free-full-text-located",
+        "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13203665/",
+        "checkedOn": "2026-12-07",
+        "basis": "PMC full-text archive and open-access publisher",
+        "customerEligible": false
+      }
+    },
+    {
+      "id": "AR25",
+      "year": 2025,
+      "title": "Self-Expansion Theory: Origins, Current Evidence, and Future Horizons",
+      "url": "https://doi.org/10.1111/spc3.70082",
+      "attribution": "Independent contemporary research",
+      "type": "review",
+      "scope": "Contemporary evidence and open questions about shared and individual self-expansion.",
+      "verification": "publisher-or-index-abstract-screened",
+      "reviewStatus": "candidate-full-text-and-claim-review-required",
+      "access": {
+        "status": "free-full-text-located",
+        "fullTextUrl": "https://compass.onlinelibrary.wiley.com/doi/10.1111/spc3.70082",
+        "checkedOn": "2026-12-07",
+        "basis": "Publisher explicitly marks Open Access",
+        "customerEligible": false
+      }
+    },
+    {
+      "id": "G24",
+      "year": 2024,
+      "title": "The effectiveness of the in-person and online Gottman Seven Principles Couple Enhancement Program: A propensity score matching design",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/38961585/",
+      "attribution": "Gottman-based program evaluation",
+      "type": "program study",
+      "scope": "Program-level evidence; not proof of every discrete skill or of Anthos.",
+      "verification": "publisher-or-index-abstract-screened",
+      "reviewStatus": "candidate-full-text-and-claim-review-required",
+      "access": {
+        "status": "free-full-text-located",
+        "fullTextUrl": "https://onlinelibrary.wiley.com/doi/10.1111/jmft.12726",
+        "checkedOn": "2026-12-07",
+        "basis": "Publisher explicitly marks Open Access",
+        "customerEligible": false
+      }
+    },
+    {
+      "id": "G23",
+      "year": 2023,
+      "title": "A Pilot Study Examining the Effectiveness of Gottman Method Couples Therapy Over Treatment-as-Usual Approaches for Treating Couples Dealing with Infidelity",
+      "url": "https://doi.org/10.1177/10664807231210123",
+      "attribution": "Peluso and colleagues including the Gottmans",
+      "type": "pilot trial",
+      "scope": "Clinical infidelity-recovery context; not generalizable automatically to ordinary disagreements.",
+      "verification": "publisher-or-index-abstract-screened",
+      "reviewStatus": "candidate-full-text-and-claim-review-required",
+      "access": {
+        "status": "free-full-text-unverified",
+        "fullTextUrl": null,
+        "checkedOn": "2026-12-07",
+        "basis": "No confirmed legitimate free full-text route; retain for internal editorial review only.",
+        "customerEligible": false
+      }
+    },
+    {
+      "id": "G26",
+      "year": 2026,
+      "title": "Empirically Supported Couple Therapy Models for Couple Relationship Distress: A Replication and Update",
+      "url": "https://doi.org/10.1111/jmft.70162",
+      "attribution": "Independent review",
+      "type": "review",
+      "scope": "Modest support for Gottman and other models; therapy findings do not validate a comic education product.",
+      "verification": "publisher-or-index-abstract-screened",
+      "reviewStatus": "candidate-full-text-and-claim-review-required",
+      "access": {
+        "status": "free-full-text-unverified",
+        "fullTextUrl": null,
+        "checkedOn": "2026-12-07",
+        "basis": "No confirmed legitimate free full-text route; retain for internal editorial review only.",
+        "customerEligible": false
+      }
+    },
+    {
+      "id": "D22",
+      "year": 2022,
+      "title": "Differentiation of self: A scoping review of Bowen Family Systems Theory’s core construct",
+      "url": "https://doi.org/10.1016/j.cpr.2021.102101",
+      "attribution": "Independent Bowen differentiation research",
+      "type": "scoping review",
+      "scope": "Related to Schnarch's differentiation lens; many underlying studies are cross-sectional. Not direct validation of Schnarch's therapy.",
+      "verification": "publisher-or-index-abstract-screened",
+      "reviewStatus": "candidate-full-text-and-claim-review-required",
+      "access": {
+        "status": "free-full-text-located",
+        "fullTextUrl": "https://www.sciencedirect.com/science/article/pii/S0272735821001446",
+        "checkedOn": "2026-12-07",
+        "basis": "Publisher explicitly marks Open Access",
+        "customerEligible": false
+      }
+    },
+    {
+      "id": "D23",
+      "year": 2023,
+      "title": "Differentiation of self and relationship attachment, quality, and stability: A path analysis of dyadic and longitudinal data from Spanish and U.S. couples",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36862686/",
+      "attribution": "Independent differentiation research",
+      "type": "longitudinal study",
+      "scope": "Associations between differentiation and relationship functioning; not direct evidence for Crucible Therapy.",
+      "verification": "publisher-or-index-abstract-screened",
+      "reviewStatus": "candidate-full-text-and-claim-review-required",
+      "access": {
+        "status": "free-full-text-located",
+        "fullTextUrl": "https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0282482",
+        "checkedOn": "2026-12-07",
+        "basis": "PLOS open-access article and PMC full text",
+        "customerEligible": false
+      }
+    },
+    {
+      "id": "D26",
+      "year": 2026,
+      "title": "Differentiation of Self, Attachment Experiences, and Dyadic Adjustment: An APIM Approach With Spanish-Speaking Couples",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/41467474/",
+      "attribution": "Independent differentiation research",
+      "type": "dyadic study",
+      "scope": "Examines differentiation and attachment in a Spanish-speaking population; associations, not treatment claims.",
+      "verification": "publisher-or-index-abstract-screened",
+      "reviewStatus": "candidate-full-text-and-claim-review-required",
+      "access": {
+        "status": "free-full-text-unverified",
+        "fullTextUrl": null,
+        "checkedOn": "2026-12-07",
+        "basis": "No confirmed legitimate free full-text route; retain for internal editorial review only.",
+        "customerEligible": false
+      }
+    },
+    {
+      "id": "R24",
+      "year": 2024,
+      "title": "But I said I'm sorry: Helpfulness of romantic couples' efforts to reconcile after conflict",
+      "url": "https://doi.org/10.1111/pere.12565",
+      "attribution": "Independent relationship research",
+      "type": "observational/diary study",
+      "scope": "Active repair and letting-go strategies in conflict reconciliation.",
+      "verification": "publisher-or-index-abstract-screened",
+      "reviewStatus": "candidate-full-text-and-claim-review-required",
+      "access": {
+        "status": "free-full-text-unverified",
+        "fullTextUrl": null,
+        "checkedOn": "2026-12-07",
+        "basis": "No confirmed legitimate free full-text route; retain for internal editorial review only.",
+        "customerEligible": false
+      }
+    },
+    {
+      "id": "C26",
+      "year": 2026,
+      "title": "The Role of Communication in Romantic Attachment and Relationship Satisfaction: A Dyadic Longitudinal Study",
+      "url": "https://doi.org/10.1111/jmft.70127",
+      "attribution": "Independent relationship research",
+      "type": "longitudinal study",
+      "scope": "Examines communication patterns, attachment and satisfaction; not specific proof of gentle startup.",
+      "verification": "publisher-or-index-abstract-screened",
+      "reviewStatus": "candidate-full-text-and-claim-review-required",
+      "access": {
+        "status": "free-full-text-located",
+        "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12983993/",
+        "checkedOn": "2026-12-07",
+        "basis": "PMC full text, CC BY license",
+        "customerEligible": false
+      }
+    },
+    {
+      "id": "P24",
+      "year": 2024,
+      "title": "Relationship power attenuated the effects of gratitude on perceived partner responsiveness and satisfaction in romantic relationships",
+      "url": "https://doi.org/10.1038/s41598-024-71994-z",
+      "attribution": "Independent relationship research",
+      "type": "questionnaire study",
+      "scope": "Gratitude, responsiveness and relationship power associations; consider power dynamics.",
+      "verification": "publisher-or-index-abstract-screened",
+      "reviewStatus": "candidate-full-text-and-claim-review-required",
+      "access": {
+        "status": "free-full-text-located",
+        "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11387639/",
+        "checkedOn": "2026-12-07",
+        "basis": "PMC full-text archive",
+        "customerEligible": false
+      }
+    },
+    {
+      "id": "I23",
+      "year": 2023,
+      "title": "Being Responsive and Self-Determined When it Comes to Sex: How and Why Sexual Motivation is Associated with Satisfaction and Desire in Romantic Relationships",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/36223095/",
+      "attribution": "Independent sexual motivation research",
+      "type": "dyadic studies",
+      "scope": "Autonomous motivation rather than controlled reasons; never infer obligation to have sex.",
+      "verification": "publisher-or-index-abstract-screened",
+      "reviewStatus": "candidate-full-text-and-claim-review-required",
+      "access": {
+        "status": "free-full-text-unverified",
+        "fullTextUrl": null,
+        "checkedOn": "2026-12-07",
+        "basis": "No confirmed legitimate free full-text route; retain for internal editorial review only.",
+        "customerEligible": false
+      }
+    },
+    {
+      "id": "I24",
+      "year": 2024,
+      "title": "When a Partner Supports Your Sexual Autonomy: Perceived Partner Sexual Autonomy Support, Need Fulfillment, and Satisfaction in Romantic Relationships",
+      "url": "https://doi.org/10.1177/01461672241279099",
+      "attribution": "Independent sexual autonomy research",
+      "type": "dyadic research",
+      "scope": "Support for voluntary sexual decisions, including choosing not to engage.",
+      "verification": "publisher-or-index-abstract-screened",
+      "reviewStatus": "candidate-full-text-and-claim-review-required",
+      "access": {
+        "status": "free-full-text-located",
+        "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12754025/",
+        "checkedOn": "2026-12-07",
+        "basis": "PubMed confirms PMCID; indexed full text in PMC",
+        "customerEligible": false
+      }
+    },
+    {
+      "id": "M24",
+      "year": 2024,
+      "title": "Discussing money with the one you love: How financial stress influences couples' financial communication",
+      "url": "https://doi.org/10.1002/jcpy.1430",
+      "attribution": "Independent financial communication research",
+      "type": "multi-study research",
+      "scope": "Financial stress may reduce communication through anticipated conflict.",
+      "verification": "publisher-or-index-abstract-screened",
+      "reviewStatus": "candidate-full-text-and-claim-review-required",
+      "access": {
+        "status": "free-full-text-unverified",
+        "fullTextUrl": null,
+        "checkedOn": "2026-12-07",
+        "basis": "No confirmed legitimate free full-text route; retain for internal editorial review only.",
+        "customerEligible": false
+      }
+    },
+    {
+      "id": "H22",
+      "year": 2022,
+      "title": "Feeling Appreciated Buffers Against the Negative Effects of Unequal Division of Household Labor on Relationship Satisfaction",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/35819837/",
+      "attribution": "Independent household research",
+      "type": "multi-sample research",
+      "scope": "Appreciation may buffer dissatisfaction; not a justification for unfair labor.",
+      "verification": "publisher-or-index-abstract-screened",
+      "reviewStatus": "candidate-full-text-and-claim-review-required",
+      "access": {
+        "status": "free-full-text-unverified",
+        "fullTextUrl": null,
+        "checkedOn": "2026-12-07",
+        "basis": "No confirmed legitimate free full-text route; retain for internal editorial review only.",
+        "customerEligible": false
+      }
+    },
+    {
+      "id": "H26",
+      "year": 2026,
+      "title": "A dyadic examination of the division of household labor and relationship quality from a tri-load perspective",
+      "url": "https://www.nature.com/articles/s41598-026-60727-z",
+      "attribution": "Independent household research",
+      "type": "dyadic study",
+      "scope": "Physical, cognitive and emotional household burdens and perceptions.",
+      "verification": "publisher-or-index-abstract-screened",
+      "reviewStatus": "candidate-full-text-and-claim-review-required",
+      "access": {
+        "status": "free-full-text-located",
+        "fullTextUrl": "https://www.nature.com/articles/s41598-026-60727-z",
+        "checkedOn": "2026-12-07",
+        "basis": "Scientific Reports open-access publisher full article",
+        "customerEligible": false
+      }
+    },
+    {
+      "id": "F26",
+      "year": 2026,
+      "title": "Joint religious practices and couple relationship quality in daily life: A strong relationality lens",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/42721340/",
+      "attribution": "Independent religion and relationship research",
+      "type": "daily study",
+      "scope": "Mixed findings, including greater connectivity and lower same-day satisfaction in one study; no religious practice mandate.",
+      "verification": "publisher-or-index-abstract-screened",
+      "reviewStatus": "candidate-full-text-and-claim-review-required",
+      "access": {
+        "status": "free-full-text-unverified",
+        "fullTextUrl": null,
+        "checkedOn": "2026-12-07",
+        "basis": "No confirmed legitimate free full-text route; retain for internal editorial review only.",
+        "customerEligible": false
+      }
+    },
+    {
+      "id": "E21",
+      "year": 2021,
+      "title": "Online relationship education programs improve individual and relationship functioning: A meta-analytic review",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/33502054/",
+      "attribution": "Independent education research",
+      "type": "meta-analysis",
+      "scope": "General online education outcomes; does not establish efficacy of Anthos.",
+      "verification": "publisher-or-index-abstract-screened",
+      "reviewStatus": "candidate-full-text-and-claim-review-required",
+      "access": {
+        "status": "free-full-text-unverified",
+        "fullTextUrl": null,
+        "checkedOn": "2026-12-07",
+        "basis": "No confirmed legitimate free full-text route; retain for internal editorial review only.",
+        "customerEligible": false
+      }
+    },
+    {
+      "id": "M23",
+      "year": 2023,
+      "title": "When couples fight about money, what do they fight about?",
+      "url": "https://doi.org/10.1177/02654075231187897",
+      "attribution": "Independent financial conflict research",
+      "type": "mixed thematic and survey study",
+      "scope": "Identifies themes of financial conflicts; not a test of a particular communication strategy. Link to source rather than republishing CC BY-NC content.",
+      "verification": "publisher-or-index-screened",
+      "reviewStatus": "candidate-full-text-and-claim-review-required",
+      "access": {
+        "status": "free-full-text-located",
+        "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10632137/",
+        "checkedOn": "2026-12-07",
+        "basis": "Publisher open-access designation or PMC full-text archive",
+        "customerEligible": false
+      }
+    },
+    {
+      "id": "M26",
+      "year": 2026,
+      "title": "Quality Over Quantity? Couple Financial Communication and Relationship Satisfaction",
+      "url": "https://doi.org/10.1177/02654075261484793",
+      "attribution": "Independent financial communication research",
+      "type": "dyadic study",
+      "scope": "Examines reciprocal associations of communication and satisfaction over a month; not proof of causality.",
+      "verification": "publisher-or-index-screened",
+      "reviewStatus": "candidate-full-text-and-claim-review-required",
+      "access": {
+        "status": "free-full-text-located",
+        "fullTextUrl": "https://journals.sagepub.com/doi/full/10.1177/02654075261484793",
+        "checkedOn": "2026-12-07",
+        "basis": "Publisher open-access designation or PMC full-text archive",
+        "customerEligible": false
+      }
+    },
+    {
+      "id": "R25",
+      "year": 2025,
+      "title": "Mental contrasting and conflict management in satisfied and unsatisfied romantic relationships",
+      "url": "https://doi.org/10.1177/02654075241298165",
+      "attribution": "Independent conflict management research",
+      "type": "relationship conflict research",
+      "scope": "Context for conflict planning and regulation; not a direct test of Gottman repair attempts.",
+      "verification": "publisher-or-index-screened",
+      "reviewStatus": "candidate-full-text-and-claim-review-required",
+      "access": {
+        "status": "free-full-text-located",
+        "fullTextUrl": "https://journals.sagepub.com/doi/full/10.1177/02654075241298165",
+        "checkedOn": "2026-12-07",
+        "basis": "Publisher open-access designation or PMC full-text archive",
+        "customerEligible": false
+      }
+    },
+    {
+      "id": "F24",
+      "year": 2024,
+      "title": "Marital Adjustment, Spiritual Well-Being, and Locus of Control in Married Couples",
+      "url": "https://doi.org/10.3390/rel15111376",
+      "attribution": "Independent spirituality research",
+      "type": "correlational study",
+      "scope": "Sample of married individuals in İzmir, Turkey; context-specific associations, not evidence that religious practice should be prescribed.",
+      "verification": "publisher-or-index-screened",
+      "reviewStatus": "candidate-full-text-and-claim-review-required",
+      "access": {
+        "status": "free-full-text-located",
+        "fullTextUrl": "https://www.mdpi.com/2077-1444/15/11/1376",
+        "checkedOn": "2026-12-07",
+        "basis": "Publisher open-access designation or PMC full-text archive",
+        "customerEligible": false
+      }
+    },
+    {
+      "id": "E21OA",
+      "year": 2021,
+      "title": "How Effective is Online Couple Relationship Education? A Systematic Meta-Content Review",
+      "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8127847/",
+      "attribution": "Independent relationship education research",
+      "type": "systematic meta-content review",
+      "scope": "General online relationship education evidence, not evidence of Anthos effectiveness.",
+      "verification": "publisher-or-index-screened",
+      "reviewStatus": "candidate-full-text-and-claim-review-required",
+      "access": {
+        "status": "free-full-text-located",
+        "fullTextUrl": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8127847/",
+        "checkedOn": "2026-12-07",
+        "basis": "Publisher open-access designation or PMC full-text archive",
+        "customerEligible": false
+      }
+    }
+  ],
+  "skillMap": {
+    "a-challenge": [
+      "AR26",
+      "AR22"
+    ],
+    "a-curiosity": [
+      "AR22",
+      "P24"
+    ],
+    "a-expansion": [
+      "AR26",
+      "AR25"
+    ],
+    "a-new": [
+      "AR26",
+      "AR22"
+    ],
+    "a-routines": [
+      "AR26",
+      "AR25"
+    ],
+    "a-strengths": [
+      "AR22",
+      "AR25"
+    ],
+    "a-support": [
+      "AR25",
+      "AR22"
+    ],
+    "g-appreciation": [
+      "P24",
+      "H22"
+    ],
+    "g-bids": [
+      "P24",
+      "C26"
+    ],
+    "g-influence": [
+      "G24",
+      "C26"
+    ],
+    "g-meaning": [
+      "G24",
+      "AR22"
+    ],
+    "g-patterns": [
+      "C26",
+      "G26"
+    ],
+    "g-repair": [
+      "R24",
+      "G24",
+      "R25",
+      "C26"
+    ],
+    "g-start": [
+      "G24",
+      "C26"
+    ],
+    "g-toward": [
+      "P24",
+      "C26"
+    ],
+    "g-world": [
+      "G24",
+      "P24"
+    ],
+    "s-decisions": [
+      "D23",
+      "D22"
+    ],
+    "s-diff": [
+      "D26",
+      "D23"
+    ],
+    "s-discomfort": [
+      "D22",
+      "D23"
+    ],
+    "s-honesty": [
+      "D23",
+      "C26"
+    ],
+    "s-own": [
+      "D22",
+      "R24",
+      "R25"
+    ],
+    "s-react": [
+      "D22",
+      "C26"
+    ],
+    "s-self": [
+      "D26",
+      "D23"
+    ],
+    "s-soothe": [
+      "D22",
+      "C26"
+    ],
+    "i-consent-boundaries": [
+      "I24",
+      "I23"
+    ],
+    "i-nontransactional": [
+      "I23",
+      "I24"
+    ],
+    "i-sexual-respect": [
+      "I24",
+      "I23"
+    ]
+  },
+  "petalMap": {
+    "adventure-play": [
+      "AR26"
+    ],
+    "communication-understanding": [
+      "C26"
+    ],
+    "conflict-repair": [
+      "R24",
+      "R25",
+      "C26"
+    ],
+    "desire-physical-intimacy": [
+      "I23",
+      "I24"
+    ],
+    "emotional-safety-vulnerability": [
+      "P24",
+      "C26"
+    ],
+    "faith-purpose": [
+      "F26",
+      "F24"
+    ],
+    "friendship-admiration": [
+      "P24"
+    ],
+    "individuality-growth": [
+      "D26",
+      "AR25"
+    ],
+    "money-stewardship": [
+      "M24",
+      "M23",
+      "M26"
+    ],
+    "partnership-family": [
+      "H26",
+      "H22"
+    ],
+    "romance-courtship": [
+      "AR26"
+    ],
+    "trust-commitment": [
+      "C26"
+    ]
+  },
+  "accessPolicy": {
+    "required": "Legitimate full article readable without payment, subscription or mandatory account; public publisher or lawful repository. Abstracts alone do not qualify.",
+    "review": "Claim-level review and human approval required separately. Recheck free access before publication and periodically thereafter. If free access disappears, hide link and return to editorial review.",
+    "reuse": "Link and summarize accurately. Free to read does not imply commercial republication permission.",
+    "bookException": "Optional affiliate book purchases separate from free evidence; no purchase required."
+  }
+}
