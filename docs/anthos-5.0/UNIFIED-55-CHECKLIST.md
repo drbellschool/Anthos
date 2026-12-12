@@ -9,8 +9,8 @@ Baseline production 5.4.1: 8cdae8d949c8e3fb37c0843d66db854406cec473. Preserve ex
 - [x] A5 Keep Sophia panel evidence and free research candidates distinct from approved claims.
 - [x] A6 Consolidate review/launch; preserve certification and SMS consent checks.
 - [x] A7 Display only recorded pilot metrics; no simulated completion percentages.
-- [ ] A8 Pass browser geometry/navigation/edit tests at both desktop widths and broad regression checks.
-- [ ] A9 Verify production deployment and authenticated editor acceptance.
+- [x] A8 Pass browser geometry/navigation/edit tests at both desktop widths and broad regression checks.
+- [ ] A9 Verify production deployment and authenticated editor acceptance. Production alias verified READY; authenticated visual acceptance still pending.
 
 ## B. Instructional design fidelity
 - [ ] B1 Separate problem, objective and dramatic question with backward-compatible saved schema.
@@ -32,3 +32,10 @@ Baseline production 5.4.1: 8cdae8d949c8e3fb37c0843d66db854406cec473. Preserve ex
 - [ ] D4 Controlled batch production and human certification of all 120 episodes.
 
 A1–A7 mean code implemented, not verified/deployed. A8–A9 require explicit evidence. No research claims, certification or pilot completion are granted by this UI change. The full 32-milestone fidelity roadmap remains authoritative for product launch.
+
+## Verification evidence — 2026-12-11
+- Released code: f65ba79dde46b5e199638da8190aad9f7843848b.
+- [Fidelity workflow](https://github.com/drbellschool/Anthos/actions/runs/48928486553): fidelity, source recovery and schema rehearsal passed; Chromium geometry/navigation/edit smoke tests use synthetic server data.
+- [Broader application checks](https://github.com/drbellschool/Anthos/actions/runs/48928489654): tests and Atlas tests passed; pre-existing Atlas public-release gate remains blocked.
+- Production: anthos.love resolves to READY deployment dpl_EVaPpEGy76MchyBxR7T8fkz3YdVG at exact released SHA. No scenario, artwork or pilot data writes performed.
+- A9 remains open for authenticated editor inspection and human visual acceptance. Detailed mockup artwork, full editable skill targets and per-episode Sophia research/prompt certification remain outstanding. Existing 5.4 header label retained in markup; cosmetic version label reconciliation is outstanding.
