@@ -335,9 +335,9 @@ function populate(){
  $("episodeSoloWrap").hidden=current.mode!=="individual";
  $("episodeSoloRole").value=s.soloCoach||"jack";
  $("episodeStudioTitle").textContent=s.title||"Untitled episode";
- $("episodeMeta").textContent=(current.mode==="shared"?"SHARED · Jack and Jill / two co-authors":
- "INDIVIDUAL · editorial draft; shared storybook preview unavailable")+
- " · Deep Dive storybook 4.4";
+ $("episodeMeta").textContent=(current.mode==="shared"?"SHARED · Jack and Jill":
+ "INDIVIDUAL · editorial draft")+
+ " · Episode Studio 5.5";
  $("episodePetal").textContent=current.petal;
  const scenePetal=$("episodeScenePetalLabel");if(scenePetal)scenePetal.textContent=current.petal.replaceAll("-"," ");
  const reviewSelect=$("episodeStatusSelect");if(reviewSelect)reviewSelect.value=current.status||"draft";
@@ -608,47 +608,72 @@ function setup(){
  const nav=document.createElement("nav");nav.className="episode-side-nav";nav.setAttribute("aria-label","Episode editorial sections");
  const stage=document.createElement("div");stage.className="episode-panel-stage";
  const specs=[
-  ["01","Foundation","foundation","♡","Primary skill, supporting skills and conflict"],
-  ["02","Story Design","story","⌖","Premise, character voices, setting and humor"],
-  ["03","Weekly Rhythm","flow","▤","Six daily pages and Sunday reflection"],
-  ["04","Comic Studio","comic","▤","Pages, dialogue and artwork"],
-  ["05","Sophia & Research","sophia","✿","Analysis, evidence and reading"],
-  ["06","Certification & Pilot","certify","✓","Audit, compile and launch"],
-  ["07","User Stats & Responses","stats","▥","Participation and shared ideas"],
+  ["","Studio Home","home","⌂","Episode production overview"],
+  ["01","Episode Design","design","♡","Curriculum, characters and story development"],
+  ["02","Comic Studio","comic","▤","Pages, dialogue and artwork"],
+  ["03","Sophia & Learning","sophia","✿","Evidence, questions, research and reading"],
+  ["04","Review & Launch","certify","✓","Quality, approval and private pilot"],
+  ["","User Stats & Responses","stats","▥","Participation and shared ideas"],
+  ["","Foundation","foundation","♡","Skills and learning objectives"],
+  ["","Story Design","story","⌖","Characters, setting and creative direction"],
+  ["","Weekly Rhythm","flow","▤","Development, continuity and resolution"],
   ["Legacy","Storybook Preview","pilot","▤","Archived 4.4 preview"]
  ];
- const panels={};
+ const designKeys=["design","foundation","story","flow"], panels={};let latestComic=null;
  for(const [number,title,key,symbol,description] of specs){
-  const button=node("button","episode-side-tab");button.type="button";button.dataset.panel=key;
-  button.setAttribute("aria-controls","episode-panel-"+key);
-  const emblem=node("span","episode-side-icon",symbol);
-  const words=node("span","episode-side-words");
-  words.append(node("strong","",number+" · "+title),node("small","",description));
-  button.append(emblem,words,node("span","episode-side-chevron","›"));nav.append(button);
+  const primary=!["foundation","story","flow","pilot"].includes(key);
+  if(primary){const button=node("button","episode-side-tab");button.type="button";button.dataset.panel=key;button.setAttribute("aria-controls","episode-panel-"+key);
+   const words=node("span","episode-side-words");words.append(node("strong","",(number?number+" · ":"")+title),node("small","",description));button.append(node("span","episode-side-icon",symbol),words,node("span","episode-side-chevron","›"));nav.append(button);button.addEventListener("click",()=>showStudioSection(key));}
   const panel=node("section","episode-side-panel");panel.dataset.panel=key;panel.id="episode-panel-"+key;
-  const heading=node("header","episode-side-heading");
-  heading.append(node("span","episode-panel-icon",symbol));
-  const headingCopy=node("div","episode-side-heading-copy");
-  headingCopy.append(node("h4","",number+" · "+title),node("p","",description));
-  heading.append(headingCopy);panel.append(heading);stage.append(panel);panels[key]=panel;
-  button.addEventListener("click",()=>showStudioSection(key));
+  const heading=node("header","episode-side-heading");heading.append(node("span","episode-panel-icon",symbol));
+  const headingCopy=node("div","episode-side-heading-copy");headingCopy.append(node("h4","",(number?number+" · ":"")+title),node("p","",description));heading.append(headingCopy);panel.append(heading);stage.append(panel);panels[key]=panel;
  }
- // Keep the CSS grid parent: previous releases removed it, stacking all six panels.
+ const designTabs=node("div","episode55-design-tabs");designTabs.setAttribute("aria-label","Episode design tools");
+ for(const [key,label] of [["design","Overview"],["foundation","Curriculum"],["story","Characters & direction"],["flow","Story arc & ending"]]){const b=node("button","episode55-subtab",label);b.type="button";b.dataset.design=key;b.onclick=()=>showStudioSection(key);designTabs.append(b)}
+ const home=node("div","episode55-home"),overview=node("div","episode55-overview");
+ panels.home.append(home);panels.design.append(overview);
+ const summaryNav=(parent,label,key)=>{const b=node("button","episode55-action",label);b.type="button";b.onclick=()=>showStudioSection(key);parent.append(b)};
+ const card=(parent,title,kind="")=>{const box=node("section","episode55-card "+kind);box.append(node("h5","",title));parent.append(box);return box};
+ const copy=(parent,value,empty="Not yet specified")=>parent.append(node("p","episode55-copy",typeof value==="string"&&value.trim()?value:empty));
+ const metric=(parent,label,value)=>{const m=node("div","episode55-metric");m.append(node("strong","",value),node("small","",label));parent.append(m)};
+ function renderOverview(){
+  home.replaceChildren();overview.replaceChildren();
+  if(!current){copy(home,"Choose an episode to begin.");copy(overview,"Choose an episode to begin.");return}
+  const s=collect(),data=latestComic?.scenarioId===current.id?latestComic:null,checks=validation(),filled=checks.filter(x=>x[1]).length;
+  const lead=node("div","episode55-lead");lead.append(node("p","episode55-kicker","DESIGN · CREATE · TEACH · RELEASE"),node("h3","",s.title||"Untitled episode"),node("p","",current.petal.replaceAll("-"," ")+" · "+current.mode+" · "+(current.dirty?"Unsaved design edits":"Saved curriculum v"+current.version)));home.append(lead);
+  const grid=node("div","episode55-home-grid");home.append(grid);
+  for(const [label,kind,desc,value,key,action] of [
+   ["01 · Episode Design","design","Curriculum, character motivations and story arc",filled+"/"+checks.length+" design checks filled","design","Continue design"],
+   ["02 · Comic Studio","comic","Seven page scripts, full-page artwork and panel edits",data?data.chapters+"/7 scripts · "+data.pages+"/7 current pages":"Choose a saved comic draft","comic","Open comic studio"],
+   ["03 · Sophia & Learning","sophia","Observed skill evidence, customer prompts and research",data?data.audits+"/7 passing audits · research approval pending":"No comic draft selected","sophia","Review learning"],
+   ["04 · Review & Launch","release","Independent review, human approval and private pilot",data?(data.ready?"Eligible for human review":"Open checks remain"):"Awaiting draft","certify","Review & launch"]]){
+   const b=card(grid,label,kind);copy(b,desc);b.append(node("strong","episode55-count",value));summaryNav(b,action,key);
+  }
+  const analytics=card(home,"User Stats & Responses","analytics");copy(analytics,"See recorded participation, completion and submitted shared date ideas. No inferred relationship scores.");summaryNav(analytics,"View pilot statistics","stats");
+  const purpose=card(overview,"Episode purpose & learning target","purpose");const purposes=node("div","episode55-pair");purpose.append(purposes);const a=card(purposes,"Relationship situation");copy(a,s.premise);const b=card(purposes,"Learning objective / problem statement");copy(b,s.learningObjective);summaryNav(purpose,"Edit curriculum","foundation");
+  const top=node("div","episode55-design-grid");overview.append(top);
+  const curriculum=card(top,"Curriculum alignment","curriculum");const ids=[s.primarySkill,...s.supportingSkills].filter(Boolean);for(const [i,id] of ids.entries()){const skill=current.skills.find(x=>x.id===id);const item=node("div","episode55-skill "+(i===0?"primary":"support"));item.append(node("small","",(i===0?"PRIMARY":"SUPPORT "+i)+" · "+(skill?.researcher||"")),node("strong","",skill?.title||id),node("p","",skill?.description||""));curriculum.append(item)}if(!ids.length)copy(curriculum,"Assign a primary skill.");summaryNav(curriculum,"Edit selected skills","foundation");
+  const chars=card(top,"Character perspectives","characters");const pair=node("div","episode55-pair");chars.append(pair);for(const [name,example,motivation,kind] of [["Jack",s.jackExample,s.jackMotivation,"jack"],["Jill",s.jillExample,s.jillMotivation,"jill"]]){const ch=card(pair,name,kind);copy(ch,example);ch.append(node("small","","Motivation"));copy(ch,motivation,"Not yet specified; director may infer from the premise.")}summaryNav(chars,"Edit characters & setting","story");
+  const creative=card(top,"Creative direction","creative");for(const [label,value] of [["Tone",s.toneApproach],["Intensity",String(s.toneIntensity??"")],["Setting",s.sceneSetting],["Trigger",s.sceneTrigger],["Humor",s.humorNotes]]){const row=node("div","episode55-setting");row.append(node("small","",label),node("span","",value||"Not set"));creative.append(row)}copy(creative,"Character autonomy: incorporate, adapt, resist or miss opportunities when motivated. No forced daily conflict.");summaryNav(creative,"Edit creative direction","story");
+  const arc=card(overview,"Seven-chapter story arc","arc");copy(arc,data?"Saved comic plan · actual chapter titles":"No saved comic plan selected. Existing phase guidance is retained.");const days=node("div","episode55-days");arc.append(days);
+  for(let i=0;i<7;i++){const d=node("div","episode55-day");d.append(node("strong","",["Mon","Tue","Wed","Thu","Fri","Sat","Sun"][i]),node("p","",data?.titles?.[i]||"Not planned"));days.append(d)}summaryNav(arc,"Edit developmental guidance","flow");summaryNav(arc,"Open comic plan","comic");
+  const ready=card(overview,"Design readiness","readiness");for(const [label,ok] of checks)ready.append(node("p",ok?"episode55-ok":"episode55-pending",(ok?"✓ ":"○ ")+label));copy(ready,"Field-completeness checks only; not a quality score or human approval.");const saveButton=node("button","episode55-action","Save episode design");saveButton.type="button";saveButton.onclick=()=>save();ready.append(saveButton);
+ }
+ const archived=node("details","episode55-legacy");archived.append(node("summary","","Archived tools"));const legacyButton=node("button","episode55-action","4.4 storybook preview");legacyButton.type="button";legacyButton.onclick=()=>showStudioSection("pilot");archived.append(legacyButton);nav.append(archived);
  layout.append(nav,stage);
  showStudioSection=key=>{
-  const chosen=panels[key]||panels.foundation;
-  for(const tab of nav.querySelectorAll("button")){
-   const active=tab.dataset.panel===chosen.dataset.panel;
-   tab.classList.toggle("active",active);
-   tab.setAttribute("aria-selected",String(active));
-   if(active)tab.setAttribute("aria-current","step");else tab.removeAttribute("aria-current");
-  }
+  const chosen=panels[key]||panels.design;
+  const primaryKey=designKeys.includes(key)?"design":key;
+  for(const tab of nav.querySelectorAll(".episode-side-tab")){const active=tab.dataset.panel===primaryKey;tab.classList.toggle("active",active);tab.setAttribute("aria-selected",String(active));if(active)tab.setAttribute("aria-current","step");else tab.removeAttribute("aria-current")}
   for(const item of stage.children)item.hidden=item!==chosen;
+  if(designKeys.includes(key)){chosen.querySelector(".episode-side-heading").after(designTabs);for(const b of designTabs.querySelectorAll("button")){const active=b.dataset.design===key;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active))}}
   if(["comic","sophia","certify","stats"].includes(key))chosen.append($("comic50Workspace"));
   document.dispatchEvent(new CustomEvent("anthos-studio-section",{detail:{section:key}}));
-  stage.scrollTop=0;
+  if(key==="home"||key==="design")renderOverview();stage.scrollTop=0;
  };
-
+ document.addEventListener("anthos-comic-summary",e=>{latestComic=e.detail;if(!panels.home.hidden||!panels.design.hidden)renderOverview()});
+ document.addEventListener("anthos-episode-populated",renderOverview);
+ document.addEventListener("anthos-episode-saved",renderOverview);
  // 1-1 — visible skills and problem side-by-side, with editable Jack/Jill examples.
  const foundationGrid=node("div","episode-foundation-workspace");
  const skillColumn=node("div","episode-foundation-skills");
@@ -826,7 +851,7 @@ function setup(){
  studio.querySelector(".episode-workflow").hidden=true;
  panels.flow.prepend(readinessHost);
  panels.comic.append($("comic50Workspace"));
- showStudioSection("foundation");
+ showStudioSection("home");
  document.querySelectorAll("[data-episode-field]").forEach(input=>input.addEventListener("input",markDirty));
  // Mode controls update the saved episode mode only after Save; existing pilot rooms remain snapshots.
  document.querySelectorAll("[data-mode-choice]").forEach(button=>button.addEventListener("click",()=>{

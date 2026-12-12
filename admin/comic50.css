@@ -41,3 +41,5 @@
 .episode-studio .episode-side-panel:has(#comic50Workspace){padding:8px!important}
 .episode-studio .episode-side-panel:has(#comic50Workspace) .episode-side-heading h4{font-size:17px}
 @container(min-width:651px){.comic50-editor,.comic50-expanded .comic50-editor{grid-template-columns:minmax(110px,.68fr) minmax(220px,1.7fr) minmax(205px,1.25fr)}}
+
+.comic55-review-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}.comic55-metric{padding:12px;border:1px solid #e1d0b5;border-radius:8px;background:#fffcf4;display:grid;gap:4px}.comic55-metric strong{font:600 21px Georgia,serif;color:#24543d}.comic55-metric small{font-size:11px;color:#695e51}.comic55-review{background:#fffaf1;border:1px solid #e0ccb1;border-radius:8px;padding:12px;margin:10px 0}.comic55-review h3{color:#652b3b;font-family:Georgia,serif}.comic55-review li{font-size:12px;overflow-wrap:anywhere}@media(max-width:650px){.comic55-review-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

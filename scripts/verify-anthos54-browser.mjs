@@ -37,7 +37,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
  try{
   const f=window.__fixture;const studio=document.getElementById("episodeStudio");for(let node=studio;node;node=node.parentElement)node.hidden=false;document.getElementById("jj2Browse").hidden=true;studio.closest("[data-studio-page]")?.classList.add("studio-editing");
   await until(()=>q('.episode-side-tab[data-panel="comic"]'));
-  check(document.querySelectorAll('.episode-side-tab').length>=7,"Unified navigation missing");
+  check(document.querySelectorAll('.episode-side-tab').length===6,"Expected home, four production workspaces and stats");click('.episode-side-tab[data-panel="design"]');check(q("#episode-panel-design").hidden===false,"Design overview inaccessible");click('[data-design="foundation"]');check(q("#episode-panel-foundation").hidden===false,"Curriculum missing");click('[data-design="story"]');check(q("#episode-panel-story").hidden===false,"Story design missing");click('[data-design="flow"]');check(q("#episode-panel-flow").hidden===false,"Story arc missing");
   click('.episode-side-tab[data-panel="comic"]');
   document.dispatchEvent(new CustomEvent("anthos-episode-selected",{detail:{id:f.scenarioId}}));
   const picker=await until(()=>{const p=document.getElementById("comic50Picker");return p.options.length>1&&p});picker.value=f.workId;picker.dispatchEvent(new Event("change"));
@@ -54,7 +54,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
   check(q(".comic51-full-page"),"Previous art disappeared");
   click('.episode-side-tab[data-panel="sophia"]');await until(()=>q(".comic54-research"));
   click('.episode-side-tab[data-panel="stats"]');await until(()=>document.getElementById("comic50Content").textContent.includes("2 participants"));
-  click('.episode-side-tab[data-panel="foundation"]');check(q("#episode-panel-foundation").hidden===false,"Original foundation no longer accessible");
+  click('.episode-side-tab[data-panel="certify"]');await until(()=>q(".comic55-review"));check(!button("Compile reviewed edition into library draft"),"Blocked fixture must not compile");click('.episode-side-tab[data-panel="design"]');click('[data-design="foundation"]');check(q("#episode-panel-foundation").hidden===false,"Original foundation no longer accessible");click('.episode-side-tab[data-panel="home"]');check(q("#episode-panel-home").hidden===false,"Studio home inaccessible");
   result.textContent="ANTHOS_BROWSER_SMOKE_PASS";
  }catch(e){result.textContent="ANTHOS_BROWSER_SMOKE_FAIL: "+e.message}
 });
