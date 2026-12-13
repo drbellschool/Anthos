@@ -19,12 +19,12 @@ window.fetch=async (url,opts={})=>{
  const b=JSON.parse(opts.body);calls.push(b);let response={ok:true};
  if(b.action==="comic-50-list")response.workspaces=[{id:work.id,updated_at:"2026-12-07"}];
  else if(b.action==="comic-pilot-list")response.pilots=[{id:"fixture",active:true,created_at:"2026-12-07",members:[{progress:8,delivery:"accepted"},{progress:3,delivery:"accepted"}]}];
- else if(b.action==="comic-50-read"){response.workspace=copy(work);response.compilation=compilation}
+ else if(b.action==="comic-50-read"){response.workspace=copy(work);response.compilation=compilation;response.sourceStatus={version:2,matches:false}}
  else if(b.action==="comic-50-edit-panels"){for(const e of b.edits)work.state.chapters[b.day].panels[e.panelNo-1]=e.panel;work.revision++;work.state.pageArt[1].state="stale";response.workspace=copy(work);response.compilation={...compilation,images:0}}
  else return new Response(JSON.stringify({error:"Unexpected fixture request"}),{status:400});
  return new Response(JSON.stringify(response),{headers:{"Content-Type":"application/json"}});
 };
-window.__fixture={calls,scenarioId,workId:work.id};
+window.__fixture={calls,scenarioId,workId:work.id,bump:()=>{work.revision++}};
 })();
 `;
 const exercise=String.raw`
@@ -61,7 +61,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
   check(q(".comic51-full-page"),"Previous art disappeared");
   click('.episode-side-tab[data-panel="sophia"]');await until(()=>q(".comic54-research"));
   click('.episode-side-tab[data-panel="stats"]');await until(()=>document.getElementById("comic50Content").textContent.includes("2 participants"));
-  click('.episode-side-tab[data-panel="certify"]');await until(()=>q(".comic55-review"));check(!button("Compile reviewed edition into library draft"),"Blocked fixture must not compile");click('.episode-side-tab[data-panel="design"]');click('[data-design="foundation"]');check(q("#episode-panel-foundation").hidden===false,"Original foundation no longer accessible");click('.episode-side-tab[data-panel="home"]');check(q("#episode-panel-home").hidden===false,"Studio home inaccessible");
+  f.bump();click('.episode-side-tab[data-panel="certify"]');await until(()=>q(".comic56-completion")?.textContent.includes("revision 3"));check(q(".comic56-completion").textContent.includes("current saved v2"),"Curriculum mismatch must be visible");check(q(".comic56-completion").textContent.includes("Paraclete"),"Completion handoff missing");await until(()=>!button("Reload latest server data").disabled);f.bump();button("Reload latest server data").click();await until(()=>q(".comic56-completion")?.textContent.includes("revision 4"));await until(()=>!document.getElementById("comic50Refresh").disabled);f.bump();document.getElementById("comic50Refresh").click();await until(()=>q(".comic56-completion")?.textContent.includes("revision 5"));check(!button("Compile reviewed edition into library draft"),"Blocked fixture must not compile");click('.episode-side-tab[data-panel="design"]');click('[data-design="foundation"]');check(q("#episode-panel-foundation").hidden===false,"Original foundation no longer accessible");click('.episode-side-tab[data-panel="home"]');check(q("#episode-panel-home").hidden===false,"Studio home inaccessible");
   result.textContent="ANTHOS_BROWSER_SMOKE_PASS";
  }catch(e){result.textContent="ANTHOS_BROWSER_SMOKE_FAIL: "+e.message}
 });

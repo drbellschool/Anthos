@@ -95,6 +95,8 @@ export function assessCompilation50(work){
  if(!primary.some(e=>e.alignment==="demonstrated"))issues.push("PRIMARY_DEMONSTRATED");
  // New drafts cannot be certified until the research/variable audit and sparse-prompt edition contract are implemented.
  if(work.draft.contract?.version==="5.4")issues.push("V54_RESEARCH_AND_DELIVERY_CERTIFICATION_PENDING");
+ // A saved editorial learning packet is not yet a certified customer edition. Keep the gate closed until the edition integration exists.
+ if(work.editorialLearning)issues.push("EDITORIAL_LEARNING_INTEGRATION_PENDING");
  for(const id of source.supportingSkills)if(!(coverage.get(id)||[]).some(e=>e.alignment==="demonstrated"||e.alignment==="attempted"))issues.push("SUPPORTING_"+id);
  return {readyForHumanReview:issues.length===0,issues,panels,images,renderMode:pageMode?"page":"panel",digest:digest50(pageMode?{renderMode:"page",draft:work.draft,chapters,audits,pageArt}:{draft:work.draft,chapters,audits,art})};
 }

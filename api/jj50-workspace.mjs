@@ -33,7 +33,7 @@ async function get(id){if(!uuid.test(id||""))bad("Invalid workspace.");const row
 async function patch(row,state){const r=await db({id:"eq."+row.id,revision:"eq."+row.revision},"PATCH",{state,revision:row.revision+1,updated_at:new Date().toISOString()});if(r.length!==1)bad("Workspace changed; reload before retry.",409);return r[0]}
 function modelGenerate(){const key=process.env.OPENAI_API_KEY?.trim(),model=process.env.ANTHOS_STUDIO_MODEL?.trim()||process.env.OPENAI_MODEL?.trim()||"gpt-4.1-mini";if(!key)bad("Existing AI provider not configured.",503);return async({name,schema,input,instructions})=>{const r=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({model,store:false,instructions,input:JSON.stringify(input),max_output_tokens:7500,text:{format:{type:"json_schema",name,strict:true,schema}}}),signal:AbortSignal.timeout(55000)});if(!r.ok)bad("Comic model returned HTTP "+r.status,502);const x=await r.json();if(x.status!=="completed")bad("Comic response incomplete.",502);return JSON.parse((x.output||[]).flatMap(o=>(o.content||[]).filter(c=>c.type==="output_text").map(c=>c.text)).join(""))}}
 const asPage=row=>row.state.renderMode==="page"?row:{...row,state:{...row.state,renderMode:"page",pageArt:row.state.pageArt||{},review:null}};
-const result=row=>{const normalized=asPage(row);return {ok:true,workspace:normalized,compilation:assessCompilation50(normalized.state)}};
+const result=(row,sourceStatus=null)=>{const normalized=asPage(row);return {ok:true,workspace:normalized,compilation:assessCompilation50(normalized.state),sourceStatus}};
 const prior=(w,d)=>Array.from({length:d-1},(_,i)=>w.chapters[i+1]).filter(Boolean);
 export function applyPanelEdits54(w,d,edits){
  const c=w.chapters[d];if(!Number.isInteger(d)||d<1||d>7||!c||!Array.isArray(edits)||edits.length<1||edits.length>6)bad("Invalid panel edits.");
@@ -62,7 +62,7 @@ export async function comicWorkspace50(action,b){
   const p=await generateComicWeek50(b);const state={renderMode:"page",draft:p.draft,chapters:{},audits:{},art:{},pageArt:{},review:null};
   const rows=await db({},"POST",{scenario_id:p.draft.curriculum.scenarioId,state});if(rows.length!==1)bad("Workspace could not be saved.",502);return result(rows[0]);
  }
- let row=await get(b.workspaceId);if(action==="read")return result(row);
+ let row=await get(b.workspaceId);if(action==="read"){const current=curriculum50(await getScenario(row.scenario_id));return result(row,{version:current.curriculumVersion,matches:current.digest===row.state.draft.curriculum.digest})}
  if(b.revision!==row.revision)bad("Reload workspace before editing.",409);
  let w=structuredClone(asPage(row).state);w.pageArt??={};const d=b.day;
  // All mutable actions bind to original live curriculum version.
