@@ -60,7 +60,7 @@ export function curriculumComparison56(w,current){
  const old=w.draft.curriculum,keys=[...new Set([...Object.keys(old.snapshot||{}),...Object.keys(current.snapshot||{})])].sort();
  const changes=keys.filter(k=>digest50(old.snapshot?.[k]??null)!==digest50(current.snapshot?.[k]??null)).map(k=>({field:k,before:old.snapshot?.[k]??null,after:current.snapshot?.[k]??null}));
  const identity=["scenarioId","sourceStoryId","mode","petal","title","primarySkill","supportingSkills"].every(k=>digest50(old[k]??null)===digest50(current[k]??null));
- const issues=assessCompilation50(w).issues.filter(x=>!["EDITORIAL_LEARNING_INTEGRATION_PENDING","V54_RESEARCH_AND_DELIVERY_CERTIFICATION_PENDING"].includes(x));
+ const issues=assessCompilation50(w).issues.filter(x=>!["EDITORIAL_LEARNING_INTEGRATION_PENDING","V54_RESEARCH_AND_DELIVERY_CERTIFICATION_PENDING","PARACLETE_PLANNER_CERTIFICATION_PENDING"].includes(x));
  const boundarySame=String(old.snapshot?.boundaries||"").trim()===String(current.snapshot?.boundaries||"").trim();
  const canReconcile=old.digest!==current.digest&&!w.draft.contract&&identity&&boundarySame&&!issues.length&&!Object.values(w.pageArt||{}).some(x=>x.state==="generating");
  return {version:current.curriculumVersion,matches:current.digest===old.digest,digest:current.digest,changes,canReconcile,reason:!identity?"Assigned skills or episode identity changed; engineering review required.":!boundarySame?"Relationship boundaries changed; engineering review required.":w.draft.contract?"Newer director contracts require a separate compatibility review.":issues.length?"Resolve comic production issues first.":"Compare the revised guidance with the finished story before confirming."};
@@ -74,7 +74,7 @@ export function reconcileCurriculum56(w,current,input){
  w.review=null;
  // A changed curriculum invalidates research approval; preserve the draft package.
  if(w.editorialLearning){w.editorialLearning.humanApproval=false;delete w.editorialLearning.researchApproval;w.editorialLearning.runtimeIntegrated=false;}
- const check=assessCompilation50(w).issues.filter(x=>!["EDITORIAL_LEARNING_INTEGRATION_PENDING","V54_RESEARCH_AND_DELIVERY_CERTIFICATION_PENDING"].includes(x));
+ const check=assessCompilation50(w).issues.filter(x=>!["EDITORIAL_LEARNING_INTEGRATION_PENDING","V54_RESEARCH_AND_DELIVERY_CERTIFICATION_PENDING","PARACLETE_PLANNER_CERTIFICATION_PENDING"].includes(x));
  if(check.length)bad("Reconciled content failed validation; original draft retained.",409);
  return w;
 }
