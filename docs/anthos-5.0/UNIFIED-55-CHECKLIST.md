@@ -51,3 +51,6 @@ Every row opens its relevant workspace or resolution details. Legacy curriculum 
 
 ## Curriculum review usability
 Display human-readable editorial changes, with original text optional and technical configuration collapsed. Matched curriculum shows a completion summary and preserved generation provenance, with no further approval required. Semantic differences still require explicit editorial or engineering reconciliation; do not conflate synchronization with final human certification.
+
+## Research approval usability
+Separate exact-digest research approval from reader integration. Existing authenticated shared-admin session records new approvals as Authenticated studio administrator; prior named approval records remain unchanged. No claim of individual identity from shared credentials. Show saved approval receipt and readable daily activities; no raw delivery JSON. Browser regression tests approve sources without a name, verify immediate completion and retain reader/compile blocker.

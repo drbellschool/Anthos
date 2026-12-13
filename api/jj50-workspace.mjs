@@ -98,7 +98,7 @@ export async function comicWorkspace50(action,b){
  let w=structuredClone(asPage(row).state);w.pageArt??={};const d=b.day;
  // All mutable actions bind to original live curriculum version.
  if(action==="reconcile-curriculum"){reconcileCurriculum56(w,current,b);const r=result(await patch(row,w),curriculumComparison56(w,current));if(w.editorialLearning)r.learningDigest=researchDigest56(w.editorialLearning);return r}
- if(action==="approve-research"){if(!status.matches)bad("Synchronize curriculum before research approval.",409);approveResearch56(w,b);const r=result(await patch(row,w),curriculumComparison56(w,current));r.learningDigest=researchDigest56(w.editorialLearning);return r}
+ if(action==="approve-research"){if(!status.matches)bad("Synchronize curriculum before research approval.",409);approveResearch56(w,{...b,reviewer:"Authenticated studio administrator"});const r=result(await patch(row,w),curriculumComparison56(w,current));r.learningDigest=researchDigest56(w.editorialLearning);return r}
  if(!status.matches)bad("Curriculum changed; open Review & Launch to compare versions.",409);
  if(action==="compile"){
   const c=assessCompilation50(w);if(!c.readyForHumanReview||!w.review?.accepted||w.review.digest!==c.digest)bad("A complete exact-edition human review is required.",409);
