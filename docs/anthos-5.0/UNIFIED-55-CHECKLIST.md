@@ -48,3 +48,6 @@ Refresh drafts now reloads selected workspace contents unless staged edits exist
 
 ## Actionable completion center
 Every row opens its relevant workspace or resolution details. Legacy curriculum comparison requires unchanged episode identity, assigned skills and boundaries, complete valid content, exact current digest, and explicit human confirmation; retains original snapshot. Research approval requires each saved source reviewed and exact package digest; not reader integration. Paraclete details link to existing stats; automatic integration remains pending. Human review and compile retain server gates. No publication or SMS side effects.
+
+## Curriculum review usability
+Display human-readable editorial changes, with original text optional and technical configuration collapsed. Matched curriculum shows a completion summary and preserved generation provenance, with no further approval required. Semantic differences still require explicit editorial or engineering reconciliation; do not conflate synchronization with final human certification.
