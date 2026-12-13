@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import {curriculumComparison56,reconcileCurriculum56,approveResearch56,researchDigest56} from "../api/jj50-workspace.mjs";
 import {chapterIssues50,auditIssues50,auditSchemaFor50,repairAuditQuestions50,assessCompilation50,humanReview50,digest50} from "../api/jj50-comic.mjs";
 const plan={day:1,panels:Array.from({length:6},(_,i)=>({panelNo:i+1}))};
 const chapter={day:1,title:"A decision",sophiaNote:"Notice how they consider each other.",commitmentPrompt:"Name a decision you can discuss.",panels:plan.panels.map(p=>({...p,action:"Jack places the receipt on the counter.",narration:"The kitchen was quiet for a moment.",dialogue:[{speaker:"Jack",text:"Can we talk about this?"}],visualBrief:"Jack holds a receipt beside the kitchen counter.",altText:"Jack holds a receipt"}))};
@@ -34,3 +35,28 @@ test("legacy quiet chapter may have supporting or incidental evidence only",()=>
 test("episode coverage still requires primary demonstration and assigned supporting evidence; only obsolete saved code is ignored",()=>{const s={...source,supportingSkills:["g-influence"]};const w={draft:{curriculum:s,plan:{chapters:Array.from({length:7},(_,i)=>({...plan,day:i+1}))}},chapters:{},audits:{},art:{}};for(let d=1;d<=7;d++){const c={...structuredClone(chapter),day:d};w.chapters[d]=c;const report={...structuredClone(audit),evidence:d===4?[{...evidence,alignment:"demonstrated"}]:d===6?[{...evidence,skillId:"g-influence",alignment:"demonstrated"}]:[]};w.audits[d]={report,issues:d===6?["PRIMARY_EVIDENCE_MISSING"]:[],chapterDigest:digest50(c)};for(const p of c.panels)w.art[d+":"+p.panelNo]={state:"ready",panelDigest:digest50(p),digest:"a".repeat(64),path:"synthetic/"+d+"/"+p.panelNo};}assert.deepEqual(assessCompilation50(w).issues,[]);w.audits[6].issues.push("SEMANTIC_REVIEW_FAILED");assert.ok(assessCompilation50(w).issues.includes("AUDIT_REQUIRED_6"));assert.ok(assessCompilation50(w).issues.includes("SUPPORTING_g-influence"));w.audits[6].issues=["PRIMARY_EVIDENCE_MISSING"];w.audits[4].report.evidence[0].alignment="attempted";assert.ok(assessCompilation50(w).issues.includes("PRIMARY_DEMONSTRATED"));w.audits[4].report.evidence[0].alignment="demonstrated";w.audits[6].chapterDigest="wrong";assert.ok(assessCompilation50(w).issues.includes("AUDIT_REQUIRED_6"))});
 
 test("saved editorial learning remains blocked pending edition integration",()=>{const w={draft:{curriculum:source,plan:{chapters:[]}},chapters:{},audits:{},art:{},editorialLearning:{status:"editorial-draft",runtimeIntegrated:false,humanApproval:false}};assert.ok(assessCompilation50(w).issues.includes("EDITORIAL_LEARNING_INTEGRATION_PENDING"));});
+
+function reconciliationFixture56(){
+ const old={...source,scenarioId:"fixture",sourceStoryId:"story",mode:"shared",petal:"money",title:"A decision",curriculumVersion:3,digest:"old",snapshot:{premise:"Original guidance",boundaries:""}};
+ const current={...structuredClone(old),curriculumVersion:5,digest:"new",snapshot:{premise:"Reconciled guidance",boundaries:"",jackMotivation:"Clarified motivation"}};
+ const w={draft:{curriculum:old,plan:{chapters:Array.from({length:7},(_,i)=>({...plan,day:i+1}))}},chapters:{},audits:{},art:{},editorialLearning:{sources:[{id:"r1",claim:"A bounded claim"},{id:"r2",claim:"Another claim"}],runtimeIntegrated:false,humanApproval:false}};
+ for(let d=1;d<=7;d++){const c={...structuredClone(chapter),day:d};w.chapters[d]=c;w.audits[d]={report:{...structuredClone(audit),evidence:[{...evidence,alignment:"demonstrated"}]},issues:[],chapterDigest:digest50(c)};for(const p of c.panels)w.art[d+":"+p.panelNo]={state:"ready",panelDigest:digest50(p),digest:"a".repeat(64),path:"synthetic/"+d+"/"+p.panelNo}}
+ return {w,current};
+}
+test("legacy curriculum comparison permits only a confirmed current digest with unchanged identity, skills and boundaries; retains production",()=>{
+ const {w,current}=reconciliationFixture56(),original=structuredClone(w.draft.curriculum),content=digest50({chapters:w.chapters,audits:w.audits,art:w.art});
+ const cmp=curriculumComparison56(w,current);assert.equal(cmp.canReconcile,true);assert.equal(cmp.changes.length,2);
+ assert.throws(()=>reconcileCurriculum56(w,current,{confirmed:false,currentDigest:"new"}),/confirmation/);
+ assert.throws(()=>reconcileCurriculum56(w,current,{confirmed:true,currentDigest:"old"}),/confirmation/);
+ assert.equal(curriculumComparison56(w,{...current,primarySkill:"a-new"}).canReconcile,false);
+ assert.equal(curriculumComparison56(w,{...current,snapshot:{...current.snapshot,boundaries:"Changed boundary"}}).canReconcile,false);
+ w.draft.contract={version:"5.4"};assert.equal(curriculumComparison56(w,current).canReconcile,false);delete w.draft.contract;
+ reconcileCurriculum56(w,current,{confirmed:true,currentDigest:"new"});assert.deepEqual(w.draft.originalCurriculum,original);assert.equal(w.draft.curriculum.digest,"new");assert.equal(curriculumComparison56(w,current).matches,true);assert.equal(digest50({chapters:w.chapters,audits:w.audits,art:w.art}),content);assert.ok(assessCompilation50(w).issues.includes("EDITORIAL_LEARNING_INTEGRATION_PENDING"));
+});
+test("research approval is human-authored, complete, digest bound, and does not certify runtime",()=>{
+ const {w}=reconciliationFixture56(),p=w.editorialLearning,d=researchDigest56(p);
+ assert.throws(()=>approveResearch56(w,{confirmed:true,packetDigest:d,reviewer:"Editor",sourceIds:["r1"]}),/every saved/);
+ assert.throws(()=>approveResearch56(w,{confirmed:true,packetDigest:"stale",reviewer:"Editor",sourceIds:["r1","r2"]}),/every saved/);
+ approveResearch56(w,{confirmed:true,packetDigest:d,reviewer:"Editor",sourceIds:["r1","r2"]});
+ assert.equal(p.researchApproval.digest,d);assert.equal(p.humanApproval,true);assert.equal(p.runtimeIntegrated,false);assert.ok(assessCompilation50(w).issues.includes("EDITORIAL_LEARNING_INTEGRATION_PENDING"));
+});

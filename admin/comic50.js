@@ -15,7 +15,7 @@ async function run(action,data={},quiet=false){
  host().querySelectorAll("button,select").forEach(b=>{if(b.dataset.batchStop!=="1")b.disabled=true});
  say(action==="page"?"Generating and visually reviewing "+dayNames[data.day-1]+" comic page…": "Working on "+action+"…");if(work)render();
  try{const r=await request(action,{...data,...(work&&action!=="create"&&action!=="list"&&action!=="read"?{workspaceId:work.id,revision:work.revision}:{})});if(token!==generation)return;
- if(r.workspace){work=r.workspace;compilation=r.compilation;sourceStatus=r.sourceStatus||sourceStatus;learningDigest=r.learningDigest||learningDigest;if(r.editionId)compiledEdition=r.editionId;if(action==="edit-panels")staged.delete(data.day);render()}
+ if(r.workspace){work=r.workspace;compilation=r.compilation;sourceStatus=r.sourceStatus||sourceStatus;learningDigest=r.learningDigest||learningDigest;if(r.editionId)compiledEdition={id:r.editionId,digest:compilation.digest};else if(compiledEdition?.digest!==compilation.digest)compiledEdition=null;if(action==="edit-panels")staged.delete(data.day);render()}
  if(!quiet)say(r.editionId?"Compiled draft edition "+r.editionId+" · Not published":"Saved on server · "+action+" complete");return r;
  }catch(e){if(token===generation){if(action==="page"&&work){try{const saved=await request("read",{workspaceId:work.id});if(token===generation){work=saved.workspace;compilation=saved.compilation}}catch{}}say(e.message);render()}return null}
  finally{busy=false;activeRequest=null;if(token===generation)render();else refresh()}
@@ -75,7 +75,7 @@ function renderResolution(box,w,task){
   panel.append(el("h4","Human editorial review"),el("p",ready?"The scoring form below records approval against the exact edition digest.":"The review form is locked until curriculum and learning integration checks pass."));
   if(ready)panel.append(btn("Go to review form",()=>document.getElementById("comic56-human-form")?.scrollIntoView({block:"start",behavior:"smooth"})));else panel.append(btn("Review remaining checks",()=>document.querySelector(".comic55-review")?.scrollIntoView({block:"nearest"})));
  }else if(task==="compile"){
-  const can=ready&&w.review?.accepted&&w.review.digest===compilation.digest;panel.append(el("h4","Compile episode"),el("p",compiledEdition?"Compiled draft edition "+compiledEdition:"Compilation creates a library draft, not public publication."),btn("Compile approved edition",()=>run("compile"),!can),el("p",can?"Exact-edition approval recorded.":"Complete technical checks and human certification first."));
+  const can=ready&&w.review?.accepted&&w.review.digest===compilation.digest;panel.append(el("h4","Compile episode"),el("p",compiledEdition?"Compiled draft edition "+compiledEdition.id:"Compilation creates a library draft, not public publication."),btn("Compile approved edition",()=>run("compile"),!can),el("p",can?"Exact-edition approval recorded.":"Complete technical checks and human certification first."));
  }
  box.append(panel);
 }
