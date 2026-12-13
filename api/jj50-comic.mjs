@@ -2,6 +2,7 @@ import {productionContract54,AUTONOMY54,DISPOSITIONS54,choiceEvidenceIssues54} f
 // Editorial-only comic writer, evidence audit and compilation. No customer data.
 import {createHash} from "node:crypto";
 import {SKILLS} from "./episode-studio.mjs";
+import {buildEditionLearning} from "./comic-edition-learning.mjs";
 import {CHARACTER_BIBLE44} from "./jj44-director.mjs";
 import {oneTimePackagingIssues44} from "./jj44-quality.mjs";
 import {weekIssues50} from "./jj50-director.mjs";
@@ -96,9 +97,10 @@ export function assessCompilation50(work){
  // New drafts cannot be certified until the research/variable audit and sparse-prompt edition contract are implemented.
  if(work.draft.contract?.version==="5.4")issues.push("V54_RESEARCH_AND_DELIVERY_CERTIFICATION_PENDING");
  // A saved editorial learning packet is not yet a certified customer edition. Keep the gate closed until the edition integration exists.
- if(work.editorialLearning)issues.push("EDITORIAL_LEARNING_INTEGRATION_PENDING");
+ let readerReady=false;
+ if(work.editorialLearning){try{buildEditionLearning(work,digest50,SKILLS);readerReady=pageMode&&images===7&&panels===42}catch{}if(!readerReady)issues.push("EDITORIAL_LEARNING_INTEGRATION_PENDING");else issues.push("PARACLETE_PLANNER_CERTIFICATION_PENDING");}
  for(const id of source.supportingSkills)if(!(coverage.get(id)||[]).some(e=>e.alignment==="demonstrated"||e.alignment==="attempted"))issues.push("SUPPORTING_"+id);
- return {readyForHumanReview:issues.length===0,issues,panels,images,renderMode:pageMode?"page":"panel",digest:digest50(pageMode?{renderMode:"page",draft:work.draft,chapters,audits,pageArt}:{draft:work.draft,chapters,audits,art})};
+ return {readyForHumanReview:issues.length===0,readerReady,issues,panels,images,renderMode:pageMode?"page":"panel",digest:digest50(pageMode?{renderMode:"page",draft:work.draft,chapters,audits,pageArt}:{draft:work.draft,chapters,audits,art})};
 }
 export function humanReview50(work,review){
  const compile=assessCompilation50(work);
