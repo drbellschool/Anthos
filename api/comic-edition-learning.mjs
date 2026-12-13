@@ -12,8 +12,8 @@ export function buildEditionLearning(state,digest,skills){
   if(!text(s.id,100)||!text(s.title,500)||!text(s.authors,500)||!text(s.claim)||!text(s.url,2000)||!s.url.startsWith("https://"))reject();
   return {id:s.id,title:s.title,authors:s.authors,claim:s.claim,limit:s.limit||"",url:s.url};
  });
- const delivery=p.delivery;
- if(!delivery||!text(p.reflection)||!text(delivery.paraclete)||!delivery.questions||typeof delivery.questions!=="object"||Array.isArray(delivery.questions))reject();
+ const delivery=p.delivery,reflection=delivery?.reflection??p.reflection;
+ if(!delivery||!text(reflection)||!text(delivery.paraclete)||!delivery.questions||typeof delivery.questions!=="object"||Array.isArray(delivery.questions))reject();
  const questions={};
  for(const [step,q] of Object.entries(delivery.questions)){
   if(!/^[1-8]$/.test(step)||!text(q?.text,1000)||!["thought","idea"].includes(q.kind))reject();
@@ -29,5 +29,5 @@ export function buildEditionLearning(state,digest,skills){
   if(!text(quote))reject();
   return {day:e.day,panel:e.panel,skill:skill.title,researcher:skill.researcher,stage:e.stage==="attempted"?"Attempt":"Demonstration",quote,note:e.explanation,sourceIds:[...e.sourceIds]};
  });
- return {learningDigest:researchApproval.digest,sources,evidence,questions,reflection:p.reflection,paraclete:{instructions:delivery.paraclete,steps:Object.entries(questions).filter(([,q])=>q.kind==="idea").map(([k])=>Number(k))}};
+ return {learningDigest:researchApproval.digest,sources,evidence,questions,reflection,paraclete:{instructions:delivery.paraclete,steps:Object.entries(questions).filter(([,q])=>q.kind==="idea").map(([k])=>Number(k))}};
 }
