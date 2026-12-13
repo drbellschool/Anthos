@@ -55,6 +55,36 @@ export function displayPage54(a){
  if(a?.previous?.path&&a.previous.review?.safe===true)return a.previous;
  return null;
 }
+// Human-authorized legacy reconciliation: preserve generation provenance and never rewrite art or scripts.
+export function curriculumComparison56(w,current){
+ const old=w.draft.curriculum,keys=[...new Set([...Object.keys(old.snapshot||{}),...Object.keys(current.snapshot||{})])].sort();
+ const changes=keys.filter(k=>digest50(old.snapshot?.[k]??null)!==digest50(current.snapshot?.[k]??null)).map(k=>({field:k,before:old.snapshot?.[k]??null,after:current.snapshot?.[k]??null}));
+ const identity=["scenarioId","sourceStoryId","mode","petal","title","primarySkill","supportingSkills"].every(k=>digest50(old[k]??null)===digest50(current[k]??null));
+ const issues=assessCompilation50(w).issues.filter(x=>!["EDITORIAL_LEARNING_INTEGRATION_PENDING","V54_RESEARCH_AND_DELIVERY_CERTIFICATION_PENDING"].includes(x));
+ const boundarySame=String(old.snapshot?.boundaries||"").trim()===String(current.snapshot?.boundaries||"").trim();
+ const canReconcile=old.digest!==current.digest&&!w.draft.contract&&identity&&boundarySame&&!issues.length&&!Object.values(w.pageArt||{}).some(x=>x.state==="generating");
+ return {version:current.curriculumVersion,matches:current.digest===old.digest,digest:current.digest,changes,canReconcile,reason:!identity?"Assigned skills or episode identity changed; engineering review required.":!boundarySame?"Relationship boundaries changed; engineering review required.":w.draft.contract?"Newer director contracts require a separate compatibility review.":issues.length?"Resolve comic production issues first.":"Compare the revised guidance with the finished story before confirming."};
+}
+export function reconcileCurriculum56(w,current,input){
+ const status=curriculumComparison56(w,current);
+ if(!status.canReconcile||input.confirmed!==true||input.currentDigest!==current.digest)bad("Current curriculum comparison and explicit confirmation required.",409);
+ w.draft.originalCurriculum??=structuredClone(w.draft.curriculum);
+ w.draft.curriculum=structuredClone(current);
+ w.draft.curriculumReconciliation={previousDigest:w.draft.originalCurriculum.digest,currentDigest:current.digest,changedFields:status.changes.map(x=>x.field),confirmedAt:new Date().toISOString(),method:"human confirmation of finished narrative against revised guidance"};
+ w.review=null;
+ // A changed curriculum invalidates research approval; preserve the draft package.
+ if(w.editorialLearning){w.editorialLearning.humanApproval=false;delete w.editorialLearning.researchApproval;w.editorialLearning.runtimeIntegrated=false;}
+ const check=assessCompilation50(w).issues.filter(x=>!["EDITORIAL_LEARNING_INTEGRATION_PENDING","V54_RESEARCH_AND_DELIVERY_CERTIFICATION_PENDING"].includes(x));
+ if(check.length)bad("Reconciled content failed validation; original draft retained.",409);
+ return w;
+}
+export function researchDigest56(p){const {researchApproval,humanApproval,...content}=p;return digest50(content)}
+export function approveResearch56(w,input){
+ const p=w.editorialLearning;
+ if(!p||!Array.isArray(p.sources)||!p.sources.length||input.confirmed!==true||input.packetDigest!==researchDigest56(p)||!Array.isArray(input.sourceIds)||new Set(input.sourceIds).size!==p.sources.length||input.sourceIds.length!==p.sources.length||!p.sources.every(s=>input.sourceIds.includes(s.id))||typeof input.reviewer!=="string"||input.reviewer.trim().length<2||input.reviewer.length>100)bad("Review every saved research source and confirm the current package.",409);
+ p.researchApproval={digest:researchDigest56(p),reviewer:input.reviewer.trim(),sourceIds:[...input.sourceIds],approvedAt:new Date().toISOString()};p.humanApproval=true;w.review=null;return w;
+}
+
 export async function comicWorkspace50(action,b){
  enabled();
  if(action==="list"){if(!uuid.test(b.id||""))bad("Invalid scenario.");return {ok:true,workspaces:await db({scenario_id:"eq."+b.id,select:"id,revision,created_at,updated_at",order:"updated_at.desc",limit:"50"})}}
@@ -62,11 +92,14 @@ export async function comicWorkspace50(action,b){
   const p=await generateComicWeek50(b);const state={renderMode:"page",draft:p.draft,chapters:{},audits:{},art:{},pageArt:{},review:null};
   const rows=await db({},"POST",{scenario_id:p.draft.curriculum.scenarioId,state});if(rows.length!==1)bad("Workspace could not be saved.",502);return result(rows[0]);
  }
- let row=await get(b.workspaceId);if(action==="read"){const current=curriculum50(await getScenario(row.scenario_id));return result(row,{version:current.curriculumVersion,matches:current.digest===row.state.draft.curriculum.digest})}
+ let row=await get(b.workspaceId);const current=curriculum50(await getScenario(row.scenario_id));const status=curriculumComparison56(asPage(row).state,current);
+ if(action==="read"){const r=result(row,status);if(row.state.editorialLearning)r.learningDigest=researchDigest56(row.state.editorialLearning);return r}
  if(b.revision!==row.revision)bad("Reload workspace before editing.",409);
  let w=structuredClone(asPage(row).state);w.pageArt??={};const d=b.day;
  // All mutable actions bind to original live curriculum version.
- if(curriculum50(await getScenario(row.scenario_id)).digest!==w.draft.curriculum.digest)bad("Curriculum changed; start a new workspace.",409);
+ if(action==="reconcile-curriculum"){reconcileCurriculum56(w,current,b);const r=result(await patch(row,w),curriculumComparison56(w,current));if(w.editorialLearning)r.learningDigest=researchDigest56(w.editorialLearning);return r}
+ if(action==="approve-research"){if(!status.matches)bad("Synchronize curriculum before research approval.",409);approveResearch56(w,b);const r=result(await patch(row,w),curriculumComparison56(w,current));r.learningDigest=researchDigest56(w.editorialLearning);return r}
+ if(!status.matches)bad("Curriculum changed; open Review & Launch to compare versions.",409);
  if(action==="compile"){
   const c=assessCompilation50(w);if(!c.readyForHumanReview||!w.review?.accepted||w.review.digest!==c.digest)bad("A complete exact-edition human review is required.",409);
   await verifyStoredArt(row);

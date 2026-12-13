@@ -45,3 +45,6 @@ User rejected the initial home as visually inconsistent with the illustrated ref
 
 ## Review & Launch synchronization correction
 Refresh drafts now reloads selected workspace contents unless staged edits exist. Opening Review & Launch reloads the saved revision; explicit reload is available. Read returns current curriculum comparison; completion center reports actual production counts and outstanding learning, handoff and approval work. A saved editorial learning packet remains blocked for certification until integrated; no public release or active pilot change. Browser fixture tests external revision increments and the refresh controls. No actual integration claimed.
+
+## Actionable completion center
+Every row opens its relevant workspace or resolution details. Legacy curriculum comparison requires unchanged episode identity, assigned skills and boundaries, complete valid content, exact current digest, and explicit human confirmation; retains original snapshot. Research approval requires each saved source reviewed and exact package digest; not reader integration. Paraclete details link to existing stats; automatic integration remains pending. Human review and compile retain server gates. No publication or SMS side effects.

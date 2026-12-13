@@ -3,7 +3,7 @@
 "use strict";
 const $=id=>document.getElementById(id),el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
 const staged=new Map();let studioSection="comic",researchData=null;
-let sourceStatus=null;let selected=null,work=null,compilation=null,busy=false,generation=0,batch=false,cancelBatch=false,activeDay=1,activePanel=1,activeTab="dialogue",reviewOpen=false,activeRequest=null,canvasStatus="";
+let sourceStatus=null,learningDigest=null,completionTask=null,compiledEdition=null;let selected=null,work=null,compilation=null,busy=false,generation=0,batch=false,cancelBatch=false,activeDay=1,activePanel=1,activeTab="dialogue",reviewOpen=false,activeRequest=null,canvasStatus="";
 const keys=["skillAlignment","behavioralEvidence","dramatization","dialogue","illustration","assessment","continuity","resolution","usability"];
 const labels=["Skill alignment (25%)","Behavioral evidence (15%)","Dramatization (15%)","Dialogue (10%)","Illustration (10%)","Assessment (10%)","Continuity (5%)","Resolution (5%)","Five-minute usability (5%)"];
 const host=()=>$("comic50Workspace");
@@ -15,7 +15,7 @@ async function run(action,data={},quiet=false){
  host().querySelectorAll("button,select").forEach(b=>{if(b.dataset.batchStop!=="1")b.disabled=true});
  say(action==="page"?"Generating and visually reviewing "+dayNames[data.day-1]+" comic page…": "Working on "+action+"…");if(work)render();
  try{const r=await request(action,{...data,...(work&&action!=="create"&&action!=="list"&&action!=="read"?{workspaceId:work.id,revision:work.revision}:{})});if(token!==generation)return;
- if(r.workspace){work=r.workspace;compilation=r.compilation;sourceStatus=r.sourceStatus||null;if(action==="edit-panels")staged.delete(data.day);render()}
+ if(r.workspace){work=r.workspace;compilation=r.compilation;sourceStatus=r.sourceStatus||sourceStatus;learningDigest=r.learningDigest||learningDigest;if(r.editionId)compiledEdition=r.editionId;if(action==="edit-panels")staged.delete(data.day);render()}
  if(!quiet)say(r.editionId?"Compiled draft edition "+r.editionId+" · Not published":"Saved on server · "+action+" complete");return r;
  }catch(e){if(token===generation){if(action==="page"&&work){try{const saved=await request("read",{workspaceId:work.id});if(token===generation){work=saved.workspace;compilation=saved.compilation}}catch{}}say(e.message);render()}return null}
  finally{busy=false;activeRequest=null;if(token===generation)render();else refresh()}
@@ -50,19 +50,48 @@ function reviewIssueLabel(code){
  if(code==="V54_RESEARCH_AND_DELIVERY_CERTIFICATION_PENDING"||code==="EDITORIAL_LEARNING_INTEGRATION_PENDING")return "Sophia’s research and customer-learning integration are not yet certified.";
  return code;
 }
+function goSection(key){document.querySelector('.episode-side-tab[data-panel="'+key+'"]')?.click()}
+function revealTask(key){completionTask=completionTask===key?null:key;render();if(completionTask)document.getElementById("comic56-resolution")?.scrollIntoView({block:"nearest",behavior:"smooth"})}
+function detailText(value){return value===null||value===undefined||value===""?"Not specified":typeof value==="string"?value:JSON.stringify(value,null,2)}
+function renderResolution(box,w,task){
+ const panel=el("section",undefined,"comic56-resolution");panel.id="comic56-resolution";
+ const p=w.editorialLearning,ready=compilation.readyForHumanReview&&sourceStatus?.matches===true;
+ const close=btn("Close details",()=>revealTask(task));panel.append(close);
+ if(task==="sync"){
+  panel.append(el("h4","Compare curriculum versions"),el("p",sourceStatus?.reason||"Reload to retrieve the current curriculum comparison."));
+  for(const change of sourceStatus?.changes||[]){const d=el("details"),grid=el("div",undefined,"comic56-diff");d.append(el("summary",change.field));for(const [label,val] of [["Original",change.before],["Current",change.after]]){const part=el("div");part.append(el("strong",label),el("pre",detailText(val)));grid.append(part)}d.append(grid);panel.append(d)}
+  if(sourceStatus?.canReconcile){const check=el("input");check.type="checkbox";const label=el("label"," I compared the revised guidance against the finished story. It remains aligned with the assigned skills and relationship boundaries.");label.prepend(check);const apply=btn("Synchronize saved curriculum",()=>{if(!check.checked){say("Confirm the comparison first.");return}run("reconcile-curriculum",{confirmed:true,currentDigest:sourceStatus.digest})},!!staged.size);panel.append(label,apply,el("p","Keeps the original generation snapshot, all scripts, artwork and audit evidence; resets any affected approval.","comic50-hint"))}else if(!sourceStatus?.matches)panel.append(el("p","This change requires engineering review; it cannot be marked complete manually."));
+ }else if(task==="learning"){
+  panel.append(el("h4","Sophia · research and learning"),el("p","Review the actual saved sources, their claims and limitations. Research approval is separate from reader integration."));
+  if(p){const checks=[];for(const src of p.sources||[]){const row=el("div",undefined,"comic56-source"),c=el("input");c.type="checkbox";c.checked=p.researchApproval?.sourceIds?.includes(src.id)===true;const l=el("label"," Reviewed this source and its claim");l.prepend(c);checks.push([src.id,c]);row.append(el("strong",src.title),el("p",src.authors||""),el("p",src.claim||""),el("p",src.limit||"Review source scope."));if(typeof src.url==="string"&&/^https:\/\//i.test(src.url))row.append(external("Open free research source",src.url));row.append(l);panel.append(row)}
+   const name=el("input");name.placeholder="Your name";name.value=p.researchApproval?.reviewer||"";
+   panel.append(name,btn("Save research approval",()=>{if(!name.value.trim()||!checks.every(([,c])=>c.checked)){say("Enter your name and review each source.");return}run("approve-research",{confirmed:true,packetDigest:learningDigest,reviewer:name.value,sourceIds:checks.map(([id])=>id)})},!sourceStatus?.matches||!learningDigest||!checks.length||!!staged.size));
+   if(p.reflection)panel.append(el("h4","Saturday reflection"),el("p",p.reflection));if(p.delivery)panel.append(el("h4","Customer activities"),el("pre",detailText(p.delivery)));
+  }else panel.append(el("p","No saved episode-specific learning package."));
+  panel.append(btn("Open Sophia & Learning",()=>goSection("sophia")),el("p","Reader integration is still an engineering task. Research approval alone does not clear it.","comic50-hint"));
+ }else if(task==="paraclete"){
+  panel.append(el("h4","Paraclete · shared responses"),el("p",p?.paraclete||"No edition-specific planning instructions saved."),btn("Open user stats & shared date ideas",()=>goSection("stats")),el("p","The automatic handoff to the planner is not yet implemented or certified. Viewing responses does not mark it complete."));
+ }else if(task==="human"){
+  panel.append(el("h4","Human editorial review"),el("p",ready?"The scoring form below records approval against the exact edition digest.":"The review form is locked until curriculum and learning integration checks pass."));
+  if(ready)panel.append(btn("Go to review form",()=>document.getElementById("comic56-human-form")?.scrollIntoView({block:"start",behavior:"smooth"})));else panel.append(btn("Review remaining checks",()=>document.querySelector(".comic55-review")?.scrollIntoView({block:"nearest"})));
+ }else if(task==="compile"){
+  const can=ready&&w.review?.accepted&&w.review.digest===compilation.digest;panel.append(el("h4","Compile episode"),el("p",compiledEdition?"Compiled draft edition "+compiledEdition:"Compilation creates a library draft, not public publication."),btn("Compile approved edition",()=>run("compile"),!can),el("p",can?"Exact-edition approval recorded.":"Complete technical checks and human certification first."));
+ }
+ box.append(panel);
+}
 function renderCompletion(area,w){
  const p=w.editorialLearning,issues=compilation.issues||[],contentIssues=issues.filter(x=>!["V54_RESEARCH_AND_DELIVERY_CERTIFICATION_PENDING","EDITORIAL_LEARNING_INTEGRATION_PENDING"].includes(x)),synced=sourceStatus?.matches===true;
- const box=el("section",undefined,"comic56-completion");const header=el("div",undefined,"comic56-completion-head");header.append(el("h3","Finish this episode"),btn("Reload latest server data",reloadCurrent));box.append(header,el("p","Saved workspace revision "+work.revision+" · "+(work.updated_at?new Date(work.updated_at).toLocaleString():"Current server response"),"comic50-hint"));
+ const box=el("section",undefined,"comic56-completion"),header=el("div",undefined,"comic56-completion-head");header.append(el("h3","Finish this episode"),btn("Reload latest server data",reloadCurrent));box.append(header,el("p","Saved workspace revision "+work.revision+" · "+(work.updated_at?new Date(work.updated_at).toLocaleString():"Current server response"),"comic50-hint"));
  const rows=[
- ["Comic production",Object.keys(w.chapters).length===7&&compilation.images===7,"Seven scripts and seven current full-page illustrations.","comic"],
- ["Chapter audits & skill coverage",Object.keys(w.chapters).length===7&&!contentIssues.some(x=>/AUDIT_REQUIRED|PRIMARY_DEMONSTRATED|SUPPORTING_|MISSING_DAY|^\d:/.test(x)),"Primary and supporting skills are verified across the episode.","sophia"],
- ["Curriculum synchronization",synced,sourceStatus?("Original curriculum v"+w.draft.curriculum.curriculumVersion+" · current saved v"+sourceStatus.version+(synced?" · matched":" · engineering reconciliation required")):"Current curriculum comparison unavailable; reload before approval.",null],
- ["Sophia & research",p?.runtimeIntegrated===true&&p?.humanApproval===true,p?"Saved learning package · "+(p.runtimeIntegrated?"reader integration recorded":"reader integration pending")+" · "+(p.humanApproval?"approved":"research approval pending"):"Learning package not verified.", "sophia"],
- ["Paraclete handoff",false,"Shared responses exist in the pilot; automatic edition-specific handoff has not been certified.",null],
- ["Human editorial review",w.review?.accepted===true,"Human approval of the exact completed edition is required.",null],
- ["Compile episode",false,"Compile only after the remaining engineering checks and human review.",null]];
- for(const [label,ok,detail,target] of rows){const row=el("div",undefined,"comic56-task");const mark=el("span",ok?"✓":"○",ok?"comic56-done":"comic56-wait");const body=el("div");body.append(el("strong",label),el("p",detail));row.append(mark,body,el("span",ok?"Complete":"Pending",ok?"comic56-done":"comic56-wait"));if(target){row.append(btn("Open",()=>document.querySelector('.episode-side-tab[data-panel="'+target+'"]')?.click()))}box.append(row)}
- area.append(box);
+ ["Comic production",Object.keys(w.chapters).length===7&&compilation.images===7,"Seven scripts and seven current full-page illustrations.","Open comic",()=>goSection("comic")],
+ ["Chapter audits & skill coverage",Object.keys(w.chapters).length===7&&!contentIssues.some(x=>/AUDIT_REQUIRED|PRIMARY_DEMONSTRATED|SUPPORTING_|MISSING_DAY|^\d:/.test(x)),"Review actual chapter audit and skill evidence.","Open audits",()=>goSection("sophia")],
+ ["Curriculum synchronization",synced,sourceStatus?("Original curriculum v"+w.draft.curriculum.curriculumVersion+" · current saved v"+sourceStatus.version+(synced?" · matched":" · compare changes and confirm")):"Current curriculum comparison unavailable.","Compare & synchronize",()=>revealTask("sync")],
+ ["Sophia & research",p?.runtimeIntegrated===true&&p?.humanApproval===true,p?"Saved learning package · "+(p.runtimeIntegrated?"reader integration recorded":"reader integration pending")+" · "+(p.humanApproval?"research approved":"research approval pending"):"Learning package not verified.","Review research",()=>revealTask("learning")],
+ ["Paraclete handoff",false,"Automatic edition-specific handoff has not been certified.","View handoff",()=>revealTask("paraclete")],
+ ["Human editorial review",w.review?.accepted===true&&w.review.digest===compilation.digest,"Human approval of the exact completed edition is required.","Review & approve",()=>revealTask("human")],
+ ["Compile episode",!!compiledEdition,"Compile only after technical checks and human review.","Compile details",()=>revealTask("compile")]];
+ for(const [label,ok,detail,action,fn] of rows){const row=el("div",undefined,"comic56-task");const mark=el("span",ok?"✓":"○",ok?"comic56-done":"comic56-wait");const body=el("div");body.append(el("strong",label),el("p",detail));row.append(mark,body,btn(ok?"Complete":"Pending",fn),btn(action,fn));box.append(row)}
+ if(completionTask)renderResolution(box,w,completionTask);area.append(box);
 }
 function render(){
  const area=$("comic50Content");if(!area)return;area.replaceChildren();
@@ -83,7 +112,7 @@ function render(){
  if(reviewOpen||studioSection==="certify"){
  const review=el("section",undefined,"comic55-review");review.append(el("h3","Final review checklist"),el("p",compilation.readyForHumanReview?"Structural checks passed. Human review is still required.":"Publication remains locked; resolve the checks below."));const issues=el("ul");for(const issue of compilation.issues||[])issues.append(el("li",reviewIssueLabel(issue)));if(sourceStatus?.matches!==true)issues.append(el("li","Curriculum reconciliation must be completed before review or compilation."));review.append(issues);area.append(review);
  if(w.review){area.append(el("p","Recorded human score: "+w.review.score+"/100 · "+(w.review.accepted?"Editorially accepted":"Revision required")+" · Not published."));if(w.review.accepted&&compilation.readyForHumanReview&&sourceStatus?.matches===true)area.append(btn("Compile reviewed edition into library draft",()=>run("compile")))}
-  if(compilation.readyForHumanReview&&sourceStatus?.matches===true){const form=el("div",undefined,"comic50-inner"),reviewer=el("input"),notes=el("textarea"),confirmBox=el("input");reviewer.placeholder="Human reviewer name";notes.placeholder="Review findings and any unresolved concerns";confirmBox.type="checkbox";form.append(el("p","Exact edition digest: "+compilation.digest),el("label","Reviewer"),reviewer,el("label","Findings"),notes);const scores={};keys.forEach((k,i)=>{const label=el("label",labels[i]),s=el("select");s.append(new Option("Not scored",""));for(let n=0;n<=10;n++)s.append(new Option(String(n),String(n)));label.append(s);form.append(label);scores[k]=s});const consent=el("label","I personally reviewed every panel, question, skill code and the actual illustrations.");consent.prepend(confirmBox);form.append(consent,btn("Record exact-edition human review",()=>{if(!confirmBox.checked||!reviewer.value.trim()||!notes.value.trim()||keys.some(k=>scores[k].value==="")){say("Complete all review fields.");return}run("review",{review:{digest:compilation.digest,reviewer:reviewer.value,notes:notes.value,confirmed:true,scores:Object.fromEntries(keys.map(k=>[k,Number(scores[k].value)]))}})}));area.append(form)}
+  if(compilation.readyForHumanReview&&sourceStatus?.matches===true){const form=el("div",undefined,"comic50-inner"),reviewer=el("input"),notes=el("textarea"),confirmBox=el("input");form.id="comic56-human-form";reviewer.placeholder="Human reviewer name";notes.placeholder="Review findings and any unresolved concerns";confirmBox.type="checkbox";form.append(el("p","Exact edition digest: "+compilation.digest),el("label","Reviewer"),reviewer,el("label","Findings"),notes);const scores={};keys.forEach((k,i)=>{const label=el("label",labels[i]),s=el("select");s.append(new Option("Not scored",""));for(let n=0;n<=10;n++)s.append(new Option(String(n),String(n)));label.append(s);form.append(label);scores[k]=s});const consent=el("label","I personally reviewed every panel, question, skill code and the actual illustrations.");consent.prepend(confirmBox);form.append(consent,btn("Record exact-edition human review",()=>{if(!confirmBox.checked||!reviewer.value.trim()||!notes.value.trim()||keys.some(k=>scores[k].value==="")){say("Complete all review fields.");return}run("review",{review:{digest:compilation.digest,reviewer:reviewer.value,notes:notes.value,confirmed:true,scores:Object.fromEntries(keys.map(k=>[k,Number(scores[k].value)]))}})}));area.append(form)}
  return;
  }
  const layout=el("div",undefined,"comic50-editor");
@@ -153,9 +182,9 @@ async function runBatch(mode,onlyDay=null){
 function init(){if(!host())return;
  $("comic50Refresh").onclick=refresh;
  $("comic50Create").onclick=async()=>{if(!selected)return;const id=selected.id;const data=await requestSource(id).catch(e=>{say(e.message);return null});if(!data||selected?.id!==id)return;if(!confirm("Generate a new draft using the currently saved curriculum, not unsaved edits?"))return;const r=await run("create",{id,content_version:data.scenario.content_version});if(r)refresh()};
- $("comic50Picker").onchange=e=>{if(staged.size&&!confirm("Discard unsaved panel edits?")){e.target.value=work?.id||"";return}staged.clear();const id=e.target.value;if(id)run("read",{workspaceId:id});else{work=null;compilation=null;render()}};
+ $("comic50Picker").onchange=e=>{if(staged.size&&!confirm("Discard unsaved panel edits?")){e.target.value=work?.id||"";return}staged.clear();const id=e.target.value;completionTask=null;compiledEdition=null;learningDigest=null;sourceStatus=null;if(id)run("read",{workspaceId:id});else{work=null;compilation=null;render()}};
  document.addEventListener("anthos-studio-section",e=>{studioSection=e.detail.section;reviewOpen=false;if(studioSection==="sophia")activeTab="audit";else if(studioSection==="comic")activeTab="dialogue";render();if(studioSection==="certify"&&work&&!busy&&!batch&&!staged.size)run("read",{workspaceId:work.id})});window.addEventListener("beforeunload",e=>{if(staged.size){e.preventDefault();e.returnValue=""}});
- document.addEventListener("anthos-episode-selected",e=>{staged.clear();selected={id:e.detail.id};generation++;cancelBatch=true;work=null;compilation=null;sourceStatus=null;activeDay=1;activePanel=1;activeTab="dialogue";reviewOpen=false;$("comic50Picker").replaceChildren(new Option("Choose a saved comic workspace",""));render();if(!busy)refresh()});
+ document.addEventListener("anthos-episode-selected",e=>{staged.clear();selected={id:e.detail.id};generation++;cancelBatch=true;work=null;compilation=null;sourceStatus=null;learningDigest=null;completionTask=null;compiledEdition=null;activeDay=1;activePanel=1;activeTab="dialogue";reviewOpen=false;$("comic50Picker").replaceChildren(new Option("Choose a saved comic workspace",""));render();if(!busy)refresh()});
 }
 async function requestSource(id){const r=await fetch("/api/admin?view=episode-studio&id="+encodeURIComponent(id),{credentials:"same-origin",cache:"no-store"});if(!r.ok)throw Error("Could not load saved curriculum.");return r.json()}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
