@@ -17,3 +17,5 @@ test("approved packet cannot reference a nonexistent panel or unapproved source"
   const r=approvedRow(),p=r.state.editorialLearning;change(p);const {researchApproval,humanApproval,...content}=p;p.researchApproval.digest=digest50(content);assert.throws(()=>snapshotPilot(r),/not approved/);
  }
 });
+
+test("production-shaped packet stores reflection inside delivery and preserves approval digest",()=>{const r=approvedRow(),p=r.state.editorialLearning;p.delivery.reflection=p.reflection;delete p.reflection;const {researchApproval,humanApproval,...content}=p;p.researchApproval.digest=digest50(content);assert.equal(snapshotPilot(r).reflection,p.delivery.reflection);});
