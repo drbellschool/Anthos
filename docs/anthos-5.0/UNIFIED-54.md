@@ -6,3 +6,6 @@ Original Foundation, Story Design and Weekly Rhythm DOM controls are retained; c
 
 ## 5.4.1 layout refinement
 Replaced nested main landmark with section, reset editor grid-child margins/alignment, compacted redundant workspace header and action bars, reduced selected-panel crop height. Browser checks now measure actual visible geometry at 1514 and 1920 desktop widths, instead of only asserting DOM existence. No data or generation changes.
+
+## Episode-wide skill coverage correction (2026-12-12)
+Legacy and current chapter audits permit supporting/incidental-only or quiet chapters. Compilation still requires enacted primary demonstration and attempt/demonstration of every supporting skill across valid chapter audits. Only retired PRIMARY_EVIDENCE_MISSING saved code is ignored by compilation, and the full report and digest are revalidated. All other audit issues and publication controls remain unchanged. No change to question bank, story, art or consent.
