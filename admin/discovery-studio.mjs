@@ -45,7 +45,7 @@ function renderSelectors(){const s=$("discoveryPetal");s.replaceChildren();for(c
 async function request(path,body){const res=await fetch(path,{credentials:"same-origin",cache:"no-store",...(body?{method:"POST",headers:{"Content-Type":"application/json","X-Threefold-Admin":"1"},body:JSON.stringify(body)}:{})});const data=await res.json();if(!res.ok||!data.ok)throw Error(data.error||"Discovery request failed.");return data}
 function adopt(record){draft=record?clone(record.draft):null;if(draft)draft.scheduling={...defaultScheduling,...draft.scheduling};checks=new Set(record?.editorial_checks||[]);revision=record?.revision||0;dirty=false;index=0}
 async function load(petal=selected,restore=null){
- if(busy)return;const ticket=++epoch;busy=true;controls();status("Loading saved survey…");
+ if(busy)return;const ticket=++epoch;busy=true;render();status("Loading saved survey…");
  try{const d=await request("/api/admin?view=discovery-studio&petal="+encodeURIComponent(petal)+(restore?"&revision="+encodeURIComponent(restore):""));if(ticket!==epoch)return;
  selected=petal;petals=d.petals;authored=d.authored;history=d.history;loaded=true;adopt(d.record);
  if(restore){if(!d.record)throw Error("Revision not found.");revision=history[0]?.revision||0;dirty=true;status("Revision "+restore+" restored into an unsaved draft. Save to create a new revision.");}
@@ -56,7 +56,7 @@ async function load(petal=selected,restore=null){
 }
 async function save(){
  if(busy||!draft||!dirty||!loaded)return;const ticket=++epoch;busy=true;render();status("Saving to Supabase…");
- try{const data=await request("/api/admin",{action:"discovery-save",petal:selected,expectedRevision:revision,draft,checks:[...checks]});if(ticket!==epoch)return;adopt(data.record);history=data.history;if(!authored.includes(selected))authored.push(selected);renderSelectors();status("Saved revision "+revision+" · "+new Date(data.record.created_at).toLocaleString());}
+ try{const data=await request("/api/admin",{action:"discovery-save",petal:selected,expectedRevision:revision,draft,checks:[...checks]});if(ticket!==epoch)return;const oldIndex=index;adopt(data.record);index=oldIndex;history=data.history;if(!authored.includes(selected))authored.push(selected);renderSelectors();status("Saved revision "+revision+" · "+new Date(data.record.created_at).toLocaleString());}
  catch(err){if(ticket===epoch)status("Save failed: "+err.message+" · edits retained. Export a backup if needed.");}
  finally{if(ticket===epoch){busy=false;render()}}
 }
