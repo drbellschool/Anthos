@@ -1,0 +1,10 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {normalizeDraft,normalizeChecks,auditLabels} from "../api/discovery-studio-core.mjs";
+import {survey} from "../discovery/survey.mjs";
+const p={slug:"money-stewardship",name:"Money & Stewardship"};
+test("draft preserves authored values and defaults scheduling",()=>{const d=normalizeDraft(survey,p);assert.deepEqual(d.questions,survey.questions);assert.deepEqual(d.taskOptions,survey.taskOptions);assert.equal(d.status,"draft");assert.equal(d.scheduling.availability,"Select potential dates")});
+test("a draft cannot declare itself published or substitute petal identity",()=>{const d=normalizeDraft({...survey,status:"published",title:"Fake",scheduling:{availability:"Which dates?"}},p);assert.equal(d.title,p.name);assert.equal(d.status,"draft");assert.equal(d.scheduling.availability,"Which dates?")});
+test("invalid question structure and duplicate IDs are rejected",()=>{assert.throws(()=>normalizeDraft({...survey,questions:[]},p));const q=structuredClone(survey);q.questions[1].id=q.questions[0].id;assert.throws(()=>normalizeDraft(q,p));});
+test("checks are restricted and deduplicated",()=>{assert.deepEqual(normalizeChecks([auditLabels[0],auditLabels[0]]),[auditLabels[0]]);assert.throws(()=>normalizeChecks(["publish"]));});
+test("budget values must be integers and blank drafts remain editable",()=>{assert.throws(()=>normalizeDraft({...survey,budgets:[-1]},p));const d=normalizeDraft({...survey,taskOptions:[],budgets:[]},p);assert.deepEqual(d.budgets,[])});

@@ -24,7 +24,7 @@
 <script src="/admin/comic50.js?v=555" defer></script>
 <script src="/admin/episode-studio.js?v=551visual1" defer></script>
 <link rel="stylesheet" href="/admin/discovery-studio.css?v=1">
-<script type="module" src="/admin/discovery-studio.mjs?v=1"></script>
+<script type="module" src="/admin/discovery-studio.mjs?v=2"></script>
 </head>
 <body>
 <div class="shell">
@@ -167,15 +167,15 @@
           <div class="page-kicker">WEEK 1 · DISCOVERY &amp; DIRECTION</div>
           <h2 class="studio-title">Discovery <em>Studio.</em></h2>
           <p class="studio-lead">One monthly survey per petal. Understand the couple, identify shared accomplishments, and gather practical details for Paraclete. No episodes or chapters.</p>
-          <div class="notice"><strong>Editorial draft workspace.</strong> Changes stay in this browser session until exported. No live customer surveys, publishing, scheduling or SMS are enabled.</div>
+          <div class="notice"><strong>Editorial draft workspace.</strong> Save draft stores a permanent revision in Supabase. Previous revisions are retained. No live customer surveys, publishing, scheduling or SMS are enabled.</div>
           <article class="panel">
-            <div class="discovery-toolbar"><label for="discoveryPetal">Monthly petal<select id="discoveryPetal"><option value="">Money &amp; Stewardship · Draft</option></select></label><button type="button" class="button" id="discoveryReset">Reset draft</button><button type="button" class="button primary" id="discoveryExport">Export draft JSON</button></div>
-            <p id="discoveryStatus" class="discovery-status" role="status">Draft · not published</p>
+            <div class="discovery-toolbar"><label for="discoveryPetal">Monthly petal<select id="discoveryPetal"><option value="">Money &amp; Stewardship · Draft</option></select></label><button type="button" class="button" id="discoveryReset">Reload saved draft</button><button type="button" class="button" id="discoveryExport">Export JSON</button><button type="button" class="button primary" id="discoverySave" disabled>Save draft</button><label for="discoveryHistory">Saved versions<select id="discoveryHistory" disabled><option value="">Revision history</option></select></label></div>
+            <p id="discoveryStatus" class="discovery-status" role="status">Load the saved survey library</p>
             <h3 class="mini-title" id="discoveryTitle">Money &amp; Stewardship</h3>
             <div id="discoverySections" class="discovery-sections" aria-label="Discovery sections"></div>
             <div class="discovery-grid"><article class="panel no-top"><span class="eyebrow">SURVEY EDITOR</span><div id="discoveryEditor" class="discovery-editor"></div></article><article class="panel no-top"><span class="eyebrow">LIVE MOBILE PREVIEW</span><div class="discovery-phone" id="discoveryPreview"></div></article></div>
           </article>
-          <p class="soft-text">Survey library uses the existing canonical Anthos petals. The Money &amp; Stewardship survey is the first authored benchmark.</p>
+          <p class="soft-text">Survey library uses the existing canonical Anthos petals. The Money &amp; Stewardship survey is the first saved benchmark. Other petals can have their own draft.</p>
         </section>
 
         <section data-studio-page="deepdives" class="studio-page" hidden>

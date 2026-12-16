@@ -14,6 +14,7 @@ import {readEpisodeStudio,saveEpisodeStudio,generateEpisodeStudio} from "./episo
 import {generateComicWeek50} from "./jj50-director.mjs";
 import {startComicPilot,stopComicPilot,listComicPilots,comicPilotIdeas} from "./comic-pilot-core.mjs";
 import {comicWorkspace50,comicArt50,comicPage51} from "./jj50-workspace.mjs";
+import {readDiscovery,saveDiscovery} from "./discovery-studio-core.mjs";
 
 const COOKIE = "threefold_admin_session";
 const TEST_SMS_TEXT = "Threefold test: The adventure awaits! This is a single administrator-requested connectivity check, not an ongoing subscription. Reply STOP to opt out.";
@@ -248,6 +249,11 @@ export default {
       try{return json(await readEpisodeStudio(new URL(request.url).searchParams.get("id")))}
       catch(e){return json({error:e.message||"Episode editor unavailable."},e.status||502)}
     }
+    if(request.method==="GET" && new URL(request.url).searchParams.get("view")==="discovery-studio"){
+      if(!isAdmin(request))return json({error:"Administrator sign-in required."},401);
+      try{const p=new URL(request.url).searchParams;const version=p.get("revision");if(version!==null&&!/^[1-9][0-9]{0,8}$/.test(version))return json({error:"Invalid revision."},400);return json(await readDiscovery(p.get("petal"),version));}
+      catch(e){return json({error:e.message||"Discovery storage unavailable."},e.status||502)}
+    }
     if(request.method==="GET" && new URL(request.url).searchParams.get("view")==="jj2-library"){
       if(!isAdmin(request))return json({error:"Administrator sign-in required."},401);
       try{return json(await listScenarios())}
@@ -284,6 +290,7 @@ export default {
     }
     if(!isAdmin(request))return json({error:"Administrator sign-in required."},401);
     if(action==="logout")return json({ok:true},200,{"Set-Cookie":clearedCookie()});
+    if(action==="discovery-save"){try{return json(await saveDiscovery(body))}catch(e){return json({error:e.message||"Discovery save failed."},e.status||502)}}
     if(action==="review-submit"||action==="review-resolve"){
       try{
         const result=action==="review-submit"?await reviewSubmit(body):await reviewResolve(body.id,body.decision);
