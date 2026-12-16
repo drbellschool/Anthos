@@ -23,6 +23,8 @@
 <script src="/pilot-v4/player.js?v=44premium2" defer></script>
 <script src="/admin/comic50.js?v=555" defer></script>
 <script src="/admin/episode-studio.js?v=551visual1" defer></script>
+<link rel="stylesheet" href="/admin/discovery-studio.css?v=1">
+<script type="module" src="/admin/discovery-studio.mjs?v=1"></script>
 </head>
 <body>
 <div class="shell">
@@ -34,6 +36,7 @@
       <button type="button" class="nav-item" data-studio-tab="sophia"><span class="nav-icon">✧</span> Sophia</button>
       <button type="button" class="nav-item" data-studio-tab="paraclete"><span class="nav-icon">↗</span> Paraclete</button>
       <button type="button" class="nav-item" data-studio-tab="threefold"><span class="nav-icon">◌</span> Threefold</button>
+      <button type="button" class="nav-item" data-studio-tab="discovery"><span class="nav-icon">✳</span> Discovery Studio</button>
       <button type="button" class="nav-item" data-studio-tab="deepdives"><span class="nav-icon">≋</span> Deep Dive objectives</button>
       <button type="button" class="nav-item" data-studio-tab="customers"><span class="nav-icon">◎</span> Customers</button>
       <button type="button" class="nav-item" data-studio-tab="couples"><span class="nav-icon">♧</span> Couple insights</button>
@@ -158,6 +161,21 @@
             <article class="panel no-top"><span class="eyebrow">PRIVACY RULES</span><div id="privacyRules" class="brief-items"></div></article>
             <article class="panel no-top"><span class="eyebrow">LIVE ORCHESTRATION REHEARSAL</span><h3 class="mini-title">Try the director</h3><p class="soft-text">A test of routing and scope, not a connected couple workflow.</p><label for="threefoldPrompt">Fictional orchestration scenario</label><textarea id="threefoldPrompt" maxlength="600" rows="5"></textarea><button type="button" class="button primary persona-run" data-persona="threefold">Rehearse Threefold ◌</button><div id="threefoldReply" class="persona-reply" role="status">A suggested handoff will appear here.</div></article>
           </div>
+        </section>
+
+        <section data-studio-page="discovery" class="studio-page" hidden>
+          <div class="page-kicker">WEEK 1 · DISCOVERY &amp; DIRECTION</div>
+          <h2 class="studio-title">Discovery <em>Studio.</em></h2>
+          <p class="studio-lead">One monthly survey per petal. Understand the couple, identify shared accomplishments, and gather practical details for Paraclete. No episodes or chapters.</p>
+          <div class="notice"><strong>Editorial draft workspace.</strong> Changes stay in this browser session until exported. No live customer surveys, publishing, scheduling or SMS are enabled.</div>
+          <article class="panel">
+            <div class="discovery-toolbar"><label for="discoveryPetal">Monthly petal<select id="discoveryPetal"><option value="">Money &amp; Stewardship · Draft</option></select></label><button type="button" class="button" id="discoveryReset">Reset draft</button><button type="button" class="button primary" id="discoveryExport">Export draft JSON</button></div>
+            <p id="discoveryStatus" class="discovery-status" role="status">Draft · not published</p>
+            <h3 class="mini-title" id="discoveryTitle">Money &amp; Stewardship</h3>
+            <div id="discoverySections" class="discovery-sections" aria-label="Discovery sections"></div>
+            <div class="discovery-grid"><article class="panel no-top"><span class="eyebrow">SURVEY EDITOR</span><div id="discoveryEditor" class="discovery-editor"></div></article><article class="panel no-top"><span class="eyebrow">LIVE MOBILE PREVIEW</span><div class="discovery-phone" id="discoveryPreview"></div></article></div>
+          </article>
+          <p class="soft-text">Survey library uses the existing canonical Anthos petals. The Money &amp; Stewardship survey is the first authored benchmark.</p>
         </section>
 
         <section data-studio-page="deepdives" class="studio-page" hidden>
