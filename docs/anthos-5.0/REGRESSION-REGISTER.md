@@ -1,0 +1,12 @@
+# Regression register
+- Repeated dialogue → P3.2/P3.3: compare committed dialogue and causality.
+- Lost props, chronology, fictional knowledge → P3.3: continuity fixtures.
+- Illustration failure → P3.4: independent retry and retained approved text.
+- Metadata failure blocks entire story → P3.3/P5.3: bounded component repair.
+- Invented skill claims → P4.2: literal observable evidence anchors.
+- Wrong branch in production → P1.2: SHA verification.
+- Multiple engines → P1.2/P3.1: one canonical 5.0 pipeline.
+- Tests pass but actual experience fails → P8.1/P8.2: real outputs and deployed negative tests.
+- Lost original work → P2.2/P1.4: exact identity and recovery checks.
+- False progress → P7.2/P8.3: duplicate and concurrency tests.
+- Private response disclosure → P6.3/P8.2: cross-account denial.

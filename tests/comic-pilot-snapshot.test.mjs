@@ -1,0 +1,21 @@
+import test from "node:test";import assert from "node:assert/strict";import {snapshotPilot} from "../api/comic-pilot-core.mjs";import {digest50} from "../api/jj50-comic.mjs";
+function row(){const id="00000000-0000-4000-8000-000000000052",chapters={},pageArt={};for(let d=1;d<=7;d++){const c={day:d,title:"Fixture",panels:Array.from({length:6},(_,i)=>({panelNo:i+1,action:"Two people talk.",narration:"",dialogue:[{speaker:"Jack",text:"A line."}]}))};if(d===1)c.panels[3].dialogue=[{speaker:"Jill",text:"What if we made a memory?"}];if(d===2)c.panels[3].dialogue=[{speaker:"Jack",text:"Market it is."}];if(d===5)c.panels[5].dialogue=[{speaker:"Jill",text:"Different night, same us."}];chapters[d]=c;pageArt[d]={state:"ready",review:{safe:true},issues:[],chapterDigest:digest50(c),path:"comics51/"+id+"/"+d+".jpg",digest:"a".repeat(64)}}return {id,state:{draft:{curriculum:{primarySkill:"a-new",supportingSkills:["g-influence","g-meaning"]},plan:{title:"The Romance We Haven't Invented Yet"}},chapters,pageArt}}}
+test("snapshot pins all seven real page references, anchored annotations, and three optional interactions",()=>{const r=row(),s=snapshotPilot(r);assert.equal(s.chapters.length,7);assert.equal(s.evidence.length,3);assert.equal(s.evidence[1].quote,"Market it is.");assert.deepEqual(Object.keys(s.questions),["2","4","8"]);r.state.pageArt[7].state="needs_review";r.state.pageArt[7].issues=["TEXT_MISMATCH_2"];assert.equal(snapshotPilot(r).chapters.length,7);r.state.pageArt[7].issues=["VISUAL_2"];assert.throws(()=>snapshotPilot(r));r.state.pageArt[7].issues=[];r.state.chapters[7].title="changed";assert.throws(()=>snapshotPilot(r))});
+
+function approvedRow(){
+ const r=row();r.revision=60;r.state.draft.plan.title="An edition-specific story";
+ const packet={sources:[{id:"source1",title:"A reviewed source",authors:"Reviewed Author",claim:"A bounded claim",limit:"Not an Anthos outcome study.",url:"https://example.org/source"}],reflection:"The exact approved Saturday reflection.",delivery:{paraclete:"Use voluntarily shared written preferences.",questions:{3:{kind:"thought",text:"A saved statement.",answer:false,feedback:"The approved feedback."},7:{kind:"idea",text:"A saved written prompt."}}},panelConnections:[{day:4,panel:1,stage:"demonstrated",skillId:"a-new",sourceIds:["source1"],explanation:"A saved panel explanation."}],runtimeIntegrated:false};
+ r.state.editorialLearning={...packet,humanApproval:true,researchApproval:{digest:digest50(packet),sourceIds:["source1"]}};return r;
+}
+test("approved edition snapshot uses sparse saved questions, exact reflection, actual panel and source, and planning instructions instead of the romance template",()=>{
+ const r=approvedRow(),s=snapshotPilot(r);
+ assert.equal(s.title,"An edition-specific story");assert.deepEqual(Object.keys(s.questions),["3","7"]);assert.equal(s.questions[3].feedback,"The approved feedback.");assert.equal(s.reflection,r.state.editorialLearning.reflection);assert.equal(s.evidence[0].day,4);assert.equal(s.evidence[0].quote,"A line.");assert.deepEqual(s.evidence[0].sourceIds,["source1"]);assert.deepEqual(s.paraclete.steps,[7]);assert.equal(s.paraclete.instructions,r.state.editorialLearning.delivery.paraclete);assert.equal(s.learningDigest,r.state.editorialLearning.researchApproval.digest);
+ r.state.editorialLearning.delivery.questions[7].text="An unapproved change";assert.throws(()=>snapshotPilot(r),/not approved/);assert.equal(s.questions[7].text,"A saved written prompt.");
+});
+test("approved packet cannot reference a nonexistent panel or unapproved source",()=>{
+ for(const change of [p=>p.panelConnections[0].panel=9,p=>p.panelConnections[0].sourceIds=["unknown"],p=>p.delivery.questions[9]={kind:"idea",text:"Out of range"}]){
+  const r=approvedRow(),p=r.state.editorialLearning;change(p);const {researchApproval,humanApproval,...content}=p;p.researchApproval.digest=digest50(content);assert.throws(()=>snapshotPilot(r),/not approved/);
+ }
+});
+
+test("production-shaped packet stores reflection inside delivery and preserves approval digest",()=>{const r=approvedRow(),p=r.state.editorialLearning;p.delivery.reflection=p.reflection;delete p.reflection;const {researchApproval,humanApproval,...content}=p;p.researchApproval.digest=digest50(content);assert.equal(snapshotPilot(r).reflection,p.delivery.reflection);});

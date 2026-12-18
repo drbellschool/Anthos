@@ -1,0 +1,85 @@
+{
+  "version": "5.0",
+  "legacy": {
+    "contract": "anthos-4.3-release-gate-v1",
+    "status": "blocked",
+    "verifier": "scripts/verify-atlas-release.mjs",
+    "policy": "Do not change or bypass legacy release gate while legacy functionality is present. No legacy production certification claimed."
+  },
+  "replacement": [
+    {
+      "legacyGate": "G1",
+      "disposition": "preserve",
+      "milestones": [
+        "P2.1",
+        "P4.2"
+      ]
+    },
+    {
+      "legacyGate": "G2",
+      "disposition": "replace coaching-dependent causality with authored causality",
+      "milestones": [
+        "P3.3",
+        "P7.4"
+      ]
+    },
+    {
+      "legacyGate": "G3",
+      "disposition": "separate fictional evidence from participant learning",
+      "milestones": [
+        "P4.2",
+        "P7.1"
+      ]
+    },
+    {
+      "legacyGate": "G4",
+      "disposition": "retire score-driven live plot changes",
+      "milestones": [
+        "P3.1",
+        "P7.4"
+      ]
+    },
+    {
+      "legacyGate": "G5",
+      "disposition": "retain incidental coding without adaptive live plot",
+      "milestones": [
+        "P4.2",
+        "P7.1"
+      ]
+    },
+    {
+      "legacyGate": "G6",
+      "disposition": "retain privacy and human qualitative review",
+      "milestones": [
+        "P5.3",
+        "P6.3",
+        "P8.2"
+      ]
+    },
+    {
+      "legacyGate": "G7",
+      "disposition": "retain couple-scoped progress and retention",
+      "milestones": [
+        "P7.2",
+        "P8.3"
+      ]
+    },
+    {
+      "legacyGate": "G8",
+      "disposition": "replace live coaching paths with real-model comics and human review",
+      "milestones": [
+        "P8.1",
+        "P8.4"
+      ]
+    }
+  ],
+  "cutover": {
+    "allowed": false,
+    "required": [
+      "Legacy retirement verified P7.4",
+      "New software release checker passes",
+      "Explicit approval of exact deployment and rollback readiness"
+    ],
+    "note": "Mapping is not a waiver, and does not authorize merge, deployment or legacy release."
+  }
+}

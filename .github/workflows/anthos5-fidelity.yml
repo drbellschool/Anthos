@@ -1,0 +1,103 @@
+name: Anthos 5.0 fidelity
+on:
+  push:
+    branches: ['feature/anthos-5-fidelity', 'main', 'feature/insight-atlas-foundation-20261122']
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: 'Explicit release eligibility check'
+        type: choice
+        options: [integrity, software, library]
+        default: integrity
+jobs:
+  fidelity:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check admin/anthos5-fidelity.js && node --check admin/comic50.js && node --check admin/episode-studio.js && node --check api/comic-pilot-core.mjs && node --check api/comic-pilot.mjs && node --check comic-pilot/app.js && node --check api/jj50-director.mjs && node --check api/admin.mjs && node --check api/jj50-workspace.mjs && node --check api/jj50-comic.mjs && node --check api/jj51-page.mjs && node --test tests/anthos5-fidelity.test.mjs tests/jj50-director.test.mjs tests/jj54-contract.test.mjs tests/jj54-edit.test.mjs tests/jj50-comic.test.mjs tests/jj51-page.test.mjs tests/comic-pilot-policy.test.mjs tests/comic-pilot-snapshot.test.mjs tests/comic-pilot-startup.test.mjs && node scripts/verify-anthos5-fidelity.mjs
+      - name: Real-browser unified studio smoke test
+        run: |
+          ANTHOS_SMOKE_VIEWPORT=1514,930 node scripts/verify-anthos54-browser.mjs
+          ANTHOS_SMOKE_VIEWPORT=1920,1080 node scripts/verify-anthos54-browser.mjs
+      - if: github.event_name == 'workflow_dispatch' && inputs.release == 'software'
+        run: node scripts/verify-anthos5-fidelity.mjs --release software
+      - if: github.event_name == 'workflow_dispatch' && inputs.release == 'library'
+        run: node scripts/verify-anthos5-fidelity.mjs --release library
+
+  source-recovery:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify recoverable deployed source without touching production
+        shell: bash
+        run: |
+          set -euo pipefail
+          baseline=51a95bc751a1bb49b781689e933d5a718b9e7081
+          git merge-base --is-ancestor "$baseline" HEAD
+          test "$(git rev-parse "$baseline^{tree}")" = "4af9ab27a4ed1accf90ec32b9b1bfc084903cfb6"
+          work="$(mktemp -d)"
+          trap 'git worktree remove --force "$work" >/dev/null 2>&1 || true; rmdir "$work" 2>/dev/null || true' EXIT
+          git worktree add --detach "$work" "$baseline"
+          test "$(git -C "$work" rev-parse HEAD)" = "$baseline"
+          test -z "$(git -C "$work" status --porcelain)"
+          for file in api/jj44-storybook.mjs api/jj44-illustration.mjs api/episode-studio.mjs admin/index.html experience/yearly-cord.js vercel.json; do
+            test -s "$work/$file"
+          done
+          node --check "$work/api/jj44-storybook.mjs"
+          node --check "$work/api/jj44-illustration.mjs"
+          echo "Isolated source recovery passed; deployment and database restore not tested."
+
+  comic-schema-rehearsal:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: disposable-ci-only
+          POSTGRES_DB: anthos_fixture
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rehearse additive schema and synthetic backup restoration
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          pg(){ docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres "$@"; }
+          pg -d anthos_fixture < docs/anthos-5.0/qa-legacy-fixture.sql
+          docker exec "$PG_CONTAINER" pg_dump -U postgres -Fc anthos_fixture > baseline.dump
+          pg -d anthos_fixture < docs/anthos-5.0/comic-schema-draft.sql
+          pg -d anthos_fixture < docs/anthos-5.0/qa-comic-schema.sql
+          pg -d anthos_fixture < docs/anthos-5.0/comic-page-51-migration.sql
+          pg -d anthos_fixture < docs/anthos-5.0/qa-comic-page-51.sql
+          pg -d anthos_fixture < docs/anthos-5.0/comic-pilot-52.sql
+          pg -d anthos_fixture -Atc "select not has_table_privilege('anon','public.anthos_comic_pilots','select') and not has_table_privilege('authenticated','public.anthos_comic_pilots','select')" | grep -x t
+          pg -d postgres -c 'create database anthos_restore'
+          docker exec -i "$PG_CONTAINER" pg_restore -U postgres -d anthos_restore --exit-on-error < baseline.dump
+          before="$(pg -d anthos_fixture -Atc 'select md5(row_to_json(s)::text) from public.anthos_jj2_scenarios s')"
+          after="$(pg -d anthos_restore -Atc 'select md5(row_to_json(s)::text) from public.anthos_jj2_scenarios s')"
+          test -n "$before" && test "$before" = "$after"
+          test "$(pg -d anthos_restore -Atc "select to_regclass('public.anthos_comic_editions') is null")" = t
+          echo "Synthetic schema and pre-change dump restore verified; no production data or credentials used."
+      - name: Verify legacy and new release remain blocked
+        run: |
+          if node scripts/verify-atlas-release.mjs; then echo "Unexpected legacy release"; exit 1; fi
+          if node scripts/verify-anthos5-fidelity.mjs --release software; then echo "Unexpected 5.0 release"; exit 1; fi

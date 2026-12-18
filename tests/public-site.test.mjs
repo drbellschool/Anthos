@@ -82,7 +82,7 @@ test("admin operations redesign stays compact and removes test SMS controls",()=
 test("feature drilldown preserves themed journeys and collage specifications",()=>{
  assert.match(admin,/id="featureList"/);
  assert.match(admin,/id="featureSearch"/);
- assert.match(admin,/src="\/admin\/progress.js"/);
+ assert.match(admin,/src="\/admin\/progress\.js(?:\?v=[0-9]+)?"/);
  const features=read("admin/progress.js");
  assert.match(features,/Themed Petal Journeys/);
  assert.match(features,/One collage per petal/);
