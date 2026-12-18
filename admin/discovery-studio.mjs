@@ -38,7 +38,7 @@ function render(){
  if(section===2){listField(box,"Adventure styles (one per line)",draft.adventureOptions,v=>draft.adventureOptions=v);listField(box,"Budget ceilings in dollars",draft.budgets.map(String),v=>draft.budgets=v.map(Number));listField(box,"Duration options in hours",draft.durations.map(String),v=>draft.durations=v.map(Number));box.append(e("p","Paraclete uses conservative shared limits until both spouses agree.","soft-text"))}
  if(section===3){field(box,"Availability prompt",draft.scheduling.availability,v=>draft.scheduling.availability=v,true);field(box,"Childcare prompt",draft.scheduling.childcare,v=>draft.scheduling.childcare=v,true);field(box,"Special considerations prompt",draft.scheduling.notes,v=>draft.scheduling.notes=v,true);box.append(e("p","Live calendar and scheduling are not connected.","soft-text"))}
  if(section===5){for(const v of labels){const l=e("label",undefined,"discovery-check");const c=e("input");c.type="checkbox";c.disabled=busy;c.checked=checks.has(v);c.onchange=()=>{c.checked?checks.add(v):checks.delete(v);changed(false)};l.append(c,document.createTextNode(v));box.append(l)}box.append(e("p","Checks are saved with the draft revision. Editing content resets the checklist. Publication remains disabled.","soft-text"))}
- if(section===6){box.append(e("h3","User statistics","mini-title"),e("p","Live customer survey engine not connected. No customer completion statistics are available."))}
+ if(section===6){box.append(e("h3","User statistics","mini-title"),e("p","Private pilot completion is shown in the Couple pilot controls below; general customer publishing remains disabled."))}
  preview();controls();
 }
 function renderSelectors(){const s=$("discoveryPetal");s.replaceChildren();for(const p of petals){const o=e("option",p.name+(authored.includes(p.slug)?" · Draft":" · Not authored"));o.value=p.slug;s.append(o)}s.value=selected;const h=$("discoveryHistory");h.replaceChildren(e("option","Revision history"));h.firstChild.value="";for(const item of history){const o=e("option","Revision "+item.revision+" · "+new Date(item.created_at).toLocaleString());o.value=String(item.revision);h.append(o)}}
@@ -71,6 +71,20 @@ function start(){
  document.querySelector('[data-studio-tab="discovery"]').addEventListener("click",()=>{if(!loaded)load();else render()});
  document.addEventListener("threefold-auth",ev=>{if(!ev.detail?.authenticated){epoch++;busy=false;loaded=false;selected="money-stewardship";petals=[];authored=[];history=[];adopt(null);renderSelectors();status("Sign in to load saved surveys.");render()}});
  window.addEventListener("beforeunload",ev=>{if(dirty){ev.preventDefault();ev.returnValue=""}});
+ setupPilotControls();
  render();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
+
+function setupPilotControls(){
+ const pair=$("discoveryPilotPair"),message=$("discoveryPilotMessage");if(!pair||!message)return;
+ let pending=false;
+ const btns=["discoveryPilotLoad","discoveryPilotStart","discoveryPilotStatus","discoveryPilotNext","discoveryPilotStop"].map($);
+ const busy=v=>{pending=v;for(const b of btns)b.disabled=v;pair.disabled=v};
+ const show=p=>{message.textContent=!p?"No active pilot for this couple.":(p.active?"Active":"Stopped")+" · Stage "+["Discovery","Shared Deep Dive","Solo Deep Dive","Planning"][p.stage]+" · "+p.names.map((n,i)=>n+": "+(p.completed[i]?(p.approved[i]?"submitted / approved":"submitted / private"):"waiting")+", shared "+p.progress[i].shared+"/7, solo "+p.progress[i].solo+"/7, SMS "+p.delivery[i]).join(" · ")};
+ async function loadPairs(){if(pending)return;busy(true);let old=pair.value;try{const data=await request("/api/admin",{action:"episode-studio-sms-eligible"});pair.replaceChildren(e("option","Select verified couple"));pair.firstChild.value="";for(const c of data.couples){let o=e("option",c.label.replace(" coaches Jack · "," · ").replace(" coaches Jill",""));o.value=c.husbandCustomerId;pair.append(o)}pair.value=old;message.textContent=data.enabled?"Select the couple to start or review a pilot.":"SMS provider is not enabled in this deployment."}catch(err){message.textContent=err.message}finally{busy(false)}}
+ async function act(action){if(pending||!pair.value){message.textContent="Select a verified couple first.";return}if(action==="discovery-pilot-start"&&!confirm("Send one private Anthos Discovery link to each verified spouse?"))return;if(action==="discovery-pilot-stop"&&!confirm("Stop this private pilot? Saved responses will be retained."))return;busy(true);message.textContent="Working…";try{const data=await request("/api/admin",{action,husbandCustomerId:pair.value,confirmed:true});if(action==="discovery-pilot-start"){message.textContent="Invitations: "+data.delivery.join(" / ")+". Provider acceptance is not handset delivery."}else show(data.pilot)}catch(err){message.textContent=err.message}finally{busy(false)}}
+ $("discoveryPilotLoad").onclick=loadPairs;pair.onchange=()=>act("discovery-pilot-status");
+ $("discoveryPilotStart").onclick=()=>act("discovery-pilot-start");$("discoveryPilotStatus").onclick=()=>act("discovery-pilot-status");$("discoveryPilotNext").onclick=()=>act("discovery-pilot-next");$("discoveryPilotStop").onclick=()=>act("discovery-pilot-stop");
+ document.addEventListener("threefold-auth",ev=>{if(!ev.detail?.authenticated){pair.replaceChildren(e("option","Load verified couples"));pair.firstChild.value="";message.textContent="Sign in to manage a pilot."}});
+}
