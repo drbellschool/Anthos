@@ -15,6 +15,7 @@ import {generateComicWeek50} from "./jj50-director.mjs";
 import {startComicPilot,stopComicPilot,listComicPilots,comicPilotIdeas} from "./comic-pilot-core.mjs";
 import {comicWorkspace50,comicArt50,comicPage51} from "./jj50-workspace.mjs";
 import {readDiscovery,saveDiscovery} from "./discovery-studio-core.mjs";
+import {startDiscoveryPilot,manageDiscoveryPilot} from "./discovery-pilot-core.mjs";
 
 const COOKIE = "threefold_admin_session";
 const TEST_SMS_TEXT = "Threefold test: The adventure awaits! This is a single administrator-requested connectivity check, not an ongoing subscription. Reply STOP to opt out.";
@@ -290,6 +291,7 @@ export default {
     }
     if(!isAdmin(request))return json({error:"Administrator sign-in required."},401);
     if(action==="logout")return json({ok:true},200,{"Set-Cookie":clearedCookie()});
+    if(action==="discovery-pilot-start"||["discovery-pilot-status","discovery-pilot-next","discovery-pilot-stop"].includes(action)){try{return json(await (action==="discovery-pilot-start"?startDiscoveryPilot(body):manageDiscoveryPilot(body)))}catch(e){return json({error:e.status?e.message:"Discovery pilot unavailable."},e.status||502)}}
     if(action==="discovery-save"){try{return json(await saveDiscovery(body))}catch(e){return json({error:e.message||"Discovery save failed."},e.status||502)}}
     if(action==="review-submit"||action==="review-resolve"){
       try{
