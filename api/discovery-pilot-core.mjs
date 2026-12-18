@@ -33,7 +33,38 @@ export function validate(d,x){
  if(!["Not needed","Arranged","Needs coordination","Prefer at-home"].includes(x.childcare))fail("Choose childcare preferences.");
  return {answers,tasks:[...new Set(x.tasks)],custom:clean(x.custom,200),style:x.style,budget:x.budget,duration:x.duration,dates:[...new Set(x.dates)].sort(),childcare:x.childcare,notes:clean(x.notes,300),consent:x.consent,submittedAt:now()};
 }
-export function reveal(r,i){if(!ready(r))return null;const a=r.responses[i],b=r.responses[1-i];return r.survey.questions.map(q=>({title:q.title,prompt:q.prompt,own:q.options[a.answers[q.id].own]??"Skipped",partner:q.options[b.answers[q.id].own]??"Skipped",yourGuess:q.options[a.answers[q.id].pred]??"Skipped",partnerGuess:q.options[b.answers[q.id].pred]??"Skipped",reflection:q.reflection}))}
+// Partial draft values never count as submissions or approve sharing.
+export function validateDraft(d,x,step){
+ if(!x||typeof x!=="object"||!x.answers||typeof x.answers!=="object"||!Number.isInteger(step)||step<0||step>d.questions.length+3)fail("Invalid saved survey step.");
+ const answers={};
+ for(const q of d.questions){const a=x.answers[q.id];if(a===undefined)continue;if(!a||typeof a!=="object")fail("Invalid draft answer.");
+  const v={};for(const k of ["own","pred"])if(a[k]!==undefined){if(!answerOK(a[k],q.options.length))fail("Invalid draft answer.");v[k]=a[k]}answers[q.id]=v;
+ }
+ if(!Array.isArray(x.tasks)||x.tasks.length>3||x.tasks.some(t=>!d.taskOptions.includes(t)))fail("Choose up to three tasks.");
+ if(x.style!==""&&!d.adventureOptions.includes(x.style)||x.budget!==null&&!d.budgets.includes(x.budget)||x.duration!==null&&!d.durations.includes(x.duration))fail("Invalid draft preference.");
+ if(!Array.isArray(x.dates)||x.dates.length>14||x.dates.some(v=>!validDate(v)))fail("Enter valid dates.");
+ if(x.childcare!==""&&!["Not needed","Arranged","Needs coordination","Prefer at-home"].includes(x.childcare))fail("Invalid childcare preference.");
+ return {step,response:{answers,tasks:[...new Set(x.tasks)],custom:clean(x.custom,200),style:x.style,budget:x.budget,duration:x.duration,dates:[...new Set(x.dates)].sort(),childcare:x.childcare,notes:clean(x.notes,300),consent:false},savedAt:now()};
+}
+const validDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
+const emptyChoices=()=>[{tasks:{},date:null},{tasks:{},date:null}];
+const noDrafts=()=>[null,null];
+const emptyNotices=()=>["waiting","waiting"];
+export function nextPlanChoice(r,i,b){
+ if(!ready(r)||!r.planning)fail("Both spouses must approve sharing first.",403);
+ const choices=structuredClone(r.plan_choices||emptyChoices()),personal=choices[i],partner=choices[1-i];
+ if(b.action==="plan-task"){
+  if(!Number.isInteger(b.index)||b.index<0||b.index>=r.planning.tasks.length||!["proposed","accepted","done"].includes(b.state))fail("Invalid shared task.");
+  const k=String(b.index);
+  if(b.state==="done"&&(!["accepted","done"].includes(personal.tasks[k])||!["accepted","done"].includes(partner.tasks[k])))fail("Agree on the task together before marking it done.",409);
+  if(b.state==="proposed")delete personal.tasks[k];else personal.tasks[k]=b.state;
+ }else if(b.action==="plan-date"){
+  if(b.date!==null&&!validDate(b.date))fail("Choose a valid date.");
+  personal.date=b.date;
+ }else fail("Unknown planning action.");
+ return choices;
+}
+export function reveal(r,i){if(!ready(r))return null;const a=r.responses[i],b=r.responses[1-i];return r.survey.questions.map(q=>({title:q.title,prompt:q.prompt,own:q.options[a.answers[q.id].own]??"Skipped",partner:q.options[b.answers[q.id].own]??"Skipped",yourGuess:q.options[a.answers[q.id].pred]??"Skipped",partnerGuess:q.options[b.answers[q.id].pred]??"Skipped",reflection:q.reflection,purpose:q.purpose,id:q.id}))}
 export function selectSlots(responses){
  const [a,b]=responses, diff=k=>a.answers[k]?.own!=null&&b.answers[k]?.own!=null&&a.answers[k].own!==b.answers[k].own;
  const shared=diff("purchase")?3:diff("repair")?4:diff("pressure")?2:diff("windfall")?1:diff("future")||diff("generosity")?5:1;
@@ -55,20 +86,27 @@ async function episode(mode,slot){
 async function assign(responses){const slots=selectSlots(responses);const [shared,...solo]=await Promise.all([episode("shared",slots.shared),...slots.solo.map(s=>episode("individual",s))]);return {shared,solo}}
 export function publicView(r,i){
  const unlocked=ready(r),own=r.responses[i],partner=r.responses[1-i];
- return {ok:true,name:r.names[i],partnerName:r.names[1-i],survey:r.survey,revision:r.survey_revision,own,partnerSubmitted:!!partner,partnerConsented:unlocked,stage:unlocked?r.stage:0,reveal:reveal(r,i),progress:r.progress[i],partnerProgress:unlocked?r.progress[1-i]:null,shared:unlocked&&r.stage>=1?r.assignment?.shared:null,solo:unlocked&&r.stage>=2?r.assignment?.solo?.[i]:null,planning:unlocked&&r.stage>=3?r.planning:null,expiresAt:r.expires_at};
+ return {ok:true,name:r.names[i],partnerName:r.names[1-i],survey:r.survey,revision:r.survey_revision,stateVersion:r.revision,own,draft:unlocked?null:r.drafts?.[i]||null,partnerSubmitted:!!partner,partnerConsented:unlocked,stage:unlocked?r.stage:0,reveal:reveal(r,i),progress:r.progress[i],partnerProgress:unlocked?r.progress[1-i]:null,shared:unlocked&&r.stage>=1?r.assignment?.shared:null,solo:unlocked&&r.stage>=2?r.assignment?.solo?.[i]:null,planning:unlocked?r.planning:null,planChoices:unlocked?{own:(r.plan_choices||emptyChoices())[i],partner:(r.plan_choices||emptyChoices())[1-i]}:null,expiresAt:r.expires_at};
 }
 export async function readPilot(token){const {r,i}=await auth(token);return publicView(r,i)}
+export async function statusPilot(token){const {r}=await auth(token);return {ok:true,stateVersion:r.revision}}
 export async function updatePilot(token,b){
  let {r,i}=await auth(token);
  for(let retry=0;retry<3;retry++){
   const responses=structuredClone(r.responses),progress=structuredClone(r.progress);let stage=r.stage,assignment=r.assignment,brief=r.planning;
-  if(b.action==="submit"){
+  const drafts=structuredClone(r.drafts||noDrafts()),notices=structuredClone(r.reveal_notice||emptyNotices());let choices=structuredClone(r.plan_choices||emptyChoices());
+  if(b.action==="save-draft"){
+   if(ready(r))fail("Shared answers are already unlocked.",409);
+   drafts[i]=validateDraft(r.survey,b.response,b.step);
+  }else if(b.action==="submit"){
    if(responses[i]&&r.stage>0)fail("The shared reveal has begun. Withdraw consent instead of editing submitted answers.",409);
-   responses[i]=validate(r.survey,b.response);
-   if(responses.every(x=>x?.consent===true)){assignment=await assign(responses);brief=planning({...r,responses});stage=1;}
+   responses[i]=validate(r.survey,b.response);drafts[i]=null;
+   if(responses.every(x=>x?.consent===true)){assignment=await assign(responses);brief=planning({...r,responses});stage=1;for(let j=0;j<2;j++)if(notices[j]==="waiting")notices[j]="pending";}
   }else if(b.action==="withdraw"){
    if(!responses[i])fail("No survey has been submitted.");
-   responses[i].consent=false;stage=0;assignment=null;brief=null;progress[0]={shared:0,solo:0};progress[1]={shared:0,solo:0};
+   responses[i].consent=false;stage=0;assignment=null;brief=null;choices=emptyChoices();drafts[i]=null;progress[0]={shared:0,solo:0};progress[1]={shared:0,solo:0};
+  }else if(b.action==="plan-task"||b.action==="plan-date"){
+   choices=nextPlanChoice(r,i,b);
   }else if(b.action==="complete"){
    if(!ready(r))fail("Both spouses must approve sharing first.",403);
    const kind=b.kind,day=b.day;
@@ -77,7 +115,7 @@ export async function updatePilot(token,b){
    if(progress.every(p=>p.shared===7))stage=Math.max(stage,2);
    if(progress.every(p=>p.solo===7))stage=3;
   }else fail("Unknown action.");
-  try{return publicView(await patch(r,{responses,progress,stage,assignment,planning:brief}),i)}
+  try{return publicView(await patch(r,{responses,progress,stage,assignment,planning:brief,drafts,reveal_notice:notices,plan_choices:choices}),i)}
   catch(e){if(e.status!==409||retry===2)throw e;const fresh=await auth(token);r=fresh.r;i=fresh.i}
  }
 }
@@ -112,5 +150,44 @@ export async function manageDiscoveryPilot(b){
  let v=r;
  if(b.action==="discovery-pilot-stop"){if(b.confirmed!==true)fail("Confirm stopping this pilot.");v=await patch(r,{retired_at:now()})}
  if(b.action==="discovery-pilot-next"){if(!current(r)||!ready(r))fail("Both spouses must submit and approve sharing first.",409);v=await patch(r,{stage:Math.min(3,r.stage+1)})}
- return {ok:true,pilot:{id:v.id,active:current(v),stage:v.stage,delivery:v.delivery,completed:v.responses.map(x=>!!x),approved:v.responses.map(x=>x?.consent===true),progress:v.progress,names:v.names}};
+ return {ok:true,pilot:{id:v.id,active:current(v),stage:v.stage,delivery:v.delivery,revealDelivery:v.reveal_notice||emptyNotices(),draftStarted:(v.drafts||noDrafts()).map(Boolean),completed:v.responses.map(x=>!!x),approved:v.responses.map(x=>x?.consent===true),progress:v.progress,names:v.names}};
+}
+
+// Called only by the production clock. Claim before sending; ambiguous provider errors
+// are not retried automatically. Do not store or reissue raw invitation tokens.
+export async function tickDiscoveryNotices({
+ enabled=()=>pilotSmsReady()&&new URL(storySupabaseBase()).origin===PRODUCTION_URL,
+ pending=()=>db(TABLE,{retired_at:"is.null",expires_at:"gt."+now(),reveal_notice:'cs.["pending"]',select:"id",order:"created_at.asc",limit:10}),
+ loadRun=get,updateRun=patch,validatePair=pairValid,getPairs=eligiblePairs,isSuppressed=suppressed,send=sendSms
+}={}){
+ if(!enabled())return {accepted:0,unknown:0,stopped:0};
+ const records=await pending();
+ const result={accepted:0,unknown:0,stopped:0};
+ for(const record of records)for(let i=0;i<2;i++){
+  let r=await loadRun(record.id);if(!current(r)||!ready(r)||r.reveal_notice?.[i]!=="pending")continue;
+  const claimed=[...r.reveal_notice];claimed[i]="sending";
+  try{r=await updateRun(r,{reveal_notice:claimed})}catch(e){if(e.status===409)continue;throw e}
+  let state="unknown";
+  try{
+   const fresh=await loadRun(r.id);
+   if(!current(fresh)||!ready(fresh))state=current(fresh)?"pending":"stopped";
+   else{
+    await validatePair(fresh);
+    const pair=(await getPairs()).find(p=>p.husbandCustomerId===fresh.customer_ids[0]&&p.wife.id===fresh.customer_ids[1]);
+    const person=pair&&[pair.husband,pair.wife][i];
+    if(!person||await isSuppressed(person.phone_e164))state="stopped";
+    else{
+     await send(person.phone_e164,"Anthos: Your Discovery is ready to reveal! You both finished and approved sharing. Open your original private Anthos link to see your answers together. Reply STOP to opt out, HELP for help. Msg/data rates may apply.");
+     state="accepted";
+    }
+   }
+  }catch(e){state=e.status===403?"stopped":"unknown"}
+  if(state!=="pending")result[state]=(result[state]||0)+1;
+  for(let j=0;j<3;j++){
+   const fresh=await loadRun(r.id);if(!current(fresh)||fresh.reveal_notice?.[i]!=="sending")break;
+   const delivery=[...fresh.reveal_notice];delivery[i]=state;
+   try{await updateRun(fresh,{reveal_notice:delivery});break}catch(e){if(e.status!==409||j===2)throw e}
+  }
+ }
+ return result;
 }

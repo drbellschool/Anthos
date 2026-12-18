@@ -183,7 +183,7 @@
         },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; connect-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; upgrade-insecure-requests"
+          "value": "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'; connect-src 'self'; img-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; upgrade-insecure-requests"
         }
       ]
     }
@@ -217,6 +217,9 @@
       "maxDuration": 300
     },
     "api/admin.mjs": {
+      "maxDuration": 300
+    },
+    "api/jj43-sms-clock.mjs": {
       "maxDuration": 300
     }
   }
