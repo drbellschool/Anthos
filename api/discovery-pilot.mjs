@@ -1,4 +1,4 @@
-import {readPilot,updatePilot} from "./discovery-pilot-core.mjs";
+import {readPilot,statusPilot,updatePilot} from "./discovery-pilot-core.mjs";
 const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"private, no-store","Referrer-Policy":"no-referrer","X-Robots-Tag":"noindex, nofollow"};
 const json=(body,status=200)=>new Response(JSON.stringify(body),{status,headers});
 export default {async fetch(request){
@@ -8,6 +8,6 @@ export default {async fetch(request){
  if(!request.headers.get("content-type")?.startsWith("application/json"))return json({error:"JSON required."},415);
  const token=(request.headers.get("authorization")||"").match(/^Bearer ([A-Za-z0-9_-]{43})$/)?.[1];
  if(!token)return json({error:"Invalid or expired pilot invitation."},401);
- try{const raw=await request.text();if(raw.length>30000)return json({error:"Request too large."},413);const b=JSON.parse(raw);return json(b.action==="read"?await readPilot(token):await updatePilot(token,b));}
+ try{const raw=await request.text();if(raw.length>30000)return json({error:"Request too large."},413);const b=JSON.parse(raw);return json(b.action==="read"?await readPilot(token):b.action==="status"?await statusPilot(token):await updatePilot(token,b));}
  catch(e){return json({error:e.status?e.message:"Discovery is temporarily unavailable. Please refresh."},e.status||502)}
 }};
