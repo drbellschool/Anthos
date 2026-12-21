@@ -1,6 +1,7 @@
 import {createHash,randomBytes,randomUUID} from "node:crypto";
 import {storySupabaseBase,storySupabaseHeaders,PRODUCTION_URL} from "./jj4-database-config.mjs";
 import {eligiblePairs,pilotSmsReady,sendSms} from "./jj41-sms-core.mjs";
+import {validateLocal,initial,reset,viewConcierge,applyAction,dateChanged,context,reserve,researchCost,localResearch,verifyPlan} from "./paraclete-planner.mjs";
 const TABLE="anthos_discovery_pilots", PETAL="money-stewardship", uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const hash=t=>createHash("sha256").update(t).digest("hex"), fail=(m,status=400)=>{throw Object.assign(Error(m),{status})}, now=()=>new Date().toISOString();
 async function db(table,params={},method="GET",body){
@@ -16,12 +17,14 @@ const ready=r=>r.responses.every(x=>x?.consent===true);
 const name=(s)=>String(s||"Spouse").slice(0,60);
 async function get(id){return (await db(TABLE,{id:"eq."+id,limit:1}))[0]}
 async function patch(r,body){const [v]=await db(TABLE,{id:"eq."+r.id,revision:"eq."+r.revision,retired_at:"is.null"},"PATCH",{...body,revision:r.revision+1});if(!v)fail("Pilot changed. Refresh and try again.",409);return v}
-async function pairValid(r){
- const members=await db("anthos_customer_directory",{id:"in.("+r.customer_ids.join(",")+")",select:"id,group_id,phone_e164,spouse_phone_e164,phone_verified_at,record_status,program",limit:2});
+async function pairValid(r,viewer=null){
+ const members=await db("anthos_customer_directory",{id:"in.("+r.customer_ids.join(",")+")",select:"id,group_id,phone_e164,spouse_phone_e164,phone_verified_at,record_status,program,postal_code",limit:2});
  const a=members.find(x=>x.id===r.customer_ids[0]),b=members.find(x=>x.id===r.customer_ids[1]);
  if(!a||!b||a.group_id!==r.group_id||b.group_id!==r.group_id||!a.phone_verified_at||!b.phone_verified_at||a.record_status==="archived"||b.record_status==="archived"||a.program!=="standard"||b.program!=="standard"||a.phone_e164!==b.spouse_phone_e164||b.phone_e164!==a.spouse_phone_e164)fail("This couple invitation is no longer valid.",403);
+ const zip=x=>/^\d{5}(?:-\d{4})?$/.test(x||"")?x.slice(0,5):null;
+ const za=zip(a.postal_code),zb=zip(b.postal_code);if(viewer!==null&&!ready(r))return viewer===0?za:zb;return za===zb?za:za&&!zb?za:zb&&!za?zb:null;
 }
-async function auth(token){if(typeof token!=="string"||!/^[A-Za-z0-9_-]{43}$/.test(token))fail("Invalid or expired invitation.",401);const h=hash(token),[r]=await db(TABLE,{or:"(token_a_hash.eq."+h+",token_b_hash.eq."+h+")",limit:1});if(!current(r))fail("Invalid or expired invitation.",401);await pairValid(r);return {r,i:r.token_a_hash===h?0:1}}
+async function auth(token){if(typeof token!=="string"||!/^[A-Za-z0-9_-]{43}$/.test(token))fail("Invalid or expired invitation.",401);const h=hash(token),[r]=await db(TABLE,{or:"(token_a_hash.eq."+h+",token_b_hash.eq."+h+")",limit:1});if(!current(r))fail("Invalid or expired invitation.",401);const i=r.token_a_hash===h?0:1,registeredZip=await pairValid(r,i);return {r,i,registeredZip}}
 const answerOK=(v,n)=>v===null||Number.isInteger(v)&&v>=0&&v<n;
 const clean=(v,n)=>{if(typeof v!=="string"||v.length>n)fail("Invalid response text.");return v.trim()};
 export function validate(d,x){
@@ -31,7 +34,7 @@ export function validate(d,x){
  if(!d.adventureOptions.includes(x.style)||!d.budgets.includes(x.budget)||!d.durations.includes(x.duration))fail("Choose adventure preferences.");
  if(!Array.isArray(x.dates)||x.dates.length>14||x.dates.some(v=>typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v)||!Number.isFinite(Date.parse(v))||new Date(v).toISOString().slice(0,10)!==v))fail("Enter valid potential dates.");
  if(!["Not needed","Arranged","Needs coordination","Prefer at-home"].includes(x.childcare))fail("Choose childcare preferences.");
- return {answers,tasks:[...new Set(x.tasks)],custom:clean(x.custom,200),style:x.style,budget:x.budget,duration:x.duration,dates:[...new Set(x.dates)].sort(),childcare:x.childcare,notes:clean(x.notes,300),consent:x.consent,submittedAt:now()};
+ return {answers,tasks:[...new Set(x.tasks)],custom:clean(x.custom,200),style:x.style,budget:x.budget,duration:x.duration,dates:[...new Set(x.dates)].sort(),childcare:x.childcare,notes:clean(x.notes,300),consent:x.consent,...(x.local?{local:validateLocal(x.local)}:{}),submittedAt:now()};
 }
 // Partial draft values never count as submissions or approve sharing.
 export function validateDraft(d,x,step){
@@ -44,7 +47,7 @@ export function validateDraft(d,x,step){
  if(x.style!==""&&!d.adventureOptions.includes(x.style)||x.budget!==null&&!d.budgets.includes(x.budget)||x.duration!==null&&!d.durations.includes(x.duration))fail("Invalid draft preference.");
  if(!Array.isArray(x.dates)||x.dates.length>14||x.dates.some(v=>!validDate(v)))fail("Enter valid dates.");
  if(x.childcare!==""&&!["Not needed","Arranged","Needs coordination","Prefer at-home"].includes(x.childcare))fail("Invalid childcare preference.");
- return {step,response:{answers,tasks:[...new Set(x.tasks)],custom:clean(x.custom,200),style:x.style,budget:x.budget,duration:x.duration,dates:[...new Set(x.dates)].sort(),childcare:x.childcare,notes:clean(x.notes,300),consent:false},savedAt:now()};
+ return {step,response:{answers,tasks:[...new Set(x.tasks)],custom:clean(x.custom,200),style:x.style,budget:x.budget,duration:x.duration,dates:[...new Set(x.dates)].sort(),childcare:x.childcare,notes:clean(x.notes,300),consent:false,...(x.local?{local:validateLocal(x.local)}:{})},savedAt:now()};
 }
 const validDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
 const emptyChoices=()=>[{tasks:{},date:null},{tasks:{},date:null}];
@@ -60,6 +63,7 @@ export function nextPlanChoice(r,i,b){
   if(b.state==="proposed")delete personal.tasks[k];else personal.tasks[k]=b.state;
  }else if(b.action==="plan-date"){
   if(b.date!==null&&!validDate(b.date))fail("Choose a valid date.");
+  if(initial(r).memory.some(Boolean)&&b.date!==personal.date)fail("Your adventure already has saved memories; its date cannot be changed.",409);
   personal.date=b.date;
  }else fail("Unknown planning action.");
  return choices;
@@ -84,17 +88,18 @@ async function episode(mode,slot){
  return {title:s.title,objective:s.learning_objective,workspaceId:w.id,revision:w.revision,chapters,scriptPreview:true};
 }
 async function assign(responses){const slots=selectSlots(responses);const [shared,...solo]=await Promise.all([episode("shared",slots.shared),...slots.solo.map(s=>episode("individual",s))]);return {shared,solo}}
-export function publicView(r,i){
+export function publicView(r,i,registeredZip=null){
  const unlocked=ready(r),own=r.responses[i],partner=r.responses[1-i];
- return {ok:true,name:r.names[i],partnerName:r.names[1-i],survey:r.survey,revision:r.survey_revision,stateVersion:r.revision,own,draft:unlocked?null:r.drafts?.[i]||null,partnerSubmitted:!!partner,partnerConsented:unlocked,stage:unlocked?r.stage:0,reveal:reveal(r,i),progress:r.progress[i],partnerProgress:unlocked?r.progress[1-i]:null,shared:unlocked&&r.stage>=1?r.assignment?.shared:null,solo:unlocked&&r.stage>=2?r.assignment?.solo?.[i]:null,planning:unlocked?r.planning:null,planChoices:unlocked?{own:(r.plan_choices||emptyChoices())[i],partner:(r.plan_choices||emptyChoices())[1-i]}:null,expiresAt:r.expires_at};
+ return {ok:true,name:r.names[i],partnerName:r.names[1-i],survey:r.survey,revision:r.survey_revision,stateVersion:r.revision,own,draft:unlocked?null:r.drafts?.[i]||null,partnerSubmitted:!!partner,partnerConsented:unlocked,stage:unlocked?r.stage:0,reveal:reveal(r,i),progress:r.progress[i],partnerProgress:unlocked?r.progress[1-i]:null,shared:unlocked&&r.stage>=1?r.assignment?.shared:null,solo:unlocked&&r.stage>=2?r.assignment?.solo?.[i]:null,registeredZip,concierge:unlocked?viewConcierge(r,i,registeredZip):null,planning:unlocked?r.planning:null,planChoices:unlocked?{own:(r.plan_choices||emptyChoices())[i],partner:(r.plan_choices||emptyChoices())[1-i]}:null,expiresAt:r.expires_at};
 }
-export async function readPilot(token){const {r,i}=await auth(token);return publicView(r,i)}
+export async function readPilot(token){const {r,i,registeredZip}=await auth(token);return publicView(r,i,registeredZip)}
 export async function statusPilot(token){const {r}=await auth(token);return {ok:true,stateVersion:r.revision}}
 export async function updatePilot(token,b){
- let {r,i}=await auth(token);
+ let {r,i,registeredZip}=await auth(token);
+ if(typeof b.action==="string"&&b.action.startsWith("concierge-"))return updateConcierge(token,b,{r,i,registeredZip});
  for(let retry=0;retry<3;retry++){
   const responses=structuredClone(r.responses),progress=structuredClone(r.progress);let stage=r.stage,assignment=r.assignment,brief=r.planning;
-  const drafts=structuredClone(r.drafts||noDrafts()),notices=structuredClone(r.reveal_notice||emptyNotices());let choices=structuredClone(r.plan_choices||emptyChoices());
+  const drafts=structuredClone(r.drafts||noDrafts()),notices=structuredClone(r.reveal_notice||emptyNotices());let choices=structuredClone(r.plan_choices||emptyChoices());let paraclete=r.paraclete;
   if(b.action==="save-draft"){
    if(ready(r))fail("Shared answers are already unlocked.",409);
    drafts[i]=validateDraft(r.survey,b.response,b.step);
@@ -104,9 +109,10 @@ export async function updatePilot(token,b){
    if(responses.every(x=>x?.consent===true)){assignment=await assign(responses);brief=planning({...r,responses});stage=1;for(let j=0;j<2;j++)if(notices[j]==="waiting")notices[j]="pending";}
   }else if(b.action==="withdraw"){
    if(!responses[i])fail("No survey has been submitted.");
-   responses[i].consent=false;stage=0;assignment=null;brief=null;choices=emptyChoices();drafts[i]=null;progress[0]={shared:0,solo:0};progress[1]={shared:0,solo:0};
+   responses[i].consent=false;stage=0;assignment=null;brief=null;choices=emptyChoices();paraclete=reset(r);drafts[i]=null;progress[0]={shared:0,solo:0};progress[1]={shared:0,solo:0};
   }else if(b.action==="plan-task"||b.action==="plan-date"){
    choices=nextPlanChoice(r,i,b);
+   if(b.action==="plan-date"&&choices[i].date!==r.plan_choices?.[i]?.date)paraclete=dateChanged(r);
   }else if(b.action==="complete"){
    if(!ready(r))fail("Both spouses must approve sharing first.",403);
    const kind=b.kind,day=b.day;
@@ -115,8 +121,68 @@ export async function updatePilot(token,b){
    if(progress.every(p=>p.shared===7))stage=Math.max(stage,2);
    if(progress.every(p=>p.solo===7))stage=3;
   }else fail("Unknown action.");
-  try{return publicView(await patch(r,{responses,progress,stage,assignment,planning:brief,drafts,reveal_notice:notices,plan_choices:choices}),i)}
-  catch(e){if(e.status!==409||retry===2)throw e;const fresh=await auth(token);r=fresh.r;i=fresh.i}
+  try{return publicView(await patch(r,{responses,progress,stage,assignment,planning:brief,drafts,reveal_notice:notices,plan_choices:choices,...(paraclete===undefined?{}:{paraclete})}),i,registeredZip)}
+  catch(e){if(e.status!==409||retry===2)throw e;const fresh=await auth(token);r=fresh.r;i=fresh.i;registeredZip=fresh.registeredZip}
+ }
+}
+// CAS guards all writes; reserve paid calls before contacting Google. No automatic
+// retries on a charged operation. Results are discarded if another spouse changed the row.
+async function updateConcierge(token,b,session){
+ let {r,i,registeredZip}=session;
+ if(!ready(r)||!r.planning)fail("Both spouses need to approve Discovery first.",403);
+ if(b.action==="concierge-photo-upload"||b.action==="concierge-photo-read")return memoryPhoto(token,b,session);
+ const external=["concierge-research","concierge-options","concierge-venues","concierge-verify"].includes(b.action);
+ if(external){
+  let s=initial(r),c=context(r,s,registeredZip);
+  const homeVerify=b.action==="concierge-verify"&&s.parts.logistics?.mode==="home";
+  if(!homeVerify){
+   if(c.missing.some(Boolean)||!c.zip||!c.date||c.homeRequired)fail("Complete the shared local planning details first.",409);
+   s=reserve(s,researchCost(s,b.action));
+   r=await patch(r,{paraclete:s});
+  }
+  const result=b.action==="concierge-verify"?await verifyPlan(r,s,registeredZip):await localResearch(r,s,registeredZip,b.action);
+  const fresh=await auth(token);if(fresh.r.revision!==r.revision||!ready(fresh.r))fail("Your partner changed the plan. Refresh before continuing.",409);
+  return {...publicView(await patch(fresh.r,{paraclete:result.state}),i,registeredZip),conciergeLive:result.live};
+ }
+ for(let retry=0;retry<3;retry++){
+  if(!ready(r)||!r.planning)fail("Both spouses need to approve Discovery first.",403);
+  const s=applyAction(r,i,b,registeredZip);
+  try{return publicView(await patch(r,{paraclete:s}),i,registeredZip)}
+  catch(e){if(e.status!==409||retry===2)throw e;({r,i,registeredZip}=await auth(token))}
+ }
+}
+const MEMORY_BUCKET="anthos-adventure-memories";
+function memoryStorage(path){
+ const key=process.env.SUPABASE_SECRET_KEY?.trim()||process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+ if(!key||!/^([0-9a-f-]{36})\/[01]-[0-9a-f-]{36}\.jpg$/i.test(path))fail("Invalid memory photo.",400);
+ return {url:new URL(storySupabaseBase()).origin+"/storage/v1/object/"+MEMORY_BUCKET+"/"+path,headers:storySupabaseHeaders(key)};
+}
+async function memoryPhoto(token,b,{r,i,registeredZip}){
+ const s=initial(r);
+ if(!s.finalized||s.finalized.date>new Date().toISOString().slice(0,10))fail("Memories unlock on your adventure date.",409);
+ if(b.action==="concierge-photo-read"){
+  const who=b.who==="partner"?1-i:i,entry=s.memory[who];
+  if(!entry?.photoPath)fail("No photo has been saved.",404);
+  const {url,headers}=memoryStorage(entry.photoPath);
+  const response=await fetch(url.replace("/object/","/object/authenticated/"),{headers,signal:AbortSignal.timeout(12000)});
+  if(!response.ok)fail("Your memory photo could not be opened.",502);
+  const bytes=Buffer.from(await response.arrayBuffer());if(bytes.length>220000||bytes[0]!==255||bytes[1]!==216)fail("Invalid memory photo.",502);
+  return {...publicView(r,i,registeredZip),memoryPhoto:{who:b.who==="partner"?"partner":"own",jpeg:bytes.toString("base64")}};
+ }
+ if(typeof b.jpeg!=="string"||b.jpeg.length>300000||!/^[A-Za-z0-9+/]+={0,2}$/.test(b.jpeg))fail("Choose a JPEG photo under 220 KB.");
+ const bytes=Buffer.from(b.jpeg,"base64");if(bytes.length<4||bytes.length>220000||bytes[0]!==255||bytes[1]!==216||bytes.at(-2)!==255||bytes.at(-1)!==217)fail("Invalid JPEG photo.");
+ if(s.memory[i]?.photoPath)fail("A photo is already saved for your adventure. Keep it with the memory.",409);
+ const path=r.id+"/"+i+"-"+randomUUID()+".jpg",{url,headers}=memoryStorage(path);
+ const res=await fetch(url,{method:"POST",headers:{...headers,"Content-Type":"image/jpeg","x-upsert":"false"},body:bytes,signal:AbortSignal.timeout(12000)});
+ if(!res.ok)fail("The photo could not be saved. Please try again.",502);
+ // Don't associate a photo with a withdrawn or different planning revision.
+ try{
+  const fresh=await auth(token);if(fresh.r.revision!==r.revision||!ready(fresh.r))fail("Your plan changed. Please try saving the photo again.",409);
+  s.memory[i]={...(s.memory[i]??{reflection:"",at:now()}),photoPath:path};
+  return publicView(await patch(fresh.r,{paraclete:s}),i,registeredZip);
+ }catch(e){
+  // This is only cleanup of the new unassociated upload, never a saved user memory.
+  if(e.status===409||e.status===403||e.status===401)await fetch(url,{method:"DELETE",headers,signal:AbortSignal.timeout(10000)}).catch(()=>{});throw e;
  }
 }
 async function suppressed(phone){return (await db("anthos_jj41_sms_suppression",{phone_e164:"eq."+phone,select:"phone_e164",limit:1})).length>0}
@@ -130,7 +196,7 @@ export async function startDiscoveryPilot(b){
  const old=await db(TABLE,{group_id:"eq."+pair.husband.group_id,retired_at:"is.null",limit:1});
  if(old[0]){if(current(old[0]))fail("An active Discovery pilot exists. Stop it before starting another.",409);await patch(old[0],{retired_at:now()})}
  const tokens=[randomBytes(32).toString("base64url"),randomBytes(32).toString("base64url")];
- let [r]=await db(TABLE,{},"POST",{id:randomUUID(),group_id:pair.husband.group_id,customer_ids:people.map(p=>p.id),names:people.map(p=>name(p.display_name)),petal_slug:PETAL,survey_revision:draft.revision,survey:draft.draft,token_a_hash:hash(tokens[0]),token_b_hash:hash(tokens[1])});
+ let [r]=await db(TABLE,{},"POST",{id:randomUUID(),group_id:pair.husband.group_id,customer_ids:people.map(p=>p.id),names:people.map(p=>name(p.display_name)),petal_slug:PETAL,survey_revision:draft.revision,survey:draft.draft,token_a_hash:hash(tokens[0]),token_b_hash:hash(tokens[1]),expires_at:new Date(Date.now()+35*86400000).toISOString()});
  const delivery=["pending","pending"];
  for(let i=0;i<2;i++){
   try{await pairValid(r);if(await suppressed(people[i].phone_e164))delivery[i]="stopped";else{
@@ -191,3 +257,4 @@ export async function tickDiscoveryNotices({
  }
  return result;
 }
+
