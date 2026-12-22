@@ -15,26 +15,56 @@ export function acceptConciergeLive(view){
  if(view.memoryPhoto){const {who,jpeg}=view.memoryPhoto;if(photos[who])URL.revokeObjectURL(photos[who]);photos[who]=URL.createObjectURL(new Blob([Uint8Array.from(atob(jpeg),c=>c.charCodeAt(0))],{type:"image/jpeg"}));}
  if(!view.concierge){live=null;clearPhotos()}
 }
-export function localFields(parent,existing,registeredZip,{add,button,textField,setAlert},save,{optional=false}={}){
+export function localFields(parent,existing,registeredZip,{add,button,textField,setAlert},save,{optional=false,onResearch,onChange}={}){
  const wrap=add(parent,"div",undefined,"local-fields"),v=existing??{miles:15,diet:["None"],accessible:false,start:"17:00",end:"21:00",childcareCost:0,zip:"",details:""};
  let selected=[...v.diet],access=!!v.accessible;
- const area=textField(wrap,"Search around (ZIP or city, state)",v.city||v.zip||registeredZip||"",()=>{},"text",80);
- area.placeholder="e.g. Texarkana, AR or 71854";
- const radiusLabel=add(wrap,"label","How far from that area?","field-label"),radius=add(radiusLabel,"select");
- for(const n of MILES){const o=add(radius,"option","Within "+n+" miles");o.value=n;radius.value=String(v.miles)}
- add(wrap,"p","Distance is measured from your ZIP or city center, not along roads. No GPS required.","muted");
+ const area=textField(wrap,"Where should we look?",v.city||v.zip||registeredZip||"",()=>{},"text",80);
+ area.placeholder="ZIP code or city, state";
+ const radiusLabel=add(wrap,"label","Distance","field-label"),radius=add(radiusLabel,"select");
+ for(const n of MILES){const o=add(radius,"option","Within "+n+" miles");o.value=n}radius.value=String(v.miles);
  const row=add(wrap,"div",undefined,"two-fields"),start=textField(row,"Earliest start",v.start,()=>{},"time"),end=textField(row,"Latest return",v.end,()=>{},"time");
- const field=add(wrap,"fieldset",undefined,"diet-field");add(field,"legend","Dietary needs");const boxes=[];
- for(const d of DIETS){const l=add(field,"label",undefined,"choice"),b=add(l,"input");b.type="checkbox";b.checked=selected.includes(d);add(l,"span",d,"choice-text");boxes.push([d,b]);b.onchange=()=>{selected=b.checked?(d==="None"?["None"]:[...selected.filter(x=>x!=="None"),d]):selected.filter(x=>x!==d);for(const [key,input] of boxes)input.checked=selected.includes(key)}}
- const l=add(wrap,"label",undefined,"choice");const a=add(l,"input");a.type="checkbox";a.checked=access;a.onchange=()=>access=a.checked;add(l,"span","Wheelchair-accessible entrance is required","choice-text");
- const child=textField(wrap,"Estimated total childcare cost ($)",String(v.childcareCost),()=>{},"number");child.min="0";child.step=".01";
- const details=textField(wrap,"Other dietary/access needs (optional)",v.details,()=>{},"textarea",300);
- add(wrap,"p","These logistics are shared with your spouse, not sent as personal details to Google. Venue staff must confirm any special dietary or accessibility needs.","muted");
- const collect=()=>{const value=area.value.trim(),isZip=/^\d{5}$/.test(value);return {miles:Number(radius.value),diet:selected,accessible:access,start:start.value,end:end.value,childcareCost:child.value===""?NaN:Number(child.value),zip:isZip&&value!==registeredZip?value:"",...(value&&!isZip?{city:value}:{}),details:details.value}};
- button(wrap,optional?"Save logistics with Discovery":"Save my logistics",()=>{
-  const x=collect();if(!x.diet.length||!x.start||!x.end||x.start>=x.end||!Number.isFinite(x.childcareCost)||x.childcareCost<0||x.city&&!/^[\p{L}][\p{L} .’'\-]{0,65},\s*[a-zA-Z]{2}$/u.test(x.city)){setAlert("Choose a ZIP or city and state, search radius, dietary needs, time window and valid childcare estimate.");return}
-  save(x)
- },"secondary");
+ const dietLabel=add(wrap,"label","Dietary requirements (optional)","field-label"),diet=add(dietLabel,"select");
+ for(const d of DIETS){const o=add(diet,"option",d==="None"?"No restrictions":d);o.value=d}diet.value=selected[0]||"None";
+ const extras=add(wrap,"div",undefined,"diet-extras");
+ const extraChoices=()=>{
+  extras.replaceChildren();if(selected.includes("None"))return;
+  for(const d of selected.slice(1)){const b=add(extras,"button",d+" ×","date-chip");b.type="button";b.onclick=()=>{selected=selected.filter(x=>x!==d);extraChoices();changed()}}
+  const more=add(extras,"select"),blank=add(more,"option","Add another requirement (optional)");blank.value="";
+  for(const d of DIETS.filter(d=>d!=="None"&&!selected.includes(d))){const o=add(more,"option",d);o.value=d}more.value="";
+  more.setAttribute("aria-label","Add another dietary requirement");more.onchange=()=>{if(more.value){selected.push(more.value);extraChoices();changed()}}
+ };
+ const child=textField(wrap,"Childcare cost, if any ($)",String(v.childcareCost),()=>{},"number");child.min="0";child.step=".01";
+ const more=add(wrap,"details",undefined,"additional-needs");add(more,"summary","Accessibility or other needs (optional)");more.open=access||!!v.details;
+ const l=add(more,"label",undefined,"choice"),a=add(l,"input");a.type="checkbox";a.checked=access;add(l,"span","Wheelchair-accessible entrance required","choice-text");
+ const details=textField(more,"Anything else to consider?",v.details,()=>{},"textarea",300);
+ const collect=()=>{const value=area.value.trim(),isZip=/^\d{5}$/.test(value);
+  return {miles:Number(radius.value),diet:selected,accessible:access,start:start.value,end:end.value,childcareCost:child.value===""?0:Number(child.value),zip:isZip&&value!==registeredZip?value:"",...(value&&!isZip?{city:value}:{}),details:details.value,...(v.cuisines?{cuisines:v.cuisines}:{})}};
+ const valid=x=>x.start&&x.end&&x.start<x.end&&Number.isFinite(x.childcareCost)&&x.childcareCost>=0&&(!x.city||/^[\p{L}][\p{L} .’'\-]{0,65},\s*[a-zA-Z]{2}$/u.test(x.city));
+ const get=()=>{const x=collect();if(!valid(x)){setAlert("Enter a valid ZIP or city and state, time window and childcare estimate.");return null}return x};
+ function changed(){const x=collect();onChange?.(x,valid(x))}
+ diet.onchange=()=>{const next=diet.value;selected=next==="None"?["None"]:[next,...selected.slice(1).filter(d=>d!==next&&d!=="None")];extraChoices();changed()};
+ a.onchange=()=>{access=a.checked;changed()};for(const f of [area,start,end,child,details])f.oninput=changed;radius.onchange=changed;extraChoices();
+ if(optional&&onResearch)button(wrap,"Find local cuisines",()=>{const x=get();if(x)onResearch(x)},"secondary");
+ else if(!optional)button(wrap,"Save my logistics",()=>{const x=get();if(x)save(x)},"secondary");
+ return get;
+}
+// Week 1 ideas are based on individual constraints, not yet a verified shared itinerary.
+// Provider results remain in memory; only tastes chosen by the person are saved.
+export function renderDiscoveryCuisine(parent,result,chosen,{add,setAlert},onChoose){
+ const options=result?.availableCuisines??chosen;
+ if(!result&&!chosen.length)return;
+ const card=add(parent,"section",undefined,"local-cuisine-preview");
+ add(card,"h3",result?"What sounds good near "+result.areaLabel+"?":"Your saved cuisine interests");
+ if(result&&!options.length){add(card,"p","No restaurants matched this search. Try a wider radius or review your budget.","muted");attribution(card,add);return}
+ add(card,"p",result?"Tap any cuisines you would enjoy. Paraclete will check both of your limits together later.":"These preferences are saved. Search locally again whenever you want.","muted");
+ const selected=new Set(chosen),grid=add(card,"div",undefined,"cuisine-grid");
+ for(const key of options){if(!CUISINES[key])continue;const b=add(grid,"button",CUISINES[key],"cuisine-chip"+(selected.has(key)?" selected":""));b.type="button";b.setAttribute("aria-pressed",String(selected.has(key)));
+  b.onclick=()=>{if(selected.has(key))selected.delete(key);else if(selected.size>=10){setAlert("Choose up to ten cuisines.");return}else selected.add(key);b.classList.toggle("selected",selected.has(key));b.setAttribute("aria-pressed",String(selected.has(key)));onChoose([...selected])}}
+ if(result){
+  const unavailable=chosen.filter(k=>!options.includes(k));
+  if(unavailable.length){add(card,"p","Previously chosen, not in this local search:","muted");for(const key of unavailable){const b=add(card,"button",CUISINES[key]+" ×","date-chip");b.type="button";b.onclick=()=>{selected.delete(key);b.remove();onChoose([...selected])}}}
+  add(card,"p","Examples: "+result.restaurant.slice(0,4).map(p=>p.name).join(" · "),"local-example muted");attribution(card,add)
+ }
 }
 function externalLink(parent,label,url,add){
  if(!url)return;try{const u=new URL(url);if(u.protocol!=="https:")return;const a=add(parent,"a",label,"venue-link");a.href=u.href;a.target="_blank";a.rel="noopener noreferrer"}catch{}
@@ -85,7 +115,7 @@ export function renderConcierge(view,helpers){
   for(const key of available){const b=add(grid,"button",CUISINES[key],"cuisine-chip"+(selected.has(key)?" selected":""));b.type="button";b.setAttribute("aria-pressed",String(selected.has(key)));b.onclick=()=>{if(selected.has(key))selected.delete(key);else if(selected.size<10)selected.add(key);else{setAlert("Choose at most ten cuisines.");return}b.classList.toggle("selected",selected.has(key));b.setAttribute("aria-pressed",String(selected.has(key)))}}
   button(x,a.cuisines?"Update my choices":"Save my cuisine choices",()=>act("concierge-cuisines",{values:[...selected]},"Cuisine preferences saved."));
  }else if(!home&&live?.restaurant&&!live.restaurant.length)add(x,"p","No restaurants met the available filters. Try an at-home dinner, a different date, or revise your limits together.","muted");
- if(a.cuisines){add(x,"p",a.partnerVoted?"Your partner has submitted too.":"Your choices are saved; waiting for "+first(view.partnerName)+".","muted")}
+ if(a.cuisines){if(!live?.availableCuisines?.length&&!home)add(x,"p","Your Discovery cuisine interests: "+a.cuisines.map(k=>CUISINES[k]).join(", "),"muted");add(x,"p",a.partnerVoted?"Your partner has submitted too.":"Your choices are saved; waiting for "+first(view.partnerName)+".","muted")}
  if(a.matches!==null){add(x,"h4","Your matches");if(a.matches.length){const g=add(x,"div",undefined,"date-chips");for(const k of a.matches)pill(g,CUISINES[k])}else add(x,"p","No cuisine match yet. Both of you can revise your choices.","muted")}
  if(home&&a.matches?.length)button(x,"Build our at-home itinerary",()=>act("concierge-home",{},"At-home itinerary proposed."));
  if(!home&&live?.restaurant){

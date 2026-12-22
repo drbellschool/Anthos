@@ -1,4 +1,4 @@
-import {renderConcierge,localFields,acceptConciergeLive} from "./paraclete.mjs?v=5";
+import {renderConcierge,localFields,acceptConciergeLive,renderDiscoveryCuisine} from "./paraclete.mjs?v=6";
 // Anthos mobile customer journey. No third-party assets, tracking, or local token storage.
 const app=document.querySelector("#app"),topbar=document.querySelector("#topbar"),nav=document.querySelector("#nav"),alerts=document.querySelector("#alerts"),shell=document.querySelector(".shell");
 const token=location.hash.slice(1);
@@ -50,7 +50,7 @@ function setBusy(on){
 function fatal(message){view=null;draft=null;setAlert("");header();app.replaceChildren();const c=card("waiting-card");add(c,"div","✳","waiting-icon");add(c,"h1","Open your private journey");add(c,"p",message);button(c,"Try again",()=>location.reload());}
 async function mutate(action,body={},after=()=>{},message=""){
  if(busy)return;setBusy(true);setAlert("");const ticket=++epoch;
- try{const data=await request(action,body);if(ticket!==epoch)return;view=data;acceptConciergeLive(data);setBusy(false);after();render(!action.startsWith("concierge-"));if(message)setAlert(message,"success")}
+ try{const data=await request(action,body);if(ticket!==epoch)return;view=data;acceptConciergeLive(data);setBusy(false);after();render(!action.startsWith("concierge-")&&action!=="discovery-local-research");if(message)setAlert(message,"success")}
  catch(e){setBusy(false);if(e.status===401||e.status===403){fatal(e.message);return}setAlert(e.message);window.scrollTo({top:0,behavior:"smooth"})}
  finally{if(busy)setBusy(false)}
 }
@@ -119,6 +119,7 @@ function journey(){
 }
 function blank(){return {answers:{},tasks:[],custom:"",style:"",budget:null,duration:null,dates:[],childcare:"",notes:"",consent:false}}
 function startSurvey(){
+ discoveryLocal=null;discoveryStamp="";getDiscoveryLocal=null;
  if(view.reveal){openReveal();return}
  draft=view.draft?structuredClone(view.draft.response):view.own?structuredClone(view.own):blank();draft.consent=!!view.own?.consent;
  step=view.draft?.step??0;const q=view.survey.questions[step];phase=q&&draft.answers[q.id]?.own!==undefined&&draft.answers[q.id]?.pred===undefined?"pred":"own";go("survey")
@@ -135,8 +136,10 @@ function heroQuestion(q,label){
 }
 function formatDate(value){if(!value)return "Not chosen";const date=new Date(value+"T12:00:00");return Number.isNaN(date.getTime())?value:new Intl.DateTimeFormat(undefined,{weekday:"short",month:"short",day:"numeric"}).format(date)}
 function draftSave(nextStep,nextPhase="own"){mutate("save-draft",{response:draft,step:nextStep},()=>{step=nextStep;phase=nextPhase})}
+let discoveryLocal=null,discoveryStamp="",getDiscoveryLocal=null;
+const localStamp=local=>{if(!local)return "";const {cuisines,...rest}=local;return JSON.stringify([draft?.budget,draft?.childcare,rest])};
 function survey(){
- const d=view.survey,n=d.questions.length;const top=add(app,"div",undefined,"survey-top");
+ getDiscoveryLocal=null;const d=view.survey,n=d.questions.length;const top=add(app,"div",undefined,"survey-top");
  const p=add(top,"div",undefined,"progress-note");add(p,"span",step<n?"Question "+(step+1)+" of "+n:step===n?"Shared tasks":step===n+1?"Adventure preferences":step===n+2?"Scheduling":"Review & submit");add(p,"span",step<n?(phase==="own"?"Your answer":"Your prediction"):"Discovery");
  const units=n*2+4;progress(top,step<n?step*2+(phase==="pred"?1:0):n*2+step-n,units);
  if(step<n){
@@ -157,11 +160,20 @@ function survey(){
   }
  }else if(step===n+2){
   heading("Find time together.","Add potential dates if you know them. You can coordinate later.","Scheduling");
-  const c=card("flat");const row=add(c,"div",undefined,"date-row");const picker=textField(row,"Potential date","",()=>{},"date");button(row,"Add",()=>{if(picker.value&&!draft.dates.includes(picker.value)&&draft.dates.length<14){draft.dates.push(picker.value);render(false)}},"small secondary");
-  const chips=add(c,"div",undefined,"date-chips");for(const date of draft.dates){const b=add(chips,"button",formatDate(date)+" ×","date-chip");b.type="button";b.setAttribute("aria-label","Remove "+formatDate(date));b.onclick=()=>{draft.dates=draft.dates.filter(x=>x!==date);render(false)}}
+  const c=card("flat");const row=add(c,"div",undefined,"date-row");const picker=textField(row,"Potential date","",()=>{},"date");button(row,"Add",()=>{if(picker.value&&!draft.dates.includes(picker.value)&&draft.dates.length<14){const local=getDiscoveryLocal?.();if(local)draft.local={...local,cuisines:draft.local?.cuisines??[]};draft.dates.push(picker.value);render(false)}},"small secondary");
+  const chips=add(c,"div",undefined,"date-chips");for(const date of draft.dates){const b=add(chips,"button",formatDate(date)+" ×","date-chip");b.type="button";b.setAttribute("aria-label","Remove "+formatDate(date));b.onclick=()=>{const local=getDiscoveryLocal?.();if(local)draft.local={...local,cuisines:draft.local?.cuisines??[]};draft.dates=draft.dates.filter(x=>x!==date);render(false)}}
   const options=["Not needed","Arranged","Needs coordination","Prefer at-home"];choiceGroup(c,"Childcare",options,options.indexOf(draft.childcare),i=>draft.childcare=options[i]);
   textField(c,"Other considerations (optional)",draft.notes,v=>draft.notes=v,"textarea",300)
-  const extra=card("flat");add(extra,"h2","Date logistics");add(extra,"p",draft.local?"Saved with your survey. Change only if needed.":"Optional now; you can complete only missing details later in Plans.","muted");localFields(extra,draft.local,view.registeredZip,{add,button,textField,setAlert},local=>{draft.local=local;mutate("save-draft",{response:draft,step},()=>{},"Date logistics saved with Discovery.")},{optional:true})
+  const extra=card("flat");add(extra,"h2","Explore nearby");add(extra,"p","Use your ZIP or city to discover food you would enjoy together.","muted");
+  const current=()=>draft.local?.cuisines??[];
+  let preview;
+  const syncLocal=local=>{draft.local={...local,cuisines:current()}};
+  getDiscoveryLocal=localFields(extra,draft.local,view.registeredZip,{add,button,textField,setAlert},()=>{},{
+   optional:true,onChange:(local,valid)=>{if(valid)syncLocal(local);if(preview&&(!valid||localStamp(draft.local)!==discoveryStamp)){discoveryLocal=null;preview.replaceChildren();renderDiscoveryCuisine(preview,null,current(),{add,setAlert},values=>draft.local.cuisines=values)}},
+   onResearch:view.localDiscoveryReady?local=>{syncLocal(local);if(draft.childcare==="Prefer at-home"){setAlert("You've chosen to stay at home. You can continue without a local search.");return}if(!local.city&&!local.zip&&!view.registeredZip){setAlert("Enter a ZIP code or city and state.");return}discoveryLocal=null;discoveryStamp="";mutate("discovery-local-research",{response:draft},()=>{discoveryLocal=view.discoveryLocal;discoveryStamp=localStamp(draft.local)},"Your local options are ready.")}:undefined
+  });
+  preview=add(extra,"div");renderDiscoveryCuisine(preview,localStamp(draft.local)===discoveryStamp?discoveryLocal:null,current(),{add,setAlert},values=>draft.local.cuisines=values);
+  if(!view.localDiscoveryReady)add(extra,"p","Live local discovery is unavailable right now. You can still continue.","muted");
  }else{
   heading("Your discoveries are ready.","Only you can see your answers until you both explicitly agree to share.","Review & submit");
   const c=card("sage");add(c,"h2","Sharing with "+first(view.partnerName));add(c,"p","Sharing includes your answers, predictions, tasks, adventure preferences and scheduling notes. You can skip questions and withdraw permission later.");
@@ -173,7 +185,7 @@ function survey(){
  button(actions,step<n&&phase==="own"?"Continue to prediction":"Continue",()=>{
   if(step<n){const a=draft.answers[d.questions[step].id];if(a[phase]===undefined){setAlert("Choose an answer or select Prefer to skip.");return}if(phase==="own")draftSave(step,"pred");else draftSave(step+1)}
   else if(step===n+1&&(!draft.style||draft.budget===null||draft.duration===null))setAlert("Choose a style, budget, and time.");
-  else if(step===n+2&&!draft.childcare)setAlert("Choose a childcare preference.");
+  else if(step===n+2){if(!draft.childcare){setAlert("Choose a childcare preference.");return}const local=getDiscoveryLocal?.();if(!local)return;draft.local={...local,cuisines:draft.local?.cuisines??[]};draftSave(step+1)}
   else draftSave(step+1)
  });
  button(actions,step===0&&phase==="own"?"Save & return":"Back",()=>{

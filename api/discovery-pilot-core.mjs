@@ -1,7 +1,7 @@
 import {createHash,randomBytes,randomUUID} from "node:crypto";
 import {storySupabaseBase,storySupabaseHeaders,PRODUCTION_URL} from "./jj4-database-config.mjs";
 import {eligiblePairs,pilotSmsReady,sendSms} from "./jj41-sms-core.mjs";
-import {validateLocal,initial,reset,viewConcierge,applyAction,dateChanged,context,reserve,researchCost,localResearch,verifyPlan} from "./paraclete-planner.mjs";
+import {validateLocal,initial,reset,viewConcierge,applyAction,dateChanged,context,reserve,researchCost,localResearch,verifyPlan,discoveryCuisineResearch,googleEnabled} from "./paraclete-planner.mjs";
 const TABLE="anthos_discovery_pilots", PETAL="money-stewardship", uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const hash=t=>createHash("sha256").update(t).digest("hex"), fail=(m,status=400)=>{throw Object.assign(Error(m),{status})}, now=()=>new Date().toISOString();
 async function db(table,params={},method="GET",body){
@@ -90,12 +90,13 @@ async function episode(mode,slot){
 async function assign(responses){const slots=selectSlots(responses);const [shared,...solo]=await Promise.all([episode("shared",slots.shared),...slots.solo.map(s=>episode("individual",s))]);return {shared,solo}}
 export function publicView(r,i,registeredZip=null){
  const unlocked=ready(r),own=r.responses[i],partner=r.responses[1-i];
- return {ok:true,name:r.names[i],partnerName:r.names[1-i],survey:r.survey,revision:r.survey_revision,stateVersion:r.revision,own,draft:unlocked?null:r.drafts?.[i]||null,partnerSubmitted:!!partner,partnerConsented:unlocked,stage:unlocked?r.stage:0,reveal:reveal(r,i),progress:r.progress[i],partnerProgress:unlocked?r.progress[1-i]:null,shared:unlocked&&r.stage>=1?r.assignment?.shared:null,solo:unlocked&&r.stage>=2?r.assignment?.solo?.[i]:null,registeredZip,concierge:unlocked?viewConcierge(r,i,registeredZip):null,planning:unlocked?r.planning:null,planChoices:unlocked?{own:(r.plan_choices||emptyChoices())[i],partner:(r.plan_choices||emptyChoices())[1-i]}:null,expiresAt:r.expires_at};
+ return {ok:true,name:r.names[i],partnerName:r.names[1-i],survey:r.survey,revision:r.survey_revision,stateVersion:r.revision,own,draft:unlocked?null:r.drafts?.[i]||null,partnerSubmitted:!!partner,partnerConsented:unlocked,stage:unlocked?r.stage:0,reveal:reveal(r,i),progress:r.progress[i],partnerProgress:unlocked?r.progress[1-i]:null,shared:unlocked&&r.stage>=1?r.assignment?.shared:null,solo:unlocked&&r.stage>=2?r.assignment?.solo?.[i]:null,registeredZip,localDiscoveryReady:googleEnabled(),concierge:unlocked?viewConcierge(r,i,registeredZip):null,planning:unlocked?r.planning:null,planChoices:unlocked?{own:(r.plan_choices||emptyChoices())[i],partner:(r.plan_choices||emptyChoices())[1-i]}:null,expiresAt:r.expires_at};
 }
 export async function readPilot(token){const {r,i,registeredZip}=await auth(token);return publicView(r,i,registeredZip)}
 export async function statusPilot(token){const {r}=await auth(token);return {ok:true,stateVersion:r.revision}}
 export async function updatePilot(token,b){
  let {r,i,registeredZip}=await auth(token);
+ if(b.action==="discovery-local-research")return updateDiscoveryCuisine(token,b,{r,i,registeredZip});
  if(typeof b.action==="string"&&b.action.startsWith("concierge-"))return updateConcierge(token,b,{r,i,registeredZip});
  for(let retry=0;retry<3;retry++){
   const responses=structuredClone(r.responses),progress=structuredClone(r.progress);let stage=r.stage,assignment=r.assignment,brief=r.planning;
@@ -106,7 +107,7 @@ export async function updatePilot(token,b){
   }else if(b.action==="submit"){
    if(responses[i]&&r.stage>0)fail("The shared reveal has begun. Withdraw consent instead of editing submitted answers.",409);
    responses[i]=validate(r.survey,b.response);drafts[i]=null;
-   if(responses.every(x=>x?.consent===true)){assignment=await assign(responses);brief=planning({...r,responses});stage=1;for(let j=0;j<2;j++)if(notices[j]==="waiting")notices[j]="pending";}
+   if(responses.every(x=>x?.consent===true)){assignment=await assign(responses);brief=planning({...r,responses});const s=initial(r);s.cuisines=responses.map((x,j)=>x.local?.cuisines?.length?x.local.cuisines:s.cuisines[j]);paraclete=s;stage=1;for(let j=0;j<2;j++)if(notices[j]==="waiting")notices[j]="pending";}
   }else if(b.action==="withdraw"){
    if(!responses[i])fail("No survey has been submitted.");
    responses[i].consent=false;stage=0;assignment=null;brief=null;choices=emptyChoices();paraclete=reset(r);drafts[i]=null;progress[0]={shared:0,solo:0};progress[1]={shared:0,solo:0};
@@ -124,6 +125,23 @@ export async function updatePilot(token,b){
   try{return publicView(await patch(r,{responses,progress,stage,assignment,planning:brief,drafts,reveal_notice:notices,plan_choices:choices,...(paraclete===undefined?{}:{paraclete})}),i,registeredZip)}
   catch(e){if(e.status!==409||retry===2)throw e;const fresh=await auth(token);r=fresh.r;i=fresh.i;registeredZip=fresh.registeredZip}
  }
+}
+// Private, authenticated Week 1 location lookup. Charge against the same permanent
+// couple request budget, with an additional per-spouse limit, before calling Google.
+async function updateDiscoveryCuisine(token,b,{r,i,registeredZip}){
+ if(ready(r))fail("Discovery is already shared. Find local options in Plans.",409);
+ const step=r.survey.questions.length+2,draft=validateDraft(r.survey,b.response,step);
+ if(!draft.response.local||draft.response.budget===null||!(draft.response.local.city||draft.response.local.zip||registeredZip))fail("Choose your location, radius and adventure budget first.");
+ if(draft.response.childcare==="Prefer at-home")fail("You selected an at-home date.");
+ if(draft.response.local.childcareCost>draft.response.budget)fail("Childcare exceeds your adventure budget.");
+ const s=initial(r);s.discoveryLookups??=[0,0];
+ if(s.discoveryLookups[i]>=4)fail("You've reached your Discovery search limit. You can continue and refine local options together in Plans.",429);
+ reserve(s,2);s.discoveryLookups[i]++;
+ const drafts=structuredClone(r.drafts||noDrafts());drafts[i]=draft;
+ r=await patch(r,{drafts,paraclete:s});
+ const discoveryLocal=await discoveryCuisineResearch(draft.response,registeredZip);
+ const fresh=await auth(token);if(fresh.r.revision!==r.revision||ready(fresh.r))fail("Discovery changed. Refresh and try again.",409);
+ return {...publicView(fresh.r,i,registeredZip),discoveryLocal};
 }
 // CAS guards all writes; reserve paid calls before contacting Google. No automatic
 // retries on a charged operation. Results are discarded if another spouse changed the row.

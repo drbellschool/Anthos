@@ -28,15 +28,19 @@ const text=(s,max)=>typeof s==="string"&&s.length<=max?s.trim():fail("Invalid pl
 const idOK=s=>typeof s==="string"&&/^[A-Za-z0-9_-]{1,200}$/.test(s);
 const unique=a=>[...new Set(a)];
 export const googleEnabled=()=>Boolean(process.env.GOOGLE_MAPS_API_KEY?.trim());
+export function validateCuisines(v){
+ if(!Array.isArray(v)||v.length>10||v.some(x=>!Object.hasOwn(CUISINES,x)))fail("Choose up to ten cuisines.");
+ return unique(v);
+}
 export function validateLocal(v){
  if(!v||typeof v!=="object"||!MILES.includes(v.miles)||!Array.isArray(v.diet)||!v.diet.length||v.diet.some(x=>!DIETS.includes(x))||v.diet.includes("None")&&v.diet.length!==1||typeof v.accessible!=="boolean"||!timeOK(v.start)||!timeOK(v.end)||min(v.end)<=min(v.start)||!cash(v.childcareCost)||v.zip&& !zipOK(v.zip)||v.city&&!cleanCity(v.city)||v.zip&&v.city)fail("Choose a valid ZIP or city and state, search radius, dietary and accessibility preferences, time window and childcare estimate.");
- return {miles:v.miles,diet:unique(v.diet),accessible:v.accessible,start:v.start,end:v.end,childcareCost:v.childcareCost,zip:v.zip||"",...(v.city?{city:cleanCity(v.city)}:{}),details:text(v.details??"",300)};
+ return {miles:v.miles,diet:unique(v.diet),accessible:v.accessible,start:v.start,end:v.end,childcareCost:v.childcareCost,zip:v.zip||"",...(v.city?{city:cleanCity(v.city)}:{}),details:text(v.details??"",300),...(v.cuisines===undefined?{}:{cuisines:validateCuisines(v.cuisines)})};
 }
 export function initial(r){
  const saved=r.paraclete&&typeof r.paraclete==="object"?r.paraclete:{};
  return {version:2,proposalVersion:0,settings:[null,null],cuisines:[null,null],catalog:{restaurant:[],activity:[]},parts:{},usage:{calls:0,last:0},memory:[null,null],...structuredClone(saved)};
 }
-export function reset(r){const s=initial(r);return {version:2,proposalVersion:s.proposalVersion,usage:s.usage,...(s.memory.some(Boolean)?{archivedMemory:{date:s.finalized?.date,theme:r.petal_slug,visibility:"withdrawn",entries:s.memory}}:s.archivedMemory?{archivedMemory:s.archivedMemory}:{})}}
+export function reset(r){const s=initial(r);return {version:2,proposalVersion:s.proposalVersion,usage:s.usage,...(s.discoveryLookups?{discoveryLookups:s.discoveryLookups}:{}),...(s.memory.some(Boolean)?{archivedMemory:{date:s.finalized?.date,theme:r.petal_slug,visibility:"withdrawn",entries:s.memory}}:s.archivedMemory?{archivedMemory:s.archivedMemory}:{})}}
 export function context(r,s,registeredZip){
  const local=r.responses.map((x,i)=>s.settings[i]??x?.local??null),a=local[0],b=local[1],p=r.planning,choices=r.plan_choices??[];
  const date=choices[0]?.date&&choices[0].date===choices[1]?.date?choices[0].date:null;
@@ -92,7 +96,7 @@ export function applyAction(r,i,b,registeredZip){
  if(a==="concierge-settings"){
   const next=validateLocal(b.settings);if(JSON.stringify(next)===JSON.stringify(s.settings[i]??r.responses[i]?.local))return s;
   s.settings[i]=next;
-  s.catalog={restaurant:[],activity:[]};s.cuisines=[null,null];s.parts={};invalidate(s);
+  s.catalog={restaurant:[],activity:[]};s.cuisines[i]=next.cuisines?.length?next.cuisines:s.cuisines[i];s.parts={};invalidate(s);
  }else if(a==="concierge-cuisines"){
   if(c.missing.some(Boolean))fail("Complete your logistics first.",409);
   if(!Array.isArray(b.values)||!b.values.length||b.values.length>10||b.values.some(x=>!Object.hasOwn(CUISINES,x)))fail("Choose one or more cuisines.");
@@ -191,9 +195,9 @@ function summarize(p,c,origin,kind){
  // The API cannot confirm allergies, other special diets, seating needs or reservations.
  const needsDietCheck=kind==="restaurant"&&c.diet.some(d=>d!=="Vegetarian");
  const start=min(c.start),end=start+Math.min(c.minutes,kind==="restaurant"?60:30);
- const open=hours(p,c.date,start,end);
+ const open=c.date?hours(p,c.date,start,end):null;
  // An overlapping portion of the window is necessary; exact itinerary checked separately.
- const canOpen=open===true||Array.from({length:Math.ceil(c.minutes/30)},(_,i)=>start+i*30).some(t=>t+30<=min(c.end)&&hours(p,c.date,t,t+30)===true);
+ const canOpen=!!c.date&&(open===true||Array.from({length:Math.ceil(c.minutes/30)},(_,i)=>start+i*30).some(t=>t+30<=min(c.end)&&hours(p,c.date,t,t+30)===true));
  if(open!==null&&!canOpen)return null;
  return {id:p.id,name:p.displayName?.text||"Venue",address:p.formattedAddress||"",cuisines,cost,open:canOpen?true:open,needsDietCheck,accessible:p.accessibilityOptions?.wheelchairAccessibleEntrance===true,rating:p.rating??null,reviews:p.userRatingCount??null,website:safeLink(p.websiteUri),maps:safeLink(p.googleMapsUri),miles:Math.round(milesBetween(origin,p.location)*10)/10,attributions:(p.attributions??[]).map(a=>({provider:a.provider,uri:safeLink(a.providerUri)}))};
 }
@@ -203,15 +207,28 @@ function activitySearch(styles){
  if(styles.includes("A local discovery"))return "museums, galleries and local attractions";
  return "live music, movie theaters, museums and date night entertainment";
 }
-async function search(kind,c,origin,fetcher){
+async function search(kind,c,origin,fetcher,limit=kind==="restaurant"?8:6){
  const d=c.miles/69,dl=d/Math.max(.15,Math.cos(origin.latitude*Math.PI/180));
  const rectangle={low:{latitude:Math.max(-90,origin.latitude-d),longitude:Math.max(-180,origin.longitude-dl)},high:{latitude:Math.min(90,origin.latitude+d),longitude:Math.min(180,origin.longitude+dl)}};
  const body={textQuery:(kind==="restaurant"?"restaurants":activitySearch(c.styles))+" near "+c.area+", USA",pageSize:20,locationRestriction:{rectangle},languageCode:"en",regionCode:"US"};
  if(kind==="restaurant"){body.includedType="restaurant";body.strictTypeFiltering=true;body.priceLevels=c.remaining<80?["PRICE_LEVEL_INEXPENSIVE"]:c.remaining<150?["PRICE_LEVEL_INEXPENSIVE","PRICE_LEVEL_MODERATE"]:["PRICE_LEVEL_INEXPENSIVE","PRICE_LEVEL_MODERATE","PRICE_LEVEL_EXPENSIVE"]}
  const data=await google("https://places.googleapis.com/v1/places:searchText",body,FIELD.split(",").map(x=>"places."+x).join(","),fetcher);
- return (data.places??[]).map(p=>summarize(p,c,origin,kind)).filter(Boolean).sort((a,b)=>a.miles-b.miles||(b.rating??0)-(a.rating??0)).slice(0,kind==="restaurant"?8:6);
+ const found=(data.places??[]).map(p=>summarize(p,c,origin,kind)).filter(Boolean).sort((a,b)=>a.miles-b.miles||(b.rating??0)-(a.rating??0));
+ if(kind!=="restaurant"||found.length<=limit)return found.slice(0,limit);
+ const seen=new Set(),diverse=[];for(const p of found){if(p.cuisines.some(k=>!seen.has(k))){diverse.push(p);p.cuisines.forEach(k=>seen.add(k))}}
+ return [...diverse,...found.filter(p=>!diverse.includes(p))].slice(0,limit);
 }
 async function detail(id,fetcher){if(!idOK(id))fail("Invalid venue.");return google("https://places.googleapis.com/v1/places/"+encodeURIComponent(id),null,FIELD,fetcher)}
+// An individual Discovery preview: no spouse response, no exact date, no reservations.
+export async function discoveryCuisineResearch(draft,registeredZip,fetcher=fetch){
+ const v=validateLocal(draft.local),area=locationFor(v,registeredZip);
+ if(!area)fail("Choose a ZIP code or city and state first.",422);
+ if(!cash(draft.budget)||v.childcareCost>draft.budget)fail("Choose a valid date budget and childcare estimate.",422);
+ if(draft.childcare==="Prefer at-home")fail("You selected an at-home date. You can explore restaurants later if your plans change.",409);
+ const zip=zipOK(area)?area:null,c={area,zip,city:zip?null:area,miles:v.miles,remaining:draft.budget-v.childcareCost,diet:v.diet.filter(x=>x!=="None"),accessible:v.accessible,start:v.start,end:v.end,minutes:min(v.end)-min(v.start),date:null};
+ const origin=await center(c,fetcher),restaurant=await search("restaurant",c,origin,fetcher,20);
+ return {areaLabel:origin.areaLabel,availableCuisines:unique(restaurant.flatMap(p=>p.cuisines)),restaurant,attribution:"Google Maps"};
+}
 export function researchCost(s,action){return action==="concierge-research"?3:action==="concierge-options"?1+s.catalog.restaurant.length+s.catalog.activity.length:action==="concierge-venues"?3:3}
 export async function localResearch(r,s,registeredZip,action,fetcher=fetch){
  const c=context(r,s,registeredZip);ensureContext(c);if(s.memory.some(Boolean)&&action!=="concierge-venues")fail("This adventure already has saved memories.",409);
@@ -224,7 +241,7 @@ export async function localResearch(r,s,registeredZip,action,fetcher=fetch){
   return {state:s,live:{restaurant,activity,areaLabel:origin.areaLabel,availableCuisines:unique(restaurant.flatMap(x=>x.cuisines)),attribution:"Google Maps"}};
  }
  if(action==="concierge-research"){
-  [restaurant,activity]=await Promise.all([search("restaurant",c,origin,fetcher),search("activity",c,origin,fetcher)]);
+  [restaurant,activity]=await Promise.all([search("restaurant",c,origin,fetcher,12),search("activity",c,origin,fetcher)]);
   // Persist only provider IDs; subsequent sessions refresh details on demand.
   s.catalog={restaurant:restaurant.map(x=>x.id),activity:activity.map(x=>x.id)};
  }else {

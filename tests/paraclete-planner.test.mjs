@@ -1,6 +1,6 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
-import {initial,context,applyAction,viewConcierge,validateLocal,localResearch,verifyPlan,reserve,reset,dateChanged,researchCost} from "../api/paraclete-planner.mjs";
+import {initial,context,applyAction,viewConcierge,validateLocal,localResearch,verifyPlan,reserve,reset,dateChanged,researchCost,discoveryCuisineResearch} from "../api/paraclete-planner.mjs";
 const date=new Date(Date.now()+7*86400000).toISOString().slice(0,10);
 const local=(overrides={})=>({miles:15,diet:["None"],accessible:false,start:"17:00",end:"21:00",childcareCost:20,zip:"",details:"",...overrides});
 const row=()=>({id:"test",names:["A","B"],petal_slug:"money-stewardship",survey:{title:"Money & Stewardship",questions:[{id:"q",reflection:"What can we save for together?"}]},responses:[{consent:true,local:local(),answers:{q:{own:0}}},{consent:true,local:local({miles:10,start:"18:00",childcareCost:25}),answers:{q:{own:1}}}],planning:{styles:["A relaxed evening"],budget:150,hours:4,childcare:["Needs coordination","Arranged"],tasks:[{title:"Repair our lawn mower"}]},plan_choices:[{date,tasks:{0:"done"}},{date,tasks:{0:"done"}}],stage:3,paraclete:{}});
@@ -37,7 +37,7 @@ test("special diets require direct confirmation, venue IDs cannot be forged and 
 test("mobile renderer exercises the at-home configuration without a separate page",async()=>{
  const {renderConcierge}=await import("../discovery-pilot/paraclete.mjs");
  const own=row();for(let i=0;i<2;i++)act(own,i,{action:"concierge-cuisines",values:["mexican"]});act(own,0,{action:"concierge-home"});
- const app={children:[]},nodes=[],append=(p,tag,t,cls)=>{const n={tag,textContent:t??"",className:cls??"",children:[],value:"",classList:{toggle(){}},setAttribute(){}};p.children.push(n);nodes.push(n);return n},button=(p,t,fn)=>{const b=append(p,"button",t);b.onclick=fn;return b},mutations=[];
+ const app={children:[]},nodes=[],append=(p,tag,t,cls)=>{const n={tag,textContent:t??"",className:cls??"",children:[],replaceChildren(){this.children=[]},value:"",classList:{toggle(){}},setAttribute(){}};p.children.push(n);nodes.push(n);return n},button=(p,t,fn)=>{const b=append(p,"button",t);b.onclick=fn;return b},mutations=[];
  renderConcierge({name:"A",partnerName:"B",stage:3,concierge:viewConcierge(own,0,zip)},{app,add:append,button,card:()=>append(app,"section"),pill:append,mutate:(a,b)=>mutations.push({a,b}),textField:(p,label,value)=>Object.assign(append(p,"input",label),{value}),setAlert:()=>{},formatDate:d=>d,first:n=>n,rerender:()=>{}});
  assert.ok(nodes.some(n=>n.textContent==="Your date, thoughtfully planned"));
  assert.ok(nodes.some(n=>n.textContent==="Verify schedule & budget"));
@@ -61,5 +61,17 @@ test("shared city search, explicit area agreement and verified radius without GP
  };
  const result=await localResearch(r,s,zip,"concierge-research",fetcher);assert.equal(result.live.areaLabel,"Texarkana, AR");assert.deepEqual(result.live.restaurant.map(x=>x.id),["near","closer"]);
  assert.equal(JSON.stringify(result.state).includes("Texarkana"),false);
+ }finally{if(old===undefined)delete process.env.GOOGLE_MAPS_API_KEY;else process.env.GOOGLE_MAPS_API_KEY=old}
+});
+
+test("private Week 1 local cuisine preview uses personal limits without a date",async()=>{
+ const old=process.env.GOOGLE_MAPS_API_KEY;process.env.GOOGLE_MAPS_API_KEY="mock-only";try{
+  const draft={local:local({zip:"75501",miles:10,diet:["Vegetarian"],cuisines:["italian"]}),budget:150,childcare:"Arranged",dates:[]};let calls=0;
+  const result=await discoveryCuisineResearch(draft,null,async(url,opt)=>{calls++;if(url.includes("geocode"))return Response.json({status:"OK",results:[{geometry:{location:{lat:33.4,lng:-94}}}]});
+   const body=JSON.parse(opt.body);assert.equal(body.includedType,"restaurant");assert.equal(body.pageSize,20);
+   return Response.json({places:[place("italian","italian_restaurant",{regularOpeningHours:{periods:[]}}),place("mexican","mexican_restaurant"),place("no-veg","steak_house",{servesVegetarianFood:false}),place("far","pizza_restaurant",{location:{latitude:40,longitude:-94}})]});
+  });
+  assert.equal(calls,2);assert.deepEqual(result.availableCuisines,["italian","mexican"]);assert.equal(result.restaurant[0].open,null);assert.deepEqual(validateLocal(draft.local).cuisines,["italian"]);
+  assert.throws(()=>validateLocal(local({cuisines:["invalid"]})));assert.equal(result.attribution,"Google Maps");
  }finally{if(old===undefined)delete process.env.GOOGLE_MAPS_API_KEY;else process.env.GOOGLE_MAPS_API_KEY=old}
 });
