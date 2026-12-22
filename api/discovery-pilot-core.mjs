@@ -136,7 +136,7 @@ async function updateConcierge(token,b,session){
   let s=initial(r),c=context(r,s,registeredZip);
   const homeVerify=b.action==="concierge-verify"&&s.parts.logistics?.mode==="home";
   if(!homeVerify){
-   if(c.missing.some(Boolean)||!c.zip||!c.date||c.homeRequired)fail("Complete the shared local planning details first.",409);
+   if(c.missing.some(Boolean)||!c.area||!c.date||c.homeRequired)fail("Complete the shared local planning details first.",409);
    s=reserve(s,researchCost(s,b.action));
    r=await patch(r,{paraclete:s});
   }

@@ -12,7 +12,8 @@ The production deployment source is feature/anthos-5-fidelity, not main.
    anonymous/authenticated storage policies should grant access to it.
 2. In the threefold-preview Vercel project, add **GOOGLE_MAPS_API_KEY** as a
    server-only sensitive production environment variable. Enable billing,
-   Places API (New), Geocoding API and Routes API in the Google Cloud project.
+   Places API (New) and Geocoding API in the Google Cloud project.
+   Routes API and Maps JavaScript API are not needed.
    Restrict the key to those APIs; configure Google Cloud quotas and billing alerts.
    Do not use a NEXT_PUBLIC key. Use a distinct restricted preview key with the
    isolated QA database if enabling provider-backed preview tests.
@@ -21,7 +22,7 @@ The production deployment source is feature/anthos-5-fidelity, not main.
    is unconfigured. No sample venue or fabricated booking is shown.
 4. Verify the provider with an approved test couple: agree on a date, save any
    missing constraints, search, match cuisines, choose venues, edit actual estimates,
-   approve each part and verify the route. Confirm a restaurant and activity directly.
+   approve each part and check the schedule, radius and budget. Confirm a restaurant and activity directly.
    API calls reserve a maximum per-pilot allowance before requesting Google; rejected
    or failed calls still count conservatively. The pilot's cap is 60 requests, not
    a dollar-denominated billing cap. Configure a provider-side quota as well.
@@ -33,29 +34,29 @@ The production deployment source is feature/anthos-5-fidelity, not main.
 - Discovery's existing conservative budget and duration, overlapping dates, theme,
   survey answers, task preferences/completions and childcare are reused.
 - Account ZIP is reused if consistent. Newly structured logistics include a common
-  ZIP if needed, per-spouse time window, one-way travel limit, dietary and access needs
+  ZIP or city/state if needed (both spouses agree on the same area), per-spouse time window, search radius, dietary and access needs
   and an estimated childcare amount. The old survey remains readable. New pilot links
   last 35 days; existing links retain the expiry already communicated.
 - Cuisines are private until both spouses vote. Restaurant options use local
   provider results, estimated price bands, published hours and known access/diet
   fields. Dietary needs Google cannot verify require explicit direct confirmation
   by both spouses, rather than invented provider support.
-- Research uses Places Text Search, Geocoding and Routes. The provider receives
-  ZIP-only location data and generic activity categories, not names or marriage
+- Research uses Places Text Search and Geocoding only. The provider receives
+  coarse ZIP or city/state location data and generic activity categories, not names or marriage
   answers. Persist only provider place IDs (permitted cache), independent user
   inputs, approval versions, applicability/verification status and request counts.
-  Fresh provider details/routes are transient, with Google Maps attribution. No
-  bulk prefetch, cached names/reviews, or permanent Google route results.
+  Fresh provider details are transient, with Google Maps attribution. No
+  bulk prefetch, cached names/reviews, device GPS, driving directions or routing API calls.
 - All estimates are for two; meal estimate includes a 30% tax/tip allowance;
-  travel estimate must cover a conservative 50 cents/mile budget assumption.
-  Google route uses the ZIP centroid, so actual door-to-door distance can vary.
-  Verify hours on the chosen weekday and route duration; venue availability,
+  the couple enters a transportation allowance and total travel time buffer for the schedule.
+  Distance is straight-line mileage from the chosen ZIP/city center, not a driving distance or ETA.
+  Verify published hours on the chosen weekday; venue availability, actual travel time,
   admission fees, menu prices, dietary safety and childcare require human confirmation.
 - Both spouses vote on each version of dinner, activity, logistics and romantic
   moment. Replacement invalidates the changed part and dependent logistics only.
   Finalization requires the shared/solo stage gates, agreed date, both approvals,
-  and a verification less than 24 hours old. Local route must be refreshed before
-  travel. There is an explicit home fallback, not an invented local result.
+  and a verification less than 24 hours old. Confirm actual travel arrangements before
+  leaving. There is an explicit home fallback, not an invented local result.
 - A private reflection and one device-resized JPEG per spouse can be saved on/after
   the agreed date after finalization. Memory photos are accessed through the same
   invitation authorization, not a public URL. Withdrawal hides the memory and retains

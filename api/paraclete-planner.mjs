@@ -15,14 +15,22 @@ const timeOK=s=>typeof s==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(s);
 const min=s=>Number(s.slice(0,2))*60+Number(s.slice(3));
 const clock=n=>String(Math.floor(n/60)%24).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
 const zipOK=s=>typeof s==="string"&&/^\d{5}$/.test(s);
+const states=new Set("AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split(" "));
+function cleanCity(v){
+ if(typeof v!=="string"||v.length>80)return null;
+ const m=v.trim().match(/^([\p{L}][\p{L} .’'\-]{0,65}),\s*([a-zA-Z]{2})$/u);
+ return m&&states.has(m[2].toUpperCase())?m[1].trim().replace(/\s+/g," ")+", "+m[2].toUpperCase():null;
+}
+const locationFor=(v,registeredZip)=>cleanCity(v.city)|| (zipOK(v.zip)?v.zip:zipOK(registeredZip)?registeredZip:null);
+const travelBuffer=p=>p.mode==="home"?0:Number.isInteger(p.travelMinutes)&&p.travelMinutes>=0&&p.travelMinutes<=240?p.travelMinutes:30;
 const cash=n=>typeof n==="number"&&Number.isFinite(n)&&n>=0&&n<=10000&&Math.abs(Math.round(n*100)-n*100)<1e-7;
 const text=(s,max)=>typeof s==="string"&&s.length<=max?s.trim():fail("Invalid planning note.");
 const idOK=s=>typeof s==="string"&&/^[A-Za-z0-9_-]{1,200}$/.test(s);
 const unique=a=>[...new Set(a)];
 export const googleEnabled=()=>Boolean(process.env.GOOGLE_MAPS_API_KEY?.trim());
 export function validateLocal(v){
- if(!v||typeof v!=="object"||!MILES.includes(v.miles)||!Array.isArray(v.diet)||!v.diet.length||v.diet.some(x=>!DIETS.includes(x))||v.diet.includes("None")&&v.diet.length!==1||typeof v.accessible!=="boolean"||!timeOK(v.start)||!timeOK(v.end)||min(v.end)<=min(v.start)||!cash(v.childcareCost)||v.zip&& !zipOK(v.zip))fail("Choose a travel limit, dietary and accessibility preferences, a valid time window and childcare estimate.");
- return {miles:v.miles,diet:unique(v.diet),accessible:v.accessible,start:v.start,end:v.end,childcareCost:v.childcareCost,zip:v.zip||"",details:text(v.details??"",300)};
+ if(!v||typeof v!=="object"||!MILES.includes(v.miles)||!Array.isArray(v.diet)||!v.diet.length||v.diet.some(x=>!DIETS.includes(x))||v.diet.includes("None")&&v.diet.length!==1||typeof v.accessible!=="boolean"||!timeOK(v.start)||!timeOK(v.end)||min(v.end)<=min(v.start)||!cash(v.childcareCost)||v.zip&& !zipOK(v.zip)||v.city&&!cleanCity(v.city)||v.zip&&v.city)fail("Choose a valid ZIP or city and state, search radius, dietary and accessibility preferences, time window and childcare estimate.");
+ return {miles:v.miles,diet:unique(v.diet),accessible:v.accessible,start:v.start,end:v.end,childcareCost:v.childcareCost,zip:v.zip||"",...(v.city?{city:cleanCity(v.city)}:{}),details:text(v.details??"",300)};
 }
 export function initial(r){
  const saved=r.paraclete&&typeof r.paraclete==="object"?r.paraclete:{};
@@ -34,10 +42,12 @@ export function context(r,s,registeredZip){
  const date=choices[0]?.date&&choices[0].date===choices[1]?.date?choices[0].date:null;
  const result={theme:r.survey.title,styles:p.styles,budget:p.budget,hours:p.hours,date,childcare:p.childcare,registeredZip:registeredZip||null,missing:local.map(x=>!x),homeRequired:p.childcare.includes("Prefer at-home")};
  if(!a||!b)return result;
- const zip=registeredZip||(zipOK(a.zip)&&a.zip===b.zip?a.zip:null);
+ const areaA=locationFor(a,registeredZip),areaB=locationFor(b,registeredZip);
+ const area=areaA&&areaB&&areaA.toLocaleLowerCase("en-US")===areaB.toLocaleLowerCase("en-US")?areaA:null;
+ const zip=zipOK(area)?area:null,city=area&&!zip?area:null;
  const start=a.start>b.start?a.start:b.start,end=a.end<b.end?a.end:b.end,childcareCost=Math.max(a.childcareCost,b.childcareCost);
  const diet=unique([...a.diet,...b.diet]).filter(x=>x!=="None");
- return {...result,zip,start,end,minutes:Math.max(0,Math.min(p.hours*60,min(end)-min(start))),miles:Math.min(a.miles,b.miles),diet,accessible:a.accessible||b.accessible,childcareCost,remaining:Math.max(0,p.budget-childcareCost),details:[a.details,b.details].filter(Boolean)};
+ return {...result,zip,city,area,areaConflict:!!areaA&&!!areaB&&!area,start,end,minutes:Math.max(0,Math.min(p.hours*60,min(end)-min(start))),miles:Math.min(a.miles,b.miles),diet,accessible:a.accessible||b.accessible,childcareCost,remaining:Math.max(0,p.budget-childcareCost),details:[a.details,b.details].filter(Boolean)};
 }
 const overlap=s=>s.cuisines.every(Array.isArray)?s.cuisines[0].filter(c=>s.cuisines[1].includes(c)):null;
 const both=p=>p?.approvals?.every(x=>x==="approved");
@@ -60,7 +70,7 @@ function ensureContext(c,{local=true}={}){
  if(!activeDate(c))fail("Agree on a current or future date together first.",409);
  if(c.minutes<60)fail("Your time windows do not leave at least an hour together.",409);
  if(c.remaining<0||c.childcareCost>c.budget)fail("Childcare exceeds the shared budget.",409);
- if(local&&(!c.zip||c.homeRequired))fail(c.homeRequired?"One spouse requested an at-home date. Choose the at-home plan.":"Agree on a shared five-digit ZIP code first.",409);
+ if(local&&(!c.area||c.homeRequired))fail(c.homeRequired?"One spouse requested an at-home date. Choose the at-home plan.":"Agree on a shared ZIP code or city and state first.",409);
 }
 export function draftHome(r,s,c){
  ensureContext(c,{local:false});
@@ -68,7 +78,7 @@ export function draftHome(r,s,c){
  const cuisine=overlap(s)[0],food=Math.min(c.remaining,Math.floor(c.remaining*.65));
  newPart(s,"restaurant",{id:"home",cuisine,cost:food});
  newPart(s,"activity",{id:"home",cost:0});
- newPart(s,"logistics",{mode:"home",start:c.start,transport:0,childcareConfirmed:false,notes:""});
+ newPart(s,"logistics",{mode:"home",start:c.start,transport:0,travelMinutes:0,childcareConfirmed:false,notes:""});
  newPart(s,"romance",{note:"Each of you writes down one thing the other did this month that made life better. Read them over dessert.",conversation:themePrompt(c.theme,r)});
 }
 function themePrompt(theme,r){
@@ -96,7 +106,7 @@ export function applyAction(r,i,b,registeredZip){
   if(k==="restaurant"&&(!overlap(s)?.includes(b.cuisine)||!Object.hasOwn(CUISINES,b.cuisine)))fail("Both spouses must select this cuisine first.",409);
   if(s.parts[k==="restaurant"?"activity":"restaurant"]?.id==="home")delete s.parts[k==="restaurant"?"activity":"restaurant"];
   newPart(s,k,{id:b.id,cost:b.cost,...(k==="restaurant"?{cuisine:b.cuisine}:{})});
-  if(!s.parts.logistics||s.parts.logistics.mode!=="local")newPart(s,"logistics",{mode:"local",start:c.start,transport:Math.min(10,c.remaining),childcareConfirmed:false,notes:""});
+  if(!s.parts.logistics||s.parts.logistics.mode!=="local")newPart(s,"logistics",{mode:"local",start:c.start,transport:Math.min(10,c.remaining),travelMinutes:30,childcareConfirmed:false,notes:""});
   if(!s.parts.romance)newPart(s,"romance",{note:"Before you leave, swap a handwritten note about something you appreciate in each other.",conversation:themePrompt(c.theme,r)});
  }else if(a==="concierge-edit"){
   const k=b.part,p=s.parts[k];if(!p||p.version!==b.version)fail("This proposal changed. Refresh and review it.",409);
@@ -104,8 +114,8 @@ export function applyAction(r,i,b,registeredZip){
    if(!cash(b.cost)||b.cost>c.remaining)fail("Enter a valid total for two people within your budget.");
    newPart(s,k,{id:p.id,cost:b.cost,...(p.cuisine?{cuisine:p.cuisine}:{})});
   }else if(k==="logistics"){
-   if(!timeOK(b.start)||b.start<c.start||b.start>=c.end||!cash(b.transport)||b.transport>c.remaining||typeof b.childcareConfirmed!=="boolean")fail("Choose a start time and transportation estimate inside your limits.");
-   newPart(s,k,{mode:p.mode,start:b.start,transport:p.mode==="home"?0:b.transport,childcareConfirmed:b.childcareConfirmed,notes:text(b.notes??"",300)});
+   if(!timeOK(b.start)||b.start<c.start||b.start>=c.end||!cash(b.transport)||b.transport>c.remaining||typeof b.childcareConfirmed!=="boolean"||b.travelMinutes!==undefined&&(!Number.isInteger(b.travelMinutes)||b.travelMinutes<0||b.travelMinutes>240))fail("Choose a start time, valid travel time allowance (0–240 minutes) and transportation estimate inside your limits.");
+   newPart(s,k,{mode:p.mode,start:b.start,transport:p.mode==="home"?0:b.transport,travelMinutes:p.mode==="home"?0:b.travelMinutes??travelBuffer(p),childcareConfirmed:b.childcareConfirmed,notes:text(b.notes??"",300)});
   }else if(k==="romance"){newPart(s,k,{note:text(b.note??"",300),conversation:text(b.conversation??"",350)})}
   else fail("Invalid itinerary part.");
  }else if(a==="concierge-vote"){
@@ -138,12 +148,20 @@ async function google(url,body,mask,fetcher=fetch){
  return res.json();
 }
 async function center(c,fetcher){
- // Only share the coarse ZIP; never transmit names, survey answers, or dietary notes.
- const key=process.env.GOOGLE_MAPS_API_KEY?.trim();let r;
- try{const res=await fetcher("https://maps.googleapis.com/maps/api/geocode/json?components="+encodeURIComponent("postal_code:"+c.zip+"|country:US")+"&key="+encodeURIComponent(key),{signal:AbortSignal.timeout(10000)});if(!res.ok)throw Error();r=await res.json()}catch{fail("Unable to look up the ZIP code.",502)}
- const p=r?.results?.[0]?.geometry?.location;
- if(r?.status!=="OK"||!Number.isFinite(p?.lat)||!Number.isFinite(p?.lng))fail("Unable to locate the shared ZIP code.",422);
- return {latitude:p.lat,longitude:p.lng};
+ // Only share a coarse ZIP or city/state; never request a device GPS position.
+ const key=process.env.GOOGLE_MAPS_API_KEY?.trim(),params=new URLSearchParams();
+ if(c.zip)params.set("components","postal_code:"+c.zip+"|country:US");
+ else {params.set("address",c.city);params.set("components","country:US")}
+ params.set("key",key);
+ let r;try{const res=await fetcher("https://maps.googleapis.com/maps/api/geocode/json?"+params,{signal:AbortSignal.timeout(10000)});if(!res.ok)throw Error();r=await res.json()}catch{fail("Unable to look up the shared search area.",502)}
+ const match=r?.results?.[0],p=match?.geometry?.location;
+ if(r?.status!=="OK"||match?.partial_match||!Number.isFinite(p?.lat)||!Number.isFinite(p?.lng))fail("Unable to locate the shared ZIP code or city. Check the spelling and state.",422);
+ const component=type=>match?.address_components?.find(x=>x.types?.includes(type));
+ const city=component("locality")?.long_name??component("postal_town")?.long_name;
+ const state=component("administrative_area_level_1")?.short_name;
+ const country=component("country")?.short_name;
+ if(country&&country!=="US"||c.city&&state&&state!==c.city.split(", ").at(-1)||c.zip&&component("postal_code")?.short_name&&component("postal_code").short_name!==c.zip)fail("The location did not match your selected area.",422);
+ return {latitude:p.lat,longitude:p.lng,areaLabel:city&&state?city+", "+state:c.area};
 }
 function milesBetween(a,b){
  const rad=x=>x*Math.PI/180,lat=rad(b.latitude-a.latitude),lng=rad(b.longitude-a.longitude);
@@ -188,13 +206,13 @@ function activitySearch(styles){
 async function search(kind,c,origin,fetcher){
  const d=c.miles/69,dl=d/Math.max(.15,Math.cos(origin.latitude*Math.PI/180));
  const rectangle={low:{latitude:Math.max(-90,origin.latitude-d),longitude:Math.max(-180,origin.longitude-dl)},high:{latitude:Math.min(90,origin.latitude+d),longitude:Math.min(180,origin.longitude+dl)}};
- const body={textQuery:(kind==="restaurant"?"restaurants":activitySearch(c.styles))+" near "+c.zip+", USA",pageSize:12,locationRestriction:{rectangle},languageCode:"en",regionCode:"US"};
+ const body={textQuery:(kind==="restaurant"?"restaurants":activitySearch(c.styles))+" near "+c.area+", USA",pageSize:20,locationRestriction:{rectangle},languageCode:"en",regionCode:"US"};
  if(kind==="restaurant"){body.includedType="restaurant";body.strictTypeFiltering=true;body.priceLevels=c.remaining<80?["PRICE_LEVEL_INEXPENSIVE"]:c.remaining<150?["PRICE_LEVEL_INEXPENSIVE","PRICE_LEVEL_MODERATE"]:["PRICE_LEVEL_INEXPENSIVE","PRICE_LEVEL_MODERATE","PRICE_LEVEL_EXPENSIVE"]}
  const data=await google("https://places.googleapis.com/v1/places:searchText",body,FIELD.split(",").map(x=>"places."+x).join(","),fetcher);
- return (data.places??[]).map(p=>summarize(p,c,origin,kind)).filter(Boolean).slice(0,6);
+ return (data.places??[]).map(p=>summarize(p,c,origin,kind)).filter(Boolean).sort((a,b)=>a.miles-b.miles||(b.rating??0)-(a.rating??0)).slice(0,kind==="restaurant"?8:6);
 }
 async function detail(id,fetcher){if(!idOK(id))fail("Invalid venue.");return google("https://places.googleapis.com/v1/places/"+encodeURIComponent(id),null,FIELD,fetcher)}
-export function researchCost(s,action){return action==="concierge-research"?3:action==="concierge-options"?1+s.catalog.restaurant.length+s.catalog.activity.length:action==="concierge-venues"?3:4}
+export function researchCost(s,action){return action==="concierge-research"?3:action==="concierge-options"?1+s.catalog.restaurant.length+s.catalog.activity.length:action==="concierge-venues"?3:3}
 export async function localResearch(r,s,registeredZip,action,fetcher=fetch){
  const c=context(r,s,registeredZip);ensureContext(c);if(s.memory.some(Boolean)&&action!=="concierge-venues")fail("This adventure already has saved memories.",409);
  const origin=await center(c,fetcher);
@@ -203,7 +221,7 @@ export async function localResearch(r,s,registeredZip,action,fetcher=fetch){
   const [d,a]=await Promise.all(["restaurant","activity"].map(k=>s.parts[k]?.id&&s.parts[k].id!=="home"?detail(s.parts[k].id,fetcher):null));
   restaurant=d?[summarize(d,c,origin,"restaurant")].filter(Boolean):[];
   activity=a?[summarize(a,c,origin,"activity")].filter(Boolean):[];
-  return {state:s,live:{restaurant,activity,availableCuisines:unique(restaurant.flatMap(x=>x.cuisines)),attribution:"Google Maps"}};
+  return {state:s,live:{restaurant,activity,areaLabel:origin.areaLabel,availableCuisines:unique(restaurant.flatMap(x=>x.cuisines)),attribution:"Google Maps"}};
  }
  if(action==="concierge-research"){
   [restaurant,activity]=await Promise.all([search("restaurant",c,origin,fetcher),search("activity",c,origin,fetcher)]);
@@ -222,22 +240,23 @@ export async function localResearch(r,s,registeredZip,action,fetcher=fetch){
   // Unknown ticket costs never become an invented confirmed price.
   newPart(s,"activity",{id:activity[0].id,cost:0,needsCost:true});
  }
- if(s.parts.restaurant?.id&&s.parts.restaurant.id!=="home"&&!s.parts.logistics)newPart(s,"logistics",{mode:"local",start:c.start,transport:Math.min(10,c.remaining),childcareConfirmed:false,notes:""});
+ if(s.parts.restaurant?.id&&s.parts.restaurant.id!=="home"&&!s.parts.logistics)newPart(s,"logistics",{mode:"local",start:c.start,transport:Math.min(10,c.remaining),travelMinutes:30,childcareConfirmed:false,notes:""});
  if(!s.parts.romance)newPart(s,"romance",{note:"Exchange a handwritten appreciation before dessert.",conversation:themePrompt(c.theme,r)});
- return {state:s,live:{restaurant,activity,availableCuisines:unique(restaurant.flatMap(x=>x.cuisines)),attribution:"Google Maps"}};
+ return {state:s,live:{restaurant,activity,areaLabel:origin.areaLabel,availableCuisines:unique(restaurant.flatMap(x=>x.cuisines)),attribution:"Google Maps"}};
 }
-export function verifyBudget(c,s,route=null){
+export function verifyBudget(c,s){
  const p=s.parts;if(!p.restaurant||!p.activity||!p.logistics||!p.romance)fail("Choose a meal, an activity and logistics first.",409);
  const l=p.logistics;if(!l.childcareConfirmed&&c.childcare.some(x=>x==="Needs coordination"||x==="Arranged"))fail("Confirm childcare before verifying the plan.",409);
  if(p.activity.needsCost)fail("Confirm the activity cost, including tickets and fees.",409);
  if(l.start<c.start||l.start>=c.end)fail("Choose an agreed start time.",409);
  const cost=p.restaurant.cost+p.activity.cost+l.transport+c.childcareCost;
  if(cost>c.budget)fail("The meal, activity, travel and childcare exceed your shared budget.",409);
- const start=min(l.start),driving=route?.legs??[0,0,0],available=Math.min(c.minutes,min(c.end)-start);
+ const totalTravel=travelBuffer(l),each=Math.floor(totalTravel/3),buffer=[each,each,totalTravel-each*2];
+ const start=min(l.start),available=Math.min(c.minutes,min(c.end)-start);
  const meal=available>=180?75:45,activity=available>=180?75:30;
- const mealStart=start+driving[0],activityStart=mealStart+meal+driving[1],end=activityStart+activity+driving[2];
- if(end>start+available||end>min(c.end))fail("This route and itinerary exceed the agreed time. Choose nearer venues or another time.",409);
- return {cost,remaining:c.budget-cost,mealStart:clock(mealStart),mealEnd:clock(mealStart+meal),activityStart:clock(activityStart),activityEnd:clock(activityStart+activity),end:clock(end),mealMinutes:meal,activityMinutes:activity,transport:l.transport,childcare:c.childcareCost};
+ const mealStart=start+buffer[0],activityStart=mealStart+meal+buffer[1],end=activityStart+activity+buffer[2];
+ if(end>start+available||end>min(c.end))fail("The meal, activity and reserved travel time exceed your agreed time. Adjust the travel allowance or schedule.",409);
+ return {cost,remaining:c.budget-cost,mealStart:clock(mealStart),mealEnd:clock(mealStart+meal),activityStart:clock(activityStart),activityEnd:clock(activityStart+activity),end:clock(end),mealMinutes:meal,activityMinutes:activity,transport:l.transport,travelMinutes:totalTravel,childcare:c.childcareCost};
 }
 function recordVerification(s,c,mode,itinerary){const schedule=plannedTimes(itinerary);if(JSON.stringify(s.verified?.schedule)!==JSON.stringify(schedule)){clearApprovals(s,"logistics");delete s.finalized}s.verified={date:c.date,at:new Date().toISOString(),mode,schedule};}
 function plannedTimes(itinerary){const {mealStart,mealEnd,activityStart,activityEnd,end}=itinerary;return {mealStart,mealEnd,activityStart,activityEnd,end}}
@@ -255,13 +274,10 @@ export async function verifyPlan(r,s,registeredZip,fetcher=fetch){
  const d=summarize(dinner,c,origin,"restaurant"),a=summarize(activity,c,origin,"activity");
  if(!d||!a||d.id!==p.restaurant.id||a.id!==p.activity.id||!d.cuisines.includes(p.restaurant.cuisine)||d.needsDietCheck&&!both(p.restaurant))fail("The selected venues cannot be verified against your location, diet, accessibility, hours or cuisine requirements. Confirm dietary needs directly with the restaurant, choose an alternative or plan at home.",409);
  if(p.restaurant.cost<d.cost)fail("Increase the meal estimate to cover the current price estimate, tax and tip.",409);
- const z={location:{latLng:origin}},route=await google("https://routes.googleapis.com/directions/v2:computeRoutes",{origin:z,destination:z,intermediates:[{placeId:d.id},{placeId:a.id}],travelMode:"DRIVE",routingPreference:"TRAFFIC_UNAWARE"},"routes.legs.duration,routes.legs.distanceMeters",fetcher);
- const legs=route.routes?.[0]?.legs;
- if(!Array.isArray(legs)||legs.length!==3||legs.some(x=>!/^\d+(\.\d+)?s$/.test(x.duration??"")||!Number.isFinite(x.distanceMeters)||x.distanceMeters>c.miles*1609.344))fail("A driving route within your maximum travel distance could not be verified.",409);
- const minutes=legs.map(x=>Math.ceil(parseFloat(x.duration)/60)),distance=legs.reduce((v,x)=>v+x.distanceMeters,0)/1609.344;
- const itinerary=verifyBudget(c,s,{legs:minutes});
- if(p.logistics.transport<Math.ceil(distance*.5))fail("Increase your travel allowance (estimated at 50 cents per mile) to cover the driving route.",409);
+ // Places already confirms both venues fall inside the shared straight-line radius.
+ // No routing API or navigation data: the couple supplies a planning time buffer.
+ const itinerary=verifyBudget(c,s);
  if(hours(dinner,c.date,min(itinerary.mealStart),min(itinerary.mealEnd))!==true||hours(activity,c.date,min(itinerary.activityStart),min(itinerary.activityEnd))!==true)fail("Published hours do not confirm both itinerary time slots. Try another start time or venue.",409);
  recordVerification(s,c,"local",itinerary);
- return {state:s,live:{restaurant:[d],activity:[a],itinerary:{...itinerary,legs:minutes,distance:Math.round(distance*10)/10},attribution:"Google Maps"}};
+ return {state:s,live:{restaurant:[d],activity:[a],areaLabel:origin.areaLabel,itinerary,attribution:"Google Maps"}};
 }
