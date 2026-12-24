@@ -7,7 +7,8 @@
 <link rel="stylesheet" href="/admin/admin.css">
 <link rel="stylesheet" href="/admin/customers.css">
 <link rel="stylesheet" href="/admin/jj2-manager.css">
-<link rel="stylesheet" href="/admin/episode-studio.css?v=44premium3">
+<link rel="stylesheet" href="/admin/episode-studio.css?v=551visual1">
+<link rel="stylesheet" href="/admin/comic50.css?v=557import">
 <link rel="stylesheet" href="/pilot-v4/player.css?v=44premium2">
 <script src="/content.js" defer></script>
 <script src="/admin/studio-blueprint.js" defer></script>
@@ -16,10 +17,14 @@
 <script src="/admin/studio.js" defer></script>
 <script src="/admin/customers.js" defer></script>
 <script src="/admin/couples.js" defer></script>
-<script src="/admin/progress.js" defer></script>
+<script src="/admin/progress.js?v=5231" defer></script>
+<script src="/admin/anthos5-fidelity.js?v=5231" defer></script>
 <script src="/admin/jj2-manager.js" defer></script>
 <script src="/pilot-v4/player.js?v=44premium2" defer></script>
-<script src="/admin/episode-studio.js?v=44premium3" defer></script>
+<script src="/admin/comic50.js?v=557import" defer></script>
+<script src="/admin/episode-studio.js?v=551visual1" defer></script>
+<link rel="stylesheet" href="/admin/discovery-studio.css?v=1">
+<script type="module" src="/admin/discovery-studio.mjs?v=5"></script>
 </head>
 <body>
 <div class="shell">
@@ -31,6 +36,7 @@
       <button type="button" class="nav-item" data-studio-tab="sophia"><span class="nav-icon">✧</span> Sophia</button>
       <button type="button" class="nav-item" data-studio-tab="paraclete"><span class="nav-icon">↗</span> Paraclete</button>
       <button type="button" class="nav-item" data-studio-tab="threefold"><span class="nav-icon">◌</span> Threefold</button>
+      <button type="button" class="nav-item" data-studio-tab="discovery"><span class="nav-icon">✳</span> Discovery Studio</button>
       <button type="button" class="nav-item" data-studio-tab="deepdives"><span class="nav-icon">≋</span> Deep Dive objectives</button>
       <button type="button" class="nav-item" data-studio-tab="customers"><span class="nav-icon">◎</span> Customers</button>
       <button type="button" class="nav-item" data-studio-tab="couples"><span class="nav-icon">♧</span> Couple insights</button>
@@ -143,6 +149,7 @@
             <article class="panel no-top"><span class="eyebrow">PLANNING RESPONSIBILITIES</span><div id="paracleteBrief" class="brief-items"></div><h3 class="mini-title">Boundaries</h3><div id="paracleteLimits" class="quiet-list"></div></article>
             <article class="panel no-top"><span class="eyebrow">LIVE OPENAI REHEARSAL</span><h3 class="mini-title">Try a practical date plan</h3><p class="soft-text">Sample scenarios only; this cannot book, charge or message anyone.</p><label for="paracletePrompt">Fictional request</label><textarea id="paracletePrompt" maxlength="600" rows="5"></textarea><button type="button" class="button primary persona-run" data-persona="paraclete">Rehearse Paraclete ↗</button><div id="paracleteReply" class="persona-reply" role="status">The proposed plan will appear here.</div></article>
           </div>
+          <article class="panel" id="paracletePilotControls"><h3 class="mini-title">Paraclete couple pilot</h3><p class="soft-text">Invite an existing verified couple to test adventure planning independently of Discovery and Deep Dives. Each spouse receives their own generated private Anthos customer-experience invitation. Existing Discovery and comic pilots are not affected.</p><label for="paracletePilotPair">Verified couple<select id="paracletePilotPair"><option value="">Load verified couples</option></select></label><div class="discovery-toolbar"><button type="button" class="button" id="paracletePilotLoad">Load / refresh couples</button><button type="button" class="button primary" id="paracletePilotStart">Start &amp; text links</button><button type="button" class="button" id="paracletePilotStatus">Refresh pilot</button><button type="button" class="button" id="paracletePilotStop">Stop pilot</button></div><p class="discovery-status" id="paracletePilotMessage" role="status">Select a couple to check their Paraclete pilot. No texts are sent until you confirm Start.</p></article>
           <article class="panel"><span class="eyebrow">A DATE HAS TO ACTUALLY HAPPEN</span><div class="workflow-steps"><span>Collect constraints</span><b>→</b><span>Propose options</span><b>→</b><span>Confirm responsibilities</span><b>→</b><span>Follow up</span><b>→</b><span>Mark completed</span></div></article>
         </section>
 
@@ -155,6 +162,21 @@
             <article class="panel no-top"><span class="eyebrow">PRIVACY RULES</span><div id="privacyRules" class="brief-items"></div></article>
             <article class="panel no-top"><span class="eyebrow">LIVE ORCHESTRATION REHEARSAL</span><h3 class="mini-title">Try the director</h3><p class="soft-text">A test of routing and scope, not a connected couple workflow.</p><label for="threefoldPrompt">Fictional orchestration scenario</label><textarea id="threefoldPrompt" maxlength="600" rows="5"></textarea><button type="button" class="button primary persona-run" data-persona="threefold">Rehearse Threefold ◌</button><div id="threefoldReply" class="persona-reply" role="status">A suggested handoff will appear here.</div></article>
           </div>
+        </section>
+
+        <section data-studio-page="discovery" class="studio-page" hidden>
+          <div class="page-kicker">WEEK 1 · DISCOVERY &amp; DIRECTION</div>
+          <h2 class="studio-title">Discovery <em>Studio.</em></h2>
+          <p class="studio-lead">One monthly survey per petal. Understand the couple, identify shared accomplishments, and gather practical details for Paraclete. No episodes or chapters.</p>
+          <div class="notice"><strong>Editorial draft workspace.</strong> Save draft stores a permanent revision in Supabase. Previous revisions are retained. General publication remains disabled. A private Money &amp; Stewardship pilot is available below.</div>
+          <article class="panel">
+            <div class="discovery-toolbar"><label for="discoveryPetal">Monthly petal<select id="discoveryPetal"><option value="">Money &amp; Stewardship · Draft</option></select></label><button type="button" class="button" id="discoveryReset">Reload saved draft</button><button type="button" class="button" id="discoveryExport">Export JSON</button><button type="button" class="button primary" id="discoverySave" disabled>Save draft</button><label for="discoveryHistory">Saved versions<select id="discoveryHistory" disabled><option value="">Revision history</option></select></label></div>
+            <p id="discoveryStatus" class="discovery-status" role="status">Load the saved survey library</p>
+            <h3 class="mini-title" id="discoveryTitle">Money &amp; Stewardship</h3>
+            <div id="discoverySections" class="discovery-sections" aria-label="Discovery sections"></div>
+            <div class="discovery-grid"><article class="panel no-top"><span class="eyebrow">SURVEY EDITOR</span><div id="discoveryEditor" class="discovery-editor"></div></article><article class="panel no-top"><span class="eyebrow">LIVE MOBILE PREVIEW</span><div class="discovery-phone" id="discoveryPreview"></div></article></div>
+          </article>
+          <article class="panel" id="discoveryPilotControls"><span class="eyebrow">PRIVATE TRIAL · MONEY &amp; STEWARDSHIP</span><h3 class="mini-title">Couple pilot</h3><p class="soft-text">Send separate private links to an existing verified couple. The couple can resume saved drafts, reveal by mutual approval, read selected stories and agree on shared plans. Deep Dives use saved scripts until final artwork is ready.</p><label for="discoveryPilotPair">Verified couple<select id="discoveryPilotPair"><option value="">Load verified couples</option></select></label><div class="discovery-toolbar"><button type="button" class="button" id="discoveryPilotLoad">Load / refresh couples</button><button type="button" class="button primary" id="discoveryPilotStart">Start &amp; text links</button><button type="button" class="button" id="discoveryPilotStatus">Refresh pilot</button><button type="button" class="button" id="discoveryPilotNext">Next stage</button><button type="button" class="button" id="discoveryPilotStop">Stop pilot</button></div><p class="discovery-status" id="discoveryPilotMessage" role="status">Select an existing couple. No texts are sent until you confirm Start.</p></article><p class="soft-text">Survey library uses the existing canonical Anthos petals. The Money &amp; Stewardship survey is the first saved benchmark. Other petals can have their own draft.</p>
         </section>
 
         <section data-studio-page="deepdives" class="studio-page" hidden>
@@ -187,8 +209,8 @@
                 <header class="episode-studio-head">
                   <div class="episode-heading">
                     <button type="button" id="episodeBack" class="episode-quiet">← Episode library</button>
-                    <p class="eyebrow">ANTHOS · DEEP DIVE STUDIO 4.4</p>
-                    <h3 id="episodeStudioTitle">Storybook Studio 4.4</h3>
+                    <p class="eyebrow">ANTHOS · DEEP DIVE STUDIO 5.5</p>
+                    <h3 id="episodeStudioTitle">Anthos 5.4 · Unified Episode Studio</h3>
                     <p id="episodeMeta" class="episode-meta"></p>
                   </div>
                   <div class="episode-header-controls"><label class="episode-switcher">Petal <select id="episodeStudioPetal" aria-label="Filter episodes by petal"><option value="">All petals</option></select></label><label class="episode-switcher">Episode <select id="episodeStudioPicker" aria-label="Choose episode within the Studio"><option value="">Select an episode…</option></select></label>
@@ -200,6 +222,7 @@
                   </div>
                 </header>
                 <p id="episodeNotice" class="episode-notice" role="status">Choose a scenario to begin.</p>
+                <section id="comic50Workspace" class="comic50-workspace"><div class="comic50-controls comic54-workspace-picker"><button type="button" class="button primary" id="comic50Create" disabled>New comic plan</button><button type="button" class="button" id="comic50Refresh" disabled>Refresh drafts</button><select id="comic50Picker" aria-label="Saved comic workspace" disabled><option value="">Choose a saved comic workspace</option></select></div><p id="comic50Status" role="status">Choose a scenario.</p><div id="comic50Content"></div></section>
                 <div class="episode-workflow" aria-label="Editorial workflow"><span class="done">✓ <b>1 Foundation</b><small>Skills &amp; Problem</small></span><span class="active">2 <b>Episode Design</b><small>Scene &amp; Tone</small></span><span>3 <b>Six-Phase Flow</b><small>Story &amp; Delivery</small></span><span>4 <b>Pilot &amp; Review</b><small>Test &amp; Refine</small></span></div><div class="episode-layout">
                   <aside class="episode-pane episode-objectives" aria-label="Assign relationship objectives">
                     <div class="episode-pane-header">
@@ -400,10 +423,11 @@
         </section>
 
         <section data-studio-page="progress" class="studio-page progress-console" hidden>
+          <section id="anthos5Fidelity" class="progress-panel" aria-live="polite"><h3>Anthos 5.0 — Implementation fidelity</h3><p>Loading evidence register…</p></section>
           <div class="progress-heading"><div><div class="page-kicker">PRODUCT OPERATIONS / 25 OCT 2026</div><h2 class="studio-title">Implementation <em>command center.</em></h2><p>Feature status snapshot · Live GitHub issue updates</p></div><a href="https://github.com/drbellschool/Anthos/issues/4" class="button primary" target="_blank" rel="noopener noreferrer">GitHub tracker ↗</a></div>
           <div class="readiness-scorecard" aria-label="Commercial readiness scorecard">
             <div class="readiness-main">
-              <div><span class="readiness-label">PRODUCT COMPLETION · WEIGHTED ESTIMATE</span><strong id="productCompletion">—</strong><small>Scope-adjusted planning estimate; not a deployment metric</small></div>
+              <div><span class="readiness-label">HISTORICAL WHOLE-PRODUCT PLANNING ESTIMATE</span><strong id="productCompletion">—</strong><small>Scope-adjusted planning estimate; not a deployment metric</small></div>
               <div><span class="readiness-label">PAID-LAUNCH READINESS · ESTIMATE</span><strong id="paidReadiness">10%</strong><small>Not cleared to sell until launch gates pass</small></div>
               <div><span class="readiness-label">RELEASE BLOCKERS</span><strong id="releaseBlockers">4</strong><small>Accounts · Messaging · Billing · End-to-end testing</small></div>
             </div>

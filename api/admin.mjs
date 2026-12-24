@@ -11,6 +11,12 @@ import {getAdminHomeMetrics} from "./admin-home-metrics.mjs";
 import {createSignupLink,createOpenSignupLink} from "./customer-signup.mjs";
 import {listScenarios,saveScenario} from "./jj2-library.mjs";
 import {readEpisodeStudio,saveEpisodeStudio,generateEpisodeStudio} from "./episode-studio.mjs";
+import {generateComicWeek50} from "./jj50-director.mjs";
+import {startComicPilot,stopComicPilot,listComicPilots,comicPilotIdeas} from "./comic-pilot-core.mjs";
+import {comicWorkspace50,comicArt50,comicPage51} from "./jj50-workspace.mjs";
+import {readComicUpload51} from "./jj51-import.mjs";
+import {readDiscovery,saveDiscovery} from "./discovery-studio-core.mjs";
+import {startDiscoveryPilot,manageDiscoveryPilot} from "./discovery-pilot-core.mjs";
 
 const COOKIE = "threefold_admin_session";
 const TEST_SMS_TEXT = "Threefold test: The adventure awaits! This is a single administrator-requested connectivity check, not an ongoing subscription. Reply STOP to opt out.";
@@ -214,6 +220,14 @@ async function getDevelopmentStatus() {
 export default {
   async fetch(request) {
     if (!["GET","POST"].includes(request.method)) return json({error:"Method not allowed."},405,{Allow:"GET, POST"});
+    if(request.method==="GET" && new URL(request.url).searchParams.get("view")==="comic-page-51"){
+      if(!isAdmin(request))return json({error:"Administrator sign-in required."},401);
+      const p=new URL(request.url).searchParams;try{const bytes=await comicPage51(p.get("id"),Number(p.get("day")),p.get("v"));return new Response(bytes,{headers:{"Content-Type":"image/jpeg","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}})}catch(e){return json({error:e.message},e.status||502)}
+    }
+    if(request.method==="GET" && new URL(request.url).searchParams.get("view")==="comic-art-50"){
+      if(!isAdmin(request))return json({error:"Administrator sign-in required."},401);
+      const p=new URL(request.url).searchParams;try{const bytes=await comicArt50(p.get("id"),Number(p.get("day")),Number(p.get("panel")));return new Response(bytes,{headers:{"Content-Type":"image/jpeg","Cache-Control":"private, no-store"}})}catch(e){return json({error:e.message},e.status||502)}
+    }
     if(request.method==="GET" && new URL(request.url).searchParams.get("view")==="reviews"){
       if(!isAdmin(request))return json({error:"Administrator sign-in required."},401);
       const params=new URL(request.url).searchParams;
@@ -236,6 +250,11 @@ export default {
       if(!isAdmin(request))return json({error:"Administrator sign-in required."},401);
       try{return json(await readEpisodeStudio(new URL(request.url).searchParams.get("id")))}
       catch(e){return json({error:e.message||"Episode editor unavailable."},e.status||502)}
+    }
+    if(request.method==="GET" && new URL(request.url).searchParams.get("view")==="discovery-studio"){
+      if(!isAdmin(request))return json({error:"Administrator sign-in required."},401);
+      try{const p=new URL(request.url).searchParams;const version=p.get("revision");if(version!==null&&!/^[1-9][0-9]{0,8}$/.test(version))return json({error:"Invalid revision."},400);return json(await readDiscovery(p.get("petal"),version));}
+      catch(e){return json({error:e.message||"Discovery storage unavailable."},e.status||502)}
     }
     if(request.method==="GET" && new URL(request.url).searchParams.get("view")==="jj2-library"){
       if(!isAdmin(request))return json({error:"Administrator sign-in required."},401);
@@ -262,6 +281,15 @@ export default {
         ...(isAdmin(request)?{services:providerStatus(),reviewConnected:reviewConnected()}:{})});
     }
     if (!validOrigin(request)) return json({error:"Origin verification failed."},403);
+    // Separate bounded binary endpoint. Do not expand the ordinary JSON size
+    // limit or consume large request bodies before administrator authentication.
+    if(new URL(request.url).searchParams.get("view")==="comic-page-import-51"){
+      if(!isAdmin(request))return json({error:"Administrator sign-in required."},401);
+      const p=new URL(request.url).searchParams,day=Number(p.get("day")),revision=Number(p.get("revision"));
+      if(!Number.isInteger(day)||day<1||day>7||!Number.isSafeInteger(revision)||revision<1)return json({error:"Invalid chapter or workspace revision."},400);
+      try{const bytes=await readComicUpload51(request);return json(await comicWorkspace50("import-page",{workspaceId:p.get("id"),day,revision,bytes}))}
+      catch(e){return json({error:e.status?e.message:"Comic upload could not be saved. The previous page was retained."},e.status||502)}
+    }
     let body;
     try{body=await bodyJSON(request)}catch{return json({error:"Invalid JSON request."},400);}
     const action=String(body.action||"");
@@ -273,6 +301,8 @@ export default {
     }
     if(!isAdmin(request))return json({error:"Administrator sign-in required."},401);
     if(action==="logout")return json({ok:true},200,{"Set-Cookie":clearedCookie()});
+    if(action==="discovery-pilot-start"||["discovery-pilot-status","discovery-pilot-next","discovery-pilot-stop"].includes(action)){try{return json(await (action==="discovery-pilot-start"?startDiscoveryPilot(body):manageDiscoveryPilot(body)))}catch(e){return json({error:e.status?e.message:"Discovery pilot unavailable."},e.status||502)}}
+    if(action==="discovery-save"){try{return json(await saveDiscovery(body))}catch(e){return json({error:e.message||"Discovery save failed."},e.status||502)}}
     if(action==="review-submit"||action==="review-resolve"){
       try{
         const result=action==="review-submit"?await reviewSubmit(body):await reviewResolve(body.id,body.decision);
@@ -317,6 +347,14 @@ export default {
     if(action==="episode-studio-sms-status"){
       return json({ok:true,enabled:pilotSmsReady(),
        requiresIndividualJoin:false,usesExistingSignupConsent:true,registeredCampaignRequired:true});
+    }
+    if(action==="comic-pilot-start"||action==="comic-pilot-stop"||action==="comic-pilot-list"||action==="comic-pilot-ideas"){try{return json(await ({"comic-pilot-start":startComicPilot,"comic-pilot-stop":stopComicPilot,"comic-pilot-list":listComicPilots,"comic-pilot-ideas":comicPilotIdeas}[action])(body))}catch(e){return json({error:e.message||"Comic pilot unavailable."},e.status||502)}}
+    if(action.startsWith("comic-50-")){
+      try{return json(await comicWorkspace50(action.slice(9),body));}catch(e){return json({error:e.message||"Comic action failed."},e.status||502);}
+    }
+    if(action==="episode-studio-comic-plan-50"){
+      try{return json(await generateComicWeek50(body));}
+      catch(e){return json({error:e.message||"Comic planning failed."},e.status||502);}
     }
     if(action==="episode-studio-generate"){
       try{return json(await generateEpisodeStudio(body))}
@@ -378,3 +416,4 @@ export default {
     return json({error:"Unknown admin action."},400);
   }
 };
+

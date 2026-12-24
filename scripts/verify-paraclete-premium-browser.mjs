@@ -1,0 +1,44 @@
+// Real browser, synthetic pilot only. No live user data or provider calls.
+import {createServer} from "node:http";
+import {readFile} from "node:fs/promises";
+import {spawn} from "node:child_process";
+import {resolve,extname} from "node:path";
+import assert from "node:assert/strict";
+const root=resolve("."),html=await readFile("discovery-pilot/index.html","utf8");
+const fixture=String.raw`
+(()=>{
+const date="2027-01-09",plan={budget:150,duration:24,dates:[date],childcare:"Not needed",notes:"",adventure:{scope:"An entire day",moods:["Romantic"],interests:["Food experiences"],notes:""},local:{zip:"71854",miles:25,start:"10:00",end:"17:00",childcareCost:0,details:""}};
+const v={ok:true,pilotKind:"paraclete",name:"Alex Example",partnerName:"Jamie Example",stateVersion:1,stage:0,survey:{title:"Adventure"},own:{consent:true},partnerSubmitted:true,partnerConsented:true,personalPlan:plan,planBasicsReady:true,planning:{budget:150,hours:24,intakeReady:true,dates:[date],tasks:[],styles:["A shared adventure"],notes:[]},planChoices:{own:{date:null,tasks:{}},partner:{date,tasks:{}}},concierge:{context:{date:null,budget:150,hours:24,styles:["A shared adventure"],start:"10:00",end:"17:00",childcareCost:0,miles:25,area:"71854",zip:"71854",city:null,missing:[false,false],homeRequired:false,adventureReady:true,scopes:["An entire day"],matchingMoods:["Romantic"],matchingInterests:["Food experiences"]},adventureReady:true,ownAdventure:plan.adventure,googleReady:true,sharedTasks:[],parts:{},confirmations:[],callsRemaining:60},expiresAt:"2027-02-01T00:00:00Z"};
+const fetchReal=window.fetch.bind(window),calls=[];
+window.fetch=async(url,opts)=>{if(url!=="/api/discovery-pilot")return fetchReal(url,opts);const b=JSON.parse(opts.body);calls.push(b);if(b.action==="plan-date"){v.planChoices.own.date=b.date;v.concierge.context.date=b.date===v.planChoices.partner.date?b.date:null;v.stateVersion++}return new Response(JSON.stringify(v),{headers:{"Content-Type":"application/json"}})};
+window.__fixture={date,calls,v};
+})();
+`;
+const exercise=String.raw`
+document.addEventListener("DOMContentLoaded",async()=>{
+ const q=s=>document.querySelector(s),btn=t=>[...document.querySelectorAll("button")].find(b=>b.textContent===t),check=(ok,msg)=>{if(!ok)throw Error(msg)},until=async(fn)=>{for(let i=0;i<100;i++){if(fn())return;await new Promise(r=>setTimeout(r,40))}throw Error("Timed out waiting for fixture")};
+ const bounds=()=>check(document.documentElement.scrollWidth<=innerWidth,"Horizontal overflow at "+innerWidth+"px: "+document.documentElement.scrollWidth);
+ const click=t=>{const b=btn(t);check(b&&!b.disabled,"Missing enabled button "+t);b.click()};
+ try{
+  await until(()=>btn("That works for me"));check(location.pathname==="/discovery-pilot/","Legacy invitation did not normalize to the built-in entrypoint");check(document.body.classList.contains("paraclete-premium"),"Authenticated experience theme missing");await until(()=>q(".pc-hero-photo")?.complete&&q(".pc-hero-photo")?.naturalWidth>0);bounds();
+  check(!btn("Find adventure ideas"),"Research must wait for agreement");
+  q(".pc-alternate").open=true;const input=q(".pc-propose input");input.value="2027-01-16";bounds();check(input.getBoundingClientRect().right<=innerWidth,"Date input overflows");
+  click("Propose this date");await until(()=>window.__fixture.calls.at(-1)?.date==="2027-01-16"&&btn("That works for me")&&!btn("That works for me").disabled);bounds();
+  check(!btn("Find adventure ideas"),"Conflicting selections must not unlock research");
+  click("That works for me");await until(()=>btn("Find adventure ideas"));bounds();check(window.__fixture.calls.at(-1).date===window.__fixture.date,"Existing partner date not selected");
+  q(".pc-alternate").open=true;click("Clear my choice");await until(()=>btn("That works for me"));check(location.pathname==="/discovery-pilot/","Legacy invitation did not normalize to the built-in entrypoint");check(document.body.classList.contains("paraclete-premium"),"Authenticated experience theme missing");check(window.__fixture.calls.at(-1).date===null,"Clear date API mismatch");
+  q(".pc-preferences").open=true;click("Edit");await until(()=>q(".survey-top"));bounds();click("Back to Plans");await until(()=>q(".pc-hero"));bounds();
+  parent.postMessage({width:innerWidth,result:"PASS"},"*");
+ }catch(e){parent.postMessage({width:innerWidth,result:"FAIL: "+e.message},"*")}
+});
+`;
+const frameHtml=html.replace("<head>","<head><script>"+fixture+"</script>").replace("</body>","<script>"+exercise+"</script></body>");
+const token="A".repeat(43);
+const parentHtml='<!doctype html><html><body><pre id="result">WAIT</pre><script>const got=[];addEventListener("message",e=>{got.push(e.data);if(got.length===2)document.getElementById("result").textContent=got.every(x=>x.result==="PASS")?"PARACLETE_PREMIUM_PASS":JSON.stringify(got)});</script><iframe width="320" height="720" src="/discovery-pilot/#'+token+'"></iframe><iframe width="390" height="844" src="/paraclete-pilot/#'+token+'"></iframe></body></html>';
+const server=createServer(async(req,res)=>{try{const path=new URL(req.url,"http://localhost").pathname;if(path==="/fixture"||path==="/paraclete-pilot/"||path==="/discovery-pilot/"){res.setHeader("Content-Type","text/html");res.end(path==="/fixture"?parentHtml:frameHtml);return}const file=resolve(root,"."+path);if(!file.startsWith(root+"/")){res.writeHead(403);res.end();return}const types={".mjs":"text/javascript",".css":"text/css",".webp":"image/webp"};res.setHeader("Content-Type",types[extname(file)]||"application/octet-stream");res.end(await readFile(file))}catch{res.writeHead(404);res.end()}});
+await new Promise(r=>server.listen(0,"127.0.0.1",r));
+try{
+ const url="http://127.0.0.1:"+server.address().port+"/fixture",child=spawn(process.env.CHROME_BIN||"google-chrome",["--headless","--no-sandbox","--disable-dev-shm-usage","--disable-gpu","--window-size=1100,950","--virtual-time-budget=16000","--dump-dom",url]);let out="",err="";
+ child.stdout.on("data",b=>out+=b);child.stderr.on("data",b=>err+=b);
+ const timer=setTimeout(()=>child.kill(),45000);const code=await new Promise((r,j)=>{child.on("error",j);child.on("exit",r)});clearTimeout(timer);assert.equal(code,0,err.slice(-1000));const result=out.match(/<pre id="result">([^<]*)<\/pre>/)?.[1];assert.equal(result,"PARACLETE_PREMIUM_PASS",result||"No mobile browser result");console.log(result);
+}finally{server.close()}

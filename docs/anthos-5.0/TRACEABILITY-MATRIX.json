@@ -1,0 +1,135 @@
+[
+  {
+    "id": "R01",
+    "requirement": "Preserve original 120 scenarios, 12 petals, 27 skills and exact IDs",
+    "milestones": [
+      "P2.1",
+      "P2.2"
+    ],
+    "verification": "Acceptance criteria and evidence records for each referenced milestone."
+  },
+  {
+    "id": "R02",
+    "requirement": "Existing infrastructure only; recoverable deployment baseline",
+    "milestones": [
+      "P1.1",
+      "P1.2",
+      "P1.3",
+      "P1.4"
+    ],
+    "verification": "Acceptance criteria and evidence records for each referenced milestone."
+  },
+  {
+    "id": "R03",
+    "requirement": "Seven-day dramatic authored comics, distinct character agency",
+    "milestones": [
+      "P3.1",
+      "P3.2",
+      "P3.3"
+    ],
+    "verification": "Acceptance criteria and evidence records for each referenced milestone."
+  },
+  {
+    "id": "R04",
+    "requirement": "Consistent independently repairable panels; no live generation on read",
+    "milestones": [
+      "P2.4",
+      "P3.4",
+      "P6.1"
+    ],
+    "verification": "Acceptance criteria and evidence records for each referenced milestone."
+  },
+  {
+    "id": "R05",
+    "requirement": "Five-minute daily reader experience",
+    "milestones": [
+      "P6.1",
+      "P6.2"
+    ],
+    "verification": "Acceptance criteria and evidence records for each referenced milestone."
+  },
+  {
+    "id": "R06",
+    "requirement": "Skill highlights with source-backed evidence and coverage",
+    "milestones": [
+      "P4.1",
+      "P4.2",
+      "P5.4"
+    ],
+    "verification": "Acceptance criteria and evidence records for each referenced milestone."
+  },
+  {
+    "id": "R07",
+    "requirement": "True/false misconception questions and non-graded personal reflections",
+    "milestones": [
+      "P4.3",
+      "P6.3"
+    ],
+    "verification": "Acceptance criteria and evidence records for each referenced milestone."
+  },
+  {
+    "id": "R08",
+    "requirement": "Human certification of exact edition; no AI publishing",
+    "milestones": [
+      "P4.4",
+      "P5.3",
+      "P8.2"
+    ],
+    "verification": "Acceptance criteria and evidence records for each referenced milestone."
+  },
+  {
+    "id": "R09",
+    "requirement": "Existing studio, curriculum locking and targeted revision",
+    "milestones": [
+      "P5.1",
+      "P5.2",
+      "P5.3"
+    ],
+    "verification": "Acceptance criteria and evidence records for each referenced milestone."
+  },
+  {
+    "id": "R10",
+    "requirement": "Shared/individual learning; distinct fictional/customer evidence",
+    "milestones": [
+      "P6.4",
+      "P7.1"
+    ],
+    "verification": "Acceptance criteria and evidence records for each referenced milestone."
+  },
+  {
+    "id": "R11",
+    "requirement": "Threefold 96-checkpoint exactly-once progress",
+    "milestones": [
+      "P7.2",
+      "P8.3"
+    ],
+    "verification": "Acceptance criteria and evidence records for each referenced milestone."
+  },
+  {
+    "id": "R12",
+    "requirement": "Keep Sophia, Whispers, Paraclete and non-Deep Dive messaging",
+    "milestones": [
+      "P7.3",
+      "P7.4"
+    ],
+    "verification": "Acceptance criteria and evidence records for each referenced milestone."
+  },
+  {
+    "id": "R13",
+    "requirement": "Real model outputs and human-certified benchmark and complete library",
+    "milestones": [
+      "P8.1",
+      "P8.4"
+    ],
+    "verification": "Acceptance criteria and evidence records for each referenced milestone."
+  },
+  {
+    "id": "R14",
+    "requirement": "Versioned editions and immutable assignment history",
+    "milestones": [
+      "P2.3",
+      "P6.4"
+    ],
+    "verification": "Acceptance criteria and evidence records for each referenced milestone."
+  }
+]

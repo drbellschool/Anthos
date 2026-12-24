@@ -1,0 +1,961 @@
+{
+  "version": "5.0",
+  "baseline": "51a95bc751a1bb49b781689e933d5a718b9e7081",
+  "asOf": "2026-12-07",
+  "milestones": {
+    "P1.1": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P1.1",
+          "note": "Record immutable deployed SHA; verify recoverable source and baseline tree."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "docs/anthos-5.0/PHASE-I-BASELINE.json",
+          "note": "Pinned exact production commit and Git tree; immutable reference preserved in 5.0 ancestry.",
+          "date": "2026-12-07",
+          "revision": "51a95bc751a1bb49b781689e933d5a718b9e7081"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/tree/51a95bc751a1bb49b781689e933d5a718b9e7081",
+          "note": "GitHub commit/tree inspected; Vercel domain resolved to matching READY production deployment; baseline code test job passed.",
+          "date": "2026-12-07",
+          "revision": "51a95bc751a1bb49b781689e933d5a718b9e7081"
+        },
+        {
+          "level": 4,
+          "kind": "deployed-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47924326778",
+          "note": "Pinned original source recoverable; current production alias resolves to 5.2.3 revision. Isolated source recovery rechecked.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        }
+      ],
+      "blockers": []
+    },
+    "P1.2": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P1.2",
+          "note": "Compare branch histories; reconcile without dropping changes; verify deployment source."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "https://github.com/drbellschool/Anthos/pull/135",
+          "note": "Existing reconciliation PR verified; 5.0 branch built atop exact production source without dropped main commits.",
+          "date": "2026-12-07",
+          "revision": "51a95bc751a1bb49b781689e933d5a718b9e7081"
+        }
+      ],
+      "blockers": [
+        "Default branch reconciliation and legacy Atlas release gate remain open; production uses the feature branch."
+      ]
+    },
+    "P1.3": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P1.3",
+          "note": "Inventory schema, IDs, RLS, storage and dependencies; verify read-only snapshot."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "docs/anthos-5.0/PHASE-I-BASELINE.json",
+          "note": "Recorded database counts, curriculum identity and content fingerprints, schema, constraint, policy and grant fingerprints and private bucket status.",
+          "date": "2026-12-07",
+          "revision": "51a95bc751a1bb49b781689e933d5a718b9e7081"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "docs/anthos-5.0/baseline-audit.sql",
+          "note": "Read-only SQL returned matching counts, zero missing source or assigned skill IDs, and all 50 public tables RLS-enabled. Policy correctness and restore remain unverified.",
+          "date": "2026-12-07",
+          "revision": "51a95bc751a1bb49b781689e933d5a718b9e7081"
+        },
+        {
+          "level": 4,
+          "kind": "deployed-test",
+          "ref": "docs/anthos-5.0/PROGRESS-2026-12-07-523.md",
+          "note": "Production read-only recheck: 120 scenarios, 12 petals, 27 skills; all source and assigned-skill links intact; private art and two restricted pilot tables confirmed.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        }
+      ],
+      "blockers": [
+        "Full production access-control and restore exercises remain outstanding."
+      ]
+    },
+    "P1.4": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P1.4",
+          "note": "Test recovery in a safe environment including compatible migrations and original deployment."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "docs/anthos-5.0/ROLLBACK-RUNBOOK.md",
+          "note": "Recovery runbook and isolated Git source checkout rehearsal added. No production alias or database changes.",
+          "date": "2026-12-07",
+          "revision": "51a95bc751a1bb49b781689e933d5a718b9e7081"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47847672576/job/146727683196",
+          "note": "Isolated Git source recovery actually passed; exact tree and required files checked. Database and deployed rollback not verified.",
+          "date": "2026-12-07",
+          "revision": "284f9f8840e7abb06c529a54a13f4d567925a9c8"
+        }
+      ],
+      "blockers": [
+        "Synthetic database restore and Git recovery passed; actual production backup restore and deployment rollback remain unverified."
+      ]
+    },
+    "P2.1": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P2.1",
+          "note": "120/120 valid source-story links; 60 shared and 60 individual; validate all assigned skills."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "docs/anthos-5.0/baseline-audit.sql",
+          "note": "Existing 120 curriculum records, story links and skill references audited through read-only query; no migration of original records needed.",
+          "date": "2026-12-07",
+          "revision": "284f9f8840e7abb06c529a54a13f4d567925a9c8"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "docs/anthos-5.0/PHASE-I-BASELINE.json",
+          "note": "Live baseline recorded 60 shared, 60 individual, zero missing source story or primary skill, zero invalid supporting skill references.",
+          "date": "2026-12-07",
+          "revision": "284f9f8840e7abb06c529a54a13f4d567925a9c8"
+        },
+        {
+          "level": 4,
+          "kind": "deployed-test",
+          "ref": "docs/anthos-5.0/PROGRESS-2026-12-07-523.md",
+          "note": "Post-migration production link validation returned zero missing story, primary and supporting skill references; 60 shared and 60 individual scenarios.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        }
+      ],
+      "blockers": []
+    },
+    "P2.2": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P2.2",
+          "note": "Compare exact IDs and source curriculum versions before and after migration; 12 petals, 27 skills."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "docs/anthos-5.0/PHASE-I-BASELINE.json",
+          "note": "Preservation digests recorded for scenario identities, source content and skill IDs; compare after any migration.",
+          "date": "2026-12-07",
+          "revision": "284f9f8840e7abb06c529a54a13f4d567925a9c8"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "docs/anthos-5.0/PROGRESS-2026-12-07-523.md",
+          "note": "Scenario identity and content fingerprints and exact skill-ID fingerprint match original baseline.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        },
+        {
+          "level": 4,
+          "kind": "deployed-test",
+          "ref": "docs/anthos-5.0/PROGRESS-2026-12-07-523.md",
+          "note": "Verified after production comic and pilot schema migrations; no curriculum records lost.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        }
+      ],
+      "blockers": []
+    },
+    "P2.3": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P2.3",
+          "note": "Seven reading days and closing reflection; immutable editions; legacy compatibility tests."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "docs/anthos-5.0/comic-schema-draft.sql",
+          "note": "Additive versioned comic extension drafted; legacy six-choice chapter contract unchanged. Not deployed.",
+          "date": "2026-12-07",
+          "revision": "284f9f8840e7abb06c529a54a13f4d567925a9c8"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47856324541/job/146758149903",
+          "note": "Disposable PostgreSQL 17 schema rehearsal passed against synthetic minimal legacy fixture; seven chapter rows and draft-only sealing checks exercised. Full production compatibility not established.",
+          "date": "2026-12-07",
+          "revision": "a4302e9b5c08f3ccc92df858212f91f47833830d"
+        }
+      ],
+      "blockers": [
+        "Additive production schema applied; synthetic immutable edition compilation passes. No real human-certified edition compiled yet; full legacy compatibility remains open."
+      ]
+    },
+    "P2.4": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P2.4",
+          "note": "Ordered panel text/art references and skill-linked questions round-trip; independently replaceable."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "docs/anthos-5.0/comic-schema-draft.sql",
+          "note": "Chapter, panel, question and skill evidence draft tables defined with service-only RLS and relational constraints. Not deployed.",
+          "date": "2026-12-07",
+          "revision": "284f9f8840e7abb06c529a54a13f4d567925a9c8"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47856324541/job/146758149903",
+          "note": "Synthetic panel, question, evidence round-trip, RLS/grant and invalid day/reflection checks passed. Real model output and art not generated.",
+          "date": "2026-12-07",
+          "revision": "a4302e9b5c08f3ccc92df858212f91f47833830d"
+        },
+        {
+          "level": 4,
+          "kind": "deployed-test",
+          "ref": "docs/anthos-5.0/PROGRESS-2026-12-07-523.md",
+          "note": "Production workspace holds 42 script panels, seven privately stored full-page images and one saved assessment audit. Actual round-trip exercised.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        }
+      ],
+      "blockers": [
+        "Complete assessment validity, real edition compilation and current reader review pending."
+      ]
+    },
+    "P3.1": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P3.1",
+          "note": "Complete arc with character agency, pressure, continuity and earned resolution."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "api/jj50-director.mjs",
+          "note": "Versioned seven-day whole-arc director with existing character bible, curriculum IDs and objectives, bounded structured planning, continuity and skill opportunity validation. Admin draft action feature gated; no publication or writes.",
+          "date": "2026-12-07",
+          "revision": "a4302e9b5c08f3ccc92df858212f91f47833830d"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47858280039/job/146765079574",
+          "note": "Eight focused director tests passed; real provider quality not verified.",
+          "date": "2026-12-07",
+          "revision": "80dafbdd18b3d2271914743c9022c8a991d9fe43"
+        }
+      ],
+      "blockers": [
+        "A seven-chapter live draft exists, but required substantial manual narrative correction. Generalized 5.1.3 director quality and three benchmark runs remain unverified."
+      ]
+    },
+    "P3.2": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P3.2",
+          "note": "Seven days of readable sequential dialogue, distinct voices and compelling drama; no customer input."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "api/jj50-comic.mjs",
+          "note": "Panel writing with bounded repair and reading budget.",
+          "date": "2026-12-07",
+          "revision": "80dafbdd18b3d2271914743c9022c8a991d9fe43"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47861104258/job/146775114383",
+          "note": "Focused chapter validation tests passed; actual provider script unverified.",
+          "date": "2026-12-07",
+          "revision": "d640563fa61db65b1fc156f58e9c99418d3e67cc"
+        },
+        {
+          "level": 4,
+          "kind": "deployed-test",
+          "ref": "docs/anthos-5.0/PROGRESS-2026-12-07-523.md",
+          "note": "All seven chapters and 42 panels written and persisted; actual comic reading reported on iPhone.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        }
+      ],
+      "blockers": [
+        "Human editorial polish and repeatability on other scenarios remain."
+      ]
+    },
+    "P3.3": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P3.3",
+          "note": "Observable action versus intention, chronology and prop checks; targeted repair regressions."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "api/jj50-comic.mjs",
+          "note": "Independent actual-panel continuity audit, literal evidence anchors and existing packaging check.",
+          "date": "2026-12-07",
+          "revision": "80dafbdd18b3d2271914743c9022c8a991d9fe43"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47861104258/job/146775114383",
+          "note": "Literal source and repeated/invalid question validation passed; semantic live model test pending.",
+          "date": "2026-12-07",
+          "revision": "d640563fa61db65b1fc156f58e9c99418d3e67cc"
+        }
+      ],
+      "blockers": [
+        "Babysitter repeat and chronology regressions addressed; first benchmark required manual rewrite. General narrative coherence across scenarios not yet proven."
+      ]
+    },
+    "P3.4": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P3.4",
+          "note": "Reference consistency, private edition storage, panel retries, failure isolation; actual art inspected."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "api/jj50-workspace.mjs",
+          "note": "Reuse existing art generator, private storage and reference images with panel-scoped leases.",
+          "date": "2026-12-07",
+          "revision": "80dafbdd18b3d2271914743c9022c8a991d9fe43"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47924326778",
+          "note": "Full-page generation, text review and stale-art guards pass focused tests.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        },
+        {
+          "level": 4,
+          "kind": "deployed-test",
+          "ref": "docs/anthos-5.0/PROGRESS-2026-12-07-523.md",
+          "note": "Seven full-page files present in private storage; handset displays actual comic. Five ready, two need lettering review.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        }
+      ],
+      "blockers": [
+        "Resolve remaining lettering differences; robust 429 queue, character consistency and all-page human inspection outstanding."
+      ]
+    },
+    "P4.1": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P4.1",
+          "note": "Independent nine-category rubric with source evidence, thresholds and critical failures."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "api/jj50-comic.mjs",
+          "note": "Nine-category human score and thresholds; independent AI chapter audit; full AI scoring incomplete.",
+          "date": "2026-12-07",
+          "revision": "80dafbdd18b3d2271914743c9022c8a991d9fe43"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47924326778",
+          "note": "Synthetic complete-draft test enforces nine-category human review and thresholds; chapter audits implemented.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        }
+      ],
+      "blockers": [
+        "Full independent quality scoring and real editorial acceptance pending."
+      ]
+    },
+    "P4.2": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P4.2",
+          "note": "Panel/line anchors, character, skill, observed behavior and rating; no inferred mastery."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "api/jj50-comic.mjs",
+          "note": "Literal panel action/dialogue evidence and coverage.",
+          "date": "2026-12-07",
+          "revision": "80dafbdd18b3d2271914743c9022c8a991d9fe43"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47861104258/job/146775114383",
+          "note": "Invalid fabricated quote/speaker rejection passed.",
+          "date": "2026-12-07",
+          "revision": "d640563fa61db65b1fc156f58e9c99418d3e67cc"
+        }
+      ],
+      "blockers": [
+        "Source-grounded qualitative anchors implemented; three curated pilot highlights, but full episode audit coverage and human review remain incomplete."
+      ]
+    },
+    "P4.3": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P4.3",
+          "note": "Question rationale, misconception, skill link; image-to-scene and continuity review."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "api/jj50-comic.mjs",
+          "note": "Three true/false questions with rationale, separate reflection, and existing actual-pixel review.",
+          "date": "2026-12-07",
+          "revision": "80dafbdd18b3d2271914743c9022c8a991d9fe43"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47861104258/job/146775114383",
+          "note": "Question balance, duplicate detection and structural validation passed; actual visual review remains pending.",
+          "date": "2026-12-07",
+          "revision": "d640563fa61db65b1fc156f58e9c99418d3e67cc"
+        },
+        {
+          "level": 4,
+          "kind": "deployed-test",
+          "ref": "docs/anthos-5.0/PROGRESS-2026-12-07-523.md",
+          "note": "Real art reviews surfaced two text mismatches; real assessment audit surfaced an unassigned skill.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        }
+      ],
+      "blockers": [
+        "Five of seven visual passes; no passing chapter assessment audits. Sparse customer prompt schedule must be reconciled with certification policy."
+      ]
+    },
+    "P4.4": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P4.4",
+          "note": "Server and DB deny unauthorized or stale publication; approval binds exact immutable edition."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "api/jj50-workspace.mjs",
+          "note": "Draft compilation requires exact chapter/art digest, human rubric, current audit and review.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47924326778",
+          "note": "Synthetic approval, missing artwork and immutable draft compiler tests passed.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        }
+      ],
+      "blockers": [
+        "Real human certification and publication authorization path not completed; customer publication locked."
+      ]
+    },
+    "P5.1": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P5.1",
+          "note": "Existing scenario editing and locked fields survive AI revisions."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "admin/episode-studio.js",
+          "note": "Existing curriculum editor retained alongside new comic workspace; source snapshot preserved.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        }
+      ],
+      "blockers": [
+        "End-to-end lock regression after all changes outstanding."
+      ]
+    },
+    "P5.2": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P5.2",
+          "note": "All chapters, panels, assessments and approval states accessible in existing admin."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "admin/comic50.js",
+          "note": "Existing Episode Studio extension for persisted plans, seven chapters, per-panel artwork, actual text and skill evidence, assessments and exact-edition review.",
+          "date": "2026-12-07",
+          "revision": "6326f912502820a733173f8f8979e6648ab48c3c"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47924326778",
+          "note": "Focused workspace, chapter, art and compiler checks pass.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        },
+        {
+          "level": 4,
+          "kind": "deployed-test",
+          "ref": "docs/anthos-5.0/PROGRESS-2026-12-07-523.md",
+          "note": "Admin studio used to create and revise full seven-chapter episode with 42 panels and seven images; visible script boxes and pilot launcher deployed.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        }
+      ],
+      "blockers": [
+        "Complete audit and certification workflow still needs live exercise."
+      ]
+    },
+    "P5.3": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P5.3",
+          "note": "Targeted edits, revision comparison, comments and dependent approval invalidation."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "api/jj50-workspace.mjs",
+          "note": "Panel-level manual revision with dependent audit and artwork invalidation; resumable per-component generation. Version comparison/comment persistence outstanding.",
+          "date": "2026-12-07",
+          "revision": "d640563fa61db65b1fc156f58e9c99418d3e67cc"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47924326778",
+          "note": "Targeted question repair, script validation and stale image checks covered by tests; original revision preserved during direct editorial rewrite.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        }
+      ],
+      "blockers": [
+        "Integrated revision comparison and comment interface incomplete."
+      ]
+    },
+    "P5.4": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P5.4",
+          "note": "All 120 scenarios, statuses and skill coverage sourced from records, not guesses."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "admin/anthos5-fidelity.js",
+          "note": "Existing fidelity dashboard consumes versioned roadmap and evidence; aggregate status snapshot added.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        }
+      ],
+      "blockers": [
+        "Live curriculum-wide per-scenario production status and skill coverage dashboard not yet implemented."
+      ]
+    },
+    "P6.1": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P6.1",
+          "note": "Responsive authenticated mobile and desktop comic reader; no live AI dependency."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "comic-pilot/app.js",
+          "note": "Responsive token-gated full-page comic reader, optional interactions, selective panel zoom and Sophia debrief.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47924326778",
+          "note": "Startup, protected browser global, timeout and two-choice navigation regression tests pass.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        },
+        {
+          "level": 4,
+          "kind": "deployed-test",
+          "ref": "docs/anthos-5.0/PROGRESS-2026-12-07-523.md",
+          "note": "Actual iPhone reader displayed artwork; one pilot participant completed all eight steps and saved a response.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        }
+      ],
+      "blockers": [
+        "Second spouse and current simplified navigation need handset verification; desktop/accessibility and approved-edition reader path pending."
+      ]
+    },
+    "P6.2": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P6.2",
+          "note": "Human timed readings across benchmark comics; target around five minutes including questions."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "api/comic-pilot-core.mjs",
+          "note": "Self-paced seven pages plus Sophia reflection; one T/F and two optional written prompts in benchmark.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47924326778",
+          "note": "Snapshot and schedule tests verify optional prompts and Saturday reflection target.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        }
+      ],
+      "blockers": [
+        "Timing and experience testing across three benchmarks pending."
+      ]
+    },
+    "P6.3": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P6.3",
+          "note": "Separate spouse responses, explicit sharing, persistence, RLS and access isolation."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "api/comic-pilot-core.mjs",
+          "note": "Separate progress and submitted answers; acknowledged couple sharing, optional prompts and protected storage.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47924326778",
+          "note": "Policy tests, pair revalidation, token-gated reader and database grants tested; one response saved in production.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        }
+      ],
+      "blockers": [
+        "Second-spouse cross-device visibility, cross-couple negative tests and broader production privacy review outstanding."
+      ]
+    },
+    "P6.4": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P6.4",
+          "note": "Pinned approved editions, independent progress, correct mode and no blocked spouse waiting."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "api/comic-pilot-core.mjs",
+          "note": "Pinned private pilot snapshot and per-spouse independent progress implemented.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        }
+      ],
+      "blockers": [
+        "General shared/individual approved-edition assignments and monthly scheduling remain unimplemented."
+      ]
+    },
+    "P7.1": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P7.1",
+          "note": "Separate fictional coding, comprehension and voluntary application; no fabricated relationship score."
+        }
+      ],
+      "blockers": [
+        "Customer learning evidence not wired into Insight Atlas; existing write safety gate retained."
+      ]
+    },
+    "P7.2": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P7.2",
+          "note": "Server-authoritative 96-checkpoint policy, exact-once concurrent credits, cross-device synchronization."
+        }
+      ],
+      "blockers": [
+        "96-checkpoint policy still requires owner decision; no server-authoritative credit integration yet."
+      ]
+    },
+    "P7.3": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P7.3",
+          "note": "Only authorized objectives and opted-in data flow to existing services."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "api/comic-pilot-core.mjs",
+          "note": "Curated Sophia debrief and shared date-idea export implemented for pilot.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        }
+      ],
+      "blockers": [
+        "Live automatic Paraclete planning and general Sophia content generation/handoff not connected."
+      ]
+    },
+    "P7.4": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P7.4",
+          "note": "Inventory active rooms, drain or archive safely; non-Deep Dive SMS regression tests."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "api/jj43-sms-clock.mjs",
+          "note": "New progress-aware Telnyx pilot clock integrated alongside legacy scheduler; existing pilot opt-out handling retained.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47924326778",
+          "note": "Reminder, pause and pacing policy regression tests passed.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        }
+      ],
+      "blockers": [
+        "Legacy Deep Dive global retirement and non-Deep Dive SMS regression checks outstanding; real scheduled reminder delivery not yet verified."
+      ]
+    },
+    "P8.1": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P8.1",
+          "note": "Three contrasting original scenarios, actual model and art outputs, full independent human certification."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "docs/anthos-5.0/PROGRESS-2026-12-07-523.md",
+          "note": "One complete illustrated romance benchmark exists and is in private pilot.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        }
+      ],
+      "blockers": [
+        "Zero of three certified; two further contrasting benchmarks and human review outstanding."
+      ]
+    },
+    "P8.2": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P8.2",
+          "note": "Deployed negative tests: draft access, cross-couple access, unapproved/stale certification."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "api/comic-pilot.mjs",
+          "note": "Token-gated private art and reader API; publication remains locked.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47924326778",
+          "note": "Synthetic access and compiler checks; production restricted pilot table grants rechecked.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        }
+      ],
+      "blockers": [
+        "Full deployed cross-couple, stale certificate and release negative tests outstanding."
+      ]
+    },
+    "P8.3": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P8.3",
+          "note": "Concurrent submissions, repeated requests, retries, device changes and yearly boundaries."
+        },
+        {
+          "level": 2,
+          "kind": "implementation",
+          "ref": "api/comic-pilot-policy.mjs",
+          "note": "Independent sequential progress, revision guards and duplicate reminder protections implemented.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        },
+        {
+          "level": 3,
+          "kind": "technical-test",
+          "ref": "https://github.com/drbellschool/Anthos/actions/runs/47924326778",
+          "note": "Policy and startup/navigation tests pass; one complete progress record persisted.",
+          "date": "2026-12-07",
+          "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238"
+        }
+      ],
+      "blockers": [
+        "Concurrency, two-device synchronization and annual credit boundary tests not completed."
+      ]
+    },
+    "P8.4": {
+      "records": [
+        {
+          "level": 1,
+          "kind": "specification",
+          "ref": "docs/anthos-5.0/IMPLEMENTATION-ROADMAP.json#P8.4",
+          "note": "120/120 independently human-certified editions; separate software launch and full library release."
+        }
+      ],
+      "blockers": [
+        "120 curriculum scenarios preserved; zero certified comics. Rate-limit-aware production queue and controlled batches pending."
+      ]
+    }
+  },
+  "curriculum": {
+    "certified": [],
+    "benchmarks": []
+  },
+  "observations": [
+    {
+      "note": "Production target metadata READY, recorded source revision 51a95bc; main was 404 commits behind and 0 ahead on comparison. Source baseline inspected; deployment behavior and rollback not yet tested.",
+      "ref": "https://github.com/drbellschool/Anthos/tree/51a95bc751a1bb49b781689e933d5a718b9e7081"
+    },
+    {
+      "note": "Prior read-only database inventory confirmed 120 scenarios, 12 petals, 27 skills, 121 versioned stories, 24 chapters, 5 legacy editorial comments. No identity-preservation migration test has yet run.",
+      "ref": "docs/anthos-5.0/DATABASE-CONTRACT.md"
+    },
+    {
+      "ref": "docs/anthos-5.0/PHASE-I-BASELINE.json",
+      "note": "2026-12-07 domain lookup verified current production alias resolves to pinned 4.4 revision; all curriculum links valid; exact preservation digests captured. Existing baseline tests and focused Atlas tests pass; legacy Atlas release gate remains red."
+    },
+    {
+      "ref": "https://github.com/drbellschool/Anthos/actions/runs/47847672576",
+      "note": "Phase I fidelity and isolated source recovery jobs passed."
+    },
+    {
+      "ref": "https://github.com/drbellschool/Anthos/actions/runs/47856324541/job/146758149903",
+      "note": "Synthetic PostgreSQL schema and recovery rehearsal completed successfully. Not a production restore."
+    },
+    {
+      "ref": "https://github.com/drbellschool/Anthos/actions/runs/47861104258/job/146775115000",
+      "note": "Corrected SQL rehearsal passed: 7 days, 42 synthetic panels, 28 assessment/reflection records, duplicate-safe normalized compilation and synthetic restoration. No actual images, provider call or human certification."
+    },
+    {
+      "ref": "https://vercel.com/the-mind-s-eye/threefold-preview/8beqMxgsEPDEqCZvYAgb39Rmt78S",
+      "note": "Development preview READY on d640563. Provider credentials are production-scoped and QA project was inactive; not proof of running authenticated generation."
+    },
+    {
+      "ref": "https://github.com/drbellschool/Anthos/actions/runs/47861869046",
+      "note": "2026-12-07: latest compilation integrity and source recovery workflows passed. Existing Quality Lab restored ACTIVE_HEALTHY; hosted 5.0 draft schema applied only there. Verified benchmark scenario 67588dbf-b108-460d-87aa-c3a10d326d35 v9, source ID and snapshot MD5 26e386c0e08691e0e35832f0975c04aa exactly match production. All 27 skills and 12 petals seeded, previous lab scenario v6 archived. Eight comic-prefixed tables including archive RLS-enabled, anon/auth SELECT denied, service role SELECT and compilation execute allowed. Production scenario identity and content digests match original baseline; zero production comic tables. Branch-only preview isolation and editorial flag configured. OpenAI and lab service credentials and admin password unavailable to this preview; no model call or completed workspace yet."
+    },
+    {
+      "ref": "docs/anthos-5.0/PROGRESS-2026-12-07-523.md",
+      "note": "2026-12-07 production 5.2.3: seven-page benchmark and one participant completion verified; no human acceptance or public release asserted. Supersedes earlier pre-production observations."
+    }
+  ],
+  "release": {
+    "criticalRegressions": null,
+    "privacyFailures": null,
+    "unauthorizedPublicationPaths": null,
+    "readingLiveAIDependencies": null
+  }
+}

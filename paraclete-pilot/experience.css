@@ -1,0 +1,116 @@
+/* Paraclete: a private, editorial date invitation. Styles activate only for authenticated Paraclete enrollments. */
+:root.paraclete-premium-root{background:#0b2119;color:#f4ead8;color-scheme:dark}
+body.paraclete-premium{
+ --paper:#10281f;--white:#18362a;--ink:#f5ecdb;--text:#f5ecdb;--muted:#b8c6b7;--forest:#e8c88d;
+ --line:#48604b;--gold:#e7c68d;--shadow:0 12px 38px #071a1266;
+ background:#0b2119;color:var(--ink);
+ font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ font-size:16px;line-height:1.45;
+}
+.paraclete-premium .shell{background:radial-gradient(ellipse at 50% 0%,#1a3b2d 0,#10281f 48%,#10281f 100%);box-shadow:0 0 60px #0005;max-width:580px}
+.paraclete-premium .topbar{min-height:64px;padding:calc(11px + env(safe-area-inset-top)) 21px 9px;border-bottom:1px solid #b7a47725}
+.paraclete-premium .brand{font:400 29px/1.1 Georgia,"Times New Roman",serif;letter-spacing:-.7px;color:#f5ecdb}
+.paraclete-premium .brand-flower{font-size:18px;color:#e7c68d;margin-left:3px}
+.paraclete-premium .avatar{background:#385744;border-color:#17372a;color:#f2ead6}
+.paraclete-premium .avatar.partner{background:#7d6350;color:#fff1d7}
+.paraclete-premium main{padding-top:16px}
+.paraclete-premium h1,.paraclete-premium h2,.paraclete-premium h3{font-family:Georgia,"Times New Roman",serif;font-weight:400;color:#f5ecdb;letter-spacing:-.025em;line-height:1.15}
+.paraclete-premium h1{font-size:2.25rem}
+.paraclete-premium h2{font-size:1.75rem}
+.paraclete-premium h3{font-size:1.35rem}
+.paraclete-premium .kicker,.pc-eyebrow{font-size:.69rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:#e5c38b}
+.paraclete-premium .muted,.paraclete-premium .screen-heading p{color:#c1cebf}
+.pc-hero{isolation:isolate;position:relative;overflow:hidden;border-radius:19px;min-height:298px;aspect-ratio:1.16;display:flex;align-items:flex-end;background:#193b2b;box-shadow:var(--shadow)}
+.pc-hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 41%;z-index:-2}
+.pc-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0a211400 19%,#0b201b1a 40%,#0a211be6 79%,#0a211b 100%);z-index:-1}
+.pc-hero-copy{padding:24px 20px 20px;width:100%}
+.pc-couple{font-size:.72rem;text-transform:uppercase;letter-spacing:.21em;color:#efcf94;font-weight:650;margin-bottom:9px;overflow-wrap:anywhere}
+.pc-hero h1{font-size:clamp(2rem,8.8vw,3.4rem);line-height:1.01;letter-spacing:-.045em;margin:0 0 8px;color:#fff3df;max-width:12ch;text-wrap:balance}
+.pc-hero p{color:#e9e4d5;font-size:.9rem;margin:0}
+.pc-invitation{border:1px solid #937b4d80;background:linear-gradient(135deg,#213e2f,#182f25);margin-top:18px;padding:19px 19px 15px;border-radius:16px;box-shadow:0 6px 17px #0002}
+.pc-invitation>p{margin:7px 0 10px;color:#cdd5c6;font-size:.9rem}
+.pc-invitation>p.pc-eyebrow{margin:0 0 13px;color:#e5c38b;font-size:.68rem}
+.pc-invitation h2{margin:0 0 5px;font-size:1.65rem}
+.pc-date-display{display:flex;gap:15px;align-items:center}
+.pc-date-tile{flex:0 0 68px;display:grid;place-items:center;border:1px solid #b7a16d80;border-radius:10px;padding:7px 4px;color:#eed1a0;min-width:0}
+.pc-date-tile span{font-size:.64rem;font-weight:700;letter-spacing:.12em}
+.pc-date-tile strong{font:400 2.1rem/1.12 Georgia,serif;color:#fff1d8}
+.pc-date-copy{min-width:0;flex:1}
+.pc-date-copy p{color:#c1cebf;font-size:.85rem;line-height:1.4;margin:4px 0 0}
+.paraclete-premium .btn{background:#edce95;color:#15291f;border:1px solid #edce95;border-radius:10px;font-weight:650;min-height:46px;box-shadow:0 3px 10px #10190c26}
+.paraclete-premium .btn.pc-primary{min-height:48px;margin-top:17px;font-size:.96rem;letter-spacing:.015em}
+.paraclete-premium .btn.secondary,.paraclete-premium .btn.ghost{background:transparent;border-color:#8a956e;color:#f0d3a0;box-shadow:none}
+.paraclete-premium .btn.ghost{border-color:transparent}
+.paraclete-premium .btn.danger{background:transparent;color:#f7bda9;border-color:#ad7965;box-shadow:none}
+.paraclete-premium .btn.small{min-height:40px}
+.paraclete-premium .btn:focus-visible,.paraclete-premium button:focus-visible,.paraclete-premium summary:focus-visible,.paraclete-premium input:focus-visible{outline-color:#f2d6a0}
+.pc-date-status{display:flex;gap:10px;margin:12px 0 0;padding:10px 0 0;border-top:1px solid #a4957135}
+.pc-person-status{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pc-person-status span{font-size:.72rem;color:#c2cdbd;font-weight:500;overflow-wrap:anywhere}
+.pc-person-status strong{font-size:.8rem;line-height:1.35;color:#eee1c8;font-weight:650;overflow-wrap:anywhere}
+.pc-alternate{margin:12px 0 0}
+.paraclete-premium summary{cursor:pointer;color:#eccd97;font-weight:600;font-size:.86rem;line-height:1.4;padding:5px 0}
+.pc-alternate summary{text-align:center;min-height:36px;display:list-item;list-style-position:inside}
+.pc-propose{display:grid;gap:4px}
+.pc-propose .btn{margin-top:0}
+.pc-alternate .date-chips{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
+.pc-alternate .btn.pc-date-choice{width:auto;min-height:40px;padding:9px 11px;margin:0;background:transparent;color:#f0d3a0;border-color:#8a956e;box-shadow:none}
+.pc-alternate .btn.pc-date-choice[aria-pressed=true]{opacity:1;background:#e7c68d;color:#17372a}
+.pc-alternate p{font-size:.82rem}
+.pc-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(75px,1fr));margin:17px 0 12px;padding:5px 0 10px;border-bottom:1px solid #b7a47740;gap:8px;text-align:center}
+.pc-summary div{min-width:0;padding:0 5px;border-right:1px solid #b7a47735}
+.pc-summary div:last-child{border:0}
+.pc-summary span{display:block;color:#bdcbbc;font-size:.67rem;letter-spacing:.05em}
+.pc-summary strong{display:block;font:400 .93rem/1.3 Georgia,serif;color:#f5e5c7;margin-top:4px;overflow-wrap:anywhere}
+.pc-preferences{border:1px solid #5a6e51;border-radius:12px;padding:9px 14px;margin:16px 0}
+.pc-preferences summary{font-size:.88rem;padding:5px 0}
+.pc-preferences[open] summary{margin-bottom:9px}
+.pc-practical{font-size:.83rem}
+.paraclete-premium .card,.paraclete-premium .person,.paraclete-premium .task{background:#1b392b;border-color:#52634a;border-radius:14px;box-shadow:none}
+.paraclete-premium .card.sage,.paraclete-premium .card.sand{background:#223e2e;border-color:#7b7850}
+.paraclete-premium .person.ready small{color:#e6ce9f}
+.paraclete-premium .pill{background:#e7c68d;color:#1b3528}
+.paraclete-premium .pill.neutral{background:#405947;color:#e5eadc}
+.paraclete-premium .progress{background:#3a5140}
+.paraclete-premium .progress span{background:#e7c68d}
+.paraclete-premium .field-label{color:#eee3ce;min-width:0}
+.paraclete-premium .field-label :is(input,textarea,select){box-sizing:border-box;display:block;min-width:0;width:100%;max-width:100%;background:#f7f0df;border-color:#9eab90;color:#192e23;color-scheme:light;border-radius:9px;font-size:16px}
+.paraclete-premium input[type=date],.paraclete-premium input[type=time]{min-inline-size:0;inline-size:100%;max-inline-size:100%;appearance:none;-webkit-appearance:none}
+.paraclete-premium input[type=date]::-webkit-date-and-time-value,.paraclete-premium input[type=time]::-webkit-date-and-time-value{text-align:left;min-width:0}
+.paraclete-premium .date-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px}
+.paraclete-premium .date-row .btn{min-width:64px}
+.paraclete-premium .two-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.paraclete-premium .date-chip,.paraclete-premium .cuisine-chip{background:#1b392b;color:#f1e4cb;border-color:#86946e;border-radius:10px}
+.paraclete-premium .cuisine-chip.selected{background:#ead09a;color:#1d3428;border-color:#ead09a}
+.paraclete-premium .concierge{margin-top:25px}
+.paraclete-premium .concierge-heading h2{font-size:1.9rem}
+.paraclete-premium .concierge-steps{margin:13px 0}
+.paraclete-premium .concierge-steps span{border-top-color:#50604b;color:#b5c5b3}
+.paraclete-premium .concierge-steps .complete{color:#f3d59f;border-color:#e7c68d}
+.paraclete-premium .card.pc-context{background:transparent;border:0;padding:0 2px;margin:5px 0 12px;font-size:.84rem}
+.paraclete-premium .card.pc-context:empty{display:none}
+.paraclete-premium .concierge-card h4{color:#f2d299}
+.paraclete-premium .concierge details summary{color:#e8c88d}
+.paraclete-premium .venue-card{border:1px solid #65734e;background:#142e23;border-radius:13px;padding:15px;margin:13px 0}
+.paraclete-premium .venue-card h3{font-size:1.45rem}
+.paraclete-premium .venue-link,.paraclete-premium .text-button{color:#f0d29b}
+.paraclete-premium .venue-cost{color:#f0d29b}
+.paraclete-premium .itinerary-timeline>div{background:transparent;border-color:#647753;color:#e8dfcb}
+.paraclete-premium .itinerary-timeline strong{color:#edcf96}
+.paraclete-premium .notice-banner,.paraclete-premium .alert{color:#f7dfd1;background:#532f27;border:1px solid #ad7965}
+.paraclete-premium .alert.success,.paraclete-premium .selection-note{background:#344d37;border-color:#a1b08a;color:#f2e5cf}
+.paraclete-premium .choice{background:#102b21;border-color:#6a7d5d;color:#f5e9d3}
+.paraclete-premium .choice:has(input:checked){background:#304b36;border-color:#c8b57c}
+.paraclete-premium .choice-text{color:#efe3cb}
+.paraclete-premium .waiting-card .waiting-icon{background:#38543d;color:#efd49c}
+.paraclete-premium .nav{background:#10271ff5;border-color:#455641;box-shadow:0 -7px 24px #06160f75;padding-top:5px;padding-bottom:calc(5px + env(safe-area-inset-bottom))}
+.paraclete-premium .nav button{color:#bac9b9;font-weight:600;border-radius:10px;min-height:48px;font-size:.72rem}
+.paraclete-premium .nav button.active{background:#294637;color:#f0d29b}
+.paraclete-premium .nav button.active .nav-icon{color:#edce95}
+.paraclete-premium .nav .nav-icon.plans{font-size:0}
+.paraclete-premium .nav .nav-icon.plans::before{content:"✧";font-size:24px;line-height:1}
+.paraclete-premium .nav .nav-icon.us{font-size:24px;line-height:1}
+@media(max-width:350px){
+ .pc-hero{min-height:252px}.pc-hero-copy{padding:15px}.pc-invitation{padding:15px 13px}.pc-date-display{gap:10px}.pc-date-tile{flex-basis:60px}.pc-date-copy h2{font-size:1.38rem}.pc-summary strong{font-size:.84rem}.paraclete-premium .date-row{grid-template-columns:minmax(0,1fr)}.paraclete-premium .date-row .btn{width:100%;margin:0}
+}
+@media(min-width:600px){.paraclete-premium .topbar{padding-top:18px}.pc-hero{min-height:340px;aspect-ratio:1.35}}
