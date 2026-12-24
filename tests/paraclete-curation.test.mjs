@@ -27,8 +27,8 @@ test("exact time anchors can place dinner after a matinee and reject impossible 
  assert.equal(planSlots(c,{start:c.start,travelMinutes:45,activityMinutes:600,fixedTime:"12:45",order:"activity-first"}),null);
 });
 test("regional lookup, shared selection, guard forged IDs, booking-pending verification and date invalidation",async()=>{
- const keys=["GOOGLE_MAPS_API_KEY","TICKETMASTER_API_KEY","VIATOR_API_KEY","VERCEL_ENV"],old=Object.fromEntries(keys.map(k=>[k,process.env[k]]));try{
-  for(const k of keys)delete process.env[k];process.env.GOOGLE_MAPS_API_KEY="mock";process.env.TICKETMASTER_API_KEY="mock";process.env.VIATOR_API_KEY="mock";
+ const keys=["PARACLETE_VIATOR_ENABLED","GOOGLE_MAPS_API_KEY","TICKETMASTER_API_KEY","VIATOR_API_KEY","VERCEL_ENV"],old=Object.fromEntries(keys.map(k=>[k,process.env[k]]));try{
+  for(const k of keys)delete process.env[k];process.env.GOOGLE_MAPS_API_KEY="mock";process.env.TICKETMASTER_API_KEY="mock";process.env.VIATOR_API_KEY="mock";process.env.PARACLETE_VIATOR_ENABLED="1";
   const local={miles:200,start:"10:00",end:"22:00",childcareCost:40,zip:"",details:""},prefs={scope:"An entire day",moods:["Romantic"],interests:["Live performances","Food experiences"],notes:""};
   const r={survey:{title:"Adventure"},responses:[{consent:true,local},{consent:true,local}],planning:{styles:["A relaxed evening"],budget:440,hours:12,childcare:["Arranged","Arranged"],tasks:[]},plan_choices:[{date},{date}],paraclete:{intake:[{adventure:prefs},{adventure:prefs}]}};
   const places={local:venue("local",tx,"italian_restaurant","Local dinner"),eventmeal:venue("eventmeal",la,"italian_restaurant","Regional dinner"),classmeal:venue("classmeal",ar,"italian_restaurant","Cooking city dinner"),garden:venue("garden",tx,"park","Garden walk")};
