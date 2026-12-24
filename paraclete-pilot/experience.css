@@ -1,5 +1,5 @@
-/* Paraclete: a private, editorial date invitation. Only the standalone pilot loads this stylesheet. */
-:root{background:#0b2119;color:#f4ead8;color-scheme:dark}
+/* Paraclete: a private, editorial date invitation. Styles activate only for authenticated Paraclete enrollments. */
+:root.paraclete-premium-root{background:#0b2119;color:#f4ead8;color-scheme:dark}
 body.paraclete-premium{
  --paper:#10281f;--white:#18362a;--ink:#f5ecdb;--text:#f5ecdb;--muted:#b8c6b7;--forest:#e8c88d;
  --line:#48604b;--gold:#e7c68d;--shadow:0 12px 38px #071a1266;
