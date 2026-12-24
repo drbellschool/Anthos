@@ -1,6 +1,7 @@
 // Paraclete 2.0: deterministic, couple-scoped planning. Google content is transient;
 // only place IDs, user submissions, approval state and request accounting are persisted.
 import {viatorEnabled,VIATOR_MAX_CALLS,searchViator} from "./paraclete-viator.mjs";
+import {makeAnchors,curateAdventures,planSlots} from "./paraclete-curation.mjs";
 export const MILES=[5,10,15,25,40,50,60,75,100,150,200,250,350];
 export const SCOPES=["A few hours","An evening out","An entire day","An overnight escape","A weekend getaway","Open to anything"];
 export const MOODS=["Romantic","Playful","Adventurous","Elegant","Relaxing","Spontaneous","Something new","Nostalgic","Intimate","Celebratory"];
@@ -79,7 +80,7 @@ const invalidate=s=>{delete s.verified;delete s.finalized;};
 function nextVersion(s){s.proposalVersion=Math.max(s.proposalVersion??0,...Object.values(s.parts).map(p=>p.version??0))+1;return s.proposalVersion}
 function clearApprovals(s,key){if(s.parts[key]){s.parts[key].approvals=[null,null];s.parts[key].version=nextVersion(s)}}
 function changed(s,key){invalidate(s);clearApprovals(s,key);if(key==="restaurant"||key==="activity")clearApprovals(s,"logistics")}
-export function dateChanged(r){const s=initial(r);invalidate(s);clearApprovals(s,"logistics");delete s.viatorCatalog;delete s.viatorSaved;return s}
+export function dateChanged(r){const s=initial(r);invalidate(s);clearApprovals(s,"logistics");delete s.viatorCatalog;delete s.viatorSaved;delete s.curated;if(s.parts.activity?.curated){delete s.parts.activity;clearApprovals(s,"logistics")}return s}
 function newPart(s,key,value){const version=nextVersion(s);s.parts[key]={...value,version,approvals:[null,null]};invalidate(s);if(key==="restaurant"||key==="activity")clearApprovals(s,"logistics")}
 function ensureContext(c,{local=true}={}){
  if(c.missing.some(Boolean))fail("Both spouses need to complete the missing logistics first.",409);
@@ -107,7 +108,7 @@ export function applyAction(r,i,b,registeredZip){
  if(a==="concierge-settings"){
   const next=validateLocal(b.settings);if(JSON.stringify(next)===JSON.stringify(s.settings[i]??r.responses[i]?.local))return s;
   s.settings[i]=next;
-  s.catalog={restaurant:[],activity:[]};delete s.pairings;delete s.viatorCatalog;delete s.viatorSaved;s.cuisines[i]=next.cuisines?.length?next.cuisines:s.cuisines[i];s.parts={};invalidate(s);
+  s.catalog={restaurant:[],activity:[]};delete s.pairings;delete s.viatorCatalog;delete s.viatorSaved;delete s.curated;s.cuisines[i]=next.cuisines?.length?next.cuisines:s.cuisines[i];s.parts={};invalidate(s);
  }else if(a==="concierge-cuisines"){
   if(c.missing.some(Boolean))fail("Complete your logistics first.",409);
   if(!Array.isArray(b.values)||!b.values.length||b.values.length>10||b.values.some(x=>!Object.hasOwn(CUISINES,x)))fail("Choose one or more cuisines.");
@@ -120,6 +121,16 @@ export function applyAction(r,i,b,registeredZip){
   s.viatorSaved={id:b.id,date:c.date};
  }else if(a==="concierge-home"){
   draftHome(r,s,c);
+ }else if(a==="concierge-curated"){
+  ensureContext(c);
+  const pair=s.curated?.date===c.date&&s.curated.pairs.find(x=>x.provider===b.provider&&x.restaurant===b.restaurant&&x.activity===b.activity);
+  if(!pair||!["google","ticketmaster","viator"].includes(pair.provider)||!s.catalog.restaurant.includes(pair.restaurant)||!cash(b.mealEstimate)||!Object.hasOwn(CUISINES,b.cuisine)||b.activityEstimate!==null&&!cash(b.activityEstimate)||!Number.isInteger(b.activityMinutes)||b.activityMinutes<15||b.activityMinutes>720||!timeOK(b.activityStart)||!["meal-first","activity-first"].includes(b.order)||!Number.isInteger(b.travelMinutes)||b.travelMinutes<0||b.travelMinutes>720||!cash(b.transportation))fail("This option changed. Refresh the adventure ideas.",409);
+  if(b.mealEstimate+(b.activityEstimate??0)+b.transportation>c.remaining||!planSlots(c,{start:c.start,travelMinutes:b.travelMinutes,activityMinutes:b.activityMinutes,fixedTime:b.activityStart,order:b.order}))fail("The suggested adventure no longer fits your budget or time window.",409);
+  const old=s.parts.restaurant;
+  if(old?.id!==pair.restaurant||old.cost!==b.mealEstimate||old.cuisine!==b.cuisine)newPart(s,"restaurant",{id:pair.restaurant,cost:b.mealEstimate,cuisine:b.cuisine});
+  newPart(s,"activity",{id:pair.activity,provider:pair.provider,date:c.date,cost:b.activityEstimate??0,needsCost:true,start:b.activityStart,minutes:b.activityMinutes,curated:true});
+  newPart(s,"logistics",{mode:"local",start:c.start,order:b.order,transport:b.transportation,travelMinutes:b.travelMinutes,childcareConfirmed:false,notes:""});
+  if(!s.parts.romance)newPart(s,"romance",{note:"Before the adventure ends, take one photo together and share one thing you appreciated about the day.",conversation:themePrompt(c.theme,r)});
  }else if(a==="concierge-proposal"){
   ensureContext(c);const pair=s.pairings?.find(x=>x.restaurant===b.restaurant&&x.activity===b.activity);
   if(!pair||!s.catalog.restaurant.includes(pair.restaurant)||!s.catalog.activity.includes(pair.activity)||!cash(b.mealEstimate)||b.mealEstimate>c.remaining||!Object.hasOwn(CUISINES,b.cuisine))fail("This adventure option changed. Refresh the local options.",409);
@@ -140,10 +151,14 @@ export function applyAction(r,i,b,registeredZip){
   const k=b.part,p=s.parts[k];if(!p||p.version!==b.version)fail("This proposal changed. Refresh and review it.",409);
   if(k==="restaurant"||k==="activity"){
    if(!cash(b.cost)||b.cost>c.remaining)fail("Enter a valid total for two people within your budget.");
-   newPart(s,k,{id:p.id,cost:b.cost,...(p.cuisine?{cuisine:p.cuisine}:{})});
+   if(k==="activity"&&p.curated){
+    if(!timeOK(b.activityStart)||b.activityStart<c.start||b.activityStart>=c.end||!Number.isInteger(b.activityMinutes)||b.activityMinutes<15||b.activityMinutes>720)fail("Confirm the planned activity start and duration.");
+    newPart(s,k,{id:p.id,provider:p.provider,date:p.date,cost:b.cost,start:b.activityStart,minutes:b.activityMinutes,curated:true,needsCost:false});
+   }else newPart(s,k,{id:p.id,cost:b.cost,...(p.cuisine?{cuisine:p.cuisine}:{})});
   }else if(k==="logistics"){
    if(!timeOK(b.start)||b.start<c.start||b.start>=c.end||!cash(b.transport)||b.transport>c.remaining||typeof b.childcareConfirmed!=="boolean"||b.travelMinutes!==undefined&&(!Number.isInteger(b.travelMinutes)||b.travelMinutes<0||b.travelMinutes>720))fail("Choose a start time, valid travel time allowance (0–720 minutes) and transportation estimate inside your limits.");
-   newPart(s,k,{mode:p.mode,start:b.start,transport:p.mode==="home"?0:b.transport,travelMinutes:p.mode==="home"?0:b.travelMinutes??travelBuffer(p),childcareConfirmed:b.childcareConfirmed,notes:text(b.notes??"",300)});
+   if(b.order!==undefined&&!["meal-first","activity-first"].includes(b.order))fail("Choose a valid itinerary order.");
+   newPart(s,k,{mode:p.mode,start:b.start,...(p.order?{order:b.order??p.order}:{}),transport:p.mode==="home"?0:b.transport,travelMinutes:p.mode==="home"?0:b.travelMinutes??travelBuffer(p),childcareConfirmed:b.childcareConfirmed,notes:text(b.notes??"",300)});
   }else if(k==="romance"){newPart(s,k,{note:text(b.note??"",300),conversation:text(b.conversation??"",350)})}
   else fail("Invalid itinerary part.");
  }else if(a==="concierge-vote"){
@@ -221,7 +236,7 @@ function summarize(p,c,origin,kind){
  // An overlapping portion of the window is necessary; exact itinerary checked separately.
  const canOpen=!!c.date&&(open===true||Array.from({length:Math.ceil(c.minutes/30)},(_,i)=>start+i*30).some(t=>t+30<=min(c.end)&&hours(p,c.date,t,t+30)===true));
  if(open!==null&&!canOpen)return null;
- return {id:p.id,name:p.displayName?.text||"Venue",address:p.formattedAddress||"",location:{latitude:p.location.latitude,longitude:p.location.longitude},cuisines,cost,open:canOpen?true:open,rating:p.rating??null,reviews:p.userRatingCount??null,website:safeLink(p.websiteUri),maps:safeLink(p.googleMapsUri),miles:Math.round(milesBetween(origin,p.location)*10)/10,attributions:(p.attributions??[]).map(a=>({provider:a.provider,uri:safeLink(a.providerUri)}))};
+ return {id:p.id,name:p.displayName?.text||"Venue",address:p.formattedAddress||"",location:{latitude:p.location.latitude,longitude:p.location.longitude},cuisines,cost,open:canOpen?true:open,rating:p.rating??null,reviews:p.userRatingCount??null,publishedHours:p.regularOpeningHours,website:safeLink(p.websiteUri),maps:safeLink(p.googleMapsUri),miles:Math.round(milesBetween(origin,p.location)*10)/10,attributions:(p.attributions??[]).map(a=>({provider:a.provider,uri:safeLink(a.providerUri)}))};
 }
 function activitySearch(styles,interests=[]){
  interests=unique(interests);
@@ -280,20 +295,27 @@ export async function searchEvents(c,origin,fetcher=fetch){
    if(!idOK(e.id)||typeof e.name!=="string"||!v?.location||!Number.isFinite(lat)||!Number.isFinite(lng)||!link||d?.localDate!==c.date||!timeOK(d?.localTime?.slice(0,5))||!["onsale","rescheduled"].includes(status))return [];
    const time=d.localTime.slice(0,5),miles=milesBetween(origin,{latitude:lat,longitude:lng});if(time<c.start||time>=c.end||miles>c.miles)return [];
    const price=(e.priceRanges??[]).filter(x=>x.currency==="USD"&&Number.isFinite(x.min)&&x.min>=0).map(x=>x.min);const minimum=price.length?Math.ceil(Math.min(...price)*2*100)/100:null;if(minimum!==null&&minimum>c.remaining)return [];
-   return [{id:e.id,name:e.name,time,city:[v.city?.name,v.state?.stateCode].filter(Boolean).join(", "),venue:v.name??"",miles:Math.round(miles),minimum,website:link,category:e.classifications?.[0]?.segment?.name??"Live event"}];
+   return [{id:e.id,name:e.name,time,city:[v.city?.name,v.state?.stateCode].filter(Boolean).join(", "),venue:v.name??"",location:{latitude:lat,longitude:lng},miles:Math.round(miles),minimum,website:link,category:e.classifications?.[0]?.segment?.name??"Live event"}];
   });
   return {events:events.slice(0,12)};
  }catch{return {events:[],eventsUnavailable:true}} // A missing provider never blocks Google options.
 }
-export function researchCost(s,action){const events=(ticketmasterEnabled()?1:0)+(viatorEnabled()?VIATOR_MAX_CALLS:0);return action==="concierge-research"?3+events:action==="concierge-options"?1+s.catalog.restaurant.length+s.catalog.activity.length+events:3}
+export function researchCost(s,action){
+ const events=(ticketmasterEnabled()?1:0)+(viatorEnabled()?VIATOR_MAX_CALLS:0),regional=Number(ticketmasterEnabled())+Number(viatorEnabled());
+ if(action==="concierge-research")return 3+events+regional;
+ if(action==="concierge-options")return 1+s.catalog.restaurant.length+s.catalog.activity.length+events+regional;
+ const provider=s.parts.activity?.provider;
+ return provider==="ticketmaster"?3:provider==="viator"?2+VIATOR_MAX_CALLS:3;
+}
 export async function localResearch(r,s,registeredZip,action,fetcher=fetch,viatorCache){
  const c=context(r,s,registeredZip);ensureContext(c);if(s.memory.some(Boolean)&&action!=="concierge-venues")fail("This adventure already has saved memories.",409);
  const origin=await center(c,fetcher);
  let restaurant,activity;
  if(action==="concierge-venues"){
-  const [d,a]=await Promise.all(["restaurant","activity"].map(k=>s.parts[k]?.id&&s.parts[k].id!=="home"?detail(s.parts[k].id,fetcher):null));
+  const provider=s.parts.activity?.provider,external=provider&&provider!=="google";
+  const [d,a]=await Promise.all(["restaurant","activity"].map(k=>s.parts[k]?.id&&s.parts[k].id!=="home"?(k==="activity"&&external?selectedExternal(s.parts[k],c,origin,fetcher,viatorCache):detail(s.parts[k].id,fetcher)):null));
   restaurant=d?[summarize(d,c,origin,"restaurant")].filter(Boolean):[];
-  activity=a?[summarize(a,c,origin,"activity")].filter(Boolean):[];
+  activity=a?(external?[{...a,provider}]:[summarize(a,c,origin,"activity")].filter(Boolean)):[];
   return {state:s,live:{restaurant,activity,areaLabel:origin.areaLabel,availableCuisines:unique(restaurant.flatMap(x=>x.cuisines)),attribution:"Google Maps"}};
  }
  if(action==="concierge-research"){
@@ -304,12 +326,29 @@ export async function localResearch(r,s,registeredZip,action,fetcher=fetch,viato
   const hydrate=async kind=>(await Promise.all(s.catalog[kind].map(id=>detail(id,fetcher)))).map(x=>summarize(x,c,origin,kind)).filter(Boolean);
   [restaurant,activity]=await Promise.all([hydrate("restaurant"),hydrate("activity")]);
  }
- const proposals=pairExperiences(restaurant,activity,c);
  const [events,viator]=await Promise.all([searchEvents(c,origin,fetcher),searchViator(c,origin,fetcher,viatorCache)]);
  s.viatorCatalog={date:c.date,ids:viator.experiences.map(x=>x.id)};
+ const anchors=makeAnchors(activity,events.events,viator.experiences,c);
+ // One bounded restaurant lookup per external provider, only when no existing nearby restaurant matches.
+ const regional=[];
+ for(const provider of ["ticketmaster","viator"]){
+  const a=anchors.find(p=>p.provider===provider&&p.miles*2*60/45+p.minutes+60<c.minutes&&!restaurant.some(d=>milesBetween(d.location,p.location)<=12));
+  if(a&&a.city)regional.push(a);
+ }
+ const found=await Promise.allSettled(regional.map(async a=>{
+  const nearby=await search("restaurant",{...c,area:a.city,miles:10},a.location,fetcher,4);
+  return nearby.filter(d=>milesBetween(origin,d.location)<=c.miles).map(d=>({...d,miles:Math.round(milesBetween(origin,d.location)*10)/10}));
+ }));
+ restaurant=[...new Map([...restaurant,...found.flatMap(x=>x.status==="fulfilled"?x.value:[])].map(d=>[d.id,d])).values()];
+ // Retain only IDs in the couple record. The provider contents are refreshed when requested.
+ s.catalog.restaurant=restaurant.map(d=>d.id);
+ const proposals=pairExperiences(restaurant,activity,c);
+ const openAt=(p,start,end)=>p.provider&&p.provider!=="google"?true:hours({regularOpeningHours:p.publishedHours},c.date,min(start),min(end))!==false;
+ const curated=curateAdventures(restaurant,anchors,c,origin,overlap(s)??[],openAt);
+ s.curated={date:c.date,pairs:curated.map(p=>({provider:p.provider,activity:p.activity,restaurant:p.restaurant}))};
  // Store only identifiers, not names, links, coordinates or provider content.
  s.pairings=proposals.map(({restaurant,activity})=>({restaurant,activity}));
- return {state:s,live:{restaurant,activity,proposals,...events,...viator,areaLabel:origin.areaLabel,availableCuisines:unique(restaurant.flatMap(x=>x.cuisines)),attribution:"Google Maps"}};
+ return {state:s,live:{restaurant,activity,proposals,curated,...events,...viator,areaLabel:origin.areaLabel,availableCuisines:unique(restaurant.flatMap(x=>x.cuisines)),attribution:"Google Maps"}};
 }
 export function verifyBudget(c,s){
  const p=s.parts;if(!p.restaurant||!p.activity||!p.logistics||!p.romance)fail("Choose a meal, an activity and logistics first.",409);
@@ -318,6 +357,12 @@ export function verifyBudget(c,s){
  if(l.start<c.start||l.start>=c.end)fail("Choose an agreed start time.",409);
  const cost=p.restaurant.cost+p.activity.cost+l.transport+c.childcareCost;
  if(cost>c.budget)fail("The meal, activity, travel and childcare exceed your shared budget.",409);
+ if(p.activity.curated){
+  if(p.activity.date!==c.date)fail("Choose an adventure for the agreed date.",409);
+  const slots=planSlots(c,{start:l.start,travelMinutes:travelBuffer(l),activityMinutes:p.activity.minutes,fixedTime:p.activity.start,order:l.order??"meal-first"});
+  if(!slots)fail("The meal, activity and travel allowance do not fit your agreed time window. Adjust the schedule.",409);
+  return {...slots,cost,remaining:c.budget-cost,transport:l.transport,travelMinutes:travelBuffer(l),childcare:c.childcareCost};
+ }
  const totalTravel=travelBuffer(l),each=Math.floor(totalTravel/3),buffer=[each,each,totalTravel-each*2];
  const start=min(l.start),available=Math.min(c.minutes,min(c.end)-start);
  const meal=available>=180?75:45,activity=available>=180?75:30;
@@ -327,7 +372,12 @@ export function verifyBudget(c,s){
 }
 function recordVerification(s,c,mode,itinerary){const schedule=plannedTimes(itinerary);if(JSON.stringify(s.verified?.schedule)!==JSON.stringify(schedule)){clearApprovals(s,"logistics");delete s.finalized}s.verified={date:c.date,at:new Date().toISOString(),mode,schedule};}
 function plannedTimes(itinerary){const {mealStart,mealEnd,activityStart,activityEnd,end}=itinerary;return {mealStart,mealEnd,activityStart,activityEnd,end}}
-export async function verifyPlan(r,s,registeredZip,fetcher=fetch){
+async function selectedExternal(p,c,origin,fetcher,cache){
+ if(p.provider==="ticketmaster")return (await searchEvents(c,origin,fetcher)).events.find(x=>x.id===p.id);
+ if(p.provider==="viator")return (await searchViator(c,origin,fetcher,cache)).experiences.find(x=>x.id===p.id);
+ return null;
+}
+export async function verifyPlan(r,s,registeredZip,fetcher=fetch,viatorCache){
  const c=context(r,s,registeredZip),p=s.parts,mode=p.logistics?.mode;ensureContext(c,{local:mode!=="home"});
  if(mode==="home"){
   if(p.restaurant.id!=="home"||p.activity?.id!=="home")fail("Choose a complete at-home itinerary.",409);
@@ -336,10 +386,24 @@ export async function verifyPlan(r,s,registeredZip,fetcher=fetch){
  if(mode!=="local"||!idOK(p.restaurant?.id)||!idOK(p.activity?.id)||p.restaurant.id==="home"||p.activity.id==="home")fail("Choose a complete local itinerary.",409);
  // Check budget before any paid requests.
  verifyBudget(c,s);
+ if(p.activity.curated&&p.activity.provider!=="google"){
+  const [origin,dinner]=await Promise.all([center(c,fetcher),detail(p.restaurant.id,fetcher)]);
+  const d=summarize(dinner,c,origin,"restaurant"),a=await selectedExternal(p.activity,c,origin,fetcher,viatorCache);
+  if(!d||!a||!d.cuisines.includes(p.restaurant.cuisine)||!a.location||milesBetween(a.location,d.location)>12||p.restaurant.cost<d.cost)fail("The selected experience or nearby meal could not be rechecked. Refresh alternatives or revise the estimate.",409);
+  const price=p.activity.provider==="ticketmaster"?a.minimum:a.fromPrice*2;
+  if(price!==null&&p.activity.cost<price)fail("Increase the activity estimate to cover the current starting price for two.",409);
+  if(p.activity.provider==="ticketmaster"&&a.time!==p.activity.start)fail("The event start time changed. Refresh your activity.",409);
+  if(p.activity.provider==="viator"&&a.minutes&&p.activity.minutes<a.minutes)fail("Allow the published experience duration.",409);
+  const itinerary=verifyBudget(c,s);
+  if(hours(dinner,c.date,min(itinerary.mealStart),min(itinerary.mealEnd))!==true)fail("Published restaurant hours do not confirm your meal time.",409);
+  recordVerification(s,c,"local",itinerary);s.verified.providerBookingPending=true;
+  return {state:s,live:{restaurant:[d],activity:[{...a,provider:p.activity.provider}],areaLabel:origin.areaLabel,itinerary,attribution:"Google Maps"}};
+ }
  const [origin,dinner,activity]=await Promise.all([center(c,fetcher),detail(p.restaurant.id,fetcher),detail(p.activity.id,fetcher)]);
  const d=summarize(dinner,c,origin,"restaurant"),a=summarize(activity,c,origin,"activity");
  if(!d||!a||d.id!==p.restaurant.id||a.id!==p.activity.id||!d.cuisines.includes(p.restaurant.cuisine))fail("The selected venues cannot be verified against your location, hours or selected cuisine. Choose an alternative or plan at home.",409);
  if(p.restaurant.cost<d.cost)fail("Increase the meal estimate to cover the current price estimate, tax and tip.",409);
+ if(p.activity.curated&&milesBetween(a.location,d.location)>12)fail("Choose a nearby meal.",409);
  // Places already confirms both venues fall inside the shared straight-line radius.
  // No routing API or navigation data: the couple supplies a planning time buffer.
  const itinerary=verifyBudget(c,s);

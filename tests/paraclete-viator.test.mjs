@@ -33,7 +33,7 @@ test("weekly cache uses one refresh lease and skips taxonomy requests when fresh
 test("planner reserves bounded calls and stores only a shared experience ID tied to date",withEnv(async()=>{
  process.env.VIATOR_API_KEY="mock";process.env.GOOGLE_MAPS_API_KEY="mock";
  const local={miles:200,start:"15:00",end:"21:00",childcareCost:0,zip:"",details:""},r={survey:{title:"Adventure"},responses:[{consent:true,local},{consent:true,local}],planning:{styles:["A relaxed evening"],budget:160,hours:6,childcare:["Arranged","Arranged"],tasks:[]},plan_choices:[{date:day},{date:day}],paraclete:{}},s=initial(r);
- assert.equal(researchCost(s,"concierge-research"),8);assert.equal(researchCost(s,"concierge-verify"),3);
+ assert.equal(researchCost(s,"concierge-research"),9);assert.equal(researchCost(s,"concierge-verify"),3);
  const result=await localResearch(r,s,"75501","concierge-research",async(url)=>{
   if(url.includes("geocode"))return Response.json({status:"OK",results:[{geometry:{location:{lat:33.4,lng:-94}}}]});
   if(url.includes("places.googleapis.com"))return Response.json({places:[]});

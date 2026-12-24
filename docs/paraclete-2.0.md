@@ -18,8 +18,15 @@ client secrets. The live deployment branch is `feature/anthos-5-fidelity`.
   are ignored; no new fields or mandatory cuisine matching. Older cuisine
   preferences can still influence ordering, not eligibility.
 - Google Places searches use common activity interests and coarse area data.
-  Up to three anchor-led nearby restaurant/activity pairs may be presented;
-  select a pair or pick individual venues. If fewer pairs qualify, present fewer.
+  A single ranked shortlist of up to three curated adventures uses Google,
+  Ticketmaster and Viator leads when enabled. The planner prefers variety
+  across providers and shared interests, and reserves one extra restaurant
+  search per enabled external provider if needed. Meals are paired within
+  12 straight-line miles of a known venue or approximate Viator city center.
+  Each proposal includes estimated transport/childcare, planned time blocks,
+  activity cost (or pending price), and the existing shared approval workflow.
+  Fewer than three options are shown when only fewer fit the date and budget.
+  Extra options remain accessible in a collapsed section.
   Meal prices are estimates for two with tax/tip. Unknown activity costs must
   be entered before verification; all bookings are made by the couple.
 - Date and budget/schedule verification plus per-component mutual approvals
@@ -34,7 +41,7 @@ client secrets. The live deployment branch is `feature/anthos-5-fidelity`.
 - Google data and Ticketmaster event results are transient; only provider place
   IDs, user inputs, pair IDs, progress and accounting are persisted. Every
   Google research call is reserved against the existing 60-call limit; the
-  optional Ticketmaster request is also counted. Add provider quotas separately.
+  optional provider requests and regional meal searches are also counted. Add provider quotas separately.
 
 ## Credentials and affiliate rollout
 
@@ -47,8 +54,8 @@ and Geocoding; no Maps JavaScript or Routes integration is required.
 1. [Ticketmaster Developer Portal](https://developer.ticketmaster.com/): add
    `TICKETMASTER_API_KEY` (Consumer Key). The optional adapter searches the
    agreed date/geographic radius, filters by local date, venue start time,
-   status and known minimum cost, and exposes official links as separate event
-   leads. No live inventory/availability guarantee. Apply separately to the
+   status and known minimum cost, and exposes official links in the curated
+   date shortlist. Published local event start times anchor meal scheduling. No live inventory/availability guarantee. Apply separately to the
    [affiliate program](https://developer.ticketmaster.com/partners/) for approved
    tracking; referral link conversion is not enabled by this change.
 2. [Viator Partner Program](https://partnerresources.viator.com/): apply for
@@ -60,7 +67,8 @@ and Geocoding; no Maps JavaScript or Routes integration is required.
    ceiling (half the remaining couple budget). It ranks by shared interests;
    costs, city-center distances, availability and timing remain estimates.
    Preserves provider-returned affiliate URLs and displays a commission
-   disclosure. Save a shared idea; use booking links to confirm times and cost.
+   disclosure. Select a curated experience and use booking links to confirm times,
+   meeting point and total cost. Standalone saved ideas remain available.
    No automatic reservations. Live authentication and affiliate credit still
    need verification; production credentials are never used in preview.
 3. [Expedia Group Travel Creator Program](https://partner.expediagroup.com/en-us/solutions/build-your-travel-experience/travel-creator-program):
@@ -78,17 +86,24 @@ experience for the couple whether or not it earns a commission.
 Overnight/weekend and city/regional preferences can be saved, but current
 itinerary verification is still same-day. Google searches the shared area, not
 an exhaustive independent search of each city; separately discovered date-specific
-Ticketmaster events and Viator experiences are leads, not selectable timed itinerary components yet.
-Viator ideas may be saved by either spouse; only product IDs and date persist.
-Up to five additional Viator calls are reserved per local research request.
+Ticketmaster events and Viator experiences now support selection in the same
+itinerary and couple approvals. Paraclete rechecks date-filtered provider results,
+the meal's published hours, radius/city-center and budget before finalization.
+It does not check live ticket inventory, exact Viator meeting points or slots.
+The couple confirms the final activity price, start time and duration, then
+completes the existing Week 3 booking confirmation. Travel allowances are
+editable heuristic estimates (no routing or GPS); verify actual travel time.
+Provider search and meal lookups have bounded request accounting. Provider IDs,
+couple-accepted planning inputs, approval state and date are persisted; provider
+names, URLs and raw responses are refreshed when needed.
 No automatic bookings, hotel availability, AI web research, calendar reminders
 or customer dashboard memory presentation are implemented here. Next: regional
-city clustering, date-specific event anchors, lodging and activities integration,
-opt-in Week 3 reminders, and live provider tests after credentials are supplied.
+exact activity inventory/meeting-point checks where partner permissions allow,
+lodging integration, opt-in Week 3 reminders, and live provider tests after credentials are supplied.
 
 ## Tests
 
-`node --test tests/discovery-pilot.test.mjs tests/paraclete-planner.test.mjs tests/paraclete-viator.test.mjs`
+`node --test tests/discovery-pilot.test.mjs tests/paraclete-planner.test.mjs tests/paraclete-viator.test.mjs tests/paraclete-curation.test.mjs`
 
 Provider fixtures are mocked, not billable live results. Before promoting this
 update, test both spouse links, mobile layout, early finalization and shared

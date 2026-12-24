@@ -57,7 +57,7 @@ function product(p,city,c){
  if(typeof p.productCode!=="string"||!/^[A-Za-z0-9_-]{1,100}$/.test(p.productCode)||typeof p.title!=="string"||!website||p.pricing?.currency!=="USD"||!Number.isFinite(price)||price<0||price>c.remaining/2||Number.isFinite(raw)&&raw>c.minutes)return null;
  const cover=p.images?.find(i=>i.isCover)??p.images?.[0],variants=Array.isArray(cover?.variants)?cover.variants:[];
  const photo=[...variants].sort((a,b)=>Math.abs(a.width-480)-Math.abs(b.width-480)).map(v=>image(v.url)).find(Boolean)??null;
- return {id:p.productCode,name:p.title,city:city.label,destinationId:city.destinationId,miles:city.miles,fromPrice:price,minutes:Number.isFinite(raw)?raw:null,rating:p.reviews?.combinedAverageRating??null,reviews:p.reviews?.totalReviews??null,website,photo};
+ return {id:p.productCode,name:p.title,city:city.label,destinationId:city.destinationId,location:city.center,miles:city.miles,fromPrice:price,minutes:Number.isFinite(raw)?raw:null,rating:p.reviews?.combinedAverageRating??null,reviews:p.reviews?.totalReviews??null,website,photo};
 }
 export async function searchViator(c,origin,fetcher=fetch,cache){
  if(!viatorEnabled())return {experiences:[],viatorConfigured:false};
