@@ -73,7 +73,7 @@ test("separate Paraclete enrollment uses its own private URL and never depends o
   return Response.json(row&&(p.get("or")||"").includes(row.token_a_hash)||(row&&(p.get("or")||"").includes(row.token_b_hash))?[row]:[]);
  };
  try{
-  const admin={husbandCustomerId:ids[0],pilotKind:"paraclete",confirmed:true};assert.equal((await manageDiscoveryPilot({...admin,action:"discovery-pilot-status"})).pilot,null);const launch=await startDiscoveryPilot(admin);assert.deepEqual(launch.delivery,["accepted","accepted"]);assert.equal(row.pilot_kind,"paraclete");assert.equal(row.survey_revision,null);assert.equal(row.petal_slug,"paraclete");assert.equal(messages.length,2);const tokens=messages.map(m=>m.match(/https:\/\/anthos\.love\/paraclete-pilot\/#([A-Za-z0-9_-]{43})/)[1]);assert.notEqual(tokens[0],tokens[1]);assert.equal(row.token_a_hash,createHash("sha256").update(tokens[0]).digest("hex"));assert.equal(row.token_b_hash,createHash("sha256").update(tokens[1]).digest("hex"));assert.ok(!JSON.stringify(row).includes(tokens[0]));await assert.rejects(startDiscoveryPilot(admin),/active Paraclete pilot/);assert.equal(messages.length,2);assert.equal(legacy.retired_at,null);
+  const admin={husbandCustomerId:ids[0],pilotKind:"paraclete",confirmed:true};assert.equal((await manageDiscoveryPilot({...admin,action:"discovery-pilot-status"})).pilot,null);const launch=await startDiscoveryPilot(admin);assert.deepEqual(launch.delivery,["accepted","accepted"]);assert.equal(row.pilot_kind,"paraclete");assert.equal(row.survey_revision,null);assert.equal(row.petal_slug,"paraclete");assert.equal(messages.length,2);const tokens=messages.map(m=>m.match(/https:\/\/anthos\.love\/discovery-pilot\/#([A-Za-z0-9_-]{43})/)[1]);assert.notEqual(tokens[0],tokens[1]);assert.equal(row.token_a_hash,createHash("sha256").update(tokens[0]).digest("hex"));assert.equal(row.token_b_hash,createHash("sha256").update(tokens[1]).digest("hex"));assert.ok(!JSON.stringify(row).includes(tokens[0]));await assert.rejects(startDiscoveryPilot(admin),/active Paraclete pilot/);assert.equal(messages.length,2);assert.equal(legacy.retired_at,null);
   const day=new Date(Date.now()+15*86400000).toISOString().slice(0,10),plan={budget:120,duration:4,dates:[day],childcare:"Prefer at-home",notes:"Private test",local:{miles:25,start:"17:00",end:"21:00",childcareCost:0,zip:"75501",details:""},adventure:{scope:"An evening out",moods:["Romantic"],interests:["Food experiences"],notes:"Private adventure"}};
   let v=await readPilot(tokens[0]);assert.equal(v.pilotKind,"paraclete");assert.equal(v.personalPlan.budget,null);assert.equal(v.shared,null);assert.equal(v.reveal,null);assert.equal(v.concierge,null);await assert.rejects(updatePilot(tokens[0],{action:"submit",response:response()}),/not available/);await assert.rejects(updatePilot(tokens[0],{action:"plan-intake",plan:{...plan,adventure:null},share:true}),/Complete your adventure/);
   v=await updatePilot(tokens[0],{action:"plan-intake",plan:{...plan,local:null,adventure:null}});assert.equal(v.planBasicsReady,true);assert.equal(v.own,null);assert.equal(v.personalPlan.budget,120);assert.equal((await readPilot(tokens[1])).personalPlan.budget,null);
@@ -85,16 +85,16 @@ test("separate Paraclete enrollment uses its own private URL and never depends o
 });
 
 
-test("standalone entrypoint is private, accepts only its authenticated pilot kind, and preserves invitation fragments",()=>{
+test("shared customer entrypoint is private and legacy invitation fragments remain usable",()=>{
  const token="a".repeat(43),cfg=JSON.parse(readFileSync(new URL("../vercel.json",import.meta.url),"utf8"));
- assert.equal(pilotEntryPath("paraclete"),"/paraclete-pilot/");
+ assert.equal(pilotEntryPath("paraclete"),"/discovery-pilot/");assert.equal(pilotEntryPath("discovery"),"/discovery-pilot/");
  assert.equal(pilotEntryKind("/paraclete-pilot"),"paraclete");
- assert.equal(pilotRedirect("paraclete","/discovery-pilot/",token),"/paraclete-pilot/#"+token);
+ assert.equal(pilotRedirect("paraclete","/discovery-pilot/",token),null);
  assert.equal(pilotRedirect("discovery","/paraclete-pilot/",token),"/discovery-pilot/#"+token);
- assert.equal(pilotRedirect("paraclete","/paraclete-pilot/",token),null);
- for(const source of ["/paraclete-pilot","/paraclete-pilot/"])assert.ok(cfg.rewrites.some(r=>r.source===source&&r.destination==="/paraclete-pilot/index.html"));
+ assert.equal(pilotRedirect("paraclete","/paraclete-pilot/",token),"/discovery-pilot/#"+token);
+ for(const source of ["/paraclete-pilot","/paraclete-pilot/"])assert.ok(cfg.rewrites.some(r=>r.source===source&&r.destination==="/discovery-pilot/index.html"));
  const headers=cfg.headers.find(h=>h.source==="/paraclete-pilot").headers;
  assert.ok(headers.some(h=>h.key==="Referrer-Policy"&&h.value==="no-referrer"));
  assert.ok(headers.some(h=>h.key==="Cache-Control"&&h.value.includes("no-store")));
- assert.ok(readFileSync(new URL("../paraclete-pilot/index.html",import.meta.url),"utf8").includes("Paraclete · Our adventure"));
+ assert.ok(readFileSync(new URL("../discovery-pilot/index.html",import.meta.url),"utf8").includes("/paraclete-pilot/experience.css"));
 });
