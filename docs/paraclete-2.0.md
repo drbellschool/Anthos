@@ -1,83 +1,84 @@
-# Paraclete 2.0 — Discovery pilot integration
+# Paraclete 2.1 — Adventure Discovery and early planning
 
-The existing private Discovery route and authenticated couple row remain the source of
-truth. No alternate customer account, token, planner or frontend is introduced.
-The production deployment source is feature/anthos-5-fidelity, not main.
+## Current implementation
 
-## Deployment
+The existing authenticated Discovery pilot and its permanent `paraclete` JSONB
+column remain the source of truth. No alternate accounts, database tables or
+client secrets. The live deployment branch is `feature/anthos-5-fidelity`.
 
-1. Apply the additive Paraclete migration to the intended Supabase project. The
-   existing RLS/service-role-only permissions on anthos_discovery_pilots are preserved.
-   The separate private memory bucket accepts only JPEG with a 220 KB maximum; no
-   anonymous/authenticated storage policies should grant access to it.
-2. In the threefold-preview Vercel project, add **GOOGLE_MAPS_API_KEY** as a
-   server-only sensitive production environment variable. Enable billing,
-   Places API (New) and Geocoding API in the Google Cloud project.
-   Routes API and Maps JavaScript API are not needed.
-   Restrict the key to those APIs; configure Google Cloud quotas and billing alerts.
-   Do not use a NEXT_PUBLIC key. Use a distinct restricted preview key with the
-   isolated QA database if enabling provider-backed preview tests.
-3. Deploy the existing production branch after tests pass. Without the Google key,
-   the at-home workflow is available and the UI explicitly reports local research
-   is unconfigured. No sample venue or fabricated booking is shown.
-4. Verify the provider with an approved test couple: agree on a date, save any
-   missing constraints, search, match cuisines, choose venues, edit actual estimates,
-   approve each part and check the schedule, radius and budget. Confirm a restaurant and activity directly.
-   API calls reserve a maximum per-pilot allowance before requesting Google; rejected
-   or failed calls still count conservatively. The pilot's cap is 60 requests, not
-   a dollar-denominated billing cap. Configure a provider-side quota as well.
-5. Test mobile view, consent withdrawal, both distinct tokens, a stale proposal and
-   concurrent votes. Test photo upload/read with a harmless synthetic photograph.
+- Discovery interests remain separate from date planning. After each spouse
+  submits Discovery, time, budget, available dates and childcare are reused
+  where present. If missing they can be supplied in Plans. Shared budget and
+  time are the more restrictive of the two spouses' limits.
+- Adventure Discovery asks about scope, distance, mood, interests and an optional
+  note. Existing coarse ZIP/city, time window and childcare estimate are reused.
+  The distance is a straight-line geographic bound (up to 350 miles), not a
+  calculated driving distance or duration. Each spouse's new interests remain
+  private until both spouses submit. Saved legacy dietary/accessibility values
+  are ignored; no new fields or mandatory cuisine matching. Older cuisine
+  preferences can still influence ordering, not eligibility.
+- Google Places searches use common activity interests and coarse area data.
+  Up to three anchor-led nearby restaurant/activity pairs may be presented;
+  select a pair or pick individual venues. If fewer pairs qualify, present fewer.
+  Meal prices are estimates for two with tax/tip. Unknown activity costs must
+  be entered before verification; all bookings are made by the couple.
+- Date and budget/schedule verification plus per-component mutual approvals
+  are required for finalization. No Deep Dive gate; target deadline is 14 days
+  before the agreed date. Short-notice dates remain possible with a warning.
+  Finalization is not a reservation or proof of current ticket availability.
+- After finalization the couple sees only its relevant booking, ticket,
+  childcare and budget/timing confirmations. Either spouse can check them off;
+  a change to its associated proposal version or date invalidates the item.
+  Memory is available on/after the date; existing private photo storage remains.
+  No new SMS reminders are automatically sent by this change.
+- Google data and Ticketmaster event results are transient; only provider place
+  IDs, user inputs, pair IDs, progress and accounting are persisted. Every
+  Google research call is reserved against the existing 60-call limit; the
+  optional Ticketmaster request is also counted. Add provider quotas separately.
 
-## Data and constraints
+## Credentials and affiliate rollout
 
-- Discovery's existing conservative budget and duration, overlapping dates, theme,
-  survey answers, task preferences/completions and childcare are reused.
-- Account ZIP is reused if consistent. Newly structured logistics include a common
-  ZIP or city/state if needed (both spouses agree on the same area), per-spouse time window, search radius, dietary and access needs
-  and an estimated childcare amount. The old survey remains readable. New pilot links
-  last 35 days; existing links retain the expiry already communicated.
-- Cuisines are private until both spouses vote. Restaurant options use local
-  provider results, estimated price bands, published hours and known access/diet
-  fields. Dietary needs Google cannot verify require explicit direct confirmation
-  by both spouses, rather than invented provider support.
-- Research uses Places Text Search and Geocoding only. The provider receives
-  coarse ZIP or city/state location data and generic activity categories, not names or marriage
-  answers. Persist only provider place IDs (permitted cache), independent user
-  inputs, approval versions, applicability/verification status and request counts.
-  Fresh provider details are transient, with Google Maps attribution. No
-  bulk prefetch, cached names/reviews, device GPS, driving directions or routing API calls.
-- All estimates are for two; meal estimate includes a 30% tax/tip allowance;
-  the couple enters a transportation allowance and total travel time buffer for the schedule.
-  Distance is straight-line mileage from the chosen ZIP/city center, not a driving distance or ETA.
-  Verify published hours on the chosen weekday; venue availability, actual travel time,
-  admission fees, menu prices, dietary safety and childcare require human confirmation.
-- Both spouses vote on each version of dinner, activity, logistics and romantic
-  moment. Replacement invalidates the changed part and dependent logistics only.
-  Finalization requires the shared/solo stage gates, agreed date, both approvals,
-  and a verification less than 24 hours old. Confirm actual travel arrangements before
-  leaving. There is an explicit home fallback, not an invented local result.
-- A private reflection and one device-resized JPEG per spouse can be saved on/after
-  the agreed date after finalization. Memory photos are accessed through the same
-  invitation authorization, not a public URL. Withdrawal hides the memory and retains
-  its archived reference. The yearly cord is currently a design preview without a
-  customer-authenticated memory reader; a future integration should use the saved
-  group ID, petal, finalized date and consent state, never expose invitation hashes.
+Set sensitive server-side environment variables in `threefold-preview`, not
+client JS, public environment variables, source control, or chat. Use isolated
+preview credentials and a separate QA database; do not use live couple data
+for build verification. Existing `GOOGLE_MAPS_API_KEY` uses Places API (New)
+and Geocoding; no Maps JavaScript or Routes integration is required.
 
-## Deliberate pilot limits
+1. [Ticketmaster Developer Portal](https://developer.ticketmaster.com/): add
+   `TICKETMASTER_API_KEY` (Consumer Key). The optional adapter searches the
+   agreed date/geographic radius, filters by local date, venue start time,
+   status and known minimum cost, and exposes official links as separate event
+   leads. No live inventory/availability guarantee. Apply separately to the
+   [affiliate program](https://developer.ticketmaster.com/partners/) for approved
+   tracking; referral link conversion is not enabled by this change.
+2. [Viator Partner Program](https://partnerresources.viator.com/): apply for
+   Affiliate API access and affiliate tracking. Integration pending credentials
+   and partner-approved terms. Keep the couple on the provider's booking page.
+3. [Expedia Group Travel Creator Program](https://partner.expediagroup.com/en-us/solutions/build-your-travel-experience/travel-creator-program):
+   apply for an account covering Expedia, Vrbo and Hotels.com. Request search
+   API access and the permitted deep-link method for AI-personalized web apps.
+   Lodging API, nightly availability, multi-day itinerary planning and referral
+   attribution are not yet integrated. Never assume an affiliate account is
+   approved for live inventory API access. Do not invent tracking codes.
 
-Discovery currently launches Money & Stewardship. This planner is theme-aware using
-the saved theme and question reflections, but the existing survey/episode launcher
-has not been generalized to the other eleven petals. Week 2 research is on demand
-after Discovery, Week 3 co-planning can begin early, and Week 4 finalization follows
-existing chapter completion gates. No paid automated background Places prefetch,
-live ticket inventory, reservation creation, babysitter booking or automatic SMS
-new reminders are included. Photos and reflections are durable now; the annual
-dashboard presentation is not yet connected. AI is not required for venue discovery
-or budget safety; theme-specific conversation prompts come from Discovery to avoid
-a new model dependency or fabricated locations.
+Use approved affiliate links only with clear disclosure. Prioritize the best
+experience for the couple whether or not it earns a commission.
+
+## Pilot boundaries
+
+Overnight/weekend and city/regional preferences can be saved, but current
+itinerary verification is still same-day. Google searches the shared area, not
+an exhaustive independent search of each city; separately discovered date-specific
+Ticketmaster events are leads, not selectable timed itinerary components yet.
+No automatic bookings, hotel availability, AI web research, calendar reminders
+or customer dashboard memory presentation are implemented here. Next: regional
+city clustering, date-specific event anchors, lodging and activities integration,
+opt-in Week 3 reminders, and live provider tests after credentials are supplied.
 
 ## Tests
 
 `node --test tests/discovery-pilot.test.mjs tests/paraclete-planner.test.mjs`
-Provider requests in unit tests are mocked, not billable live results.
+
+Provider fixtures are mocked, not billable live results. Before promoting this
+update, test both spouse links, mobile layout, early finalization and shared
+confirmation state in a protected QA deployment.

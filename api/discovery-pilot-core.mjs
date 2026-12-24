@@ -1,7 +1,7 @@
 import {createHash,randomBytes,randomUUID} from "node:crypto";
 import {storySupabaseBase,storySupabaseHeaders,PRODUCTION_URL} from "./jj4-database-config.mjs";
 import {eligiblePairs,pilotSmsReady,sendSms} from "./jj41-sms-core.mjs";
-import {validateLocal,initial,reset,viewConcierge,applyAction,dateChanged,context,reserve,researchCost,localResearch,verifyPlan,discoveryCuisineResearch,googleEnabled} from "./paraclete-planner.mjs";
+import {validateLocal,validateAdventure,initial,reset,viewConcierge,applyAction,dateChanged,context,reserve,researchCost,localResearch,verifyPlan,discoveryCuisineResearch,googleEnabled} from "./paraclete-planner.mjs";
 const TABLE="anthos_discovery_pilots", PETAL="money-stewardship", uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const hash=t=>createHash("sha256").update(t).digest("hex"), fail=(m,status=400)=>{throw Object.assign(Error(m),{status})}, now=()=>new Date().toISOString();
 async function db(table,params={},method="GET",body){
@@ -80,15 +80,17 @@ const CHILDCARE=["Not needed","Arranged","Needs coordination","Prefer at-home"];
 export function personalPlan(r,i){
  const own=r.responses[i]??{},s=initial(r),saved=s.intake?.[i]??{};
  const local=s.settings[i]??saved.local??own.local??null;
- return {budget:saved.budget??own.budget??null,duration:saved.duration??own.duration??null,dates:saved.dates??own.dates??[],childcare:saved.childcare??own.childcare??"",notes:saved.notes??own.notes??"",local:local?{...local,cuisines:s.cuisines[i]??local.cuisines??[]}:null};
+ return {budget:saved.budget??own.budget??null,duration:saved.duration??own.duration??null,dates:saved.dates??own.dates??[],childcare:saved.childcare??own.childcare??"",notes:saved.notes??own.notes??"",adventure:saved.adventure??null,local:local?{...local,cuisines:s.cuisines[i]??local.cuisines??[]}:null};
 }
-const basicsReady=(p,d)=>d.budgets.includes(p.budget)&&d.durations.includes(p.duration)&&CHILDCARE.includes(p.childcare);
+const validBudget=n=>Number.isFinite(n)&&n>=1&&n<=10000&&Math.abs(Math.round(n*100)-n*100)<1e-7;
+const validDuration=n=>[2,4,8,12,24,48,72].includes(n);
+const basicsReady=(p,d)=>validBudget(p.budget)&&validDuration(p.duration)&&CHILDCARE.includes(p.childcare);
 export function validatePlanIntake(d,x){
- if(!x||!d.budgets.includes(x.budget)||!d.durations.includes(x.duration)||!CHILDCARE.includes(x.childcare))fail("Choose your budget, available time and childcare preference.");
+ if(!x||!validBudget(x.budget)||!validDuration(x.duration)||!CHILDCARE.includes(x.childcare))fail("Choose your budget, available time and childcare preference.");
  if(!Array.isArray(x.dates)||x.dates.length>14||x.dates.some(v=>!validDate(v)))fail("Enter valid potential dates.");
  const local=x.local?validateLocal(x.local):null;
  if(local&&local.childcareCost>x.budget)fail("Childcare exceeds your adventure budget.");
- return {budget:x.budget,duration:x.duration,dates:[...new Set(x.dates)].sort(),childcare:x.childcare,notes:clean(x.notes??"",300),local};
+ return {budget:x.budget,duration:x.duration,dates:[...new Set(x.dates)].sort(),childcare:x.childcare,notes:clean(x.notes??"",300),local,...(x.adventure?{adventure:validateAdventure(x.adventure)}:{})};
 }
 export function planning(r){
  if(!ready(r))return null;
@@ -133,10 +135,11 @@ export async function updatePilot(token,b){
    const constraintsChanged=next.budget!==old.budget||next.duration!==old.duration||next.childcare!==old.childcare||JSON.stringify(locality(next.local))!==JSON.stringify(locality(old.local));
    const taste=next.local?.cuisines??old.local?.cuisines??[];
    const tasteChanged=JSON.stringify(taste)!==JSON.stringify(old.local?.cuisines??[]);
-   s.intake??=[null,null];s.intake[i]=next;
+   s.intake??=[null,null];if(!next.adventure&&old.adventure)next.adventure=old.adventure;
+   s.intake[i]=next;
    if(next.local)s.settings[i]=next.local;
    if(tasteChanged||s.cuisines[i]===null&&taste.length)s.cuisines[i]=taste.length?taste:null;
-   if(constraintsChanged){s.catalog={restaurant:[],activity:[]};const romance=s.parts.romance;s.parts=romance?{romance}:{};delete s.verified;delete s.finalized}
+   if(constraintsChanged){s.catalog={restaurant:[],activity:[]};delete s.pairings;const romance=s.parts.romance;s.parts=romance?{romance}:{};delete s.verified;delete s.finalized}
    else if(tasteChanged&&s.parts.restaurant){delete s.parts.restaurant;delete s.verified;delete s.finalized}
    paraclete=s;brief=planning({...r,responses,paraclete});
   }else if(b.action==="withdraw"){
