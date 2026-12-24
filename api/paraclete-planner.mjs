@@ -42,7 +42,7 @@ export function initial(r){
 }
 export function reset(r){const s=initial(r);return {version:2,proposalVersion:s.proposalVersion,usage:s.usage,...(s.discoveryLookups?{discoveryLookups:s.discoveryLookups}:{}),...(s.memory.some(Boolean)?{archivedMemory:{date:s.finalized?.date,theme:r.petal_slug,visibility:"withdrawn",entries:s.memory}}:s.archivedMemory?{archivedMemory:s.archivedMemory}:{})}}
 export function context(r,s,registeredZip){
- const local=r.responses.map((x,i)=>s.settings[i]??x?.local??null),a=local[0],b=local[1],p=r.planning,choices=r.plan_choices??[];
+ const local=r.responses.map((x,i)=>s.settings[i]??s.intake?.[i]?.local??x?.local??null),a=local[0],b=local[1],p=r.planning,choices=r.plan_choices??[];
  const date=choices[0]?.date&&choices[0].date===choices[1]?.date?choices[0].date:null;
  const result={theme:r.survey.title,styles:p.styles,budget:p.budget,hours:p.hours,date,childcare:p.childcare,registeredZip:registeredZip||null,missing:local.map(x=>!x),homeRequired:p.childcare.includes("Prefer at-home")};
  if(!a||!b)return result;
@@ -59,9 +59,9 @@ const activeDate=c=>dateOK(c.date)&&c.date>=new Date(Date.now()-8*3600000).toISO
 const partsReady=s=>["restaurant","activity","logistics","romance"].every(k=>both(s.parts[k]));
 const memoryView=x=>x?{reflection:x.reflection,at:x.at,hasPhoto:!!x.photoPath}:null;
 export function viewConcierge(r,i,registeredZip){
- if(!r.planning||!r.responses.every(x=>x?.consent===true))return null;
+ if(!r.planning||r.planning.intakeReady===false||!r.responses.every(x=>x?.consent===true))return null;
  const s=initial(r),c=context(r,s,registeredZip),matches=overlap(s);
- return {context:c,settings:s.settings[i]??r.responses[i]?.local??null,partnerSettingsReady:!c.missing[1-i],cuisines:s.cuisines[i],partnerVoted:!!s.cuisines[1-i],matches,partnerCuisines:matches?s.cuisines[1-i]:null,parts:Object.fromEntries(Object.entries(s.parts).map(([k,p])=>[k,{...p,own:p.approvals[i],partner:p.approvals[1-i],approvals:undefined}])),researched:s.catalog.restaurant.length+s.catalog.activity.length>0,hasRestaurant:s.catalog.restaurant.length>0,hasActivity:s.catalog.activity.length>0,googleReady:googleEnabled(),verified:s.verified??null,finalized:s.finalized??null,memory:memoryView(s.memory[i]),partnerMemory:memoryView(s.memory[1-i]),approved:partsReady(s),callsRemaining:Math.max(0,60-s.usage.calls),sharedTasks:r.planning.tasks.filter((_,j)=>r.plan_choices?.every(x=>x.tasks?.[j]==="done")).map(t=>t.title)};
+ return {context:c,settings:s.settings[i]??s.intake?.[i]?.local??r.responses[i]?.local??null,partnerSettingsReady:!c.missing[1-i],cuisines:s.cuisines[i],partnerVoted:!!s.cuisines[1-i],matches,partnerCuisines:matches?s.cuisines[1-i]:null,parts:Object.fromEntries(Object.entries(s.parts).map(([k,p])=>[k,{...p,own:p.approvals[i],partner:p.approvals[1-i],approvals:undefined}])),researched:s.catalog.restaurant.length+s.catalog.activity.length>0,hasRestaurant:s.catalog.restaurant.length>0,hasActivity:s.catalog.activity.length>0,googleReady:googleEnabled(),verified:s.verified??null,finalized:s.finalized??null,memory:memoryView(s.memory[i]),partnerMemory:memoryView(s.memory[1-i]),approved:partsReady(s),callsRemaining:Math.max(0,60-s.usage.calls),sharedTasks:r.planning.tasks.filter((_,j)=>r.plan_choices?.every(x=>x.tasks?.[j]==="done")).map(t=>t.title)};
 }
 const invalidate=s=>{delete s.verified;delete s.finalized;};
 function nextVersion(s){s.proposalVersion=Math.max(s.proposalVersion??0,...Object.values(s.parts).map(p=>p.version??0))+1;return s.proposalVersion}

@@ -31,9 +31,9 @@ export function validate(d,x){
  if(!x||typeof x!=="object"||!x.answers||typeof x.answers!=="object"||typeof x.consent!=="boolean")fail("Complete the survey and make a sharing choice.");
  const answers={};for(const q of d.questions){const a=x.answers[q.id];if(!a||!answerOK(a.own,q.options.length)||!answerOK(a.pred,q.options.length))fail("Choose an answer or skip each question.");answers[q.id]={own:a.own,pred:a.pred}}
  if(!Array.isArray(x.tasks)||x.tasks.length>3||x.tasks.some(t=>!d.taskOptions.includes(t)))fail("Choose up to three tasks.");
- if(!d.adventureOptions.includes(x.style)||!d.budgets.includes(x.budget)||!d.durations.includes(x.duration))fail("Choose adventure preferences.");
+ if(!d.adventureOptions.includes(x.style)||x.budget!==null&&!d.budgets.includes(x.budget)||x.duration!==null&&!d.durations.includes(x.duration))fail("Choose an adventure interest.");
  if(!Array.isArray(x.dates)||x.dates.length>14||x.dates.some(v=>typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v)||!Number.isFinite(Date.parse(v))||new Date(v).toISOString().slice(0,10)!==v))fail("Enter valid potential dates.");
- if(!["Not needed","Arranged","Needs coordination","Prefer at-home"].includes(x.childcare))fail("Choose childcare preferences.");
+ if(x.childcare!==""&&!["Not needed","Arranged","Needs coordination","Prefer at-home"].includes(x.childcare))fail("Invalid childcare preference.");
  return {answers,tasks:[...new Set(x.tasks)],custom:clean(x.custom,200),style:x.style,budget:x.budget,duration:x.duration,dates:[...new Set(x.dates)].sort(),childcare:x.childcare,notes:clean(x.notes,300),consent:x.consent,...(x.local?{local:validateLocal(x.local)}:{}),submittedAt:now()};
 }
 // Partial draft values never count as submissions or approve sharing.
@@ -76,9 +76,25 @@ export function selectSlots(responses){
  const solo=responses.map(x=>x.answers.generosity?.own===2||x.answers.generosity?.own===3?3:x.answers.future?.own===0||x.answers.future?.own===3?5:1);
  return {shared,solo};
 }
+const CHILDCARE=["Not needed","Arranged","Needs coordination","Prefer at-home"];
+export function personalPlan(r,i){
+ const own=r.responses[i]??{},s=initial(r),saved=s.intake?.[i]??{};
+ const local=s.settings[i]??saved.local??own.local??null;
+ return {budget:saved.budget??own.budget??null,duration:saved.duration??own.duration??null,dates:saved.dates??own.dates??[],childcare:saved.childcare??own.childcare??"",notes:saved.notes??own.notes??"",local:local?{...local,cuisines:s.cuisines[i]??local.cuisines??[]}:null};
+}
+const basicsReady=(p,d)=>d.budgets.includes(p.budget)&&d.durations.includes(p.duration)&&CHILDCARE.includes(p.childcare);
+export function validatePlanIntake(d,x){
+ if(!x||!d.budgets.includes(x.budget)||!d.durations.includes(x.duration)||!CHILDCARE.includes(x.childcare))fail("Choose your budget, available time and childcare preference.");
+ if(!Array.isArray(x.dates)||x.dates.length>14||x.dates.some(v=>!validDate(v)))fail("Enter valid potential dates.");
+ const local=x.local?validateLocal(x.local):null;
+ if(local&&local.childcareCost>x.budget)fail("Childcare exceeds your adventure budget.");
+ return {budget:x.budget,duration:x.duration,dates:[...new Set(x.dates)].sort(),childcare:x.childcare,notes:clean(x.notes??"",300),local};
+}
 export function planning(r){
- if(!ready(r))return null;const [a,b]=r.responses, tasks=x=>[...new Set([...x.tasks,...(x.custom?[x.custom]:[])])],ta=tasks(a),tb=tasks(b);
- return {status:"proposed",tasks:[...new Set([...ta,...tb])].map(title=>({title,by:ta.includes(title)&&tb.includes(title)?"Both":ta.includes(title)?r.names[0]:r.names[1],status:"proposed"})),styles:[...new Set([a.style,b.style])],budget:Math.min(a.budget,b.budget),hours:Math.min(a.duration,b.duration),dates:a.dates.filter(x=>b.dates.includes(x)),childcare:[a.childcare,b.childcare],notes:[a.notes,b.notes].filter(Boolean),next:"Choose a task and date together; confirm childcare and actual prices before committing. No reservation or calendar event has been created."};
+ if(!ready(r))return null;
+ const [a,b]=r.responses, tasks=x=>[...new Set([...x.tasks,...(x.custom?[x.custom]:[])])],ta=tasks(a),tb=tasks(b);
+ const [pa,pb]=[personalPlan(r,0),personalPlan(r,1)],complete=basicsReady(pa,r.survey)&&basicsReady(pb,r.survey);
+ return {status:"proposed",tasks:[...new Set([...ta,...tb])].map(title=>({title,by:ta.includes(title)&&tb.includes(title)?"Both":ta.includes(title)?r.names[0]:r.names[1],status:"proposed"})),styles:[...new Set([a.style,b.style])],intakeReady:complete,budget:complete?Math.min(pa.budget,pb.budget):null,hours:complete?Math.min(pa.duration,pb.duration):null,dates:complete?pa.dates.filter(x=>pb.dates.includes(x)):[],childcare:complete?[pa.childcare,pb.childcare]:[],notes:complete?[pa.notes,pb.notes].filter(Boolean):[],next:"Choose a task and date together; confirm childcare and actual prices before committing. No reservation or calendar event has been created."};
 }
 async function episode(mode,slot){
  const [s]=await db("anthos_jj2_scenarios",{petal_slug:"eq."+PETAL,mode:"eq."+mode,slot:"eq."+slot,select:"id,title,learning_objective",limit:1});
@@ -90,12 +106,13 @@ async function episode(mode,slot){
 async function assign(responses){const slots=selectSlots(responses);const [shared,...solo]=await Promise.all([episode("shared",slots.shared),...slots.solo.map(s=>episode("individual",s))]);return {shared,solo}}
 export function publicView(r,i,registeredZip=null){
  const unlocked=ready(r),own=r.responses[i],partner=r.responses[1-i];
- return {ok:true,name:r.names[i],partnerName:r.names[1-i],survey:r.survey,revision:r.survey_revision,stateVersion:r.revision,own,draft:unlocked?null:r.drafts?.[i]||null,partnerSubmitted:!!partner,partnerConsented:unlocked,stage:unlocked?r.stage:0,reveal:reveal(r,i),progress:r.progress[i],partnerProgress:unlocked?r.progress[1-i]:null,shared:unlocked&&r.stage>=1?r.assignment?.shared:null,solo:unlocked&&r.stage>=2?r.assignment?.solo?.[i]:null,registeredZip,localDiscoveryReady:googleEnabled(),concierge:unlocked?viewConcierge(r,i,registeredZip):null,planning:unlocked?r.planning:null,planChoices:unlocked?{own:(r.plan_choices||emptyChoices())[i],partner:(r.plan_choices||emptyChoices())[1-i]}:null,expiresAt:r.expires_at};
+ return {ok:true,name:r.names[i],partnerName:r.names[1-i],survey:r.survey,revision:r.survey_revision,stateVersion:r.revision,own,draft:unlocked?null:r.drafts?.[i]||null,partnerSubmitted:!!partner,partnerConsented:unlocked,stage:unlocked?r.stage:0,reveal:reveal(r,i),progress:r.progress[i],partnerProgress:unlocked?r.progress[1-i]:null,shared:unlocked&&r.stage>=1?r.assignment?.shared:null,solo:unlocked&&r.stage>=2?r.assignment?.solo?.[i]:null,registeredZip,personalPlan:own?personalPlan(r,i):null,planBasicsReady:!!own&&basicsReady(personalPlan(r,i),r.survey),localDiscoveryReady:googleEnabled(),concierge:unlocked?viewConcierge(r,i,registeredZip):null,planning:unlocked?r.planning:null,planChoices:unlocked?{own:(r.plan_choices||emptyChoices())[i],partner:(r.plan_choices||emptyChoices())[1-i]}:null,expiresAt:r.expires_at};
 }
 export async function readPilot(token){const {r,i,registeredZip}=await auth(token);return publicView(r,i,registeredZip)}
 export async function statusPilot(token){const {r}=await auth(token);return {ok:true,stateVersion:r.revision}}
 export async function updatePilot(token,b){
  let {r,i,registeredZip}=await auth(token);
+ if(b.action==="plan-local-research")return updatePersonalResearch(token,{r,i,registeredZip});
  if(b.action==="discovery-local-research")return updateDiscoveryCuisine(token,b,{r,i,registeredZip});
  if(typeof b.action==="string"&&b.action.startsWith("concierge-"))return updateConcierge(token,b,{r,i,registeredZip});
  for(let retry=0;retry<3;retry++){
@@ -107,10 +124,24 @@ export async function updatePilot(token,b){
   }else if(b.action==="submit"){
    if(responses[i]&&r.stage>0)fail("The shared reveal has begun. Withdraw consent instead of editing submitted answers.",409);
    responses[i]=validate(r.survey,b.response);drafts[i]=null;
-   if(responses.every(x=>x?.consent===true)){assignment=await assign(responses);brief=planning({...r,responses});const s=initial(r);s.cuisines=responses.map((x,j)=>x.local?.cuisines?.length?x.local.cuisines:s.cuisines[j]);paraclete=s;stage=1;for(let j=0;j<2;j++)if(notices[j]==="waiting")notices[j]="pending";}
+   if(responses.every(x=>x?.consent===true)){assignment=await assign(responses);const s=initial(r);s.cuisines=responses.map((x,j)=>s.cuisines[j]??(s.intake?.[j]?.local?.cuisines?.length?s.intake[j].local.cuisines:x.local?.cuisines?.length?x.local.cuisines:null));paraclete=s;brief=planning({...r,responses,paraclete});stage=1;for(let j=0;j<2;j++)if(notices[j]==="waiting")notices[j]="pending";}
+  }else if(b.action==="plan-intake"){
+   if(!responses[i])fail("Submit your Discovery interests first.",409);
+   const next=validatePlanIntake(r.survey,b.plan),old=personalPlan(r,i),s=initial(r);
+   if(s.memory.some(Boolean)&&JSON.stringify(next)!==JSON.stringify(old))fail("This adventure already has saved memories.",409);
+   const locality=v=>{if(!v)return null;const {cuisines,...rest}=v;return rest};
+   const constraintsChanged=next.budget!==old.budget||next.duration!==old.duration||next.childcare!==old.childcare||JSON.stringify(locality(next.local))!==JSON.stringify(locality(old.local));
+   const taste=next.local?.cuisines??old.local?.cuisines??[];
+   const tasteChanged=JSON.stringify(taste)!==JSON.stringify(old.local?.cuisines??[]);
+   s.intake??=[null,null];s.intake[i]=next;
+   if(next.local)s.settings[i]=next.local;
+   if(tasteChanged||s.cuisines[i]===null&&taste.length)s.cuisines[i]=taste.length?taste:null;
+   if(constraintsChanged){s.catalog={restaurant:[],activity:[]};const romance=s.parts.romance;s.parts=romance?{romance}:{};delete s.verified;delete s.finalized}
+   else if(tasteChanged&&s.parts.restaurant){delete s.parts.restaurant;delete s.verified;delete s.finalized}
+   paraclete=s;brief=planning({...r,responses,paraclete});
   }else if(b.action==="withdraw"){
    if(!responses[i])fail("No survey has been submitted.");
-   responses[i].consent=false;stage=0;assignment=null;brief=null;choices=emptyChoices();paraclete=reset(r);drafts[i]=null;progress[0]={shared:0,solo:0};progress[1]={shared:0,solo:0};
+   responses[i].consent=false;stage=0;assignment=null;brief=null;choices=emptyChoices();paraclete=reset(r);const prior=initial(r);if(prior.intake)paraclete.intake=prior.intake;drafts[i]=null;progress[0]={shared:0,solo:0};progress[1]={shared:0,solo:0};
   }else if(b.action==="plan-task"||b.action==="plan-date"){
    choices=nextPlanChoice(r,i,b);
    if(b.action==="plan-date"&&choices[i].date!==r.plan_choices?.[i]?.date)paraclete=dateChanged(r);
@@ -125,6 +156,21 @@ export async function updatePilot(token,b){
   try{return publicView(await patch(r,{responses,progress,stage,assignment,planning:brief,drafts,reveal_notice:notices,plan_choices:choices,...(paraclete===undefined?{}:{paraclete})}),i,registeredZip)}
   catch(e){if(e.status!==409||retry===2)throw e;const fresh=await auth(token);r=fresh.r;i=fresh.i;registeredZip=fresh.registeredZip}
  }
+}
+// Individual Paraclete research is independent of the interest survey and consent reveal.
+async function updatePersonalResearch(token,{r,i,registeredZip}){
+ if(!r.responses[i])fail("Submit your Discovery interests first.",409);
+ const plan=personalPlan(r,i);
+ if(!basicsReady(plan,r.survey)||!plan.local||!(plan.local.city||plan.local.zip||registeredZip))fail("Save your budget and travel preferences first.",409);
+ if(plan.childcare==="Prefer at-home")fail("You've chosen an at-home date.",409);
+ if(plan.local.childcareCost>plan.budget)fail("Childcare exceeds your adventure budget.");
+ const s=initial(r);s.discoveryLookups??=[0,0];
+ if(s.discoveryLookups[i]>=4)fail("You've reached the individual search limit. Refine the date together in Plans.",429);
+ reserve(s,2);s.discoveryLookups[i]++;
+ r=await patch(r,{paraclete:s});
+ const discoveryLocal=await discoveryCuisineResearch(plan,registeredZip);
+ const fresh=await auth(token);if(fresh.r.revision!==r.revision)fail("Your plans changed. Refresh and try again.",409);
+ return {...publicView(fresh.r,i,registeredZip),discoveryLocal};
 }
 // Private, authenticated Week 1 location lookup. Charge against the same permanent
 // couple request budget, with an additional per-spouse limit, before calling Google.
@@ -148,6 +194,7 @@ async function updateDiscoveryCuisine(token,b,{r,i,registeredZip}){
 async function updateConcierge(token,b,session){
  let {r,i,registeredZip}=session;
  if(!ready(r)||!r.planning)fail("Both spouses need to approve Discovery first.",403);
+ if(r.planning.intakeReady===false)fail("Both spouses need to save their planning preferences first.",409);
  if(b.action==="concierge-photo-upload"||b.action==="concierge-photo-read")return memoryPhoto(token,b,session);
  const external=["concierge-research","concierge-options","concierge-venues","concierge-verify"].includes(b.action);
  if(external){
@@ -164,6 +211,7 @@ async function updateConcierge(token,b,session){
  }
  for(let retry=0;retry<3;retry++){
   if(!ready(r)||!r.planning)fail("Both spouses need to approve Discovery first.",403);
+ if(r.planning.intakeReady===false)fail("Both spouses need to save their planning preferences first.",409);
   const s=applyAction(r,i,b,registeredZip);
   try{return publicView(await patch(r,{paraclete:s}),i,registeredZip)}
   catch(e){if(e.status!==409||retry===2)throw e;({r,i,registeredZip}=await auth(token))}

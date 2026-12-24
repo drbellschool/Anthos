@@ -1,4 +1,4 @@
-import {renderConcierge,localFields,acceptConciergeLive,renderDiscoveryCuisine} from "./paraclete.mjs?v=6";
+import {renderConcierge,localFields,acceptConciergeLive,renderDiscoveryCuisine} from "./paraclete.mjs?v=7";
 // Anthos mobile customer journey. No third-party assets, tracking, or local token storage.
 const app=document.querySelector("#app"),topbar=document.querySelector("#topbar"),nav=document.querySelector("#nav"),alerts=document.querySelector("#alerts"),shell=document.querySelector(".shell");
 const token=location.hash.slice(1);
@@ -33,7 +33,7 @@ function header(){
   if(view){const p=add(topbar,"div",undefined,"pair");avatar(p,view.name);avatar(p,view.partnerName,true)}
  }else{
   const b=add(topbar,"button",undefined,"back-top");b.type="button";add(b,"span","‹");add(b,"span",screen==="reveal"?"All discoveries":"Back to "+(root==="today"?"Today":root==="journey"?"Journey":root));b.onclick=()=>screen==="reveal"?go("reveal-list"):screen==="survey"&&draft?mutate("save-draft",{response:draft,step},()=>{screen=root;draft=null},"Draft saved."):back();
-  add(topbar,"span",screen==="survey"?"Discovery":screen==="reveal"||screen==="reveal-list"?"Our discoveries":screen==="shared"?"Shared story":"Solo story","top-label");
+  add(topbar,"span",screen==="survey"?"Discovery":screen==="intake"?"Date planning":screen==="reveal"||screen==="reveal-list"?"Our discoveries":screen==="shared"?"Shared story":"Solo story","top-label");
  }
  nav.replaceChildren();nav.hidden=!view||!ROOTS.has(screen);nav.className="nav";shell.classList.toggle("no-nav",nav.hidden);
  if(!nav.hidden)for(const [key,symbol,label] of tabs){const b=add(nav,"button",undefined,key===screen?"active":"");b.type="button";if(key===screen)b.setAttribute("aria-current","page");add(b,"span",symbol,"nav-icon "+key).setAttribute("aria-hidden","true");add(b,"span",label);b.onclick=()=>go(key)}
@@ -50,13 +50,13 @@ function setBusy(on){
 function fatal(message){view=null;draft=null;setAlert("");header();app.replaceChildren();const c=card("waiting-card");add(c,"div","✳","waiting-icon");add(c,"h1","Open your private journey");add(c,"p",message);button(c,"Try again",()=>location.reload());}
 async function mutate(action,body={},after=()=>{},message=""){
  if(busy)return;setBusy(true);setAlert("");const ticket=++epoch;
- try{const data=await request(action,body);if(ticket!==epoch)return;view=data;acceptConciergeLive(data);setBusy(false);after();render(!action.startsWith("concierge-")&&action!=="discovery-local-research");if(message)setAlert(message,"success")}
+ try{const data=await request(action,body);if(ticket!==epoch)return;view=data;acceptConciergeLive(data);setBusy(false);after();render(!action.startsWith("concierge-")&&action!=="discovery-local-research"&&action!=="plan-local-research");if(message)setAlert(message,"success")}
  catch(e){setBusy(false);if(e.status===401||e.status===403){fatal(e.message);return}setAlert(e.message);window.scrollTo({top:0,behavior:"smooth"})}
  finally{if(busy)setBusy(false)}
 }
-function viewStamp(v){return JSON.stringify([v.stage,v.own?.consent,v.own?.submittedAt,v.partnerSubmitted,v.partnerConsented,v.progress,v.partnerProgress,v.planChoices,v.concierge,v.shared?.title,v.solo?.title])}
+function viewStamp(v){return JSON.stringify([v.stage,v.own?.consent,v.own?.submittedAt,v.partnerSubmitted,v.partnerConsented,v.progress,v.partnerProgress,v.planChoices,v.personalPlan,v.planBasicsReady,v.concierge,v.shared?.title,v.solo?.title])}
 async function refresh(manual=false){
- if(busy||polling||!view||screen==="survey"&&!manual)return;polling=true;const ticket=epoch;
+ if(busy||polling||!view||["survey","intake"].includes(screen)&&!manual)return;polling=true;const ticket=epoch;
  try{
   if(!manual){const state=await request("status");if(ticket!==epoch||busy||state.stateVersion===view.stateVersion)return}
   const next=await request("read");if(ticket!==epoch||busy)return;
@@ -93,7 +93,7 @@ function episodeTile(parent,kind){
  const shared=kind==="shared",e=view[kind],unlocked=!!e,w=view.progress[kind],name=shared?"Shared Deep Dive":"Solo Deep Dive";
  return tile(parent,{type:kind,kicker:"Week "+(shared?"2":"3")+" · "+name,title:unlocked?e.title:shared?"Your story together":"Your own story",desc:unlocked?("Jack & Jill · "+w+" of 7 chapters completed"):(shared?"Unlocks after you both approve Discovery.":"Unlocks after you both finish the shared story."),status:unlocked?(w===7?"Completed":w?"Continue":"Ready"):"Locked",kind:unlocked?"":"neutral",fn:()=>showEpisode(kind),disabled:!unlocked})
 }
-function adventureTile(parent){const available=!!view.planning;return tile(parent,{type:"adventure",kicker:"Week 4 · Shared Adventure",title:"A plan for the two of you",desc:available?"Choose cuisines, venues and a complete date together.":"Paraclete uses your two Discovery responses.",status:available?(view.stage===3?"Ready to review":"Planning together"):"Awaiting Discovery",kind:available?"":"neutral",fn:()=>go("plans"),disabled:!available})}
+function adventureTile(parent){const available=!!view.own;return tile(parent,{type:"adventure",kicker:"Paraclete · Shared Adventure",title:"Plan a date together",desc:available?"A separate space for dates, budget, destinations and food.":"Finish your Discovery interests whenever you're ready.",status:available?(view.planning?.intakeReady?"Planning together":"Start when ready"):"After Discovery",kind:available?"":"neutral",fn:()=>go("plans"),disabled:!available})}
 function today(){
  heading("Welcome, "+first(view.name)+".",view.reveal?"A little closer, together.":"Make a little time for the two of you.");
  const hero=add(app,"section",undefined,"hero");img(hero,art("discovery"),"hero-media");const c=add(hero,"div",undefined,"hero-content");
@@ -108,7 +108,7 @@ function today(){
  coupleStatus(app);
  if(view.own&&!view.reveal){const c=card("waiting-card");add(c,"span","◷","waiting-icon");add(c,"h2",view.own.consent?"Waiting for your partner":"Your responses are private");add(c,"p",view.own.consent?"Come back to this link after you both approve sharing.":"You can review your answers and approve sharing whenever you’re ready.");button(c,view.own.consent?"Refresh status":"Review my answers",view.own.consent?()=>refresh(true):startSurvey,"secondary")}
  sectionTitle("Your month","Full journey",()=>go("journey"));discoveryTile(app);episodeTile(app,"shared");episodeTile(app,"solo");adventureTile(app);
- if(view.planning){sectionTitle("In the works","View plans",()=>go("plans"));const c=card("flat");const row=add(c,"div",undefined,"plan-summary");img(row,art("adventure"),"summary-art");const copy=add(row,"div");add(copy,"h3",view.planning.tasks.length+" shared task"+(view.planning.tasks.length===1?"":"s")+" proposed");add(copy,"p","Up to $"+view.planning.budget+" · "+view.planning.hours+" hours","muted");button(c,"Plan together",()=>go("plans"),"secondary")}
+ if(view.planning){sectionTitle("In the works","View plans",()=>go("plans"));const c=card("flat");const row=add(c,"div",undefined,"plan-summary");img(row,art("adventure"),"summary-art");const copy=add(row,"div");add(copy,"h3",view.planning.tasks.length+" shared task"+(view.planning.tasks.length===1?"":"s")+" proposed");add(copy,"p",view.planning.intakeReady===false?"Date planning is ready when you are.":"Up to $"+view.planning.budget+" · "+view.planning.hours+" hours","muted");button(c,"Plan together",()=>go("plans"),"secondary")}
 }
 function journey(){
  heading("Our journey","Four stages, one shared story.",view.survey.title);const c=card("sage");add(c,"h2",stageLabels[view.stage]);journeyRail(c);add(c,"p","Move at your own pace. Shared transitions unlock when you both finish.","muted");
@@ -119,10 +119,9 @@ function journey(){
 }
 function blank(){return {answers:{},tasks:[],custom:"",style:"",budget:null,duration:null,dates:[],childcare:"",notes:"",consent:false}}
 function startSurvey(){
- discoveryLocal=null;discoveryStamp="";getDiscoveryLocal=null;
  if(view.reveal){openReveal();return}
  draft=view.draft?structuredClone(view.draft.response):view.own?structuredClone(view.own):blank();draft.consent=!!view.own?.consent;
- step=view.draft?.step??0;const q=view.survey.questions[step];phase=q&&draft.answers[q.id]?.own!==undefined&&draft.answers[q.id]?.pred===undefined?"pred":"own";go("survey")
+ step=Math.min(view.draft?.step??0,view.survey.questions.length+2);const q=view.survey.questions[step];phase=q&&draft.answers[q.id]?.own!==undefined&&draft.answers[q.id]?.pred===undefined?"pred":"own";go("survey")
 }
 function choiceGroup(parent,label,options,current,onChange,skip=false){
  const field=add(parent,"fieldset");if(label)add(field,"legend",label);const key="choice-"+Math.random().toString(36).slice(2);
@@ -136,12 +135,10 @@ function heroQuestion(q,label){
 }
 function formatDate(value){if(!value)return "Not chosen";const date=new Date(value+"T12:00:00");return Number.isNaN(date.getTime())?value:new Intl.DateTimeFormat(undefined,{weekday:"short",month:"short",day:"numeric"}).format(date)}
 function draftSave(nextStep,nextPhase="own"){mutate("save-draft",{response:draft,step:nextStep},()=>{step=nextStep;phase=nextPhase})}
-let discoveryLocal=null,discoveryStamp="",getDiscoveryLocal=null;
-const localStamp=local=>{if(!local)return "";const {cuisines,...rest}=local;return JSON.stringify([draft?.budget,draft?.childcare,rest])};
 function survey(){
- getDiscoveryLocal=null;const d=view.survey,n=d.questions.length;const top=add(app,"div",undefined,"survey-top");
- const p=add(top,"div",undefined,"progress-note");add(p,"span",step<n?"Question "+(step+1)+" of "+n:step===n?"Shared tasks":step===n+1?"Adventure preferences":step===n+2?"Scheduling":"Review & submit");add(p,"span",step<n?(phase==="own"?"Your answer":"Your prediction"):"Discovery");
- const units=n*2+4;progress(top,step<n?step*2+(phase==="pred"?1:0):n*2+step-n,units);
+ const d=view.survey,n=d.questions.length;const top=add(app,"div",undefined,"survey-top");
+ const p=add(top,"div",undefined,"progress-note");add(p,"span",step<n?"Question "+(step+1)+" of "+n:step===n?"Shared tasks":step===n+1?"Adventure interests":"Review & submit");add(p,"span",step<n?(phase==="own"?"Your answer":"Your prediction"):"Discovery");
+ const units=n*2+3;progress(top,step<n?step*2+(phase==="pred"?1:0):n*2+step-n,units);
  if(step<n){
   const q=d.questions[step],a=draft.answers[q.id]??(draft.answers[q.id]={});
   heroQuestion(q,q.title);const wrap=add(app,"section",undefined,"question-section");
@@ -154,38 +151,19 @@ function survey(){
   for(const t of d.taskOptions){const l=add(field,"label",undefined,"choice"),b=el("input");b.type="checkbox";b.checked=draft.tasks.includes(t);b.onchange=()=>{if(b.checked&&draft.tasks.length>=3){b.checked=false;setAlert("Choose up to three suggestions.");return}draft.tasks=b.checked?[...draft.tasks,t]:draft.tasks.filter(x=>x!==t);setAlert("")};l.append(b);add(l,"span",t,"choice-text")}
   textField(app,"Add your own idea (optional)",draft.custom,v=>draft.custom=v)
  }else if(step===n+1){
-  heading("Make time for each other.","Choose what feels right. Paraclete will use the more conservative shared limits.","Adventure");
-  for(const [label,options,current,fn] of [["Adventure style",d.adventureOptions,d.adventureOptions.indexOf(draft.style),i=>draft.style=d.adventureOptions[i]],["Maximum total budget",d.budgets.map(x=>"$"+x),d.budgets.indexOf(draft.budget),i=>draft.budget=d.budgets[i]],["Time available",d.durations.map(x=>x+" hours"),d.durations.indexOf(draft.duration),i=>draft.duration=d.durations[i]]]){
-   const c=card("flat");choiceGroup(c,label,options,current,fn)
-  }
- }else if(step===n+2){
-  heading("Find time together.","Add potential dates if you know them. You can coordinate later.","Scheduling");
-  const c=card("flat");const row=add(c,"div",undefined,"date-row");const picker=textField(row,"Potential date","",()=>{},"date");button(row,"Add",()=>{if(picker.value&&!draft.dates.includes(picker.value)&&draft.dates.length<14){const local=getDiscoveryLocal?.();if(local)draft.local={...local,cuisines:draft.local?.cuisines??[]};draft.dates.push(picker.value);render(false)}},"small secondary");
-  const chips=add(c,"div",undefined,"date-chips");for(const date of draft.dates){const b=add(chips,"button",formatDate(date)+" ×","date-chip");b.type="button";b.setAttribute("aria-label","Remove "+formatDate(date));b.onclick=()=>{const local=getDiscoveryLocal?.();if(local)draft.local={...local,cuisines:draft.local?.cuisines??[]};draft.dates=draft.dates.filter(x=>x!==date);render(false)}}
-  const options=["Not needed","Arranged","Needs coordination","Prefer at-home"];choiceGroup(c,"Childcare",options,options.indexOf(draft.childcare),i=>draft.childcare=options[i]);
-  textField(c,"Other considerations (optional)",draft.notes,v=>draft.notes=v,"textarea",300)
-  const extra=card("flat");add(extra,"h2","Explore nearby");add(extra,"p","Use your ZIP or city to discover food you would enjoy together.","muted");
-  const current=()=>draft.local?.cuisines??[];
-  let preview;
-  const syncLocal=local=>{draft.local={...local,cuisines:current()}};
-  getDiscoveryLocal=localFields(extra,draft.local,view.registeredZip,{add,button,textField,setAlert},()=>{},{
-   optional:true,onChange:(local,valid)=>{if(valid)syncLocal(local);if(preview&&(!valid||localStamp(draft.local)!==discoveryStamp)){discoveryLocal=null;preview.replaceChildren();renderDiscoveryCuisine(preview,null,current(),{add,setAlert},values=>draft.local.cuisines=values)}},
-   onResearch:view.localDiscoveryReady?local=>{syncLocal(local);if(draft.childcare==="Prefer at-home"){setAlert("You've chosen to stay at home. You can continue without a local search.");return}if(!local.city&&!local.zip&&!view.registeredZip){setAlert("Enter a ZIP code or city and state.");return}discoveryLocal=null;discoveryStamp="";mutate("discovery-local-research",{response:draft},()=>{discoveryLocal=view.discoveryLocal;discoveryStamp=localStamp(draft.local)},"Your local options are ready.")}:undefined
-  });
-  preview=add(extra,"div");renderDiscoveryCuisine(preview,localStamp(draft.local)===discoveryStamp?discoveryLocal:null,current(),{add,setAlert},values=>draft.local.cuisines=values);
-  if(!view.localDiscoveryReady)add(extra,"p","Live local discovery is unavailable right now. You can still continue.","muted");
+  heading("What sounds fun together?","Choose a general interest. We'll plan the details separately with Paraclete.","Adventure interests");
+  const c=card("flat");choiceGroup(c,"What are you drawn to?",d.adventureOptions,d.adventureOptions.indexOf(draft.style),i=>draft.style=d.adventureOptions[i]);
  }else{
   heading("Your discoveries are ready.","Only you can see your answers until you both explicitly agree to share.","Review & submit");
-  const c=card("sage");add(c,"h2","Sharing with "+first(view.partnerName));add(c,"p","Sharing includes your answers, predictions, tasks, adventure preferences and scheduling notes. You can skip questions and withdraw permission later.");
+  const c=card("sage");add(c,"h2","Sharing with "+first(view.partnerName));add(c,"p","Sharing includes your answers, predictions, tasks and general adventure interest. Detailed date planning is separate, and your plans remain private until you both approve sharing.");
   const l=add(c,"label",undefined,"choice"),b=el("input");b.type="checkbox";b.checked=draft.consent;b.onchange=()=>{draft.consent=b.checked;submit.textContent=b.checked?"Submit & approve sharing":"Submit privately"};l.append(b);add(l,"span","I agree to share my Discovery answers and plans with "+first(view.partnerName)+".","choice-text");
   const submit=button(app,draft.consent?"Submit & approve sharing":"Submit privately",()=>mutate("submit",{response:draft},()=>{draft=null;screen="today";root="today"},"Your Discovery was saved."));
-  button(app,"Back",()=>draftSave(step-1),"secondary");add(app,"p","You can submit privately and decide to share later.","survey-save");return
+  button(app,"Back",()=>draftSave(step-1),"secondary");add(app,"p","You can submit now and plan your date another time.","survey-save");return
  }
  const actions=add(app,"div",undefined,"bottom-actions");
  button(actions,step<n&&phase==="own"?"Continue to prediction":"Continue",()=>{
   if(step<n){const a=draft.answers[d.questions[step].id];if(a[phase]===undefined){setAlert("Choose an answer or select Prefer to skip.");return}if(phase==="own")draftSave(step,"pred");else draftSave(step+1)}
-  else if(step===n+1&&(!draft.style||draft.budget===null||draft.duration===null))setAlert("Choose a style, budget, and time.");
-  else if(step===n+2){if(!draft.childcare){setAlert("Choose a childcare preference.");return}const local=getDiscoveryLocal?.();if(!local)return;draft.local={...local,cuisines:draft.local?.cuisines??[]};draftSave(step+1)}
+  else if(step===n+1&&!draft.style)setAlert("Choose an adventure interest.");
   else draftSave(step+1)
  });
  button(actions,step===0&&phase==="own"?"Save & return":"Back",()=>{
@@ -226,9 +204,60 @@ function episode(){
  if(chapter>1)button(app,"Previous chapter",()=>{chapter--;render(true)},"secondary");button(app,"Back to journey",()=>go("journey"),"ghost");
 }
 function taskState(own,partner){if(own==="done"&&partner==="done")return ["Completed by both",""];if(own==="done")return ["You finished",""];if(partner==="done")return ["Partner finished",""];if(own==="accepted"&&partner==="accepted")return ["Agreed together",""];if(own==="accepted")return ["You approved","neutral"];if(partner==="accepted")return ["Partner approved","neutral"];return ["Proposed","neutral"]}
+let intakeStep=0,intakeDraft=null,personalLive=null;
+function openIntake(step){intakeStep=step;intakeDraft=structuredClone(view.personalPlan);personalLive=null;go("intake")}
+function selectField(parent,label,options,value,format,onChange){
+ const l=add(parent,"label",label,"field-label"),s=add(l,"select");
+ const blank=add(s,"option","Choose…");blank.value="";
+ for(const v of options){const o=add(s,"option",format(v));o.value=String(v)}
+ s.value=value==null?"":String(value);s.onchange=()=>onChange(options.find(v=>String(v)===s.value)??null);return s;
+}
+function savePersonal(stepNext=null){
+ const x=intakeDraft;if(x.budget===null||x.duration===null||!x.childcare){setAlert("Choose a budget, time and childcare preference.");return}
+ mutate("plan-intake",{plan:x},()=>{intakeDraft=structuredClone(view.personalPlan);if(stepNext===null){screen=root="plans";intakeDraft=null}else intakeStep=stepNext},"Your planning preferences are saved.");
+}
+function intake(){
+ if(!intakeDraft||!view.own){go("plans");return}
+ const x=intakeDraft,d=view.survey;const titles=["Time & budget","Travel & practical details","Food ideas"];
+ const top=add(app,"div",undefined,"survey-top");add(top,"p","Paraclete · "+(intakeStep+1)+" of 3","kicker");progress(top,intakeStep+1,3);
+ heading(titles[intakeStep],["Choose what works for you. You can return later.","Tell Paraclete where to look and anything it needs to know.","Explore real local cuisines, or leave the meal for later."][intakeStep]);
+ const c=card("flat");
+ if(intakeStep===0){
+  selectField(c,"Budget for the two of you",d.budgets,x.budget,n=>"$"+n,v=>x.budget=v);
+  selectField(c,"How much time do you have?",d.durations,x.duration,n=>n+" hours",v=>x.duration=v);
+  selectField(c,"Childcare",["Not needed","Arranged","Needs coordination","Prefer at-home"],x.childcare,v=>v,v=>x.childcare=v||"");
+  const row=add(c,"div",undefined,"date-row"),picker=textField(row,"Potential date (optional)","",()=>{},"date");button(row,"Add",()=>{if(picker.value&&!x.dates.includes(picker.value)&&x.dates.length<14){x.dates.push(picker.value);render(false)}},"small secondary");
+  const chips=add(c,"div",undefined,"date-chips");for(const date of x.dates){const b=add(chips,"button",formatDate(date)+" ×","date-chip");b.type="button";b.onclick=()=>{x.dates=x.dates.filter(v=>v!==date);render(false)}}
+  textField(c,"Anything about your schedule? (optional)",x.notes,v=>x.notes=v,"textarea",300);
+  button(app,"Save & return to Plans",()=>savePersonal());
+  button(app,"Save & continue to travel",()=>savePersonal(1),"secondary");
+ }else if(intakeStep===1){
+  const get=localFields(c,x.local,view.registeredZip,{add,button,textField,setAlert},()=>{},{optional:true});
+  const save=next=>{const local=get();if(!local)return;x.local={...local,cuisines:x.local?.cuisines??[]};savePersonal(next)};
+  button(app,"Save & return to Plans",()=>save(null));
+  button(app,"Save & explore food ideas",()=>save(2),"secondary");
+ }else{
+  if(!x.local){add(c,"p","Save your travel preferences first.");button(c,"Set travel preferences",()=>openIntake(1));return}
+  if(x.childcare==="Prefer at-home")add(c,"p","You've chosen an at-home date. You can plan the meal together later.","muted");
+  else if(view.localDiscoveryReady)button(c,"Find local cuisines",()=>mutate("plan-local-research",{},()=>{personalLive=view.discoveryLocal},"Local cuisine ideas are ready."),"secondary");
+  else add(c,"p","Live local discovery is unavailable. You can still finish planning.","muted");
+  renderDiscoveryCuisine(c,personalLive,x.local.cuisines??[],{add,setAlert},values=>x.local.cuisines=values);
+  button(app,"Save & return to Plans",()=>savePersonal());
+  button(app,"Skip food ideas for now",()=>go("plans"),"secondary");
+ }
+ button(app,"Back to Plans",()=>go("plans"),"ghost");
+}
+function personalPlanCards(){
+ const c=card("flat");add(c,"h2","Your date planning");add(c,"p","Three small steps. Save any one and return whenever you're ready.","muted");
+ const x=view.personalPlan;
+ const steps=[["Time & budget",view.planBasicsReady,0],["Travel & practical details",!!x?.local,1],["Food ideas",!!x?.local?.cuisines?.length,2]];
+ for(const [label,done,n] of steps){const r=add(c,"div",undefined,"planning-step"),copy=add(r,"div");add(copy,"strong",label);add(copy,"p",done?"Saved":n===2?"Optional":"Not started","muted");button(r,done?"Edit":"Open",()=>openIntake(n),"small secondary",n===1&&!view.planBasicsReady||n===2&&!x?.local)}
+}
 function plans(){
- heading("Our plans",view.planning?"Turn your shared intentions into real moments.":"Your plan comes together after Discovery.","Paraclete");
- const p=view.planning;if(!p){const c=card("waiting-card");add(c,"span","◷","waiting-icon");add(c,"h2","Waiting for mutual approval");add(c,"p","Once you both approve Discovery, your task ideas and date preferences will appear here.");button(c,"Back to Discovery",()=>go("today"));return}
+ heading("Our plans","Plan your date whenever you're ready.","Paraclete");
+ if(!view.own){const c=card("waiting-card");add(c,"h2","Start with your interests");add(c,"p","Finish the short Discovery survey first. Date planning lives separately here.");button(c,"Back to Discovery",()=>go("today"));return}
+ personalPlanCards();
+ const p=view.planning;if(!p){const c=card("flat");add(c,"h3","Ready when you're both ready");add(c,"p","You can save your own planning preferences now. Shared options unlock after both spouses approve Discovery.","muted");return}
  const hero=add(app,"section",undefined,"hero");img(hero,art("adventure"),"hero-media");const box=add(hero,"div",undefined,"hero-content");add(box,"p","Shared Adventure","kicker");add(box,"h2","Make a little room for us");add(box,"p",view.stage===3?"Your adventure stage is open.":"You can make plans while your Deep Dives unfold.");
  const choices=view.planChoices||{own:{tasks:{},date:null},partner:{tasks:{},date:null}};
  const tasksStart=app.children.length;sectionTitle("Shared accomplishments");
@@ -244,8 +273,8 @@ function plans(){
   else if(own==="accepted"){button(actions,"Mark my part done",()=>change("done"),"small");button(actions,"Undo approval",()=>change("proposed"),"small secondary")}
   else{button(actions,"Undo my completion",()=>change("accepted"),"small secondary")}
  });
- const taskCards=Array.from(app.children).slice(tasksStart);sectionTitle("Date night");let c;
- if(p.notes.length){c=card("flat");add(c,"h3","Your Discovery notes");for(const note of p.notes)add(c,"p",note,"muted");}
+ const taskCards=Array.from(app.children).slice(tasksStart);if(p.intakeReady===false){const c=card("sage");add(c,"h3","Waiting for both planning preferences");add(c,"p","Once you've each saved your time, budget and childcare preferences, Paraclete can compare your limits and plan together.");return}sectionTitle("Date night");let c;
+ if(p.notes.length){c=card("flat");add(c,"h3","Your planning notes");for(const note of p.notes)add(c,"p",note,"muted");}
  c=card("flat");add(c,"h2","Choose a date together");add(c,"p",p.dates.length?"These dates work for both of you. Choose one, or suggest another.":"No overlapping date was supplied. Propose a date to discuss.");
  const date=choices.own.date,other=choices.partner.date;const dates=[...new Set([...p.dates,...(other?[other]:[]),...(date?[date]:[])])].sort();
  const grid=add(c,"div",undefined,"date-chips");for(const d of dates){const b=add(grid,"button",formatDate(d)+(date===d?" ✓":""),"date-chip");b.type="button";b.setAttribute("aria-pressed",String(date===d));b.onclick=()=>mutate("plan-date",{date:d},()=>{},"Date preference saved.")}
@@ -264,8 +293,8 @@ function us(){
  c=card("flat privacy-card");add(c,"h2","Your invitation");add(c,"p","This pilot is connected to your verified couple account. Keep your invitation link private; it is the key to your personal journey.");add(c,"p","Access ends "+formatDate(view.expiresAt.slice(0,10))+". Your submitted survey is retained after the pilot unless it is removed separately.","muted");add(c,"p","Bookmark this private page or reopen your original text whenever you want to return.");button(c,"Refresh status",()=>refresh(true),"secondary");add(app,"p","Anthos · Your shared story.","footer-note")
 }
 function render(scroll=true){
- if(!view)return;header();app.replaceChildren();if(screen==="today")today();else if(screen==="journey")journey();else if(screen==="plans")plans();else if(screen==="us")us();else if(screen==="survey"&&!view.reveal&&draft)survey();else if(screen==="reveal-list"&&view.reveal)revealList();else if(screen==="reveal"&&view.reveal)reveal();else if(["shared","solo"].includes(screen)&&view[screen])episode();else{screen=root="today";header();today()}
+ if(!view)return;header();app.replaceChildren();if(screen==="today")today();else if(screen==="journey")journey();else if(screen==="plans")plans();else if(screen==="us")us();else if(screen==="survey"&&!view.reveal&&draft)survey();else if(screen==="intake"&&intakeDraft)intake();else if(screen==="reveal-list"&&view.reveal)revealList();else if(screen==="reveal"&&view.reveal)reveal();else if(["shared","solo"].includes(screen)&&view[screen])episode();else{screen=root="today";header();today()}
  if(scroll){window.scrollTo({top:0,behavior:"instant"});app.focus({preventScroll:true})}
 }
-(async()=>{if(!/^[A-Za-z0-9_-]{43}$/.test(token)){fatal("Use the individual link Anthos sent to your phone.");return}try{view=await request("read");render();setInterval(()=>{if(!document.hidden&&screen!=="survey")refresh()},20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ROOTS.has(screen))refresh()})}catch(e){fatal(e.message)}})();
+(async()=>{if(!/^[A-Za-z0-9_-]{43}$/.test(token)){fatal("Use the individual link Anthos sent to your phone.");return}try{view=await request("read");render();setInterval(()=>{if(!document.hidden&&!["survey","intake"].includes(screen))refresh()},20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ROOTS.has(screen))refresh()})}catch(e){fatal(e.message)}})();
 

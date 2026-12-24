@@ -92,10 +92,12 @@ export function renderConcierge(view,helpers){
  add(x,"p",c.styles.join(" · "),"muted");if(c.area)add(x,"p",(live?.areaLabel||c.city||"ZIP "+c.zip)+" · within "+c.miles+" miles","muted");if(c.start)add(x,"p",time(c.start)+" – "+time(c.end)+" · childcare "+money(c.childcareCost),"muted");
  if(c.diet?.length)add(x,"p","Dietary needs: "+c.diet.join(", "));if(c.accessible)add(x,"p","Wheelchair-accessible entrance required");if(c.details?.length)c.details.forEach(d=>add(x,"p",d,"muted"));
  if(a.sharedTasks.length){add(x,"strong","Celebrate what you've accomplished");for(const t of a.sharedTasks)add(x,"p","✓ "+t)}
+ if(!view.personalPlan){
  x=panel();add(x,"h3",a.settings?"Planning details":"A few missing logistics");
  if(a.settings){pill(x,a.partnerSettingsReady?"Both sets saved":"Waiting for "+first(view.partnerName),a.partnerSettingsReady?"":"neutral");const detail=add(x,"details");add(detail,"summary","Edit my logistics");localFields(detail,a.settings,c.registeredZip,helpers,settings=>act("concierge-settings",{settings},"Your logistics were saved. Recheck any plans."))}
  else localFields(x,null,c.registeredZip,helpers,settings=>act("concierge-settings",{settings},"Your logistics were saved."));
- if(c.missing.some(Boolean)){add(root,"p","Finish both sets of logistics to begin local research.","muted");return}
+ }
+ if(c.missing.some(Boolean)){add(root,"p","Both spouses need to save travel and practical details above before local research.","muted");return}
  if(!c.homeRequired&&!c.area)add(root,"p","Agree on the same ZIP code or city and state in your logistics to search locally.","muted");
  x=panel();add(x,"h3","What sounds good?");
  if(c.homeRequired||!a.googleReady)home=true;
@@ -115,7 +117,7 @@ export function renderConcierge(view,helpers){
   for(const key of available){const b=add(grid,"button",CUISINES[key],"cuisine-chip"+(selected.has(key)?" selected":""));b.type="button";b.setAttribute("aria-pressed",String(selected.has(key)));b.onclick=()=>{if(selected.has(key))selected.delete(key);else if(selected.size<10)selected.add(key);else{setAlert("Choose at most ten cuisines.");return}b.classList.toggle("selected",selected.has(key));b.setAttribute("aria-pressed",String(selected.has(key)))}}
   button(x,a.cuisines?"Update my choices":"Save my cuisine choices",()=>act("concierge-cuisines",{values:[...selected]},"Cuisine preferences saved."));
  }else if(!home&&live?.restaurant&&!live.restaurant.length)add(x,"p","No restaurants met the available filters. Try an at-home dinner, a different date, or revise your limits together.","muted");
- if(a.cuisines){if(!live?.availableCuisines?.length&&!home)add(x,"p","Your Discovery cuisine interests: "+a.cuisines.map(k=>CUISINES[k]).join(", "),"muted");add(x,"p",a.partnerVoted?"Your partner has submitted too.":"Your choices are saved; waiting for "+first(view.partnerName)+".","muted")}
+ if(a.cuisines){if(!live?.availableCuisines?.length&&!home)add(x,"p","Your saved cuisine interests: "+a.cuisines.map(k=>CUISINES[k]).join(", "),"muted");add(x,"p",a.partnerVoted?"Your partner has submitted too.":"Your choices are saved; waiting for "+first(view.partnerName)+".","muted")}
  if(a.matches!==null){add(x,"h4","Your matches");if(a.matches.length){const g=add(x,"div",undefined,"date-chips");for(const k of a.matches)pill(g,CUISINES[k])}else add(x,"p","No cuisine match yet. Both of you can revise your choices.","muted")}
  if(home&&a.matches?.length)button(x,"Build our at-home itinerary",()=>act("concierge-home",{},"At-home itinerary proposed."));
  if(!home&&live?.restaurant){
