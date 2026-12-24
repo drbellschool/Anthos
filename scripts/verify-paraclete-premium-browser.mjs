@@ -4,7 +4,7 @@ import {readFile} from "node:fs/promises";
 import {spawn} from "node:child_process";
 import {resolve,extname} from "node:path";
 import assert from "node:assert/strict";
-const root=resolve("."),html=await readFile("paraclete-pilot/index.html","utf8");
+const root=resolve("."),html=await readFile("discovery-pilot/index.html","utf8");
 const fixture=String.raw`
 (()=>{
 const date="2027-01-09",plan={budget:150,duration:24,dates:[date],childcare:"Not needed",notes:"",adventure:{scope:"An entire day",moods:["Romantic"],interests:["Food experiences"],notes:""},local:{zip:"71854",miles:25,start:"10:00",end:"17:00",childcareCost:0,details:""}};
@@ -20,13 +20,13 @@ document.addEventListener("DOMContentLoaded",async()=>{
  const bounds=()=>check(document.documentElement.scrollWidth<=innerWidth,"Horizontal overflow at "+innerWidth+"px: "+document.documentElement.scrollWidth);
  const click=t=>{const b=btn(t);check(b&&!b.disabled,"Missing enabled button "+t);b.click()};
  try{
-  await until(()=>btn("That works for me"));await until(()=>q(".pc-hero-photo")?.complete&&q(".pc-hero-photo")?.naturalWidth>0);bounds();
+  await until(()=>btn("That works for me"));check(location.pathname==="/discovery-pilot/","Legacy invitation did not normalize to the built-in entrypoint");check(document.body.classList.contains("paraclete-premium"),"Authenticated experience theme missing");await until(()=>q(".pc-hero-photo")?.complete&&q(".pc-hero-photo")?.naturalWidth>0);bounds();
   check(!btn("Find adventure ideas"),"Research must wait for agreement");
   q(".pc-alternate").open=true;const input=q(".pc-propose input");input.value="2027-01-16";bounds();check(input.getBoundingClientRect().right<=innerWidth,"Date input overflows");
   click("Propose this date");await until(()=>window.__fixture.calls.at(-1)?.date==="2027-01-16"&&btn("That works for me")&&!btn("That works for me").disabled);bounds();
   check(!btn("Find adventure ideas"),"Conflicting selections must not unlock research");
   click("That works for me");await until(()=>btn("Find adventure ideas"));bounds();check(window.__fixture.calls.at(-1).date===window.__fixture.date,"Existing partner date not selected");
-  q(".pc-alternate").open=true;click("Clear my choice");await until(()=>btn("That works for me"));check(window.__fixture.calls.at(-1).date===null,"Clear date API mismatch");
+  q(".pc-alternate").open=true;click("Clear my choice");await until(()=>btn("That works for me"));check(location.pathname==="/discovery-pilot/","Legacy invitation did not normalize to the built-in entrypoint");check(document.body.classList.contains("paraclete-premium"),"Authenticated experience theme missing");check(window.__fixture.calls.at(-1).date===null,"Clear date API mismatch");
   q(".pc-preferences").open=true;click("Edit");await until(()=>q(".survey-top"));bounds();click("Back to Plans");await until(()=>q(".pc-hero"));bounds();
   parent.postMessage({width:innerWidth,result:"PASS"},"*");
  }catch(e){parent.postMessage({width:innerWidth,result:"FAIL: "+e.message},"*")}
@@ -34,8 +34,8 @@ document.addEventListener("DOMContentLoaded",async()=>{
 `;
 const frameHtml=html.replace("<head>","<head><script>"+fixture+"</script>").replace("</body>","<script>"+exercise+"</script></body>");
 const token="A".repeat(43);
-const parentHtml='<!doctype html><html><body><pre id="result">WAIT</pre><script>const got=[];addEventListener("message",e=>{got.push(e.data);if(got.length===2)document.getElementById("result").textContent=got.every(x=>x.result==="PASS")?"PARACLETE_PREMIUM_PASS":JSON.stringify(got)});</script><iframe width="320" height="720" src="/paraclete-pilot/#'+token+'"></iframe><iframe width="390" height="844" src="/paraclete-pilot/#'+token+'"></iframe></body></html>';
-const server=createServer(async(req,res)=>{try{const path=new URL(req.url,"http://localhost").pathname;if(path==="/fixture"||path==="/paraclete-pilot/"){res.setHeader("Content-Type","text/html");res.end(path==="/fixture"?parentHtml:frameHtml);return}const file=resolve(root,"."+path);if(!file.startsWith(root+"/")){res.writeHead(403);res.end();return}const types={".mjs":"text/javascript",".css":"text/css",".webp":"image/webp"};res.setHeader("Content-Type",types[extname(file)]||"application/octet-stream");res.end(await readFile(file))}catch{res.writeHead(404);res.end()}});
+const parentHtml='<!doctype html><html><body><pre id="result">WAIT</pre><script>const got=[];addEventListener("message",e=>{got.push(e.data);if(got.length===2)document.getElementById("result").textContent=got.every(x=>x.result==="PASS")?"PARACLETE_PREMIUM_PASS":JSON.stringify(got)});</script><iframe width="320" height="720" src="/discovery-pilot/#'+token+'"></iframe><iframe width="390" height="844" src="/paraclete-pilot/#'+token+'"></iframe></body></html>';
+const server=createServer(async(req,res)=>{try{const path=new URL(req.url,"http://localhost").pathname;if(path==="/fixture"||path==="/paraclete-pilot/"||path==="/discovery-pilot/"){res.setHeader("Content-Type","text/html");res.end(path==="/fixture"?parentHtml:frameHtml);return}const file=resolve(root,"."+path);if(!file.startsWith(root+"/")){res.writeHead(403);res.end();return}const types={".mjs":"text/javascript",".css":"text/css",".webp":"image/webp"};res.setHeader("Content-Type",types[extname(file)]||"application/octet-stream");res.end(await readFile(file))}catch{res.writeHead(404);res.end()}});
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
 try{
  const url="http://127.0.0.1:"+server.address().port+"/fixture",child=spawn(process.env.CHROME_BIN||"google-chrome",["--headless","--no-sandbox","--disable-dev-shm-usage","--disable-gpu","--window-size=1100,950","--virtual-time-budget=16000","--dump-dom",url]);let out="",err="";

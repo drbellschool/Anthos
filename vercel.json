@@ -249,11 +249,11 @@
     },
     {
       "source": "/paraclete-pilot",
-      "destination": "/paraclete-pilot/index.html"
+      "destination": "/discovery-pilot/index.html"
     },
     {
       "source": "/paraclete-pilot/",
-      "destination": "/paraclete-pilot/index.html"
+      "destination": "/discovery-pilot/index.html"
     }
   ],
   "crons": [
