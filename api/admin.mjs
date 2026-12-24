@@ -14,6 +14,7 @@ import {readEpisodeStudio,saveEpisodeStudio,generateEpisodeStudio} from "./episo
 import {generateComicWeek50} from "./jj50-director.mjs";
 import {startComicPilot,stopComicPilot,listComicPilots,comicPilotIdeas} from "./comic-pilot-core.mjs";
 import {comicWorkspace50,comicArt50,comicPage51} from "./jj50-workspace.mjs";
+import {readComicUpload51} from "./jj51-import.mjs";
 import {readDiscovery,saveDiscovery} from "./discovery-studio-core.mjs";
 import {startDiscoveryPilot,manageDiscoveryPilot} from "./discovery-pilot-core.mjs";
 
@@ -221,7 +222,7 @@ export default {
     if (!["GET","POST"].includes(request.method)) return json({error:"Method not allowed."},405,{Allow:"GET, POST"});
     if(request.method==="GET" && new URL(request.url).searchParams.get("view")==="comic-page-51"){
       if(!isAdmin(request))return json({error:"Administrator sign-in required."},401);
-      const p=new URL(request.url).searchParams;try{const bytes=await comicPage51(p.get("id"),Number(p.get("day")));return new Response(bytes,{headers:{"Content-Type":"image/jpeg","Cache-Control":"private, no-store"}})}catch(e){return json({error:e.message},e.status||502)}
+      const p=new URL(request.url).searchParams;try{const bytes=await comicPage51(p.get("id"),Number(p.get("day")),p.get("v"));return new Response(bytes,{headers:{"Content-Type":"image/jpeg","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"}})}catch(e){return json({error:e.message},e.status||502)}
     }
     if(request.method==="GET" && new URL(request.url).searchParams.get("view")==="comic-art-50"){
       if(!isAdmin(request))return json({error:"Administrator sign-in required."},401);
@@ -280,6 +281,15 @@ export default {
         ...(isAdmin(request)?{services:providerStatus(),reviewConnected:reviewConnected()}:{})});
     }
     if (!validOrigin(request)) return json({error:"Origin verification failed."},403);
+    // Separate bounded binary endpoint. Do not expand the ordinary JSON size
+    // limit or consume large request bodies before administrator authentication.
+    if(new URL(request.url).searchParams.get("view")==="comic-page-import-51"){
+      if(!isAdmin(request))return json({error:"Administrator sign-in required."},401);
+      const p=new URL(request.url).searchParams,day=Number(p.get("day")),revision=Number(p.get("revision"));
+      if(!Number.isInteger(day)||day<1||day>7||!Number.isSafeInteger(revision)||revision<1)return json({error:"Invalid chapter or workspace revision."},400);
+      try{const bytes=await readComicUpload51(request);return json(await comicWorkspace50("import-page",{workspaceId:p.get("id"),day,revision,bytes}))}
+      catch(e){return json({error:e.status?e.message:"Comic upload could not be saved. The previous page was retained."},e.status||502)}
+    }
     let body;
     try{body=await bodyJSON(request)}catch{return json({error:"Invalid JSON request."},400);}
     const action=String(body.action||"");
@@ -406,3 +416,4 @@ export default {
     return json({error:"Unknown admin action."},400);
   }
 };
+

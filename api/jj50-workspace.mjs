@@ -5,6 +5,7 @@ import {getScenario} from "./jj2-library.mjs";
 import {storySupabaseBase,storySupabaseHeaders,PRODUCTION_URL} from "./jj4-database-config.mjs";
 import {ensureArtBucket44,saveArt44,readArt44} from "./jj44-illustration.mjs";
 import {generateComicPage51,pageReady51,pageReviewIssues51} from "./jj51-page.mjs";
+import {importRecord51,isPendingImport51,reviewImportedPage51,validateComicJpeg51} from "./jj51-import.mjs";
 import {writeChapter50,auditChapter50,repairAuditQuestions50,assessCompilation50,humanReview50,digest50,chapterIssues50} from "./jj50-comic.mjs";
 const bad=(m,status=400)=>{throw Object.assign(new Error(m),{status})},uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
 function enabled(){if(process.env.ANTHOS_COMIC_DRAFTS_ENABLED!=="1")bad("5.0 editorial generation is disabled pending QA.",503);if(process.env.VERCEL_ENV==="preview"&&(process.env.ANTHOS_QA_STRICT_ISOLATION!=="1"||new URL(storySupabaseBase()).origin===PRODUCTION_URL))bad("Preview requires isolated QA storage.",503)}
@@ -118,6 +119,19 @@ export async function comicWorkspace50(action,b){
  }else if(action==="audit"){
   if(!w.chapters[d])bad("Write chapter first.");
   w.audits[d]=await auditChapter50(w.draft,w.chapters[d],prior(w,d),modelGenerate());w.review=null;
+ }else if(action==="import-page"){
+  const c=w.chapters[d];if(!Number.isInteger(d)||d<1||d>7||!c||chapterIssues50(c,w.draft.plan.chapters[d-1]).length)bad("Write a structurally valid chapter first.");
+  const old=w.pageArt[d];if(old?.state==="generating"&&Date.now()-Date.parse(old.at)<300000)bad("Page generation is active; reload before importing.",409);
+  const bytes=b.bytes;validateComicJpeg51(bytes);
+  const cd=digest50(c),lease=randomUUID(),digest=createHash("sha256").update(bytes).digest("hex"),path="comics51/"+row.id+"/"+d+"-"+digest+"-"+lease+".jpg";
+  // Validate and store first, then CAS the exact workspace revision. On a
+  // failed import the existing page remains untouched. No model is invoked.
+  await ensureArtBucket44();await saveArt44(path,bytes);
+  w.pageArt[d]=importRecord51({previous:old,bytes,chapterDigest:cd,path,lease});w.review=null;
+ }else if(action==="review-imported-page"){
+  const c=w.chapters[d],page=w.pageArt[d];if(!Number.isInteger(d)||d<1||d>7||!c||!isPendingImport51(page)||page.state!=="imported"||!page.path.startsWith("comics51/"+row.id+"/"))bad("Current imported comic page required.",409);
+  const bytes=await readArt44(page.path);
+  w.pageArt[d]=reviewImportedPage51(page,c,digest50(c),b,bytes);w.review=null;
  }else if(action==="art"){bad("This studio now generates a complete page. Refresh to use the new page controls.",409);
  }else if(action==="page"){
   const c=w.chapters[d];if(!Number.isInteger(d)||d<1||d>7||!c||chapterIssues50(c,w.draft.plan.chapters[d-1]).length)bad("Write a structurally valid chapter first.");
@@ -143,4 +157,5 @@ export async function comicWorkspace50(action,b){
 }
 export async function comicArt50(id,day,panel){enabled();const r=await get(id),a=r.state.art[day+":"+panel];if(a?.state!=="ready"||!a.path.startsWith("comics50/"+id+"/"))bad("Artwork unavailable.",404);return readArt44(a.path)}
 
-export async function comicPage51(id,day){enabled();const r=await get(id),a=displayPage54(r.state.pageArt?.[day]);if(!Number.isInteger(day)||day<1||day>7||!a?.path.startsWith("comics51/"+id+"/"))bad("Comic page unavailable.",404);return readArt44(a.path)}
+export async function comicPage51(id,day,requestedDigest){enabled();const r=await get(id),current=r.state.pageArt?.[day],a=isPendingImport51(current)?current:displayPage54(current);if(!Number.isInteger(day)||day<1||day>7||!a?.path.startsWith("comics51/"+id+"/")||requestedDigest&&a.digest!==requestedDigest)bad("Comic page unavailable; reload the draft.",404);return readArt44(a.path)}
+

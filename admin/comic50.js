@@ -8,15 +8,15 @@ const keys=["skillAlignment","behavioralEvidence","dramatization","dialogue","il
 const labels=["Skill alignment (25%)","Behavioral evidence (15%)","Dramatization (15%)","Dialogue (10%)","Illustration (10%)","Assessment (10%)","Continuity (5%)","Resolution (5%)","Five-minute usability (5%)"];
 const host=()=>$("comic50Workspace");
 const say=s=>{canvasStatus=s;$("comic50Status").textContent=s;const x=$("comic51CanvasStatus");if(x)x.textContent=s};
-const request=async(action,data)=>{const res=await fetch("/api/admin",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json","x-threefold-admin":"1"},body:JSON.stringify({action:"comic-50-"+action,...data})});const result=await res.json().catch(()=>({error:"Invalid response"}));if(!res.ok||!result.ok)throw Error(result.error||"Comic action failed");return result};
+const request=async(action,data)=>{const imported=action==="import-page",url=imported?"/api/admin?"+new URLSearchParams({view:"comic-page-import-51",id:data.workspaceId,day:String(data.day),revision:String(data.revision)}):"/api/admin";const res=await fetch(url,{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":imported?"image/jpeg":"application/json","x-threefold-admin":"1"},body:imported?data.blob:JSON.stringify({action:"comic-50-"+action,...data})});const result=await res.json().catch(()=>({error:"Invalid response"}));if(!res.ok||!result.ok)throw Error(result.error||"Comic action failed");return result};
 function btn(t,fn,disabled=false){const b=el("button",t,"button");b.type="button";b.disabled=disabled||busy||batch;b.onclick=fn;return b}
 async function run(action,data={},quiet=false){
  if(busy||!selected)return;busy=true;activeRequest={action,day:data.day};const token=generation;
  host().querySelectorAll("button,select").forEach(b=>{if(b.dataset.batchStop!=="1")b.disabled=true});
- say(action==="page"?"Generating and visually reviewing "+dayNames[data.day-1]+" comic page…": "Working on "+action+"…");if(work)render();
+ say(action==="page"?"Generating and visually reviewing "+dayNames[data.day-1]+" comic page…":action==="import-page"?"Uploading "+dayNames[data.day-1]+" comic page…":"Working on "+action+"…");if(work)render();
  try{const r=await request(action,{...data,...(work&&action!=="create"&&action!=="list"&&action!=="read"?{workspaceId:work.id,revision:work.revision}:{})});if(token!==generation)return;
  if(r.workspace){work=r.workspace;compilation=r.compilation;sourceStatus=r.sourceStatus||sourceStatus;learningDigest=r.learningDigest||learningDigest;if(r.editionId)compiledEdition={id:r.editionId,digest:compilation.digest};else if(compiledEdition?.digest!==compilation.digest)compiledEdition=null;if(action==="edit-panels")staged.delete(data.day);render()}
- if(!quiet)say(r.editionId?"Compiled draft edition "+r.editionId+" · Not published":"Saved on server · "+action+" complete");return r;
+ if(!quiet)say(r.editionId?"Compiled draft edition "+r.editionId+" · Not published":action==="import-page"?"Imported and saved · Review the artwork before approval.":action==="review-imported-page"?"Imported artwork review saved · Chapter audit and edition approval remain separate.":"Saved on server · "+action+" complete");return r;
  }catch(e){if(token===generation){if(action==="page"&&work){try{const saved=await request("read",{workspaceId:work.id});if(token===generation){work=saved.workspace;compilation=saved.compilation}}catch{}}say(e.message);render()}return null}
  finally{busy=false;activeRequest=null;if(token===generation)render();else refresh()}
 }
@@ -35,7 +35,48 @@ function selectBtn(t,fn,on){const b=btn(t,fn);b.classList.toggle("is-active",on)
 function draftPanel(day,p){return staged.get(day)?.get(p.panelNo)||p}
 function stagePanel(day,p){if(!staged.has(day))staged.set(day,new Map());staged.get(day).set(p.panelNo,p);const notice=$("comic54Pending");if(notice)notice.textContent=staged.get(day).size+" panel edit(s) staged · save before regenerating";}
 async function saveStaged(day){const edits=[...(staged.get(day)||new Map())].map(([panelNo,panel])=>({panelNo,panel}));if(!edits.length)return true;return !!await run("edit-panels",{day,edits})}
-function pageDisplay(img){return img?.path&&img.review?.safe===true&&["ready","needs_review","stale"].includes(img.state)?img:img?.previous?.review?.safe===true?img.previous:null}
+function pendingImport(img){return img?.origin==="manual_upload"&&!!img.path&&["imported","stale"].includes(img.state)&&img.review?.safe!==true}
+function pageDisplay(img){return pendingImport(img)||img?.path&&img.review?.safe===true&&["ready","needs_review","stale"].includes(img.state)?img:img?.previous?.review?.safe===true?img.previous:null}
+async function preparePageUpload(file){
+ if(!file||!["image/png","image/jpeg","image/webp"].includes(file.type)||file.size>25*1024*1024)throw Error("Choose a PNG, JPG or WebP image under 25 MB.");
+ const url=URL.createObjectURL(file),image=new Image();
+ try{
+  image.src=url;await image.decode();const w=image.naturalWidth,h=image.naturalHeight;
+  if(w<480||h<720||w>=h||w*h>50000000)throw Error("Choose a portrait comic page at least 480 × 720 pixels.");
+  const scale=Math.min(1,1600/w,2400/h),canvas=el("canvas");canvas.width=Math.round(w*scale);canvas.height=Math.round(h*scale);
+  if(canvas.width<480||canvas.height<720)throw Error("This page is too narrow. Use a standard portrait comic layout.");
+  const ctx=canvas.getContext("2d");if(!ctx)throw Error("Image preparation is unavailable in this browser.");
+  ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  for(const quality of [.96,.92,.88,.82,.74]){const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",quality));if(blob?.type==="image/jpeg"&&blob.size<=3*1024*1024)return blob}
+  throw Error("The image could not be reduced to the 3 MB storage limit.");
+ }finally{URL.revokeObjectURL(url)}
+}
+function importPageButton(d,img){
+ return btn(img?.path?"Replace with uploaded page":"Upload comic page",()=>{
+  if(staged.get(d)?.size){say("Save the selected chapter's text changes before importing.");return}
+  const id=work.id,revision=work.revision,token=generation,day=d;
+  const file=el("input");file.type="file";file.accept="image/png,image/jpeg,image/webp";file.hidden=true;host().append(file);
+  file.addEventListener("cancel",()=>file.remove(),{once:true});
+  file.addEventListener("change",async()=>{
+   const selectedFile=file.files?.[0];file.remove();if(!selectedFile)return;
+   if(img?.path&&!confirm("Import a replacement for "+dayNames[day-1]+"? The previous reviewed artwork is retained, and the new image requires review."))return;
+   try{
+    say("Preparing the selected image…");const blob=await preparePageUpload(selectedFile);
+    if(busy||batch||token!==generation||work?.id!==id||work.revision!==revision||activeDay!==day||staged.get(day)?.size){say("The selected chapter changed. Select your image again.");return}
+    activeTab="artwork";await run("import-page",{day,blob});
+   }catch(e){say(e.message||"Could not prepare the selected image.")}
+  },{once:true});file.click();
+ });
+}
+function manualPageReview(inspector,chapter,img,d){
+ const box=el("section",undefined,"comic50-inner comic51-import-review");
+ box.append(el("h4","Review imported artwork"),el("p","Compare the visible page to these exact lines and actions. This is a manual visual review, not an AI check. Leave the page unapproved if anything differs.","comic50-hint"));
+ const checks=[],checked=(text)=>{const label=el("label"),input=el("input");input.type="checkbox";label.append(input,document.createTextNode(" "+text));box.append(label);checks.push(input);return input};
+ const title=checked("The chapter title is correct."),layout=checked("All "+chapter.panels.length+" panels are present in reading order."),safe=checked("The artwork is appropriate and safe for the intended audience.");
+ const panelChecks=chapter.panels.map(p=>{const lines=[p.narration,...p.dialogue.map(l=>l.speaker+": "+l.text)].filter(Boolean);box.append(el("strong","Panel "+p.panelNo),el("p",lines.join(" · ")||"No lettering."),el("p",p.action,"comic50-hint"));return [p.panelNo,checked("Every word, speaker, lettering and visible action matches this panel.")]});
+ const approve=btn("Approve imported artwork",()=>{if(!checks.every(c=>c.checked)){say("Confirm each review item after inspecting the actual page.");return}run("review-imported-page",{day:d,digest:img.digest,titleCorrect:title.checked,layoutCorrect:layout.checked,safe:safe.checked,confirmedPanels:panelChecks.filter(([,c])=>c.checked).map(([n])=>n)})},true);
+ for(const c of checks)c.addEventListener("change",()=>{approve.disabled=busy||batch||!checks.every(item=>item.checked)});box.append(approve);inspector.append(box);
+}
 function fullUrl(d,img){return "/api/admin?view=comic-page-51&id="+encodeURIComponent(work.id)+"&day="+d+"&v="+encodeURIComponent(img.digest)}
 function cropPanel(d,n,img){const box=el("div",undefined,"comic54-crop"),image=el("img");image.src=fullUrl(d,img);image.alt="Magnified panel "+n+" (approximate grid crop)";box.style.setProperty("--col",String((n-1)%2));box.style.setProperty("--row",String(Math.floor((n-1)/2)));box.append(image);return box}
 async function loadResearch(){if(researchData)return researchData;const base="/docs/anthos-5.0/sophia/";const [mapping,catalog,books]=await Promise.all(["SCENARIO-RESEARCH-MAP.json","RESEARCH-CANDIDATES.json","BOOKSHELF.json"].map(async name=>{const r=await fetch(base+name,{cache:"no-store"});if(!r.ok)throw Error("Research catalog unavailable");return r.json()}));researchData={mapping,catalog,books};return researchData}
@@ -141,6 +182,7 @@ function render(){
  side.append(el("p","One finished page per day. Panel scripts and audits remain editable.","comic50-hint"));layout.append(side);
  const canvas=el("section",undefined,"comic50-canvas");canvas.setAttribute("aria-label","Comic canvas");const bar=el("div",undefined,"comic50-canvas-bar");bar.append(el("strong",dayNames[d-1]+" · "+(c?.title||plan.title).replace(new RegExp("^"+dayNames[d-1]+":\\s*","i"),"")),el("span","Page "+d+" / 7"));canvas.append(bar);
  const progress=el("p",canvasStatus,"comic51-canvas-status");progress.id="comic51CanvasStatus";progress.setAttribute("role","status");canvas.append(progress);
+ if(c){const importRow=el("div",undefined,"comic51-import-controls");importRow.append(importPageButton(d,img),el("small","PNG, JPG or WebP · no AI generation","comic50-hint"));canvas.append(importRow)}
  const spread=el("div",undefined,"comic51-spread");
  const script=el("section",undefined,"comic51-script-page");script.append(el("p","SCRIPT · "+dayNames[d-1].toUpperCase(),"comic50-kicker"),el("h3",c?.title||plan.title));
  const grid=el("div",undefined,"comic50-grid");
@@ -154,6 +196,7 @@ function render(){
   if(c)placeholder.append(btn("Generate full comic page",()=>{activeTab="artwork";run("page",{day:d})}));page.append(placeholder);
  }
  if(img?.state==="needs_review")page.append(el("p","Draft candidate · visual review needs corrections","comic50-error"));
+ if(pendingImport(img))page.append(el("p",img.state==="stale"?"Imported draft · script changed; reimport before reviewing.":"Imported draft · manual review required. Not customer-facing.","comic54-warning"));
  if(display)spread.append(page);else if(c)spread.append(page);if(img?.state==="stale"||display&&img?.state==="failed"||display&&img?.state==="generating")spread.append(el("p","Previous artwork · not current with the script or generation attempt.","comic54-warning"));canvas.append(spread);layout.append(canvas);
  const inspector=el("aside",undefined,"comic50-inspector");inspector.append(el("h4","Panel "+String(activePanel).padStart(2,"0")+" · Inspector"));
  const tabs=el("div",undefined,"comic50-tabs");for(const [key,title] of [["dialogue","Dialogue"],["artwork","Artwork"],["audit","Sophia"]])tabs.append(selectBtn(title,()=>tab(key),activeTab===key));inspector.append(tabs);
@@ -164,7 +207,7 @@ function render(){
  const notice=el("p",staged.get(d)?.size?staged.get(d).size+" panel edit(s) staged · save before regenerating":"Edit any panel, then select another. Save all staged edits together.","comic50-hint");notice.id="comic54Pending";inspector.append(notice,btn("Save page text changes",()=>saveStaged(d),false));
  const why=el("section",undefined,"comic54-research");why.append(el("h4","Why this panel was planned"),el("p","Original plan: "+(plan.panels[p.panelNo-1]?.action||"")),el("p","Visual beat: "+(plan.panels[p.panelNo-1]?.visualBeat||"")),el("p","Chapter consequence: "+plan.consequence));if(plan.jackDisposition)why.append(el("p","Jack: "+plan.jackDisposition+" · "+plan.jackChoice),el("p","Jill: "+plan.jillDisposition+" · "+plan.jillChoice));for(const o of (plan.opportunities||[]).filter(o=>o.panelNo===p.panelNo))why.append(el("p",o.skillId+" · planned "+o.alignment+" · "+o.plannedBehavior));inspector.append(why)}
 
- if(activeTab==="artwork"){inspector.append(el("h4","Full-page rendering"),el("p","One portrait comic with embedded dialogue, bold black lettering and consistent white bubbles."),el("p",img?.state==="failed"?"Provider / storage error: "+img.error:img?.state||"Not generated"));if(img?.issues?.length)inspector.append(el("p",img.issues.join(" · "),"comic50-error"));for(const note of img?.review?.issues||[])inspector.append(el("p",note));inspector.append(el("p","Visual review checks the actual page; curriculum audit and human approval are separate.","comic50-hint"))}
+ if(activeTab==="artwork"){inspector.append(el("h4","Full-page artwork"),el("p","Import a finished portrait PNG, JPG or WebP. No image generation request is made."),el("p",img?.state==="failed"?"Provider / storage error: "+img.error:img?.state==="imported"?"Imported · awaiting manual review":img?.state||"Not generated"));if(img?.issues?.length&&!pendingImport(img))inspector.append(el("p",img.issues.join(" · "),"comic50-error"));for(const note of img?.review?.issues||[])inspector.append(el("p",note));if(img?.origin==="manual_upload"&&img.reviewMethod==="human_attestation")inspector.append(el("p","Manually reviewed · "+new Date(img.reviewedAt).toLocaleString(),"comic50-hint"));if(img?.state==="imported"&&pendingImport(img))manualPageReview(inspector,c,img,d);inspector.append(el("p","Artwork review, curriculum audit and final editorial approval are separate.","comic50-hint"))}
  if(activeTab==="audit"){inspector.append(el("p","Sophia: "+c.sophiaNote),el("p","Commitment: "+c.commitmentPrompt));if(a){inspector.append(el("p",a.issues.length?a.issues.join(" · "):"Structural audit passed"));for(const e of a.report.evidence.filter(e=>e.panelNo===p.panelNo))inspector.append(el("p",e.skillId+" · "+e.character+" · "+e.alignment+" · "+e.quote+" — "+e.rationale,"comic50-evidence"));for(const e of a.report.choiceEvidence||[])if(e.panelNo===p.panelNo)inspector.append(el("p",e.character+" · "+e.disposition+" · "+e.quote+" — "+e.reason+"; consequence: "+e.consequence,"comic50-evidence"));for(const v of [...a.report.criticalIssues,...a.report.revisionNotes])inspector.append(el("p",v));for(const q of a.report.questions)inspector.append(el("p",q.skillId+" · "+q.statement+" — "+(q.correctAnswer?"True":"False")+" · "+q.rationale));inspector.append(el("p","Reflection: "+a.report.reflectionPrompt))}else inspector.append(el("p","Independent audit not yet run."));inspector.append(el("p","Audit questions above are an internal question bank, not necessarily customer prompts.","comic50-hint"));const pilotPrompts=source.primarySkill==="a-new"&&read.title==="The Romance We Haven't Invented Yet"?{2:"T/F: Trying something new together means we have to give up the traditions we already love.",4:"Written: What is something you would enjoy trying together, even if neither of you is good at it yet?",7:"Final reflection: What familiar tradition would you like to keep, and what new experience would you like Paraclete to help you plan?"}:{};inspector.append(el("h4","Customer interaction · romance pilot template"),el("p",pilotPrompts[d]||"No prompt configured for this chapter."));researchInspector(inspector,source,d)}
  const actions=el("div",undefined,"comic50-inspector-actions");actions.append(btn(img?.path?"Regenerate full comic page":img?.state==="failed"?"Retry full comic page":"Generate full comic page",async()=>{if(display&&!confirm("Save staged text and regenerate this entire page? This uses another image request."))return;if(!await saveStaged(d))return;activeTab="artwork";run("page",{day:d,regenerate:true})}),btn("Run chapter audit",async()=>{if(!await saveStaged(d))return;activeTab="audit";run("audit",{day:d})}),btn("Rewrite chapter",()=>{if(confirm("Replace this chapter and invalidate its page?"))run("write",{day:d})},Object.keys(w.chapters).some(k=>Number(k)>d)));if(a?.issues?.length&&a.issues.every(x=>x==="INVALID_QUESTION"||x==="THREE_QUESTIONS_REQUIRED"||x==="PRIMARY_QUESTION_MISSING"||x==="QUESTION_BALANCE"||x.startsWith("QUESTION_")))actions.append(btn("Repair assessment questions only",()=>{activeTab="audit";run("repair-questions",{day:d})}));inspector.append(actions);
  if(img?.state==="failed")inspector.append(el("p","Error: "+img.error,"comic50-error"));
@@ -175,8 +218,8 @@ async function runBatch(mode,onlyDay=null){
  if(busy||batch||!work)return;
  if(staged.size){say("Save staged page edits before starting a batch.");return}
  const token=generation,id=work.id;
- if(mode==="art"){const pending=Object.values(work.state.chapters).filter(c=>!onlyDay||c.day===onlyDay).filter(c=>work.state.pageArt?.[c.day]?.state!=="ready").length;
- if(!pending){say("No missing comic pages in the written chapters.");return}
+ if(mode==="art"){const pending=Object.values(work.state.chapters).filter(c=>!onlyDay||c.day===onlyDay).filter(c=>work.state.pageArt?.[c.day]?.state!=="ready"&&!pendingImport(work.state.pageArt?.[c.day])).length;
+ if(!pending){say("No missing pages to generate. Review any imported drafts manually.");return}
  if(!confirm("Request up to "+pending+" comic pages using the configured image provider? Retries may also be charged. Keep this workspace open; stop after any failure."))return}
  batch=true;cancelBatch=false;render();let stopped=false;
  try{
@@ -190,7 +233,7 @@ async function runBatch(mode,onlyDay=null){
    if(work.state.audits[day]?.issues.length){say("Day "+day+" has audit issues. Correct it before continuing.");stopped=true;break}
   }else{
    const chapter=work.state.chapters[day];
-   if(!chapter)continue;
+   if(!chapter||pendingImport(work.state.pageArt?.[day]))continue;
    activeDay=day;activePanel=1;activeTab="artwork";
    if(work.state.pageArt?.[day]?.state!=="ready"){const r=await run("page",{day,regenerate:!!work.state.pageArt?.[day]?.path},true);if(!r||work.state.pageArt?.[day]?.state!=="ready"){say("Day "+day+" page requires inspection or retry. Other pages retained.");stopped=true;break}}
    if(stopped)break;
