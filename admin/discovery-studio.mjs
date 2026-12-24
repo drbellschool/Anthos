@@ -71,20 +71,21 @@ function start(){
  document.querySelector('[data-studio-tab="discovery"]').addEventListener("click",()=>{if(!loaded)load();else render()});
  document.addEventListener("threefold-auth",ev=>{if(!ev.detail?.authenticated){epoch++;busy=false;loaded=false;selected="money-stewardship";petals=[];authored=[];history=[];adopt(null);renderSelectors();status("Sign in to load saved surveys.");render()}});
  window.addEventListener("beforeunload",ev=>{if(dirty){ev.preventDefault();ev.returnValue=""}});
- setupPilotControls();
+ setupPilotControls("discovery");setupPilotControls("paraclete");
  render();
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start);else start();
 
-function setupPilotControls(){
- const pair=$("discoveryPilotPair"),message=$("discoveryPilotMessage");if(!pair||!message)return;
+function setupPilotControls(kind){
+ const control=suffix=>$(kind+"Pilot"+suffix),label=kind==="paraclete"?"Paraclete":"Discovery";
+ const pair=control("Pair"),message=control("Message");if(!pair||!message)return;
  let pending=false;
- const btns=["discoveryPilotLoad","discoveryPilotStart","discoveryPilotStatus","discoveryPilotNext","discoveryPilotStop"].map($);
+ const btns=["Load","Start","Status","Next","Stop"].map(control).filter(Boolean);
  const busy=v=>{pending=v;for(const b of btns)b.disabled=v;pair.disabled=v};
- const show=p=>{message.textContent=!p?"No active pilot for this couple.":(p.active?"Active":"Stopped")+" · Stage "+["Discovery","Shared Deep Dive","Solo Deep Dive","Planning"][p.stage]+" · "+p.names.map((n,i)=>n+": "+(p.completed[i]?(p.approved[i]?"submitted / approved":"submitted / private"):(p.draftStarted?.[i]?"draft started":"waiting"))+", shared "+p.progress[i].shared+"/7, solo "+p.progress[i].solo+"/7, SMS "+p.delivery[i]).join(" · ")};
+ const show=p=>{message.textContent=!p?"No active "+label+" pilot for this couple.":(p.active?"Active":"Stopped")+" · "+(kind==="paraclete"?(p.finalized?"Adventure finalized":"Adventure planning"):"Stage "+["Discovery","Shared Deep Dive","Solo Deep Dive","Planning"][p.stage])+" · "+p.names.map((n,i)=>n+": "+(p.completed[i]?(p.approved[i]?"submitted / approved":"submitted / private"):(p.draftStarted?.[i]?"draft started":"waiting"))+(kind==="discovery"?", shared "+p.progress[i].shared+"/7, solo "+p.progress[i].solo+"/7":"")+", SMS "+p.delivery[i]).join(" · ")};
  async function loadPairs(){if(pending)return;busy(true);let old=pair.value;try{const data=await request("/api/admin",{action:"episode-studio-sms-eligible"});pair.replaceChildren(e("option","Select verified couple"));pair.firstChild.value="";for(const c of data.couples){let o=e("option",c.label.replace(" coaches Jack · "," · ").replace(" coaches Jill",""));o.value=c.husbandCustomerId;pair.append(o)}pair.value=old;message.textContent=data.enabled?"Select the couple to start or review a pilot.":"SMS provider is not enabled in this deployment."}catch(err){message.textContent=err.message}finally{busy(false)}}
- async function act(action){if(pending||!pair.value){message.textContent="Select a verified couple first.";return}if(action==="discovery-pilot-start"&&!confirm("Send one private Anthos Discovery link to each verified spouse?"))return;if(action==="discovery-pilot-stop"&&!confirm("Stop this private pilot? Saved responses will be retained."))return;busy(true);message.textContent="Working…";try{const data=await request("/api/admin",{action,husbandCustomerId:pair.value,confirmed:true});if(action==="discovery-pilot-start"){message.textContent="Invitations: "+data.delivery.join(" / ")+". Provider acceptance is not handset delivery."}else show(data.pilot)}catch(err){message.textContent=err.message}finally{busy(false)}}
- $("discoveryPilotLoad").onclick=loadPairs;pair.onchange=()=>act("discovery-pilot-status");
- $("discoveryPilotStart").onclick=()=>act("discovery-pilot-start");$("discoveryPilotStatus").onclick=()=>act("discovery-pilot-status");$("discoveryPilotNext").onclick=()=>act("discovery-pilot-next");$("discoveryPilotStop").onclick=()=>act("discovery-pilot-stop");
+ async function act(action){if(pending||!pair.value){message.textContent="Select a verified couple first.";return}if(action==="discovery-pilot-start"&&!confirm("Send one private Anthos "+label+" link to each verified spouse?"))return;if(action==="discovery-pilot-stop"&&!confirm("Stop this private "+label+" pilot? Saved responses will be retained."))return;busy(true);message.textContent="Working…";try{const data=await request("/api/admin",{action,pilotKind:kind,husbandCustomerId:pair.value,confirmed:true});if(action==="discovery-pilot-start"){message.textContent="Invitations: "+data.delivery.join(" / ")+". Provider acceptance is not handset delivery."}else show(data.pilot)}catch(err){message.textContent=err.message}finally{busy(false)}}
+ control("Load").onclick=loadPairs;pair.onchange=()=>act("discovery-pilot-status");
+ control("Start").onclick=()=>act("discovery-pilot-start");control("Status").onclick=()=>act("discovery-pilot-status");if(control("Next"))control("Next").onclick=()=>act("discovery-pilot-next");control("Stop").onclick=()=>act("discovery-pilot-stop");
  document.addEventListener("threefold-auth",ev=>{if(!ev.detail?.authenticated){pair.replaceChildren(e("option","Load verified couples"));pair.firstChild.value="";message.textContent="Sign in to manage a pilot."}});
 }

@@ -2,6 +2,7 @@ import {createHash,randomBytes,randomUUID} from "node:crypto";
 import {storySupabaseBase,storySupabaseHeaders,PRODUCTION_URL} from "./jj4-database-config.mjs";
 import {eligiblePairs,pilotSmsReady,sendSms} from "./jj41-sms-core.mjs";
 import {validateLocal,validateAdventure,initial,reset,viewConcierge,applyAction,dateChanged,context,reserve,researchCost,localResearch,verifyPlan,discoveryCuisineResearch,googleEnabled} from "./paraclete-planner.mjs";
+import {pilotEntryPath} from "../discovery-pilot/pilot-entry.mjs";
 const TABLE="anthos_discovery_pilots", PETAL="money-stewardship", uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const hash=t=>createHash("sha256").update(t).digest("hex"), fail=(m,status=400)=>{throw Object.assign(Error(m),{status})}, now=()=>new Date().toISOString();
 async function db(table,params={},method="GET",body){
@@ -24,6 +25,9 @@ function viatorCache(){
 }
 const current=r=>r&&!r.retired_at&&Date.parse(r.expires_at)>Date.now();
 const ready=r=>r.responses.every(x=>x?.consent===true);
+const isAdventure=r=>r.pilot_kind==="paraclete";
+const kindFor=b=>{const k=b.pilotKind??"discovery";if(!["discovery","paraclete"].includes(k))fail("Unknown pilot experience.");return k};
+const adventureSurvey={title:"Your shared adventure",questions:[]};
 const name=(s)=>String(s||"Spouse").slice(0,60);
 async function get(id){return (await db(TABLE,{id:"eq."+id,limit:1}))[0]}
 async function patch(r,body){const [v]=await db(TABLE,{id:"eq."+r.id,revision:"eq."+r.revision,retired_at:"is.null"},"PATCH",{...body,revision:r.revision+1});if(!v)fail("Pilot changed. Refresh and try again.",409);return v}
@@ -104,9 +108,9 @@ export function validatePlanIntake(d,x){
 }
 export function planning(r){
  if(!ready(r))return null;
- const [a,b]=r.responses, tasks=x=>[...new Set([...x.tasks,...(x.custom?[x.custom]:[])])],ta=tasks(a),tb=tasks(b);
+ const [a,b]=r.responses, tasks=x=>[...new Set([...(x.tasks??[]),...(x.custom?[x.custom]:[])])],ta=tasks(a),tb=tasks(b);
  const [pa,pb]=[personalPlan(r,0),personalPlan(r,1)],complete=basicsReady(pa,r.survey)&&basicsReady(pb,r.survey);
- return {status:"proposed",tasks:[...new Set([...ta,...tb])].map(title=>({title,by:ta.includes(title)&&tb.includes(title)?"Both":ta.includes(title)?r.names[0]:r.names[1],status:"proposed"})),styles:[...new Set([a.style,b.style])],intakeReady:complete,budget:complete?Math.min(pa.budget,pb.budget):null,hours:complete?Math.min(pa.duration,pb.duration):null,dates:complete?pa.dates.filter(x=>pb.dates.includes(x)):[],childcare:complete?[pa.childcare,pb.childcare]:[],notes:complete?[pa.notes,pb.notes].filter(Boolean):[],next:"Choose a task and date together; confirm childcare and actual prices before committing. No reservation or calendar event has been created."};
+ return {status:"proposed",tasks:[...new Set([...ta,...tb])].map(title=>({title,by:ta.includes(title)&&tb.includes(title)?"Both":ta.includes(title)?r.names[0]:r.names[1],status:"proposed"})),styles:isAdventure(r)?["A shared adventure"]:[...new Set([a.style,b.style])],intakeReady:complete,budget:complete?Math.min(pa.budget,pb.budget):null,hours:complete?Math.min(pa.duration,pb.duration):null,dates:complete?pa.dates.filter(x=>pb.dates.includes(x)):[],childcare:complete?[pa.childcare,pb.childcare]:[],notes:complete?[pa.notes,pb.notes].filter(Boolean):[],next:"Choose a task and date together; confirm childcare and actual prices before committing. No reservation or calendar event has been created."};
 }
 async function episode(mode,slot){
  const [s]=await db("anthos_jj2_scenarios",{petal_slug:"eq."+PETAL,mode:"eq."+mode,slot:"eq."+slot,select:"id,title,learning_objective",limit:1});
@@ -118,12 +122,14 @@ async function episode(mode,slot){
 async function assign(responses){const slots=selectSlots(responses);const [shared,...solo]=await Promise.all([episode("shared",slots.shared),...slots.solo.map(s=>episode("individual",s))]);return {shared,solo}}
 export function publicView(r,i,registeredZip=null){
  const unlocked=ready(r),own=r.responses[i],partner=r.responses[1-i];
- return {ok:true,name:r.names[i],partnerName:r.names[1-i],survey:r.survey,revision:r.survey_revision,stateVersion:r.revision,own,draft:unlocked?null:r.drafts?.[i]||null,partnerSubmitted:!!partner,partnerConsented:unlocked,stage:unlocked?r.stage:0,reveal:reveal(r,i),progress:r.progress[i],partnerProgress:unlocked?r.progress[1-i]:null,shared:unlocked&&r.stage>=1?r.assignment?.shared:null,solo:unlocked&&r.stage>=2?r.assignment?.solo?.[i]:null,registeredZip,personalPlan:own?personalPlan(r,i):null,planBasicsReady:!!own&&basicsReady(personalPlan(r,i),r.survey),localDiscoveryReady:googleEnabled(),concierge:unlocked?viewConcierge(r,i,registeredZip):null,planning:unlocked?r.planning:null,planChoices:unlocked?{own:(r.plan_choices||emptyChoices())[i],partner:(r.plan_choices||emptyChoices())[1-i]}:null,expiresAt:r.expires_at};
+ if(isAdventure(r)){const plan=personalPlan(r,i);return {ok:true,pilotKind:"paraclete",name:r.names[i],partnerName:r.names[1-i],survey:adventureSurvey,stateVersion:r.revision,own,partnerSubmitted:partner?.consent===true,partnerConsented:unlocked,stage:0,progress:r.progress[i],partnerProgress:null,reveal:null,shared:null,solo:null,registeredZip,personalPlan:plan,planBasicsReady:basicsReady(plan,r.survey),localDiscoveryReady:googleEnabled(),concierge:unlocked?viewConcierge(r,i,registeredZip):null,planning:unlocked?r.planning:null,planChoices:unlocked?{own:(r.plan_choices||emptyChoices())[i],partner:(r.plan_choices||emptyChoices())[1-i]}:null,expiresAt:r.expires_at}};
+ return {ok:true,pilotKind:"discovery",name:r.names[i],partnerName:r.names[1-i],survey:r.survey,revision:r.survey_revision,stateVersion:r.revision,own,draft:unlocked?null:r.drafts?.[i]||null,partnerSubmitted:!!partner,partnerConsented:unlocked,stage:unlocked?r.stage:0,reveal:reveal(r,i),progress:r.progress[i],partnerProgress:unlocked?r.progress[1-i]:null,shared:unlocked&&r.stage>=1?r.assignment?.shared:null,solo:unlocked&&r.stage>=2?r.assignment?.solo?.[i]:null,registeredZip,personalPlan:own?personalPlan(r,i):null,planBasicsReady:!!own&&basicsReady(personalPlan(r,i),r.survey),localDiscoveryReady:googleEnabled(),concierge:unlocked?viewConcierge(r,i,registeredZip):null,planning:unlocked?r.planning:null,planChoices:unlocked?{own:(r.plan_choices||emptyChoices())[i],partner:(r.plan_choices||emptyChoices())[1-i]}:null,expiresAt:r.expires_at};
 }
 export async function readPilot(token){const {r,i,registeredZip}=await auth(token);return publicView(r,i,registeredZip)}
 export async function statusPilot(token){const {r}=await auth(token);return {ok:true,stateVersion:r.revision}}
 export async function updatePilot(token,b){
  let {r,i,registeredZip}=await auth(token);
+ if(isAdventure(r)&&!["plan-intake","plan-date","withdraw"].includes(b.action)&&!(typeof b.action==="string"&&b.action.startsWith("concierge-")))fail("This action is not available in the Paraclete pilot.",400);
  if(b.action==="plan-local-research")return updatePersonalResearch(token,{r,i,registeredZip});
  if(b.action==="discovery-local-research")return updateDiscoveryCuisine(token,b,{r,i,registeredZip});
  if(typeof b.action==="string"&&b.action.startsWith("concierge-"))return updateConcierge(token,b,{r,i,registeredZip});
@@ -138,7 +144,7 @@ export async function updatePilot(token,b){
    responses[i]=validate(r.survey,b.response);drafts[i]=null;
    if(responses.every(x=>x?.consent===true)){assignment=await assign(responses);const s=initial(r);s.cuisines=responses.map((x,j)=>s.cuisines[j]??(s.intake?.[j]?.local?.cuisines?.length?s.intake[j].local.cuisines:x.local?.cuisines?.length?x.local.cuisines:null));paraclete=s;brief=planning({...r,responses,paraclete});stage=1;for(let j=0;j<2;j++)if(notices[j]==="waiting")notices[j]="pending";}
   }else if(b.action==="plan-intake"){
-   if(!responses[i])fail("Submit your Discovery interests first.",409);
+   if(!isAdventure(r)&&!responses[i])fail("Submit your Discovery interests first.",409);
    const next=validatePlanIntake(r.survey,b.plan),old=personalPlan(r,i),s=initial(r);
    if(s.memory.some(Boolean)&&JSON.stringify(next)!==JSON.stringify(old))fail("This adventure already has saved memories.",409);
    const locality=v=>{if(!v)return null;const {cuisines,...rest}=v;return rest};
@@ -149,8 +155,9 @@ export async function updatePilot(token,b){
    s.intake[i]=next;
    if(next.local)s.settings[i]=next.local;
    if(tasteChanged||s.cuisines[i]===null&&taste.length)s.cuisines[i]=taste.length?taste:null;
-   if(constraintsChanged){s.catalog={restaurant:[],activity:[]};delete s.pairings;delete s.viatorCatalog;delete s.viatorSaved;delete s.curated;const romance=s.parts.romance;s.parts=romance?{romance}:{};delete s.verified;delete s.finalized}
+   if(constraintsChanged||JSON.stringify(next.adventure??null)!==JSON.stringify(old.adventure??null)){s.catalog={restaurant:[],activity:[]};delete s.pairings;delete s.viatorCatalog;delete s.viatorSaved;delete s.curated;const romance=s.parts.romance;s.parts=romance?{romance}:{};delete s.verified;delete s.finalized}
    else if(tasteChanged&&s.parts.restaurant){delete s.parts.restaurant;delete s.verified;delete s.finalized}
+   if(isAdventure(r)&&b.share===true){if(!next.adventure||!next.local)fail("Complete your adventure preferences and travel details before sharing.",409);responses[i]={consent:true,submittedAt:now()}}
    paraclete=s;brief=planning({...r,responses,paraclete});
   }else if(b.action==="withdraw"){
    if(!responses[i])fail("No survey has been submitted.");
@@ -206,7 +213,7 @@ async function updateDiscoveryCuisine(token,b,{r,i,registeredZip}){
 // retries on a charged operation. Results are discarded if another spouse changed the row.
 async function updateConcierge(token,b,session){
  let {r,i,registeredZip}=session;
- if(!ready(r)||!r.planning)fail("Both spouses need to approve Discovery first.",403);
+ if(!ready(r)||!r.planning)fail(isAdventure(r)?"Both spouses need to share their adventure preferences first.":"Both spouses need to approve Discovery first.",403);
  if(r.planning.intakeReady===false)fail("Both spouses need to save their planning preferences first.",409);
  if(b.action==="concierge-photo-upload"||b.action==="concierge-photo-read")return memoryPhoto(token,b,session);
  const external=["concierge-research","concierge-options","concierge-venues","concierge-verify"].includes(b.action);
@@ -223,7 +230,7 @@ async function updateConcierge(token,b,session){
   return {...publicView(await patch(fresh.r,{paraclete:result.state}),i,registeredZip),conciergeLive:result.live};
  }
  for(let retry=0;retry<3;retry++){
-  if(!ready(r)||!r.planning)fail("Both spouses need to approve Discovery first.",403);
+  if(!ready(r)||!r.planning)fail(isAdventure(r)?"Both spouses need to share their adventure preferences first.":"Both spouses need to approve Discovery first.",403);
  if(r.planning.intakeReady===false)fail("Both spouses need to save their planning preferences first.",409);
   const s=applyAction(r,i,b,registeredZip);
   try{return publicView(await patch(r,{paraclete:s}),i,registeredZip)}
@@ -269,19 +276,19 @@ export async function startDiscoveryPilot(b){
  if(!pilotSmsReady()||new URL(storySupabaseBase()).origin!==PRODUCTION_URL)fail("Production pilot SMS configuration is not enabled.",503);
  if(b.confirmed!==true||!uuid.test(b.husbandCustomerId||""))fail("Select a verified couple and confirm the private pilot.");
  const pair=(await eligiblePairs()).find(x=>x.husbandCustomerId===b.husbandCustomerId);if(!pair)fail("Both spouses need verified SMS consent.",403);
- const people=[pair.husband,pair.wife];
+ const people=[pair.husband,pair.wife],kind=kindFor(b),isPlan=kind==="paraclete";
  for(const p of people)if(await suppressed(p.phone_e164))fail("One spouse has opted out of SMS.",409);
- const [draft]=await db("anthos_discovery_survey_revisions",{petal_slug:"eq."+PETAL,order:"revision.desc",limit:1});if(!draft)fail("Money & Stewardship has no saved survey.",409);
- const old=await db(TABLE,{group_id:"eq."+pair.husband.group_id,retired_at:"is.null",limit:1});
- if(old[0]){if(current(old[0]))fail("An active Discovery pilot exists. Stop it before starting another.",409);await patch(old[0],{retired_at:now()})}
+ let draft=null;if(!isPlan){[draft]=await db("anthos_discovery_survey_revisions",{petal_slug:"eq."+PETAL,order:"revision.desc",limit:1});if(!draft)fail("Money & Stewardship has no saved survey.",409)}
+ const old=await db(TABLE,{group_id:"eq."+pair.husband.group_id,pilot_kind:"eq."+kind,retired_at:"is.null",limit:1});
+ if(old[0]){if(current(old[0]))fail("An active "+(isPlan?"Paraclete":"Discovery")+" pilot exists. Stop it before starting another of this type.",409);await patch(old[0],{retired_at:now()})}
  const tokens=[randomBytes(32).toString("base64url"),randomBytes(32).toString("base64url")];
- let [r]=await db(TABLE,{},"POST",{id:randomUUID(),group_id:pair.husband.group_id,customer_ids:people.map(p=>p.id),names:people.map(p=>name(p.display_name)),petal_slug:PETAL,survey_revision:draft.revision,survey:draft.draft,token_a_hash:hash(tokens[0]),token_b_hash:hash(tokens[1]),expires_at:new Date(Date.now()+35*86400000).toISOString()});
+ let [r]=await db(TABLE,{},"POST",{id:randomUUID(),group_id:pair.husband.group_id,customer_ids:people.map(p=>p.id),names:people.map(p=>name(p.display_name)),pilot_kind:kind,petal_slug:isPlan?"paraclete":PETAL,survey_revision:isPlan?null:draft.revision,survey:isPlan?adventureSurvey:draft.draft,token_a_hash:hash(tokens[0]),token_b_hash:hash(tokens[1]),expires_at:new Date(Date.now()+35*86400000).toISOString()});
  const delivery=["pending","pending"];
  for(let i=0;i<2;i++){
   try{await pairValid(r);if(await suppressed(people[i].phone_e164))delivery[i]="stopped";else{
     const fresh=(await eligiblePairs()).find(x=>x.husbandCustomerId===b.husbandCustomerId);
     if(!fresh||[fresh.husband,fresh.wife][i].phone_e164!==people[i].phone_e164)delivery[i]="stopped";
-    else {await sendSms(people[i].phone_e164,"Anthos: Your Money & Stewardship Discovery is ready. Open your private link: https://anthos.love/discovery-pilot/#"+tokens[i]+" Reply STOP to opt out. Msg/data rates may apply.");delivery[i]="accepted";}
+    else {await sendSms(people[i].phone_e164,"Anthos: Your "+(isPlan?"Paraclete adventure planning":"Money & Stewardship Discovery")+" is ready. Open your private link: https://anthos.love"+pilotEntryPath(kind)+"#"+tokens[i]+" Reply STOP to opt out. Msg/data rates may apply.");delivery[i]="accepted";}
   }}catch{delivery[i]="unknown"}
  }
  for(let n=0;n<3;n++){try{r=await patch(r,{delivery});break}catch(e){if(e.status!==409||n===2)throw e;r=await get(r.id)}}
@@ -290,26 +297,27 @@ export async function startDiscoveryPilot(b){
 export async function manageDiscoveryPilot(b){
  if(!uuid.test(b.husbandCustomerId||""))fail("Select a verified couple.");
  const pair=(await eligiblePairs()).find(x=>x.husbandCustomerId===b.husbandCustomerId);if(!pair)fail("Verified couple unavailable.",403);
- const [r]=await db(TABLE,{group_id:"eq."+pair.husband.group_id,retired_at:"is.null",limit:1});
+ const kind=kindFor(b);
+ const [r]=await db(TABLE,{group_id:"eq."+pair.husband.group_id,pilot_kind:"eq."+kind,retired_at:"is.null",limit:1});
  if(!r)return {ok:true,pilot:null};
  let v=r;
  if(b.action==="discovery-pilot-stop"){if(b.confirmed!==true)fail("Confirm stopping this pilot.");v=await patch(r,{retired_at:now()})}
- if(b.action==="discovery-pilot-next"){if(!current(r)||!ready(r))fail("Both spouses must submit and approve sharing first.",409);v=await patch(r,{stage:Math.min(3,r.stage+1)})}
- return {ok:true,pilot:{id:v.id,active:current(v),stage:v.stage,delivery:v.delivery,revealDelivery:v.reveal_notice||emptyNotices(),draftStarted:(v.drafts||noDrafts()).map(Boolean),completed:v.responses.map(x=>!!x),approved:v.responses.map(x=>x?.consent===true),progress:v.progress,names:v.names}};
+ if(b.action==="discovery-pilot-next"){if(kind==="paraclete")fail("Paraclete does not have story stages.");if(!current(r)||!ready(r))fail("Both spouses must submit and approve sharing first.",409);v=await patch(r,{stage:Math.min(3,r.stage+1)})}
+ return {ok:true,pilot:{id:v.id,kind,active:current(v),stage:v.stage,delivery:v.delivery,revealDelivery:v.reveal_notice||emptyNotices(),draftStarted:kind==="paraclete"?(initial(v).intake??[null,null]).map(Boolean):(v.drafts||noDrafts()).map(Boolean),completed:v.responses.map(x=>!!x),approved:v.responses.map(x=>x?.consent===true),progress:v.progress,names:v.names,finalized:!!initial(v).finalized}};
 }
 
 // Called only by the production clock. Claim before sending; ambiguous provider errors
 // are not retried automatically. Do not store or reissue raw invitation tokens.
 export async function tickDiscoveryNotices({
  enabled=()=>pilotSmsReady()&&new URL(storySupabaseBase()).origin===PRODUCTION_URL,
- pending=()=>db(TABLE,{retired_at:"is.null",expires_at:"gt."+now(),reveal_notice:'cs.["pending"]',select:"id",order:"created_at.asc",limit:10}),
+ pending=()=>db(TABLE,{pilot_kind:"eq.discovery",retired_at:"is.null",expires_at:"gt."+now(),reveal_notice:'cs.["pending"]',select:"id",order:"created_at.asc",limit:10}),
  loadRun=get,updateRun=patch,validatePair=pairValid,getPairs=eligiblePairs,isSuppressed=suppressed,send=sendSms
 }={}){
  if(!enabled())return {accepted:0,unknown:0,stopped:0};
  const records=await pending();
  const result={accepted:0,unknown:0,stopped:0};
  for(const record of records)for(let i=0;i<2;i++){
-  let r=await loadRun(record.id);if(!current(r)||!ready(r)||r.reveal_notice?.[i]!=="pending")continue;
+  let r=await loadRun(record.id);if(!current(r)||isAdventure(r)||!ready(r)||r.reveal_notice?.[i]!=="pending")continue;
   const claimed=[...r.reveal_notice];claimed[i]="sending";
   try{r=await updateRun(r,{reveal_notice:claimed})}catch(e){if(e.status===409)continue;throw e}
   let state="unknown";

@@ -1,8 +1,10 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
+import {pilotEntryPath,pilotEntryKind,pilotRedirect} from "../discovery-pilot/pilot-entry.mjs";
+import {readFileSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {survey} from "../discovery/survey.mjs";
-import {validate,publicView,selectSlots,planning,readPilot,updatePilot,validateDraft,nextPlanChoice,tickDiscoveryNotices,statusPilot,personalPlan,validatePlanIntake} from "../api/discovery-pilot-core.mjs";
+import {validate,publicView,selectSlots,planning,readPilot,updatePilot,validateDraft,nextPlanChoice,tickDiscoveryNotices,statusPilot,personalPlan,validatePlanIntake,startDiscoveryPilot,manageDiscoveryPilot} from "../api/discovery-pilot-core.mjs";
 const response=(own=0,consent=true)=>({answers:Object.fromEntries(survey.questions.map(q=>[q.id,{own,pred:0}])),tasks:[survey.taskOptions[0]],custom:"",style:survey.adventureOptions[0],budget:50,duration:2,dates:["2026-12-22"],childcare:"Not needed",notes:"",consent});
 test("validation accepts skipped answers and rejects invalid values",()=>{const a=response();a.answers.windfall={own:null,pred:null};assert.equal(validate(survey,a).answers.windfall.own,null);a.answers.windfall.own=4;assert.throws(()=>validate(survey,a));assert.throws(()=>validate(survey,{...response(),budget:10}));assert.throws(()=>validate(survey,{...response(),dates:["2026-02-30"]}));});
 test("reveal and planning require mutual sharing; budget uses stricter limit",()=>{const r={survey,names:["A","B"],responses:[validate(survey,response()),validate(survey,{...response(1,false),budget:25})],progress:[{shared:0,solo:0},{shared:0,solo:0}],stage:1,assignment:{shared:{title:"shared"},solo:[{title:"A only"},{title:"B only"}]}};let v=publicView(r,0);assert.equal(v.reveal,null);assert.equal(v.shared,null);assert.equal(v.partnerProgress,null);assert.equal(planning(r),null);r.responses[1].consent=true;r.stage=2;v=publicView(r,0);assert.equal(v.reveal[0].partner,survey.questions[0].options[1]);assert.equal(v.solo.title,"A only");assert.equal(planning(r).budget,25);assert.equal(selectSlots(r.responses).shared,3)});
@@ -53,4 +55,46 @@ test("interest-only Discovery can be completed without date planning, and separa
  assert.throws(()=>validatePlanIntake(survey,{...aPlan,local:{...aPlan.local,childcareCost:100}}));
  // A previous full Discovery is treated as already-entered preferences without migration.
  r.paraclete={};r.responses=[validate(survey,response()),validate(survey,{...response(1),budget:25})];assert.equal(planning(r).budget,25);
+});
+
+
+test("separate Paraclete enrollment uses its own private URL and never depends on Discovery or story progress",async()=>{
+ const original=globalThis.fetch,vars={SUPABASE_SECRET_KEY:"mock-only",VERCEL_ENV:"production",TELNYX_PILOT_MESSAGING_ENABLED:"true",TELNYX_API_KEY:"mock-only",TELNYX_FROM_NUMBER:"+12025550199",TELNYX_PUBLIC_KEY:"mock-only",THREEFOLD_SESSION_SECRET:"mock-only-for-this-test-0000"},old=Object.fromEntries(Object.keys(vars).map(k=>[k,process.env[k]]));Object.assign(process.env,vars);
+ const group="11111111-1111-4111-8111-111111111111",ids=["22222222-2222-4222-8222-222222222222","33333333-3333-4333-8333-333333333333"],people=ids.map((id,i)=>({id,group_id:group,display_name:i?"B":"A",phone_e164:i?"+12025550102":"+12025550101",spouse_phone_e164:i?"+12025550101":"+12025550102",program:"standard",phone_verified_at:"now",sms_consent_at:"now",sms_disclosure_version:"anthos-sms-2026-test",postal_code:"75501"}));
+ const legacy={id:"legacy",group_id:group,pilot_kind:"discovery",retired_at:null,expires_at:"2099-01-01"};let row=null;const messages=[];
+ globalThis.fetch=async(u,o)=>{const url=new URL(u),path=url.pathname.split("/").at(-1),p=url.searchParams;
+  if(url.hostname==="api.telnyx.com"){messages.push(JSON.parse(o.body).text);return Response.json({data:{id:"mock-sms"}})}
+  if(path==="anthos_jj41_sms_suppression")return Response.json([]);
+  if(path==="anthos_customer_directory")return Response.json(people);
+  if(path!=="anthos_discovery_pilots")throw Error("Unexpected Discovery or comic dependency: "+path);
+  if(o.method==="POST"){row={...JSON.parse(o.body),responses:[null,null],progress:[{shared:0,solo:0},{shared:0,solo:0}],revision:1,stage:0,retired_at:null,reveal_notice:["waiting","waiting"],plan_choices:[{date:null,tasks:{}},{date:null,tasks:{}}],paraclete:{}};return Response.json([row])}
+  if(o.method==="PATCH"){if(p.get("id")!=="eq."+row.id||p.get("revision")!=="eq."+row.revision)return Response.json([]);row={...row,...JSON.parse(o.body)};return Response.json([row])}
+  if(p.get("group_id")){const kind=p.get("pilot_kind");return Response.json(kind==="eq.discovery"?[legacy]:kind==="eq.paraclete"&&row&&!row.retired_at?[row]:[])}
+  return Response.json(row&&(p.get("or")||"").includes(row.token_a_hash)||(row&&(p.get("or")||"").includes(row.token_b_hash))?[row]:[]);
+ };
+ try{
+  const admin={husbandCustomerId:ids[0],pilotKind:"paraclete",confirmed:true};assert.equal((await manageDiscoveryPilot({...admin,action:"discovery-pilot-status"})).pilot,null);const launch=await startDiscoveryPilot(admin);assert.deepEqual(launch.delivery,["accepted","accepted"]);assert.equal(row.pilot_kind,"paraclete");assert.equal(row.survey_revision,null);assert.equal(row.petal_slug,"paraclete");assert.equal(messages.length,2);const tokens=messages.map(m=>m.match(/https:\/\/anthos\.love\/paraclete-pilot\/#([A-Za-z0-9_-]{43})/)[1]);assert.notEqual(tokens[0],tokens[1]);assert.equal(row.token_a_hash,createHash("sha256").update(tokens[0]).digest("hex"));assert.equal(row.token_b_hash,createHash("sha256").update(tokens[1]).digest("hex"));assert.ok(!JSON.stringify(row).includes(tokens[0]));await assert.rejects(startDiscoveryPilot(admin),/active Paraclete pilot/);assert.equal(messages.length,2);assert.equal(legacy.retired_at,null);
+  const day=new Date(Date.now()+15*86400000).toISOString().slice(0,10),plan={budget:120,duration:4,dates:[day],childcare:"Prefer at-home",notes:"Private test",local:{miles:25,start:"17:00",end:"21:00",childcareCost:0,zip:"75501",details:""},adventure:{scope:"An evening out",moods:["Romantic"],interests:["Food experiences"],notes:"Private adventure"}};
+  let v=await readPilot(tokens[0]);assert.equal(v.pilotKind,"paraclete");assert.equal(v.personalPlan.budget,null);assert.equal(v.shared,null);assert.equal(v.reveal,null);assert.equal(v.concierge,null);await assert.rejects(updatePilot(tokens[0],{action:"submit",response:response()}),/not available/);await assert.rejects(updatePilot(tokens[0],{action:"plan-intake",plan:{...plan,adventure:null},share:true}),/Complete your adventure/);
+  v=await updatePilot(tokens[0],{action:"plan-intake",plan:{...plan,local:null,adventure:null}});assert.equal(v.planBasicsReady,true);assert.equal(v.own,null);assert.equal(v.personalPlan.budget,120);assert.equal((await readPilot(tokens[1])).personalPlan.budget,null);
+  v=await updatePilot(tokens[0],{action:"plan-intake",plan,share:true});assert.equal(v.own.consent,true);assert.equal(v.planning,null);assert.ok(!JSON.stringify(await readPilot(tokens[1])).includes("Private adventure"));await assert.rejects(updatePilot(tokens[1],{action:"concierge-home"}),/share their adventure preferences/);
+  v=await updatePilot(tokens[1],{action:"plan-intake",plan:{...plan,budget:90},share:true});assert.equal(v.planning.budget,90);assert.equal(v.planning.tasks.length,0);assert.equal(v.concierge.adventureReady,true);assert.equal(row.assignment,undefined);assert.deepEqual(row.reveal_notice,["waiting","waiting"]);await assert.rejects(manageDiscoveryPilot({...admin,action:"discovery-pilot-next"}),/does not have story stages/);
+  for(const t of tokens)await updatePilot(t,{action:"plan-date",date:day});v=await updatePilot(tokens[0],{action:"concierge-home"});assert.ok(v.concierge.parts.activity);await updatePilot(tokens[0],{action:"concierge-verify"});for(const part of ["restaurant","activity","logistics","romance"])for(const t of tokens){const now=await readPilot(t);await updatePilot(t,{action:"concierge-vote",part,version:now.concierge.parts[part].version,vote:"approved"})}v=await updatePilot(tokens[1],{action:"concierge-finalize"});assert.equal(v.concierge.finalized.date,day);
+  assert.equal((await manageDiscoveryPilot({...admin,action:"discovery-pilot-status"})).pilot.finalized,true);await updatePilot(tokens[0],{action:"withdraw"});assert.equal((await readPilot(tokens[1])).concierge,null);assert.equal((await readPilot(tokens[0])).personalPlan.budget,120);await manageDiscoveryPilot({...admin,action:"discovery-pilot-stop"});assert.ok(row.retired_at);assert.equal(legacy.retired_at,null);await assert.rejects(readPilot(tokens[0]),/expired invitation/);
+ }finally{globalThis.fetch=original;for(const k of Object.keys(vars))if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k]}
+});
+
+
+test("standalone entrypoint is private, accepts only its authenticated pilot kind, and preserves invitation fragments",()=>{
+ const token="a".repeat(43),cfg=JSON.parse(readFileSync(new URL("../vercel.json",import.meta.url),"utf8"));
+ assert.equal(pilotEntryPath("paraclete"),"/paraclete-pilot/");
+ assert.equal(pilotEntryKind("/paraclete-pilot"),"paraclete");
+ assert.equal(pilotRedirect("paraclete","/discovery-pilot/",token),"/paraclete-pilot/#"+token);
+ assert.equal(pilotRedirect("discovery","/paraclete-pilot/",token),"/discovery-pilot/#"+token);
+ assert.equal(pilotRedirect("paraclete","/paraclete-pilot/",token),null);
+ for(const source of ["/paraclete-pilot","/paraclete-pilot/"])assert.ok(cfg.rewrites.some(r=>r.source===source&&r.destination==="/paraclete-pilot/index.html"));
+ const headers=cfg.headers.find(h=>h.source==="/paraclete-pilot").headers;
+ assert.ok(headers.some(h=>h.key==="Referrer-Policy"&&h.value==="no-referrer"));
+ assert.ok(headers.some(h=>h.key==="Cache-Control"&&h.value.includes("no-store")));
+ assert.ok(readFileSync(new URL("../paraclete-pilot/index.html",import.meta.url),"utf8").includes("Paraclete · Our adventure"));
 });

@@ -2,13 +2,9 @@
 
 ## Current implementation
 
-The existing authenticated Discovery pilot and its permanent `paraclete` JSONB
-column remain the source of truth. No alternate accounts, database tables or
-client secrets. The live deployment branch is `feature/anthos-5-fidelity`.
+The standalone `/paraclete-pilot/` entry point and permanent `paraclete` JSONB state are reused. The pilot type is stored server-side on each enrollment; an independent Paraclete pilot is started from the existing admin Paraclete tab, creates individual private token links on `/paraclete-pilot/`, and does not require a Discovery survey or Deep Dive. Discovery and Paraclete can coexist for the same verified couple, with independent status, state, consent and retirement. Existing Discovery enrollments remain Discovery. The separate customer page reuses the existing shared planner, API and verified Anthos accounts. Invitation type is determined by the authenticated enrollment; older or mismatched paths redirect safely with the token kept in the URL fragment. No alternate accounts, new database table or client secrets. The live deployment branch is `feature/anthos-5-fidelity`.
 
-- Discovery interests remain separate from date planning. After each spouse
-  submits Discovery, time, budget, available dates and childcare are reused
-  where present. If missing they can be supplied in Plans. Shared budget and
+- Discovery interests remain separate from date planning. A standalone Paraclete pilot starts directly with each spouse’s time, budget, dates, childcare and Adventure Discovery preferences. Shared planning unlocks only when both explicitly share. Existing Discovery enrollments retain their saved journey and previously entered planning details. Shared budget and
   time are the more restrictive of the two spouses' limits.
 - Adventure Discovery asks about scope, distance, mood, interests and an optional
   note. Existing coarse ZIP/city, time window and childcare estimate are reused.
