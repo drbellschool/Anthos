@@ -1,4 +1,4 @@
-import {renderConcierge,localFields,acceptConciergeLive,renderDiscoveryCuisine} from "./paraclete.mjs?v=7";
+import {renderConcierge,localFields,acceptConciergeLive,SCOPES,MOODS,INTERESTS} from "./paraclete.mjs?v=10";
 // Anthos mobile customer journey. No third-party assets, tracking, or local token storage.
 const app=document.querySelector("#app"),topbar=document.querySelector("#topbar"),nav=document.querySelector("#nav"),alerts=document.querySelector("#alerts"),shell=document.querySelector(".shell");
 const token=location.hash.slice(1);
@@ -93,7 +93,7 @@ function episodeTile(parent,kind){
  const shared=kind==="shared",e=view[kind],unlocked=!!e,w=view.progress[kind],name=shared?"Shared Deep Dive":"Solo Deep Dive";
  return tile(parent,{type:kind,kicker:"Week "+(shared?"2":"3")+" · "+name,title:unlocked?e.title:shared?"Your story together":"Your own story",desc:unlocked?("Jack & Jill · "+w+" of 7 chapters completed"):(shared?"Unlocks after you both approve Discovery.":"Unlocks after you both finish the shared story."),status:unlocked?(w===7?"Completed":w?"Continue":"Ready"):"Locked",kind:unlocked?"":"neutral",fn:()=>showEpisode(kind),disabled:!unlocked})
 }
-function adventureTile(parent){const available=!!view.own;return tile(parent,{type:"adventure",kicker:"Paraclete · Shared Adventure",title:"Plan a date together",desc:available?"A separate space for dates, budget, destinations and food.":"Finish your Discovery interests whenever you're ready.",status:available?(view.planning?.intakeReady?"Planning together":"Start when ready"):"After Discovery",kind:available?"":"neutral",fn:()=>go("plans"),disabled:!available})}
+function adventureTile(parent){const available=!!view.own;return tile(parent,{type:"adventure",kicker:"Paraclete · Shared Adventure",title:"Plan a date together",desc:available?"A separate space to dream, discover and plan your adventure.":"Finish your Discovery interests whenever you're ready.",status:available?(view.planning?.intakeReady?"Planning together":"Start when ready"):"After Discovery",kind:available?"":"neutral",fn:()=>go("plans"),disabled:!available})}
 function today(){
  heading("Welcome, "+first(view.name)+".",view.reveal?"A little closer, together.":"Make a little time for the two of you.");
  const hero=add(app,"section",undefined,"hero");img(hero,art("discovery"),"hero-media");const c=add(hero,"div",undefined,"hero-content");
@@ -204,8 +204,8 @@ function episode(){
  if(chapter>1)button(app,"Previous chapter",()=>{chapter--;render(true)},"secondary");button(app,"Back to journey",()=>go("journey"),"ghost");
 }
 function taskState(own,partner){if(own==="done"&&partner==="done")return ["Completed by both",""];if(own==="done")return ["You finished",""];if(partner==="done")return ["Partner finished",""];if(own==="accepted"&&partner==="accepted")return ["Agreed together",""];if(own==="accepted")return ["You approved","neutral"];if(partner==="accepted")return ["Partner approved","neutral"];return ["Proposed","neutral"]}
-let intakeStep=0,intakeDraft=null,personalLive=null;
-function openIntake(step){intakeStep=step;intakeDraft=structuredClone(view.personalPlan);personalLive=null;go("intake")}
+let intakeStep=0,intakeDraft=null;
+function openIntake(step){intakeStep=step;intakeDraft=structuredClone(view.personalPlan);go("intake")}
 function selectField(parent,label,options,value,format,onChange){
  const l=add(parent,"label",label,"field-label"),s=add(l,"select");
  const blank=add(s,"option","Choose…");blank.value="";
@@ -218,40 +218,37 @@ function savePersonal(stepNext=null){
 }
 function intake(){
  if(!intakeDraft||!view.own){go("plans");return}
- const x=intakeDraft,d=view.survey;const titles=["Time & budget","Travel & practical details","Food ideas"];
- const top=add(app,"div",undefined,"survey-top");add(top,"p","Paraclete · "+(intakeStep+1)+" of 3","kicker");progress(top,intakeStep+1,3);
- heading(titles[intakeStep],["Choose what works for you. You can return later.","Tell Paraclete where to look and anything it needs to know.","Explore real local cuisines, or leave the meal for later."][intakeStep]);
+ const x=intakeDraft,d=view.survey;const titles=["Time & budget","Adventure Discovery"];
+ const top=add(app,"div",undefined,"survey-top");add(top,"p","Paraclete · "+(intakeStep+1)+" of 2","kicker");progress(top,intakeStep+1,2);
+ heading(titles[intakeStep],["Choose what works for you. You can return later.","What kind of adventure are you dreaming of this month?"][intakeStep]);
  const c=card("flat");
  if(intakeStep===0){
-  selectField(c,"Budget for the two of you",d.budgets,x.budget,n=>"$"+n,v=>x.budget=v);
-  selectField(c,"How much time do you have?",d.durations,x.duration,n=>n+" hours",v=>x.duration=v);
+  const budget=textField(c,"Budget for the two of you ($)",x.budget==null?"":String(x.budget),v=>x.budget=v===""?null:Number(v),"number");budget.min="1";budget.max="10000";budget.step=".01";
+  selectField(c,"How much time do you have?",[2,4,8,12,24,48,72],x.duration,n=>n+" hours",v=>x.duration=v);
   selectField(c,"Childcare",["Not needed","Arranged","Needs coordination","Prefer at-home"],x.childcare,v=>v,v=>x.childcare=v||"");
   const row=add(c,"div",undefined,"date-row"),picker=textField(row,"Potential date (optional)","",()=>{},"date");button(row,"Add",()=>{if(picker.value&&!x.dates.includes(picker.value)&&x.dates.length<14){x.dates.push(picker.value);render(false)}},"small secondary");
   const chips=add(c,"div",undefined,"date-chips");for(const date of x.dates){const b=add(chips,"button",formatDate(date)+" ×","date-chip");b.type="button";b.onclick=()=>{x.dates=x.dates.filter(v=>v!==date);render(false)}}
   textField(c,"Anything about your schedule? (optional)",x.notes,v=>x.notes=v,"textarea",300);
   button(app,"Save & return to Plans",()=>savePersonal());
-  button(app,"Save & continue to travel",()=>savePersonal(1),"secondary");
- }else if(intakeStep===1){
-  const get=localFields(c,x.local,view.registeredZip,{add,button,textField,setAlert},()=>{},{optional:true});
-  const save=next=>{const local=get();if(!local)return;x.local={...local,cuisines:x.local?.cuisines??[]};savePersonal(next)};
-  button(app,"Save & return to Plans",()=>save(null));
-  button(app,"Save & explore food ideas",()=>save(2),"secondary");
+  button(app,"Save & continue to Adventure Discovery",()=>savePersonal(1),"secondary");
  }else{
-  if(!x.local){add(c,"p","Save your travel preferences first.");button(c,"Set travel preferences",()=>openIntake(1));return}
-  if(x.childcare==="Prefer at-home")add(c,"p","You've chosen an at-home date. You can plan the meal together later.","muted");
-  else if(view.localDiscoveryReady)button(c,"Find local cuisines",()=>mutate("plan-local-research",{},()=>{personalLive=view.discoveryLocal},"Local cuisine ideas are ready."),"secondary");
-  else add(c,"p","Live local discovery is unavailable. You can still finish planning.","muted");
-  renderDiscoveryCuisine(c,personalLive,x.local.cuisines??[],{add,setAlert},values=>x.local.cuisines=values);
-  button(app,"Save & return to Plans",()=>savePersonal());
-  button(app,"Skip food ideas for now",()=>go("plans"),"secondary");
+  x.adventure??={scope:x.duration===2?"A few hours":x.duration===4?"An evening out":x.duration>=24?"An overnight escape":"An entire day",moods:[],interests:[],notes:""};
+  const v=x.adventure;
+  selectField(c,"How long would you like to get away?",SCOPES,v.scope,q=>q,q=>v.scope=q);
+  const initial=x.local??{miles:25,start:x.duration>=8?"10:00":"17:00",end:x.duration>=8?"20:00":"21:00",childcareCost:0,zip:"",details:""};
+  const get=localFields(c,initial,view.registeredZip,{add,button,textField,setAlert},()=>{},{optional:true,showPractical:!x.local});
+  function pick(title,options,field){add(c,"h3",title);const grid=add(c,"div",undefined,"cuisine-grid");for(const option of options){const b=add(grid,"button",option,"cuisine-chip"+(v[field].includes(option)?" selected":""));b.type="button";b.setAttribute("aria-pressed",String(v[field].includes(option)));b.onclick=()=>{v[field]=v[field].includes(option)?v[field].filter(z=>z!==option):[...v[field],option];b.classList.toggle("selected",v[field].includes(option));b.setAttribute("aria-pressed",String(v[field].includes(option)))}}}
+  pick("How do you want it to feel?",MOODS,"moods");pick("What sounds interesting this month?",INTERESTS,"interests");
+  textField(c,"Anything else on your mind? (optional)",v.notes,t=>v.notes=t,"textarea",500);
+  button(app,"Save my adventure preferences",()=>{const local=get();if(!local||!v.scope)return;x.local=local;savePersonal()});
  }
  button(app,"Back to Plans",()=>go("plans"),"ghost");
 }
 function personalPlanCards(){
- const c=card("flat");add(c,"h2","Your date planning");add(c,"p","Three small steps. Save any one and return whenever you're ready.","muted");
+ const c=card("flat");add(c,"h2","Your date planning");add(c,"p","A few practical details, then tell Paraclete what sounds fun.","muted");
  const x=view.personalPlan;
- const steps=[["Time & budget",view.planBasicsReady,0],["Travel & practical details",!!x?.local,1],["Food ideas",!!x?.local?.cuisines?.length,2]];
- for(const [label,done,n] of steps){const r=add(c,"div",undefined,"planning-step"),copy=add(r,"div");add(copy,"strong",label);add(copy,"p",done?"Saved":n===2?"Optional":"Not started","muted");button(r,done?"Edit":"Open",()=>openIntake(n),"small secondary",n===1&&!view.planBasicsReady||n===2&&!x?.local)}
+ const steps=[["Time & budget",view.planBasicsReady,0],["Adventure Discovery",!!x?.adventure,1]];
+ for(const [label,done,n] of steps){const r=add(c,"div",undefined,"planning-step"),copy=add(r,"div");add(copy,"strong",label);add(copy,"p",done?"Saved":"Not started","muted");button(r,done?"Edit":"Open",()=>openIntake(n),"small secondary",n===1&&!view.planBasicsReady)}
 }
 function plans(){
  heading("Our plans","Plan your date whenever you're ready.","Paraclete");
