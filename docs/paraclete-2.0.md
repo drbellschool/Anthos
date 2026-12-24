@@ -60,7 +60,7 @@ and Geocoding; no Maps JavaScript or Routes integration is required.
    tracking; referral link conversion is not enabled by this change.
 2. [Viator Partner Program](https://partnerresources.viator.com/): apply for
    Affiliate API Basic Access. Set production-only `VIATOR_API_KEY`; optional
-   `VIATOR_SANDBOX_API_KEY` is required only for live preview testing. Run the
+   `VIATOR_SANDBOX_API_KEY` is required for live preview testing. Credentials alone do not activate the integration. Set `PARACLETE_VIATOR_ENABLED=1` only in the intended environment after successful provider verification; production stays off until verified. Run the
    destination-cache migration before activation. The adapter uses a shared
    weekly taxonomy cache, up to four US destination cities inside the agreed
    geographic radius, selected date, duration, and conservative starting price
