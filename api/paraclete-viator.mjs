@@ -3,7 +3,8 @@
 export const VIATOR_MAX_CALLS=5;
 const env=()=>process.env.VERCEL_ENV==="preview"?"sandbox":"production";
 const key=()=>env()==="sandbox"?process.env.VIATOR_SANDBOX_API_KEY?.trim():process.env.VIATOR_API_KEY?.trim();
-export const viatorEnabled=()=>Boolean(key());
+// Credentials alone never activate the pilot. Enable only after provider verification.
+export const viatorEnabled=()=>process.env.PARACLETE_VIATOR_ENABLED==="1"&&Boolean(key());
 const host=()=>env()==="sandbox"?"https://api.sandbox.viator.com/partner":"https://api.viator.com/partner";
 const week=7*86400000;
 const validCenter=c=>Number.isFinite(c?.latitude)&&Math.abs(c.latitude)<=90&&Number.isFinite(c?.longitude)&&Math.abs(c.longitude)<=180;
