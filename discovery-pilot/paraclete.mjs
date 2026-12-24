@@ -71,10 +71,10 @@ export function renderConcierge(view,helpers){
  const {app,add,button,card,pill,sectionTitle,mutate,textField,setAlert,formatDate,first}=helpers;
  const a=view.concierge;if(!a)return;acceptConciergeLive(view);const c=a.context;
  const root=add(app,"section",undefined,"concierge");let panelParent=root;const act=(action,body={},label="Saved.")=>mutate(action,body,()=>{},label),panel=(cls="")=>add(panelParent,"section",undefined,"card concierge-card "+cls);
- const head=add(root,"div",undefined,"concierge-heading");add(head,"p","Paraclete","kicker");add(head,"h2","Your date, thoughtfully planned");add(head,"p",a.finalized?"Your shared adventure is ready.":"Choose an adventure together, then get the bookings sorted.","muted");
+ const head=add(root,"div",undefined,"concierge-heading");if(!helpers.premium)add(head,"p","Paraclete","kicker");add(head,"h2",helpers.premium?(a.finalized?"Your adventure, ready to enjoy.":"Make it unforgettable."): "Your date, thoughtfully planned");add(head,"p",a.finalized?"Your shared adventure is ready.":"Discover something you’ll both love, then confirm the details together.","muted");
  const rail=add(root,"div",undefined,"concierge-steps");for(const [label,done] of [["Discover",a.adventureReady],["Choose",!!a.finalized],["Confirm",!!a.finalized&&a.confirmations?.every(x=>x.done)],["Enjoy",!!a.memory||!!a.partnerMemory]])add(rail,"span",label,done?"complete":"");
- let x=panel("sand");add(x,"h3","Your shared limits");const metrics=add(x,"div",undefined,"concierge-metrics");for(const [label,val] of [["Total",money(c.budget)],["Time",c.hours+" hours"],["Date",c.date?formatDate(c.date):"Choose above"]]){const m=add(metrics,"div");add(m,"small",label);add(m,"strong",val)}
- add(x,"p",c.styles.join(" · "),"muted");if(c.area)add(x,"p",(live?.areaLabel||c.city||"ZIP "+c.zip)+" · within "+c.miles+" miles","muted");if(c.start)add(x,"p",time(c.start)+" – "+time(c.end)+" · childcare "+money(c.childcareCost),"muted");
+ let x=panel(helpers.premium?"pc-context":"sand");if(!helpers.premium){add(x,"h3","Your shared limits");const metrics=add(x,"div",undefined,"concierge-metrics");for(const [label,val] of [["Total",money(c.budget)],["Time",c.hours+" hours"],["Date",c.date?formatDate(c.date):"Choose above"]]){const m=add(metrics,"div");add(m,"small",label);add(m,"strong",val)}
+ add(x,"p",c.styles.join(" · "),"muted");if(c.area)add(x,"p",(live?.areaLabel||c.city||"ZIP "+c.zip)+" · within "+c.miles+" miles","muted");if(c.start)add(x,"p",time(c.start)+" – "+time(c.end)+" · childcare "+money(c.childcareCost),"muted");}
  if(c.deadline){const late=c.deadline<new Date().toISOString().slice(0,10);add(x,"p",a.finalized?"Planned for "+formatDate(c.date):late?"Your date is less than two weeks away. Finalize as soon as possible.":"Choose your adventure by "+formatDate(c.deadline)+" for a two-week booking window.",late&&!a.finalized?"notice-banner":"muted");}
  if(c.adventureReady){add(x,"p",[...(c.matchingMoods??[]),...(c.matchingInterests??[])].join(" · ")||"Explore both sets of interests.","muted");if(c.scopes?.some(q=>q==="An overnight escape"||q==="A weekend getaway"))add(x,"p","Your getaway preferences are saved. This pilot currently proposes same-day activities; lodging and overnight schedules are not yet connected.","muted");}
  if(!a.adventureReady&&!Object.keys(a.parts).length){add(x,"p",a.ownAdventure?"Waiting for "+first(view.partnerName)+" to finish Adventure Discovery.":"Complete your Adventure Discovery above to unlock shared research.","muted");return;}
@@ -88,11 +88,11 @@ export function renderConcierge(view,helpers){
  if(!c.homeRequired&&!c.area)add(root,"p","Agree on the same ZIP code or city and state in your logistics to search locally.","muted");
  x=panel();add(x,"h3","What sounds good?");
  if(c.homeRequired||!a.googleReady)home=true;
- const choose=add(x,"div",undefined,"mode-choice");button(choose,"Explore nearby",()=>{home=false;helpers.rerender()},"small secondary",c.homeRequired||!c.area||!a.googleReady);button(choose,"At-home date",()=>{home=true;helpers.rerender()},"small"+(home?"":" secondary"));
+ const choose=add(x,"div",undefined,"mode-choice");button(choose,"Explore nearby",()=>{home=false;helpers.rerender()},"small"+(home||!helpers.premium?" secondary":""),c.homeRequired||!c.area||!a.googleReady);button(choose,"At-home date",()=>{home=true;helpers.rerender()},"small"+(home?"":" secondary"));
  if(!a.googleReady)add(x,"p","Live local discovery is not configured yet. You can plan an at-home adventure or return when local research is available.","notice-banner");
  if(!c.date)add(x,"p","Agree on a date above before researching or building a plan.","muted");
  if(!home&&a.googleReady&&c.area&&c.date){
-  button(x,a.researched?"Refresh saved local options":"Find adventure ideas",()=>act(a.researched?"concierge-options":"concierge-research",{},"Local options are ready."),"secondary");
+  button(x,a.researched?"Refresh saved local options":"Find adventure ideas",()=>act(a.researched?"concierge-options":"concierge-research",{},"Local options are ready."),helpers.premium?"":"secondary");
   if(a.researched)button(x,"Search again for alternatives",()=>act("concierge-research",{},"New local options found."),"small secondary",a.callsRemaining<4);
   add(x,"p","Search results use your area, distance limit, meal budget and published hours. Confirm actual travel and availability before booking.","muted");
  }

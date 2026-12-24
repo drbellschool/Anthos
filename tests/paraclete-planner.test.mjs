@@ -100,3 +100,20 @@ test("Ticketmaster event adapter filters date, status, radius and minimum ticket
  const v=await searchEvents(c,origin,async(url)=>{const u=new URL(url);assert.equal(u.searchParams.get("apikey"),"mock");assert.equal(u.searchParams.get("radius"),"10");assert.ok(u.searchParams.get("geoPoint"));assert.equal(u.searchParams.has("name"),false);return Response.json({_embedded:{events:[e,{...e,id:"expensive",priceRanges:[{currency:"USD",min:1000}]},{...e,id:"cancelled",dates:{...e.dates,status:{code:"cancelled"}}}]}})});assert.equal(v.events.length,1);assert.equal(v.events[0].minimum,40);
  }finally{if(prev===undefined)delete process.env.TICKETMASTER_API_KEY;else process.env.TICKETMASTER_API_KEY=prev}
 });
+
+test("premium invitation preserves date proposal, acceptance, clearing and privacy gates",async()=>{
+ const {premiumPlans}=await import("../paraclete-pilot/experience.mjs");
+ const v={name:"Alex Example",partnerName:"Jamie Example",own:{consent:true},personalPlan:{adventure:{}},planBasicsReady:true,planning:{intakeReady:true,budget:150,hours:24,dates:["2027-01-09"],notes:[]},planChoices:{own:{date:null},partner:{date:"2027-01-09"}},concierge:{context:{miles:25,start:"10:00",end:"17:00"}}};
+ let nodes=[],calls=[],concierge=0,app={children:[]};
+ const add=(p,tag,t,cls)=>{const n={tag,textContent:t??"",className:cls??"",children:[],setAttribute(){}};nodes.push(n);p.children.push(n);return n};
+ const button=(p,t,fn)=>Object.assign(add(p,"button",t),{onclick:fn});
+ const draw=()=>{nodes=[];app.children=[];premiumPlans(v,{app,add,button,first:n=>n.split(" ")[0],formatDate:d=>d,textField:()=>({value:"2027-01-16"}),setAlert(){},mutate:(action,body)=>calls.push({action,body}),openIntake(){},renderConcierge:()=>concierge++})};
+ const btn=t=>nodes.find(n=>n.tag==="button"&&n.textContent===t);
+ draw();assert.ok(btn("That works for me"));assert.equal(concierge,0);btn("That works for me").onclick();assert.deepEqual(calls.pop(),{action:"plan-date",body:{date:"2027-01-09"}});
+ btn("Propose this date").onclick();assert.deepEqual(calls.pop(),{action:"plan-date",body:{date:"2027-01-16"}});
+ v.planChoices.own.date="2027-01-09";draw();assert.equal(concierge,1);assert.equal(btn("That works for me"),undefined);btn("Clear my choice").onclick();assert.deepEqual(calls.pop(),{action:"plan-date",body:{date:null}});
+ v.planning=null;v.planChoices=null;v.concierge=null;v.own=null;draw();assert.equal(concierge,1);assert.ok(btn("Choose my adventure interests"));assert.ok(!btn("That works for me"));
+});
+test("premium mobile browser: invitation, date approval and narrow-screen preferences",{skip:process.env.GITHUB_ACTIONS!=="true",timeout:60000},async()=>{
+ const {execFile}=await import("node:child_process");const {promisify}=await import("node:util");const result=await promisify(execFile)(process.execPath,["scripts/verify-paraclete-premium-browser.mjs"],{timeout:55000});assert.match(result.stdout,/PARACLETE_PREMIUM_PASS/);
+});

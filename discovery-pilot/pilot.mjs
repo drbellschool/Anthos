@@ -1,4 +1,5 @@
-import {renderConcierge,localFields,acceptConciergeLive,SCOPES,MOODS,INTERESTS} from "./paraclete.mjs?v=10";
+import {renderConcierge,localFields,acceptConciergeLive,SCOPES,MOODS,INTERESTS} from "./paraclete.mjs?v=11";
+import {premiumPlans} from "../paraclete-pilot/experience.mjs?v=1";
 import {pilotEntryKind,pilotRedirect} from "./pilot-entry.mjs";
 // Anthos mobile customer journey. No third-party assets, tracking, or local token storage.
 const app=document.querySelector("#app"),topbar=document.querySelector("#topbar"),nav=document.querySelector("#nav"),alerts=document.querySelector("#alerts"),shell=document.querySelector(".shell");
@@ -35,11 +36,11 @@ function header(){
   const logo=add(topbar,"span",entryKind==="paraclete"?"Paraclete":"anthos","brand");add(logo,"span","✳","brand-flower").setAttribute("aria-hidden","true");
   if(view){const p=add(topbar,"div",undefined,"pair");avatar(p,view.name);avatar(p,view.partnerName,true)}
  }else{
-  const b=add(topbar,"button",undefined,"back-top");b.type="button";add(b,"span","‹");add(b,"span",screen==="reveal"?"All discoveries":"Back to "+(root==="today"?"Today":root==="journey"?"Journey":root));b.onclick=()=>screen==="reveal"?go("reveal-list"):screen==="survey"&&draft?mutate("save-draft",{response:draft,step},()=>{screen=root;draft=null},"Draft saved."):back();
+  const b=add(topbar,"button",undefined,"back-top");b.type="button";add(b,"span","‹");add(b,"span",screen==="reveal"?"All discoveries":"Back to "+(root==="today"?"Today":root==="journey"?"Journey":isParaclete()&&root==="plans"?"Adventure":root));b.onclick=()=>screen==="reveal"?go("reveal-list"):screen==="survey"&&draft?mutate("save-draft",{response:draft,step},()=>{screen=root;draft=null},"Draft saved."):back();
   add(topbar,"span",screen==="survey"?"Discovery":screen==="intake"?"Date planning":screen==="reveal"||screen==="reveal-list"?"Our discoveries":screen==="shared"?"Shared story":"Solo story","top-label");
  }
  nav.replaceChildren();nav.hidden=!view||!ROOTS.has(screen);nav.className="nav";nav.style.gridTemplateColumns=isParaclete()?"repeat(2,1fr)":"";shell.classList.toggle("no-nav",nav.hidden);
- if(!nav.hidden)for(const [key,symbol,label] of (isParaclete()?tabs.filter(([key])=>["plans","us"].includes(key)):tabs)){const b=add(nav,"button",undefined,key===screen?"active":"");b.type="button";if(key===screen)b.setAttribute("aria-current","page");add(b,"span",symbol,"nav-icon "+key).setAttribute("aria-hidden","true");add(b,"span",label);b.onclick=()=>go(key)}
+ if(!nav.hidden)for(const [key,symbol,label] of (isParaclete()?tabs.filter(([key])=>["plans","us"].includes(key)):tabs)){const b=add(nav,"button",undefined,key===screen?"active":"");b.type="button";if(key===screen)b.setAttribute("aria-current","page");add(b,"span",symbol,"nav-icon "+key).setAttribute("aria-hidden","true");add(b,"span",isParaclete()&&key==="plans"?"Adventure":label);b.onclick=()=>go(key)}
 }
 async function request(action,body={}){
  const res=await fetch("/api/discovery-pilot",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},cache:"no-store",body:JSON.stringify({action,...body})});
@@ -255,6 +256,7 @@ function personalPlanCards(){
  for(const [label,done,n] of steps){const r=add(c,"div",undefined,"planning-step"),copy=add(r,"div");add(copy,"strong",label);add(copy,"p",done?"Saved":"Not started","muted");button(r,done?"Edit":"Open",()=>openIntake(n),"small secondary",n===1&&!view.planBasicsReady)}
 }
 function plans(){
+ if(isParaclete())return premiumPlans(view,{app,add,button,card,pill,sectionTitle,mutate,textField,setAlert,formatDate,first,openIntake,renderConcierge,rerender:()=>render(false)});
  heading(isParaclete()?"Our adventure":"Our plans","Plan your date whenever you're ready.","Paraclete");
  if(!view.own&&!isParaclete()){const c=card("waiting-card");add(c,"h2","Start with your interests");add(c,"p","Finish the short Discovery survey first. Date planning lives separately here.");button(c,"Back to Discovery",()=>go("today"));return}
  personalPlanCards();
