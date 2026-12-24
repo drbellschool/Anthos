@@ -1,4 +1,4 @@
-import {renderConcierge,localFields,acceptConciergeLive,SCOPES,MOODS,INTERESTS} from "./paraclete.mjs?v=8";
+import {renderConcierge,localFields,acceptConciergeLive,SCOPES,MOODS,INTERESTS} from "./paraclete.mjs?v=9";
 // Anthos mobile customer journey. No third-party assets, tracking, or local token storage.
 const app=document.querySelector("#app"),topbar=document.querySelector("#topbar"),nav=document.querySelector("#nav"),alerts=document.querySelector("#alerts"),shell=document.querySelector(".shell");
 const token=location.hash.slice(1);

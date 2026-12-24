@@ -12,6 +12,16 @@ async function db(table,params={},method="GET",body){
  if(!res.ok)fail(res.status===409?"A pilot already exists or changed. Refresh and try again.":"Discovery storage is temporarily unavailable.",res.status===409?409:502);
  return res.json();
 }
+// Shared, service-role-only destination taxonomy cache. A short lease prevents stampedes.
+function viatorCache(){
+ const table="anthos_viator_destination_cache",filter=id=>({id:"eq."+id});
+ return {
+  load:async id=>(await db(table,{...filter(id),limit:1}))[0],
+  claim:async(id,now,lease)=>(await db(table,{...filter(id),or:"(refresh_until.is.null,refresh_until.lt."+now+")"},"PATCH",{refresh_until:lease})).length===1,
+  store:(id,lease,destinations,refreshed_at)=>db(table,{...filter(id),refresh_until:"eq."+lease},"PATCH",{destinations,refreshed_at,refresh_until:null}),
+  release:(id,lease)=>db(table,{...filter(id),refresh_until:"eq."+lease},"PATCH",{refresh_until:null})
+ };
+}
 const current=r=>r&&!r.retired_at&&Date.parse(r.expires_at)>Date.now();
 const ready=r=>r.responses.every(x=>x?.consent===true);
 const name=(s)=>String(s||"Spouse").slice(0,60);
@@ -139,7 +149,7 @@ export async function updatePilot(token,b){
    s.intake[i]=next;
    if(next.local)s.settings[i]=next.local;
    if(tasteChanged||s.cuisines[i]===null&&taste.length)s.cuisines[i]=taste.length?taste:null;
-   if(constraintsChanged){s.catalog={restaurant:[],activity:[]};delete s.pairings;const romance=s.parts.romance;s.parts=romance?{romance}:{};delete s.verified;delete s.finalized}
+   if(constraintsChanged){s.catalog={restaurant:[],activity:[]};delete s.pairings;delete s.viatorCatalog;delete s.viatorSaved;const romance=s.parts.romance;s.parts=romance?{romance}:{};delete s.verified;delete s.finalized}
    else if(tasteChanged&&s.parts.restaurant){delete s.parts.restaurant;delete s.verified;delete s.finalized}
    paraclete=s;brief=planning({...r,responses,paraclete});
   }else if(b.action==="withdraw"){
@@ -208,7 +218,7 @@ async function updateConcierge(token,b,session){
    s=reserve(s,researchCost(s,b.action));
    r=await patch(r,{paraclete:s});
   }
-  const result=b.action==="concierge-verify"?await verifyPlan(r,s,registeredZip):await localResearch(r,s,registeredZip,b.action);
+  const result=b.action==="concierge-verify"?await verifyPlan(r,s,registeredZip):await localResearch(r,s,registeredZip,b.action,fetch,viatorCache());
   const fresh=await auth(token);if(fresh.r.revision!==r.revision||!ready(fresh.r))fail("Your partner changed the plan. Refresh before continuing.",409);
   return {...publicView(await patch(fresh.r,{paraclete:result.state}),i,registeredZip),conciergeLive:result.live};
  }

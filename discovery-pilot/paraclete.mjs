@@ -97,6 +97,21 @@ export function renderConcierge(view,helpers){
  if(home&&c.date)button(x,"Build our at-home itinerary",()=>act("concierge-home",{},"At-home itinerary proposed."));
  if(!home&&live?.events?.length){x=panel();add(x,"h3","Live events on your date");add(x,"p","Discover performances farther afield. These are independent event leads; ticket prices and the complete itinerary need confirmation.","muted");for(const e of live.events){const v=add(x,"article",undefined,"venue-card");add(v,"h3",e.name);add(v,"p",[e.venue,e.city,time(e.time),e.miles+" mi from your area"].filter(Boolean).join(" · "),"muted");if(e.minimum!==null)add(v,"p","From "+money(e.minimum)+" for two, before fees.");externalLink(v,"Explore tickets",e.website,add)}add(x,"small","Event information from Ticketmaster.","muted");}
  if(live?.eventsUnavailable)add(x,"p","Live event research is temporarily unavailable. Your local options are still available.","muted");
+ if(!home&&live?.viatorConfigured){
+  x=panel("sage");add(x,"h3","Something memorable, a little farther afield");
+  if(live.viatorUnavailable)add(x,"p","Some experience searches are temporarily unavailable. Local ideas are still available.","muted");
+  if(!live.experiences?.length&&!live.viatorUnavailable)add(x,"p","No bookable experiences found in the searched cities for this date and budget.","muted");
+  for(const e of live.experiences??[]){
+   const v=add(x,"article",undefined,"venue-card");if(e.photo){const im=add(v,"img",undefined,"viator-photo");im.src=e.photo;im.alt=e.name;im.loading="lazy";im.referrerPolicy="no-referrer";im.style.cssText="width:100%;height:160px;object-fit:cover;border-radius:10px";}
+   add(v,"h3",e.name);add(v,"p",[e.city,e.miles+" mi to city center",e.minutes?e.minutes+" min":null,e.rating?e.rating+" ★":null].filter(Boolean).join(" · "),"muted");
+   add(v,"p","Published price from "+money(e.fromPrice)+" · Check total for two, taxes and your preferred time.","venue-cost");
+   add(v,"p","Listed for your selected date; exact availability is not confirmed.","muted");
+   externalLink(v,"View experience & availability",e.website,add);
+   button(v,a.viatorSaved?.id===e.id?"Remove saved idea":"Save as an adventure idea",()=>act("concierge-viator-save",{id:a.viatorSaved?.id===e.id?null:e.id},"Shared experience preference saved."),"small secondary");
+  }
+  add(x,"small","Experiences by Viator. Anthos may earn a commission on qualifying bookings. Saved ideas are not part of the timed itinerary yet.","muted");
+ }
+ if(!home&&a.viatorSaved&&!live?.experiences?.some(e=>e.id===a.viatorSaved.id)){x=panel();add(x,"p","You have a saved experience idea. Refresh local options to view current details.","muted");button(x,"Remove saved idea",()=>act("concierge-viator-save",{id:null}),"small secondary");}
  if(!home&&live?.proposals?.length){
   x=panel("sage");add(x,"h3","Adventure ideas for the two of you");add(x,"p","Start with an experience, then enjoy a nearby meal. Activity price and reservations need confirmation.","muted");
   for(const p of live.proposals){const dinner=live.restaurant.find(d=>d.id===p.restaurant),activity=live.activity.find(d=>d.id===p.activity);if(!dinner||!activity)continue;

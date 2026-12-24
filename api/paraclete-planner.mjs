@@ -1,5 +1,6 @@
 // Paraclete 2.0: deterministic, couple-scoped planning. Google content is transient;
 // only place IDs, user submissions, approval state and request accounting are persisted.
+import {viatorEnabled,VIATOR_MAX_CALLS,searchViator} from "./paraclete-viator.mjs";
 export const MILES=[5,10,15,25,40,50,60,75,100,150,200,250,350];
 export const SCOPES=["A few hours","An evening out","An entire day","An overnight escape","A weekend getaway","Open to anything"];
 export const MOODS=["Romantic","Playful","Adventurous","Elegant","Relaxing","Spontaneous","Something new","Nostalgic","Intimate","Celebratory"];
@@ -72,13 +73,13 @@ const memoryView=x=>x?{reflection:x.reflection,at:x.at,hasPhoto:!!x.photoPath}:n
 export function viewConcierge(r,i,registeredZip){
  if(!r.planning||r.planning.intakeReady===false||!r.responses.every(x=>x?.consent===true))return null;
  const s=initial(r),c=context(r,s,registeredZip),matches=overlap(s);
- return {context:c,adventureReady:c.adventureReady,ownAdventure:preference(r,s,i),partnerAdventureReady:!!preference(r,s,1-i),confirmations:confirmationItems(s,c),settings:s.settings[i]??s.intake?.[i]?.local??r.responses[i]?.local??null,partnerSettingsReady:!c.missing[1-i],cuisines:s.cuisines[i],partnerVoted:!!s.cuisines[1-i],matches,partnerCuisines:matches?s.cuisines[1-i]:null,parts:Object.fromEntries(Object.entries(s.parts).map(([k,p])=>[k,{...p,own:p.approvals[i],partner:p.approvals[1-i],approvals:undefined}])),researched:s.catalog.restaurant.length+s.catalog.activity.length>0,hasRestaurant:s.catalog.restaurant.length>0,hasActivity:s.catalog.activity.length>0,googleReady:googleEnabled(),verified:s.verified??null,finalized:s.finalized??null,memory:memoryView(s.memory[i]),partnerMemory:memoryView(s.memory[1-i]),approved:partsReady(s),callsRemaining:Math.max(0,60-s.usage.calls),sharedTasks:r.planning.tasks.filter((_,j)=>r.plan_choices?.every(x=>x.tasks?.[j]==="done")).map(t=>t.title)};
+ return {context:c,adventureReady:c.adventureReady,ownAdventure:preference(r,s,i),partnerAdventureReady:!!preference(r,s,1-i),confirmations:confirmationItems(s,c),settings:s.settings[i]??s.intake?.[i]?.local??r.responses[i]?.local??null,partnerSettingsReady:!c.missing[1-i],cuisines:s.cuisines[i],partnerVoted:!!s.cuisines[1-i],matches,partnerCuisines:matches?s.cuisines[1-i]:null,parts:Object.fromEntries(Object.entries(s.parts).map(([k,p])=>[k,{...p,own:p.approvals[i],partner:p.approvals[1-i],approvals:undefined}])),viatorSaved:s.viatorSaved??null,researched:s.catalog.restaurant.length+s.catalog.activity.length>0,hasRestaurant:s.catalog.restaurant.length>0,hasActivity:s.catalog.activity.length>0,googleReady:googleEnabled(),verified:s.verified??null,finalized:s.finalized??null,memory:memoryView(s.memory[i]),partnerMemory:memoryView(s.memory[1-i]),approved:partsReady(s),callsRemaining:Math.max(0,60-s.usage.calls),sharedTasks:r.planning.tasks.filter((_,j)=>r.plan_choices?.every(x=>x.tasks?.[j]==="done")).map(t=>t.title)};
 }
 const invalidate=s=>{delete s.verified;delete s.finalized;};
 function nextVersion(s){s.proposalVersion=Math.max(s.proposalVersion??0,...Object.values(s.parts).map(p=>p.version??0))+1;return s.proposalVersion}
 function clearApprovals(s,key){if(s.parts[key]){s.parts[key].approvals=[null,null];s.parts[key].version=nextVersion(s)}}
 function changed(s,key){invalidate(s);clearApprovals(s,key);if(key==="restaurant"||key==="activity")clearApprovals(s,"logistics")}
-export function dateChanged(r){const s=initial(r);invalidate(s);clearApprovals(s,"logistics");return s}
+export function dateChanged(r){const s=initial(r);invalidate(s);clearApprovals(s,"logistics");delete s.viatorCatalog;delete s.viatorSaved;return s}
 function newPart(s,key,value){const version=nextVersion(s);s.parts[key]={...value,version,approvals:[null,null]};invalidate(s);if(key==="restaurant"||key==="activity")clearApprovals(s,"logistics")}
 function ensureContext(c,{local=true}={}){
  if(c.missing.some(Boolean))fail("Both spouses need to complete the missing logistics first.",409);
@@ -106,12 +107,17 @@ export function applyAction(r,i,b,registeredZip){
  if(a==="concierge-settings"){
   const next=validateLocal(b.settings);if(JSON.stringify(next)===JSON.stringify(s.settings[i]??r.responses[i]?.local))return s;
   s.settings[i]=next;
-  s.catalog={restaurant:[],activity:[]};delete s.pairings;s.cuisines[i]=next.cuisines?.length?next.cuisines:s.cuisines[i];s.parts={};invalidate(s);
+  s.catalog={restaurant:[],activity:[]};delete s.pairings;delete s.viatorCatalog;delete s.viatorSaved;s.cuisines[i]=next.cuisines?.length?next.cuisines:s.cuisines[i];s.parts={};invalidate(s);
  }else if(a==="concierge-cuisines"){
   if(c.missing.some(Boolean))fail("Complete your logistics first.",409);
   if(!Array.isArray(b.values)||!b.values.length||b.values.length>10||b.values.some(x=>!Object.hasOwn(CUISINES,x)))fail("Choose one or more cuisines.");
   s.cuisines[i]=unique(b.values);
   if(s.parts.restaurant){const old=s.parts.restaurant;if(!overlap(s)?.includes(old.cuisine))delete s.parts.restaurant;else changed(s,"restaurant")}invalidate(s);
+ }else if(a==="concierge-viator-save"){
+  ensureContext(c);
+  if(b.id===null){delete s.viatorSaved;return s}
+  if(s.viatorCatalog?.date!==c.date||!s.viatorCatalog.ids.includes(b.id))fail("That experience has changed. Refresh local ideas.",409);
+  s.viatorSaved={id:b.id,date:c.date};
  }else if(a==="concierge-home"){
   draftHome(r,s,c);
  }else if(a==="concierge-proposal"){
@@ -279,8 +285,8 @@ export async function searchEvents(c,origin,fetcher=fetch){
   return {events:events.slice(0,12)};
  }catch{return {events:[],eventsUnavailable:true}} // A missing provider never blocks Google options.
 }
-export function researchCost(s,action){const events=ticketmasterEnabled()?1:0;return action==="concierge-research"?3+events:action==="concierge-options"?1+s.catalog.restaurant.length+s.catalog.activity.length+events:3}
-export async function localResearch(r,s,registeredZip,action,fetcher=fetch){
+export function researchCost(s,action){const events=(ticketmasterEnabled()?1:0)+(viatorEnabled()?VIATOR_MAX_CALLS:0);return action==="concierge-research"?3+events:action==="concierge-options"?1+s.catalog.restaurant.length+s.catalog.activity.length+events:3}
+export async function localResearch(r,s,registeredZip,action,fetcher=fetch,viatorCache){
  const c=context(r,s,registeredZip);ensureContext(c);if(s.memory.some(Boolean)&&action!=="concierge-venues")fail("This adventure already has saved memories.",409);
  const origin=await center(c,fetcher);
  let restaurant,activity;
@@ -299,10 +305,11 @@ export async function localResearch(r,s,registeredZip,action,fetcher=fetch){
   [restaurant,activity]=await Promise.all([hydrate("restaurant"),hydrate("activity")]);
  }
  const proposals=pairExperiences(restaurant,activity,c);
- const events=await searchEvents(c,origin,fetcher);
+ const [events,viator]=await Promise.all([searchEvents(c,origin,fetcher),searchViator(c,origin,fetcher,viatorCache)]);
+ s.viatorCatalog={date:c.date,ids:viator.experiences.map(x=>x.id)};
  // Store only identifiers, not names, links, coordinates or provider content.
  s.pairings=proposals.map(({restaurant,activity})=>({restaurant,activity}));
- return {state:s,live:{restaurant,activity,proposals,...events,areaLabel:origin.areaLabel,availableCuisines:unique(restaurant.flatMap(x=>x.cuisines)),attribution:"Google Maps"}};
+ return {state:s,live:{restaurant,activity,proposals,...events,...viator,areaLabel:origin.areaLabel,availableCuisines:unique(restaurant.flatMap(x=>x.cuisines)),attribution:"Google Maps"}};
 }
 export function verifyBudget(c,s){
  const p=s.parts;if(!p.restaurant||!p.activity||!p.logistics||!p.romance)fail("Choose a meal, an activity and logistics first.",409);

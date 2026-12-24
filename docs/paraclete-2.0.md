@@ -52,8 +52,17 @@ and Geocoding; no Maps JavaScript or Routes integration is required.
    [affiliate program](https://developer.ticketmaster.com/partners/) for approved
    tracking; referral link conversion is not enabled by this change.
 2. [Viator Partner Program](https://partnerresources.viator.com/): apply for
-   Affiliate API access and affiliate tracking. Integration pending credentials
-   and partner-approved terms. Keep the couple on the provider's booking page.
+   Affiliate API Basic Access. Set production-only `VIATOR_API_KEY`; optional
+   `VIATOR_SANDBOX_API_KEY` is required only for live preview testing. Run the
+   destination-cache migration before activation. The adapter uses a shared
+   weekly taxonomy cache, up to four US destination cities inside the agreed
+   geographic radius, selected date, duration, and conservative starting price
+   ceiling (half the remaining couple budget). It ranks by shared interests;
+   costs, city-center distances, availability and timing remain estimates.
+   Preserves provider-returned affiliate URLs and displays a commission
+   disclosure. Save a shared idea; use booking links to confirm times and cost.
+   No automatic reservations. Live authentication and affiliate credit still
+   need verification; production credentials are never used in preview.
 3. [Expedia Group Travel Creator Program](https://partner.expediagroup.com/en-us/solutions/build-your-travel-experience/travel-creator-program):
    apply for an account covering Expedia, Vrbo and Hotels.com. Request search
    API access and the permitted deep-link method for AI-personalized web apps.
@@ -69,7 +78,9 @@ experience for the couple whether or not it earns a commission.
 Overnight/weekend and city/regional preferences can be saved, but current
 itinerary verification is still same-day. Google searches the shared area, not
 an exhaustive independent search of each city; separately discovered date-specific
-Ticketmaster events are leads, not selectable timed itinerary components yet.
+Ticketmaster events and Viator experiences are leads, not selectable timed itinerary components yet.
+Viator ideas may be saved by either spouse; only product IDs and date persist.
+Up to five additional Viator calls are reserved per local research request.
 No automatic bookings, hotel availability, AI web research, calendar reminders
 or customer dashboard memory presentation are implemented here. Next: regional
 city clustering, date-specific event anchors, lodging and activities integration,
@@ -77,7 +88,7 @@ opt-in Week 3 reminders, and live provider tests after credentials are supplied.
 
 ## Tests
 
-`node --test tests/discovery-pilot.test.mjs tests/paraclete-planner.test.mjs`
+`node --test tests/discovery-pilot.test.mjs tests/paraclete-planner.test.mjs tests/paraclete-viator.test.mjs`
 
 Provider fixtures are mocked, not billable live results. Before promoting this
 update, test both spouse links, mobile layout, early finalization and shared
