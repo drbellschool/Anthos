@@ -11,6 +11,10 @@ export function validateAdventure(v){
  return {scope:v.scope,moods:unique(v.moods),interests:unique(v.interests),notes:text(v.notes??"",500)};
 }
 const preference=(r,s,i)=>s.intake?.[i]?.adventure??null;
+const overnightScope=v=>v==="An overnight escape"||v==="A weekend getaway";
+const dayPlanAllowed=c=>!c.overnightRequested||c.dayPlanAgreed;
+export function ensureDayPlan(c){if(!dayPlanAllowed(c))fail("Your preferences include an overnight getaway. Lodging is not supported by this planner yet. Both spouses must explicitly agree to explore day-trip alternatives first.",409)}
+
 export function planningDeadline(date){if(!dateOK(date))return null;const d=new Date(date+"T12:00:00Z");d.setUTCDate(d.getUTCDate()-14);return d.toISOString().slice(0,10)}
 const today=()=>new Date().toISOString().slice(0,10);
 const confirmationItems=(s,c)=>{if(!s.finalized)return [];const p=s.parts;return [ ...(p.restaurant?.id!=="home"?[{key:"restaurant",label:"Restaurant arrangements confirmed",version:p.restaurant?.version}]:[]),...(p.activity?.id!=="home"?[{key:"activity",label:"Activity / tickets confirmed",version:p.activity?.version}]:[]),...(c.childcare.some(x=>x==="Needs coordination"||x==="Arranged")?[{key:"childcare",label:"Childcare confirmed",version:p.logistics?.version}]:[]),{key:"budget",label:"Money and timing are ready",version:p.logistics?.version}].map(x=>({...x,done:!!s.confirmations?.[x.key]&&s.confirmations[x.key].version===x.version&&s.confirmations[x.key].date===c.date&&s.confirmations[x.key].done===true}));};
@@ -58,7 +62,7 @@ export function context(r,s,registeredZip){
  const local=r.responses.map((x,i)=>s.settings[i]??s.intake?.[i]?.local??x?.local??null),a=local[0],b=local[1],p=r.planning,choices=r.plan_choices??[];
  const date=choices[0]?.date&&choices[0].date===choices[1]?.date?choices[0].date:null;
  const prefs=[preference(r,s,0),preference(r,s,1)],ready=prefs.every(Boolean);
- const result={theme:r.survey.title,styles:p.styles,budget:p.budget,hours:p.hours,date,deadline:planningDeadline(date),childcare:p.childcare,registeredZip:registeredZip||null,missing:local.map(x=>!x),homeRequired:p.childcare.includes("Prefer at-home"),adventureReady:ready,...(ready?{scopes:prefs.map(x=>x.scope),moods:unique(prefs.flatMap(x=>x.moods)),matchingMoods:prefs[0].moods.filter(x=>prefs[1].moods.includes(x)),interests:unique(prefs.flatMap(x=>x.interests)),matchingInterests:prefs[0].interests.filter(x=>prefs[1].interests.includes(x)),adventureNotes:prefs.map(x=>x.notes).filter(Boolean)}:{})};
+ const result={theme:r.survey.title,styles:p.styles,budget:p.budget,hours:p.hours,date,deadline:planningDeadline(date),childcare:p.childcare,registeredZip:registeredZip||null,missing:local.map(x=>!x),homeRequired:p.childcare.includes("Prefer at-home"),adventureReady:ready,overnightRequested:ready&&prefs.some(x=>overnightScope(x.scope)),dayPlanAgreed:s.dayPlanConsent?.every(x=>x===true)===true,...(ready?{scopes:prefs.map(x=>x.scope),moods:unique(prefs.flatMap(x=>x.moods)),matchingMoods:prefs[0].moods.filter(x=>prefs[1].moods.includes(x)),interests:unique(prefs.flatMap(x=>x.interests)),matchingInterests:prefs[0].interests.filter(x=>prefs[1].interests.includes(x)),adventureNotes:prefs.map(x=>x.notes).filter(Boolean)}:{})};
  if(!a||!b)return result;
  const areaA=locationFor(a,registeredZip),areaB=locationFor(b,registeredZip);
  const area=areaA&&areaB&&areaA.toLocaleLowerCase("en-US")===areaB.toLocaleLowerCase("en-US")?areaA:null;
@@ -74,15 +78,21 @@ const memoryView=x=>x?{reflection:x.reflection,at:x.at,hasPhoto:!!x.photoPath}:n
 export function viewConcierge(r,i,registeredZip){
  if(!r.planning||r.planning.intakeReady===false||!r.responses.every(x=>x?.consent===true))return null;
  const s=initial(r),c=context(r,s,registeredZip),matches=overlap(s);
- return {context:c,adventureReady:c.adventureReady,ownAdventure:preference(r,s,i),partnerAdventureReady:!!preference(r,s,1-i),confirmations:confirmationItems(s,c),settings:s.settings[i]??s.intake?.[i]?.local??r.responses[i]?.local??null,partnerSettingsReady:!c.missing[1-i],cuisines:s.cuisines[i],partnerVoted:!!s.cuisines[1-i],matches,partnerCuisines:matches?s.cuisines[1-i]:null,parts:Object.fromEntries(Object.entries(s.parts).map(([k,p])=>[k,{...p,own:p.approvals[i],partner:p.approvals[1-i],approvals:undefined}])),viatorSaved:s.viatorSaved??null,researched:s.catalog.restaurant.length+s.catalog.activity.length>0,hasRestaurant:s.catalog.restaurant.length>0,hasActivity:s.catalog.activity.length>0,googleReady:googleEnabled(),verified:s.verified??null,finalized:s.finalized??null,memory:memoryView(s.memory[i]),partnerMemory:memoryView(s.memory[1-i]),approved:partsReady(s),callsRemaining:Math.max(0,60-s.usage.calls),sharedTasks:r.planning.tasks.filter((_,j)=>r.plan_choices?.every(x=>x.tasks?.[j]==="done")).map(t=>t.title)};
+ const sharedPreferences=r.responses.map((_,j)=>{
+  const name=r.names?.[j]??("Spouse "+(j+1));
+  const saved=s.intake?.[j]??{},own=r.responses[j]??{},local=s.settings[j]??saved.local??own.local??null,adventure=preference(r,s,j);
+  return {name,budget:saved.budget??own.budget??null,duration:saved.duration??own.duration??null,childcare:saved.childcare??own.childcare??null,notes:saved.notes??own.notes??"",adventure,local:local?{miles:local.miles,start:local.start,end:local.end,area:locationFor(local,registeredZip),childcareCost:local.childcareCost,details:local.details??""}:null};
+ });
+ return {context:c,sharedPreferences,dayPlanConsent:{own:s.dayPlanConsent?.[i]===true,partner:s.dayPlanConsent?.[1-i]===true},adventureReady:c.adventureReady,ownAdventure:preference(r,s,i),partnerAdventureReady:!!preference(r,s,1-i),confirmations:confirmationItems(s,c),settings:s.settings[i]??s.intake?.[i]?.local??r.responses[i]?.local??null,partnerSettingsReady:!c.missing[1-i],cuisines:s.cuisines[i],partnerVoted:!!s.cuisines[1-i],matches,partnerCuisines:matches?s.cuisines[1-i]:null,parts:Object.fromEntries(Object.entries(s.parts).map(([k,p])=>[k,{...p,own:p.approvals[i],partner:p.approvals[1-i],approvals:undefined}])),viatorSaved:s.viatorSaved??null,researched:s.catalog.restaurant.length+s.catalog.activity.length>0,hasRestaurant:s.catalog.restaurant.length>0,hasActivity:s.catalog.activity.length>0,googleReady:googleEnabled(),verified:s.verified??null,finalized:s.finalized??null,memory:memoryView(s.memory[i]),partnerMemory:memoryView(s.memory[1-i]),approved:partsReady(s),callsRemaining:Math.max(0,60-s.usage.calls),sharedTasks:r.planning.tasks.filter((_,j)=>r.plan_choices?.every(x=>x.tasks?.[j]==="done")).map(t=>t.title)};
 }
 const invalidate=s=>{delete s.verified;delete s.finalized;};
 function nextVersion(s){s.proposalVersion=Math.max(s.proposalVersion??0,...Object.values(s.parts).map(p=>p.version??0))+1;return s.proposalVersion}
 function clearApprovals(s,key){if(s.parts[key]){s.parts[key].approvals=[null,null];s.parts[key].version=nextVersion(s)}}
 function changed(s,key){invalidate(s);clearApprovals(s,key);if(key==="restaurant"||key==="activity")clearApprovals(s,"logistics")}
-export function dateChanged(r){const s=initial(r);invalidate(s);clearApprovals(s,"logistics");delete s.viatorCatalog;delete s.viatorSaved;delete s.curated;if(s.parts.activity?.curated){delete s.parts.activity;clearApprovals(s,"logistics")}return s}
+export function dateChanged(r){const s=initial(r);invalidate(s);clearApprovals(s,"logistics");delete s.dayPlanConsent;delete s.viatorCatalog;delete s.viatorSaved;delete s.curated;if(s.parts.activity?.curated){delete s.parts.activity;clearApprovals(s,"logistics")}return s}
 function newPart(s,key,value){const version=nextVersion(s);s.parts[key]={...value,version,approvals:[null,null]};invalidate(s);if(key==="restaurant"||key==="activity")clearApprovals(s,"logistics")}
 function ensureContext(c,{local=true}={}){
+ ensureDayPlan(c);
  if(c.missing.some(Boolean))fail("Both spouses need to complete the missing logistics first.",409);
  if(!activeDate(c))fail("Agree on a current or future date together first.",409);
  if(c.minutes<60)fail("Your time windows do not leave at least an hour together.",409);
@@ -105,9 +115,13 @@ function themePrompt(theme,r){
 export function applyAction(r,i,b,registeredZip){
  const s=initial(r),c=context(r,s,registeredZip),a=b.action;
  if(s.memory.some(Boolean)&&a!=="concierge-memory")fail("This adventure already has saved memories. It cannot be replanned.",409);
- if(a==="concierge-settings"){
+ if(a==="concierge-day-alternative"){
+  if(!c.overnightRequested||typeof b.agree!=="boolean")fail("Choose whether to explore day-trip alternatives.");
+  s.dayPlanConsent??=[false,false];s.dayPlanConsent[i]=b.agree;
+  if(!b.agree){delete s.curated;delete s.pairings;s.parts={};invalidate(s)}
+ }else if(a==="concierge-settings"){
   const next=validateLocal(b.settings);if(JSON.stringify(next)===JSON.stringify(s.settings[i]??r.responses[i]?.local))return s;
-  s.settings[i]=next;
+  s.settings[i]=next;delete s.dayPlanConsent;
   s.catalog={restaurant:[],activity:[]};delete s.pairings;delete s.viatorCatalog;delete s.viatorSaved;delete s.curated;s.cuisines[i]=next.cuisines?.length?next.cuisines:s.cuisines[i];s.parts={};invalidate(s);
  }else if(a==="concierge-cuisines"){
   if(c.missing.some(Boolean))fail("Complete your logistics first.",409);
@@ -137,7 +151,7 @@ export function applyAction(r,i,b,registeredZip){
   const restaurant=s.parts.restaurant,activity=s.parts.activity;
   if(restaurant?.id!==pair.restaurant||restaurant.cost!==b.mealEstimate||restaurant.cuisine!==b.cuisine)newPart(s,"restaurant",{id:pair.restaurant,cost:b.mealEstimate,cuisine:b.cuisine});
   if(activity?.id!==pair.activity)newPart(s,"activity",{id:pair.activity,cost:0,needsCost:true});
-  if(!s.parts.logistics||s.parts.logistics.mode!=="local")newPart(s,"logistics",{mode:"local",start:c.start,transport:Math.min(10,c.remaining),travelMinutes:30,childcareConfirmed:false,notes:""});
+  if(!s.parts.logistics||s.parts.logistics.mode!=="local")newPart(s,"logistics",{mode:"local",start:c.start,transport:0,travelMinutes:30,childcareConfirmed:false,notes:""});
   if(!s.parts.romance)newPart(s,"romance",{note:"Exchange a handwritten appreciation before dessert.",conversation:themePrompt(c.theme,r)});
  }else if(a==="concierge-select"){
   ensureContext(c);const k=b.part;
@@ -145,7 +159,7 @@ export function applyAction(r,i,b,registeredZip){
   if(k==="restaurant"&&!Object.hasOwn(CUISINES,b.cuisine))fail("Choose a valid restaurant cuisine.",409);
   if(s.parts[k==="restaurant"?"activity":"restaurant"]?.id==="home")delete s.parts[k==="restaurant"?"activity":"restaurant"];
   newPart(s,k,{id:b.id,cost:b.cost,...(k==="restaurant"?{cuisine:b.cuisine}:{})});
-  if(!s.parts.logistics||s.parts.logistics.mode!=="local")newPart(s,"logistics",{mode:"local",start:c.start,transport:Math.min(10,c.remaining),travelMinutes:30,childcareConfirmed:false,notes:""});
+  if(!s.parts.logistics||s.parts.logistics.mode!=="local")newPart(s,"logistics",{mode:"local",start:c.start,transport:0,travelMinutes:30,childcareConfirmed:false,notes:""});
   if(!s.parts.romance)newPart(s,"romance",{note:"Before you leave, swap a handwritten note about something you appreciate in each other.",conversation:themePrompt(c.theme,r)});
  }else if(a==="concierge-edit"){
   const k=b.part,p=s.parts[k];if(!p||p.version!==b.version)fail("This proposal changed. Refresh and review it.",409);
@@ -166,6 +180,7 @@ export function applyAction(r,i,b,registeredZip){
   p.approvals[i]=b.vote;p.feedback??=[null,null];p.feedback[i]=b.vote==="change"?text(b.feedback??"",300):null;
   delete s.finalized;
  }else if(a==="concierge-finalize"){
+  ensureDayPlan(c);
   if(!partsReady(s)||!activeDate(c)||!s.verified||s.verified.date!==c.date)fail("Verify the schedule and budget, then approve each part together before finalizing.",409);
   s.finalized={at:new Date().toISOString(),date:c.date,deadline:c.deadline,late:today()>c.deadline};
  }else if(a==="concierge-confirm") {
@@ -230,13 +245,13 @@ const safeLink=s=>{try{const u=new URL(s);return u.protocol==="https:"?u.href:nu
 function summarize(p,c,origin,kind){
  if(!idOK(p.id)||p.businessStatus!=="OPERATIONAL"||!p.location||!Number.isFinite(p.location.latitude)||!Number.isFinite(p.location.longitude)||milesBetween(origin,p.location)>c.miles)return null;
  const cuisines=kind==="restaurant"?cuisineOf(p):[],cost=kind==="restaurant"?price(p):null;
- if(kind==="restaurant"&&(cost===null||cost>Math.max(0,c.remaining-10)))return null;
+ if(kind==="restaurant"&&(cost===null||cost>c.remaining))return null;
  const start=min(c.start),end=start+Math.min(c.minutes,kind==="restaurant"?60:30);
  const open=c.date?hours(p,c.date,start,end):null;
  // An overlapping portion of the window is necessary; exact itinerary checked separately.
  const canOpen=!!c.date&&(open===true||Array.from({length:Math.ceil(c.minutes/30)},(_,i)=>start+i*30).some(t=>t+30<=min(c.end)&&hours(p,c.date,t,t+30)===true));
  if(open!==null&&!canOpen)return null;
- return {id:p.id,name:p.displayName?.text||"Venue",address:p.formattedAddress||"",location:{latitude:p.location.latitude,longitude:p.location.longitude},cuisines,cost,open:canOpen?true:open,rating:p.rating??null,reviews:p.userRatingCount??null,publishedHours:p.regularOpeningHours,website:safeLink(p.websiteUri),maps:safeLink(p.googleMapsUri),miles:Math.round(milesBetween(origin,p.location)*10)/10,attributions:(p.attributions??[]).map(a=>({provider:a.provider,uri:safeLink(a.providerUri)}))};
+ return {id:p.id,name:p.displayName?.text||"Venue",category:(p.primaryType??"").replaceAll("_"," "),address:p.formattedAddress||"",location:{latitude:p.location.latitude,longitude:p.location.longitude},cuisines,cost,open:canOpen?true:open,rating:p.rating??null,reviews:p.userRatingCount??null,publishedHours:p.regularOpeningHours,website:safeLink(p.websiteUri),maps:safeLink(p.googleMapsUri),miles:Math.round(milesBetween(origin,p.location)*10)/10,attributions:(p.attributions??[]).map(a=>({provider:a.provider,uri:safeLink(a.providerUri)}))};
 }
 function activitySearch(styles,interests=[]){
  interests=unique(interests);

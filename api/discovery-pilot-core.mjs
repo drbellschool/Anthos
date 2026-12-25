@@ -1,7 +1,7 @@
 import {createHash,randomBytes,randomUUID} from "node:crypto";
 import {storySupabaseBase,storySupabaseHeaders,PRODUCTION_URL} from "./jj4-database-config.mjs";
 import {eligiblePairs,pilotSmsReady,sendSms} from "./jj41-sms-core.mjs";
-import {validateLocal,validateAdventure,initial,reset,viewConcierge,applyAction,dateChanged,context,reserve,researchCost,localResearch,verifyPlan,discoveryCuisineResearch,googleEnabled} from "./paraclete-planner.mjs";
+import {validateLocal,validateAdventure,initial,reset,viewConcierge,applyAction,dateChanged,context,reserve,researchCost,localResearch,verifyPlan,ensureDayPlan,discoveryCuisineResearch,googleEnabled} from "./paraclete-planner.mjs";
 import {pilotEntryPath} from "../discovery-pilot/pilot-entry.mjs";
 const TABLE="anthos_discovery_pilots", PETAL="money-stewardship", uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const hash=t=>createHash("sha256").update(t).digest("hex"), fail=(m,status=400)=>{throw Object.assign(Error(m),{status})}, now=()=>new Date().toISOString();
@@ -155,7 +155,7 @@ export async function updatePilot(token,b){
    s.intake[i]=next;
    if(next.local)s.settings[i]=next.local;
    if(tasteChanged||s.cuisines[i]===null&&taste.length)s.cuisines[i]=taste.length?taste:null;
-   if(constraintsChanged||JSON.stringify(next.adventure??null)!==JSON.stringify(old.adventure??null)){s.catalog={restaurant:[],activity:[]};delete s.pairings;delete s.viatorCatalog;delete s.viatorSaved;delete s.curated;const romance=s.parts.romance;s.parts=romance?{romance}:{};delete s.verified;delete s.finalized}
+   if(constraintsChanged||JSON.stringify(next.adventure??null)!==JSON.stringify(old.adventure??null)){s.catalog={restaurant:[],activity:[]};delete s.dayPlanConsent;delete s.pairings;delete s.viatorCatalog;delete s.viatorSaved;delete s.curated;const romance=s.parts.romance;s.parts=romance?{romance}:{};delete s.verified;delete s.finalized}
    else if(tasteChanged&&s.parts.restaurant){delete s.parts.restaurant;delete s.verified;delete s.finalized}
    if(isAdventure(r)&&b.share===true){if(!next.adventure||!next.local)fail("Complete your adventure preferences and travel details before sharing.",409);responses[i]={consent:true,submittedAt:now()}}
    paraclete=s;brief=planning({...r,responses,paraclete});
@@ -219,6 +219,7 @@ async function updateConcierge(token,b,session){
  const external=["concierge-research","concierge-options","concierge-venues","concierge-verify"].includes(b.action);
  if(external){
   let s=initial(r),c=context(r,s,registeredZip);
+  ensureDayPlan(c);
   const homeVerify=b.action==="concierge-verify"&&s.parts.logistics?.mode==="home";
   if(!homeVerify){
    if(c.missing.some(Boolean)||!c.area||!c.date||c.homeRequired)fail("Complete the shared local planning details first.",409);

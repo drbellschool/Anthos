@@ -66,3 +66,13 @@ test("regional lookup, shared selection, guard forged IDs, booking-pending verif
   assert.equal(dateChanged(r).parts.activity,undefined);
  }finally{for(const k of keys)if(old[k]===undefined)delete process.env[k];else process.env[k]=old[k]}
 });
+
+test("recommendations identify real shared interests and expose the fuel-only estimate",()=>{
+ const c={...ctx,matchingInterests:["Outdoor adventures"],interests:["Outdoor adventures","Arts & culture"]},d=dinner("meal",tx);
+ const a=makeAnchors([{id:"outdoor",name:"Example Nature Park",category:"park",location:tx,miles:1,rating:4.5}],[],[],c);
+ const [p]=curateAdventures([d],a,c,origin,["italian"]);
+ assert.deepEqual(p.match.shared,["Outdoor adventures"]);
+ assert.equal(p.match.sharedCuisine,true);
+ assert.equal(p.transportation,Math.round(p.travelBasis.estimatedMiles*3/25*100)/100);
+ assert.ok(p.transportation<10,"No fixed $10 travel charge");
+});

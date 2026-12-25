@@ -10,12 +10,16 @@ const mins=t=>Number(t.slice(0,2))*60+Number(t.slice(3)),clock=n=>String(Math.fl
 const ceil5=n=>Math.ceil(n/5)*5;
 const keywords={"Food experiences":/food|cook|tast|culinary|wine|chocolate/i,"Outdoor adventures":/hike|hiking|kayak|bike|outdoor|garden|boat|sail|nature|horse|trail|park/i,"Arts & culture":/museum|art|history|historic|architecture|gallery/i,"Live performances":/show|music|theat|comedy|concert|performance|cabaret/i,"Relaxation & wellness":/spa|wellness|relax|massage/i,"Learning something new":/class|workshop|lesson|learn/i,"Games & entertainment":/escape room|game|entertainment|attraction|bowling/i,"Hidden gems":/hidden|local|secret|historic|unique/i};
 const moodWords={"Romantic":/garden|wine|sunset|spa|cruise|dinner/i,"Playful":/game|comedy|bowling|escape|arcade/i,"Adventurous":/kayak|hike|trail|climb|outdoor|boat/i,"Elegant":/theatre|theater|symphony|art|jazz|wine/i,"Relaxing":/spa|garden|boat|walk/i,"Something new":/class|lesson|tour|workshop/i,"Celebratory":/show|concert|wine|tast/i};
-function score(a,c){
+function preferenceMatch(a,c){
  const text=[a.name,a.category].filter(Boolean).join(" ");
- const interests=(c.interests??[]).filter(i=>keywords[i]?.test(text)).length;
- const matches=(c.matchingInterests??[]).filter(i=>keywords[i]?.test(text)).length;
- const moods=(c.matchingMoods??[]).filter(i=>moodWords[i]?.test(text)).length;
- return matches*8+interests*3+moods*2+(a.rating??3);
+ const shared=(c.matchingInterests??[]).filter(i=>keywords[i]?.test(text));
+ const individual=(c.interests??[]).filter(i=>!shared.includes(i)&&keywords[i]?.test(text));
+ const moods=(c.matchingMoods??[]).filter(i=>moodWords[i]?.test(text));
+ return {shared,individual,moods};
+}
+function score(a,c){
+ const match=preferenceMatch(a,c);
+ return match.shared.length*11+match.individual.length*3+match.moods.length*2+(a.rating??3);
 }
 export function makeAnchors(activity,events,experiences,c){
  return [
@@ -28,8 +32,10 @@ export function allowances(origin,a,d){
  const outgoing=milesBetween(origin,d.location),returning=milesBetween(origin,a.location),local=milesBetween(d.location,a.location);
  // Conservative heuristics, not road distances or travel times. Include parking/arrival buffer.
  const travelMinutes=ceil5(Math.max(10,(outgoing+returning)*60/45+Math.max(15,local*60/25)+10));
- const transportation=Math.ceil((outgoing+returning+local)*.35+10);
- return {travelMinutes,transportation,nearbyMiles:Math.round(local*10)/10,originMiles:Math.round(Math.max(outgoing,returning))};
+ // Fuel-only illustration based on area-center straight-line miles, not a driving quote.
+ const estimatedMiles=Math.round((outgoing+returning+local)*10)/10, fuelPrice=3,mpg=25;
+ const transportation=Math.round(estimatedMiles*fuelPrice/mpg*100)/100;
+ return {travelMinutes,transportation,travelBasis:{estimatedMiles,fuelPrice,mpg},nearbyMiles:Math.round(local*10)/10,originMiles:Math.round(Math.max(outgoing,returning))};
 }
 export function planSlots(c,{start,travelMinutes,activityMinutes,fixedTime,order="meal-first"}){
  if(!Number.isInteger(activityMinutes)||activityMinutes<15||activityMinutes>720||!Number.isInteger(travelMinutes)||travelMinutes<0||travelMinutes>720)return null;
@@ -66,7 +72,7 @@ export function curateAdventures(restaurants,anchors,c,origin,matchingCuisines=[
    if(!schedule)continue;
    const cuisine=d.cuisines.find(k=>matchingCuisines.includes(k))??d.cuisines[0];
    candidates.push({provider:a.provider,activity:a.id,restaurant:d.id,cuisine,mealEstimate:d.cost,activityEstimate:a.minimum??null,activityMinutes:a.minutes,activityStart:schedule.activityStart,order,schedule,...travel,estimatedTotal:d.cost+minimum+travel.transportation+c.childcareCost,
-    approximateLocation:!!a.approximateLocation,score:score(a,c)+Number(matchingCuisines.includes(cuisine))*4+(d.rating??3)-travel.nearbyMiles*.15});
+    approximateLocation:!!a.approximateLocation,match:{...preferenceMatch(a,c),sharedCuisine:matchingCuisines.includes(cuisine)},score:score(a,c)+Number(matchingCuisines.includes(cuisine))*4+(d.rating??3)-travel.nearbyMiles*.15});
   }
  }
  candidates.sort((a,b)=>b.score-a.score||a.estimatedTotal-b.estimatedTotal||a.activity.localeCompare(b.activity));

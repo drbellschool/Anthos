@@ -12,7 +12,7 @@ const time=t=>{if(!t)return "Not chosen";const [h,m]=t.split(":").map(Number);re
 let live=null,contextStamp="",pilotName="",home=false;const photos={};
 function clearPhotos(){for(const key of Object.keys(photos)){URL.revokeObjectURL(photos[key]);delete photos[key]}}
 export function acceptConciergeLive(view){
- const c=view.concierge?.context,stamp=JSON.stringify([c?.area,c?.date,c?.miles,c?.start,c?.end,c?.childcareCost,c?.budget,c?.hours,c?.interests,c?.moods,view.concierge?.researched]);
+ const c=view.concierge?.context,stamp=JSON.stringify([c?.area,c?.date,c?.miles,c?.start,c?.end,c?.childcareCost,c?.budget,c?.hours,c?.interests,c?.moods,c?.dayPlanAgreed,view.concierge?.researched]);
  if(pilotName!==view.name||contextStamp!==stamp){clearPhotos();live=null;contextStamp=stamp;pilotName=view.name}
  if(view.conciergeLive)live={...live,...view.conciergeLive};
  if(live&&!view.concierge?.verified)delete live.itinerary;
@@ -76,8 +76,16 @@ export function renderConcierge(view,helpers){
  let x=panel(helpers.premium?"pc-context":"sand");if(!helpers.premium){add(x,"h3","Your shared limits");const metrics=add(x,"div",undefined,"concierge-metrics");for(const [label,val] of [["Total",money(c.budget)],["Time",c.hours+" hours"],["Date",c.date?formatDate(c.date):"Choose above"]]){const m=add(metrics,"div");add(m,"small",label);add(m,"strong",val)}
  add(x,"p",c.styles.join(" · "),"muted");if(c.area)add(x,"p",(live?.areaLabel||c.city||"ZIP "+c.zip)+" · within "+c.miles+" miles","muted");if(c.start)add(x,"p",time(c.start)+" – "+time(c.end)+" · childcare "+money(c.childcareCost),"muted");}
  if(c.deadline){const late=c.deadline<new Date().toISOString().slice(0,10);add(x,"p",a.finalized?"Planned for "+formatDate(c.date):late?"Your date is less than two weeks away. Finalize as soon as possible.":"Choose your adventure by "+formatDate(c.deadline)+" for a two-week booking window.",late&&!a.finalized?"notice-banner":"muted");}
- if(c.adventureReady){add(x,"p",[...(c.matchingMoods??[]),...(c.matchingInterests??[])].join(" · ")||"Explore both sets of interests.","muted");if(c.scopes?.some(q=>q==="An overnight escape"||q==="A weekend getaway"))add(x,"p","Your getaway preferences are saved. This pilot currently proposes same-day activities; lodging and overnight schedules are not yet connected.","muted");}
+ if(c.adventureReady){add(x,"p",[...(c.matchingMoods??[]),...(c.matchingInterests??[])].join(" · ")||"Explore both sets of interests.","muted");}
  if(!a.adventureReady&&!Object.keys(a.parts).length){add(x,"p",a.ownAdventure?"Waiting for "+first(view.partnerName)+" to finish Adventure Discovery.":"Complete your Adventure Discovery above to unlock shared research.","muted");return;}
+ if(c.overnightRequested&&!a.finalized){
+  x=panel("sand");
+  add(x,"h3",c.dayPlanAgreed?"Day-trip alternatives only":"Your overnight getaway");
+  add(x,"p","Your preferences include an overnight trip. Lodging, overnight availability and next-day itineraries are not yet supported here. A restaurant and park alone do not fulfill that request.");
+  if(!c.dayPlanAgreed)add(x,"p",a.dayPlanConsent?.own?"Waiting for "+first(view.partnerName)+" to agree to day-trip alternatives.":"If you'd like, both of you can agree to explore day-trip alternatives while keeping your overnight preferences saved.","muted");
+  button(x,a.dayPlanConsent?.own?"Withdraw my day-trip approval":"Explore day-trip alternatives instead",()=>act("concierge-day-alternative",{agree:!a.dayPlanConsent?.own},"Day-trip preference saved."),"secondary");
+  if(!c.dayPlanAgreed)return;
+ }
  if(a.sharedTasks.length){add(x,"strong","Celebrate what you've accomplished");for(const t of a.sharedTasks)add(x,"p","✓ "+t)}
  if(!view.personalPlan){
  x=panel();add(x,"h3",a.settings?"Planning details":"A few missing logistics");
@@ -99,16 +107,27 @@ export function renderConcierge(view,helpers){
  if(home&&c.date)button(x,"Build our at-home itinerary",()=>act("concierge-home",{},"At-home itinerary proposed."));
  if(!home&&live?.curated?.length){
   x=panel("sage");add(x,"h3",live.curated.length===3?"Three ways to make this date special":"Your curated date adventures");
-  add(x,"p","Paraclete paired experiences with meals that fit your shared interests and limits. Review the estimated plan together.","muted");
+  add(x,"p","Review why each activity was selected, the budget assumptions and the provisional schedule.","muted");
   for(const p of live.curated){
    const a=(p.provider==="ticketmaster"?live.events:p.provider==="viator"?live.experiences:live.activity)?.find(z=>z.id===p.activity),d=live.restaurant?.find(z=>z.id===p.restaurant);if(!a||!d)continue;
    const v=add(x,"article",undefined,"venue-card");
    if(a.photo){const im=add(v,"img",undefined,"viator-photo");im.src=a.photo;im.alt=a.name;im.loading="lazy";im.referrerPolicy="no-referrer";im.style.cssText="width:100%;height:160px;object-fit:cover;border-radius:10px";}
    add(v,"h3",a.name);add(v,"p",[a.city||a.address,p.originMiles+" mi from your area"+(p.approximateLocation?" (city estimate)":"")].filter(Boolean).join(" · "),"muted");
+   if(p.match){
+    const reasons=add(v,"div",undefined,"pc-practical");
+    add(reasons,"strong","Why this idea?");
+    if(p.match.shared.length)add(reasons,"p","Shared interests: "+p.match.shared.join(", "));
+    if(p.match.individual.length)add(reasons,"p","One of you selected: "+p.match.individual.join(", "));
+    if(p.match.moods.length)add(reasons,"p","Possible mood fit: "+p.match.moods.join(", "));
+    if(p.match.sharedCuisine)add(reasons,"p","Meal: a shared preference for "+(CUISINES[p.cuisine]||p.cuisine)+".");
+    if(!p.match.shared.length&&!p.match.individual.length&&!p.match.moods.length)add(reasons,"p","No direct activity preference match; an alternative within your current planning limits.","muted");
+    if(!p.match.sharedCuisine)add(reasons,"p","Meal: nearby and within the estimated budget; not a confirmed shared cuisine.","muted");
+   }
    const schedule=[{t:p.schedule.mealStart,label:d.name},{t:p.schedule.activityStart,label:a.name}].sort((a,b)=>a.t.localeCompare(b.t));
    const line=add(v,"div",undefined,"itinerary-timeline");for(const stop of schedule){const z=add(line,"div");add(z,"strong",time(stop.t));add(z,"span",stop.label)}const z=add(line,"div");add(z,"strong",time(p.schedule.end));add(z,"span","Return / finish");
    add(v,"p",money(p.estimatedTotal)+(p.activityEstimate===null?" + activity cost still to confirm":" estimated from starting prices for two"),"venue-cost");
-   add(v,"p",money(p.mealEstimate)+" meal · "+money(p.transportation)+" estimated travel · "+money(c.childcareCost)+" childcare"+(p.activityEstimate!==null?" · "+money(p.activityEstimate)+" activity estimate":""),"muted");
+   add(v,"p",money(p.mealEstimate)+" meal · "+money(p.transportation)+" estimated fuel · "+money(c.childcareCost)+" childcare"+(p.activityEstimate!==null?" · "+money(p.activityEstimate)+" activity estimate":""),"muted");
+   if(p.travelBasis){const t=p.travelBasis;add(v,"p","Fuel estimate: "+t.estimatedMiles+" straight-line miles (all legs) ÷ "+t.mpg+" mpg × "+money(t.fuelPrice)+"/gal. Illustrative only; edit your allowance after choosing. Parking, tolls and actual driving mileage are not included.","muted")}
    add(v,"p",p.travelMinutes+" minutes set aside for travel. "+(p.approximateLocation?"Restaurant is near the destination city; check the exact meeting point. ":"")+"Confirm actual travel time, activity length and availability before booking.","muted");
    const links=add(v,"div",undefined,"venue-links");externalLink(links,"Explore experience / booking",a.website||a.maps,add);externalLink(links,"Restaurant",d.website||d.maps,add);
    if(p.provider==="viator")add(v,"small","Experience by Viator. Anthos may earn a commission on qualifying bookings.","muted");
@@ -167,7 +186,8 @@ export function renderConcierge(view,helpers){
    button(x,p.curated?"Confirm activity time & estimate":"Save revised estimate",()=>act("concierge-edit",{part:k,version:p.version,cost:cost.value===""?NaN:Number(cost.value),...(starts?{activityStart:starts.value,activityMinutes:Number(minutes.value)}:{})}),"small secondary");
   }else if(k==="logistics"){
    add(x,"p",formatDate(c.date)+" · "+time(p.start)+" · "+(p.mode==="local"?"Out locally":"At home"));
-   const start=textField(x,"Start time",p.start,()=>{},"time"),transport=textField(x,"Transportation allowance ($)",String(p.transport),()=>{},"number");
+   const start=textField(x,"Start time",p.start,()=>{},"time"),transport=textField(x,"Your travel allowance ($)",String(p.transport),()=>{},"number");
+   if(p.mode==="local")add(x,"p","Adjust this allowance for your actual fuel, parking and tolls. Enter 0 if you do not want to count transportation in the date budget.","muted");
    const travel=p.mode==="local"?textField(x,"Time set aside for travel (total minutes)",String(p.travelMinutes??30),()=>{},"number"):null;if(travel){travel.min=0;travel.max=720;travel.step=5;add(x,"p","Your planning allowance, not a calculated driving time.","muted")}
    
    let order=null;if(p.order){const label=add(x,"label","Order of the adventure","field-label");order=add(label,"select");for(const [value,label] of [["meal-first","Meal, then activity"],["activity-first","Activity, then meal"]]){const o=add(order,"option",label);o.value=value}order.value=p.order}
