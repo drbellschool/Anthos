@@ -27,9 +27,9 @@ document.addEventListener("DOMContentLoaded",async()=>{
   check(!btn("Find adventure ideas"),"Conflicting selections must not unlock research");
   click("That works for me");await until(()=>btn("Find adventure ideas"));bounds();check(window.__fixture.calls.at(-1).date===window.__fixture.date,"Existing partner date not selected");
   click("Find adventure ideas");await until(()=>q(".pc-adventure-option"));bounds();check(q(".pc-option-price").textContent.includes("$70.00+"),"Known subtotal must make unknown activity cost visible");check(q(".pc-option-price").textContent.includes("Activity cost not yet included"),"Missing activity cost hidden");q(".pc-option-costs").open=true;bounds();check(q(".pc-option-costs").textContent.includes("Lodging"),"Lodging exclusion missing");
-  q("#nav button:last-child").click();await until(()=>q(".pc-budget-pair"));bounds();check(!document.body.textContent.includes("Withdraw sharing permission"),"Sharing permission is still exposed");check(document.body.textContent.includes("Jamie"),"Partner answers missing");q("#nav button:first-child").click();await until(()=>q(".pc-hero"));
+  q("#nav button:last-child").click();await until(()=>q(".pc-budget-pair"));bounds();check(!q("#app").textContent.includes("Withdraw sharing permission"),"Sharing permission is still exposed");check(q("#app").textContent.includes("Jamie"),"Partner answers missing");q("#nav button:first-child").click();await until(()=>q(".pc-hero"));
   q(".pc-alternate").open=true;click("Clear my choice");await until(()=>btn("That works for me"));check(window.__fixture.calls.at(-1).date===null,"Clear date API mismatch");
-  q(".pc-preferences:not(.pc-compare)").open=true;click("Edit");await until(()=>q(".survey-top"));bounds();check(document.body.textContent.includes("Hotel or Airbnb"),"All-in budget excludes lodging guidance");click("Back to Plans");await until(()=>q(".pc-hero"));bounds();
+  q(".pc-preferences:not(.pc-compare)").open=true;click("Edit");await until(()=>q(".survey-top"));bounds();check(q("#app").textContent.includes("Hotel or Airbnb"),"All-in budget excludes lodging guidance");click("Back to Plans");await until(()=>q(".pc-hero"));bounds();
   parent.postMessage({width:innerWidth,result:"PASS"},"*");
  }catch(e){parent.postMessage({width:innerWidth,result:"FAIL: "+e.message},"*")}
 });
