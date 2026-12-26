@@ -2,6 +2,7 @@
 // only place IDs, user submissions, approval state and request accounting are persisted.
 import {viatorEnabled,VIATOR_MAX_CALLS,searchViator} from "./paraclete-viator.mjs";
 import {normalizeTrip,sameTrip,tripNights} from "../discovery-pilot/trip-dates.mjs";
+import {getawayView,applyGetawayAction,appliesGetaway,getawayConfirmations,clearGetaway} from "../discovery-pilot/getaway-flow.mjs";
 import {makeAnchors,curateAdventures,planSlots} from "./paraclete-curation.mjs";
 export const MILES=[5,10,15,25,40,50,60,75,100,150,200,250,350];
 export const SCOPES=["A few hours","An evening out","An entire day","An overnight escape","A weekend getaway","Open to anything"];
@@ -18,7 +19,7 @@ export function ensureDayPlan(c){if(!dayPlanAllowed(c))fail("Your preferences in
 
 export function planningDeadline(date){if(!dateOK(date))return null;const d=new Date(date+"T12:00:00Z");d.setUTCDate(d.getUTCDate()-14);return d.toISOString().slice(0,10)}
 const today=()=>new Date().toISOString().slice(0,10);
-const confirmationItems=(s,c)=>{if(!s.finalized)return [];const p=s.parts;return [ ...(p.restaurant?.id!=="home"?[{key:"restaurant",label:"Restaurant arrangements confirmed",version:p.restaurant?.version}]:[]),...(p.activity?.id!=="home"?[{key:"activity",label:"Activity / tickets confirmed",version:p.activity?.version}]:[]),...(c.childcare.some(x=>x==="Needs coordination"||x==="Arranged")?[{key:"childcare",label:"Childcare confirmed",version:p.logistics?.version}]:[]),{key:"budget",label:"Money and timing are ready",version:p.logistics?.version}].map(x=>({...x,done:!!s.confirmations?.[x.key]&&s.confirmations[x.key].version===x.version&&s.confirmations[x.key].date===c.date&&s.confirmations[x.key].done===true}));};
+const confirmationItems=(s,c)=>{if(!s.finalized)return [];if(s.finalized.wholeAdventure)return getawayConfirmations(s,c);const p=s.parts;return [ ...(p.restaurant?.id!=="home"?[{key:"restaurant",label:"Restaurant arrangements confirmed",version:p.restaurant?.version}]:[]),...(p.activity?.id!=="home"?[{key:"activity",label:"Activity / tickets confirmed",version:p.activity?.version}]:[]),...(c.childcare.some(x=>x==="Needs coordination"||x==="Arranged")?[{key:"childcare",label:"Childcare confirmed",version:p.logistics?.version}]:[]),{key:"budget",label:"Money and timing are ready",version:p.logistics?.version}].map(x=>({...x,done:!!s.confirmations?.[x.key]&&s.confirmations[x.key].version===x.version&&s.confirmations[x.key].date===c.date&&s.confirmations[x.key].done===true}));};
 export const CUISINES={
  american:"American",barbecue:"Barbecue",mexican:"Mexican",italian:"Italian",pizza:"Pizza",
  chinese:"Chinese",japanese:"Japanese",thai:"Thai",indian:"Indian",seafood:"Seafood",
@@ -88,13 +89,13 @@ export function viewConcierge(r,i,registeredZip){
  if(!r.planning||r.planning.intakeReady===false||!r.responses.every(x=>x?.consent===true))return null;
  const s=initial(r),c=context(r,s,registeredZip),matches=overlap(s);
  const sharedPreferences=r.responses.map((_,j)=>preferenceSummary(r,s,j,registeredZip));
- return {context:c,sharedPreferences,discoveryLikes:s.discovery?.tripKey===tripKey(c)?{own:s.discovery.likes?.[i]??[],partner:s.discovery.likes?.[1-i]??[]}: {own:[],partner:[]},dayPlanConsent:{own:s.dayPlanConsent?.[i]===true,partner:s.dayPlanConsent?.[1-i]===true},adventureReady:c.adventureReady,ownAdventure:preference(r,s,i),partnerAdventureReady:!!preference(r,s,1-i),confirmations:confirmationItems(s,c),settings:s.settings[i]??s.intake?.[i]?.local??r.responses[i]?.local??null,partnerSettingsReady:!c.missing[1-i],cuisines:s.cuisines[i],partnerVoted:!!s.cuisines[1-i],matches,partnerCuisines:matches?s.cuisines[1-i]:null,parts:Object.fromEntries(Object.entries(s.parts).map(([k,p])=>[k,{...p,own:p.approvals[i],partner:p.approvals[1-i],approvals:undefined}])),viatorSaved:s.viatorSaved??null,researched:s.catalog.restaurant.length+s.catalog.activity.length>0,hasRestaurant:s.catalog.restaurant.length>0,hasActivity:s.catalog.activity.length>0,googleReady:googleEnabled(),verified:s.verified??null,finalized:s.finalized??null,memory:memoryView(s.memory[i]),partnerMemory:memoryView(s.memory[1-i]),approved:partsReady(s),callsRemaining:Math.max(0,60-s.usage.calls),sharedTasks:r.planning.tasks.filter((_,j)=>r.plan_choices?.every(x=>x.tasks?.[j]==="done")).map(t=>t.title)};
+ return {context:c,sharedPreferences,getaway:getawayView(s,c,i),discoveryLikes:s.discovery?.tripKey===tripKey(c)?{own:s.discovery.likes?.[i]??[],partner:s.discovery.likes?.[1-i]??[]}: {own:[],partner:[]},dayPlanConsent:{own:s.dayPlanConsent?.[i]===true,partner:s.dayPlanConsent?.[1-i]===true},adventureReady:c.adventureReady,ownAdventure:preference(r,s,i),partnerAdventureReady:!!preference(r,s,1-i),confirmations:confirmationItems(s,c),settings:s.settings[i]??s.intake?.[i]?.local??r.responses[i]?.local??null,partnerSettingsReady:!c.missing[1-i],cuisines:s.cuisines[i],partnerVoted:!!s.cuisines[1-i],matches,partnerCuisines:matches?s.cuisines[1-i]:null,parts:Object.fromEntries(Object.entries(s.parts).map(([k,p])=>[k,{...p,own:p.approvals[i],partner:p.approvals[1-i],approvals:undefined}])),viatorSaved:s.viatorSaved??null,researched:s.catalog.restaurant.length+s.catalog.activity.length>0,hasRestaurant:s.catalog.restaurant.length>0,hasActivity:s.catalog.activity.length>0,googleReady:googleEnabled(),verified:s.verified??null,finalized:s.finalized??null,memory:memoryView(s.memory[i]),partnerMemory:memoryView(s.memory[1-i]),approved:partsReady(s),callsRemaining:Math.max(0,60-s.usage.calls),sharedTasks:r.planning.tasks.filter((_,j)=>r.plan_choices?.every(x=>x.tasks?.[j]==="done")).map(t=>t.title)};
 }
 const invalidate=s=>{delete s.verified;delete s.finalized;};
 function nextVersion(s){s.proposalVersion=Math.max(s.proposalVersion??0,...Object.values(s.parts).map(p=>p.version??0))+1;return s.proposalVersion}
 function clearApprovals(s,key){if(s.parts[key]){s.parts[key].approvals=[null,null];s.parts[key].version=nextVersion(s)}}
 function changed(s,key){invalidate(s);clearApprovals(s,key);if(key==="restaurant"||key==="activity")clearApprovals(s,"logistics")}
-export function dateChanged(r){const s=initial(r);invalidate(s);for(const k of ["restaurant","activity","logistics"])clearApprovals(s,k);delete s.confirmations;delete s.discovery;delete s.dayPlanConsent;delete s.pairings;delete s.viatorCatalog;delete s.viatorSaved;delete s.curated;if(s.parts.activity?.curated){delete s.parts.activity;clearApprovals(s,"logistics")}return s}
+export function dateChanged(r){const s=initial(r);clearGetaway(s);invalidate(s);for(const k of ["restaurant","activity","logistics"])clearApprovals(s,k);delete s.confirmations;delete s.discovery;delete s.dayPlanConsent;delete s.pairings;delete s.viatorCatalog;delete s.viatorSaved;delete s.curated;if(s.parts.activity?.curated){delete s.parts.activity;clearApprovals(s,"logistics")}return s}
 function newPart(s,key,value){const version=nextVersion(s);s.parts[key]={...value,version,approvals:[null,null]};invalidate(s);if(key==="restaurant"||key==="activity")clearApprovals(s,"logistics")}
 function ensureContext(c,{local=true,discoveryOnly=false}={}){
  if(!discoveryOnly)ensureDayPlan(c);
@@ -119,6 +120,8 @@ function themePrompt(theme,r){
 }
 export function applyAction(r,i,b,registeredZip){
  const s=initial(r),c=context(r,s,registeredZip),a=b.action;
+ if(appliesGetaway(a,s))return applyGetawayAction(s,c,i,b);
+ if(s.getaway?.draft&&a!=="concierge-memory")fail("Use your shared plan to update this adventure.",409);
  if(s.memory.some(Boolean)&&a!=="concierge-memory")fail("This adventure already has saved memories. It cannot be replanned.",409);
  if(a==="concierge-day-alternative"){
   if(!c.overnightRequested||typeof b.agree!=="boolean")fail("Choose whether to explore day-trip alternatives.");
@@ -126,11 +129,12 @@ export function applyAction(r,i,b,registeredZip){
   if(!b.agree){delete s.curated;delete s.pairings;s.parts={};invalidate(s)}
  }else if(a==="concierge-settings"){
   const next=validateLocal(b.settings);if(JSON.stringify(next)===JSON.stringify(s.settings[i]??r.responses[i]?.local))return s;
-  s.settings[i]=next;delete s.discovery;delete s.dayPlanConsent;
+  s.settings[i]=next;clearGetaway(s);delete s.discovery;delete s.dayPlanConsent;
   s.catalog={restaurant:[],activity:[]};delete s.pairings;delete s.viatorCatalog;delete s.viatorSaved;delete s.curated;s.cuisines[i]=next.cuisines?.length?next.cuisines:s.cuisines[i];s.parts={};invalidate(s);
  }else if(a==="concierge-discovery-like"){
   ensureContext(c,{discoveryOnly:true});
   if(!c.overnightRequested||s.finalized||!s.discovery||s.discovery.tripKey!==tripKey(c)||!discoveryKinds.includes(b.kind)||!idOK(b.id)||typeof b.liked!=="boolean")fail("Refresh your getaway ideas before changing your favorites.",409);
+  if(s.getaway?.ready)s.getaway.ready[i]=false;
   const likes=s.discovery.likes[i],key=choiceKey(b),existing=likes.findIndex(x=>choiceKey(x)===key);
   if(b.liked){
    if(!s.discovery.catalog[b.kind]?.includes(b.id))fail("That lead is not in your current getaway results.",409);

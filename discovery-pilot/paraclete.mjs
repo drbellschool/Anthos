@@ -1,3 +1,4 @@
+import {ideaKinds,ideaLabels} from "./getaway-flow.mjs?v=1";
 // Existing Anthos mobile design: display provider data only in the current browser session.
 const CUISINES={american:"American",barbecue:"Barbecue",mexican:"Mexican",italian:"Italian",pizza:"Pizza",chinese:"Chinese",japanese:"Japanese",thai:"Thai",indian:"Indian",seafood:"Seafood",steak:"Steakhouse",mediterranean:"Mediterranean",korean:"Korean",vietnamese:"Vietnamese",french:"French",cafe:"Café / casual",other:"Other / local"};
 const MILES=[5,10,15,25,40,50,60,75,100,150,200,250,350];
@@ -10,11 +11,11 @@ const selectedVenue=(k,p,live)=>k==="restaurant"?live?.restaurant?.find(x=>x.id=
 const nameFor=(k,p,live)=>p.id==="home"?(k==="restaurant"?"Dinner at home":"An evening together"):selectedVenue(k,p,live)?.name||"Saved "+(k==="restaurant"?"restaurant":"activity");
 const time=t=>{if(!t)return "Not chosen";const [h,m]=t.split(":").map(Number);return (h%12||12)+":"+String(m).padStart(2,"0")+(h<12?" AM":" PM")};
 let live=null,contextStamp="",pilotName="",home=false;const photos={},getawayOpen=new Set(["lodging"]);
-let categoryIndex=0,curatedIndex=0,partIndex=null;const categoryPages={};
+let categoryIndex=0,curatedIndex=0,partIndex=null,wholeIndex=null,manualIndex=0;const wholeSub={};const categoryPages={};
 function clearPhotos(){for(const key of Object.keys(photos)){URL.revokeObjectURL(photos[key]);delete photos[key]}}
 export function acceptConciergeLive(view){
  const c=view.concierge?.context,stamp=JSON.stringify([c?.area,c?.date,c?.trip,c?.miles,c?.start,c?.end,c?.childcareCost,c?.budget,c?.hours,c?.interests,c?.moods,c?.dayPlanAgreed,view.concierge?.researched]);
- if(pilotName!==view.name||contextStamp!==stamp){clearPhotos();live=null;getawayOpen.clear();getawayOpen.add("lodging");categoryIndex=0;curatedIndex=0;partIndex=null;for(const k of Object.keys(categoryPages))delete categoryPages[k];contextStamp=stamp;pilotName=view.name}
+ if(pilotName!==view.name||contextStamp!==stamp){clearPhotos();live=null;getawayOpen.clear();getawayOpen.add("lodging");categoryIndex=0;curatedIndex=0;partIndex=null;wholeIndex=null;manualIndex=0;for(const k of Object.keys(wholeSub))delete wholeSub[k];for(const k of Object.keys(categoryPages))delete categoryPages[k];contextStamp=stamp;pilotName=view.name}
  if(view.conciergeLive)live=view.conciergeLive.discoveryOnly||live?.discoveryOnly?{...view.conciergeLive}:{...live,...view.conciergeLive};
  if(live&&!view.concierge?.verified)delete live.itinerary;
  if(view.memoryPhoto){const {who,jpeg}=view.memoryPhoto;if(photos[who])URL.revokeObjectURL(photos[who]);photos[who]=URL.createObjectURL(new Blob([Uint8Array.from(atob(jpeg),c=>c.charCodeAt(0))],{type:"image/jpeg"}));}
@@ -99,6 +100,75 @@ function pager(parent,index,count,helpers,onChoose,label="idea"){
  add(bar,"span",(index+1)+" of "+count,"pc-pager-count");
  const next=button(bar,"›",()=>onChoose(index+1),"small secondary",index>=count-1);next.setAttribute("aria-label","Next "+label);
 }
+// A couple can use any idea, including their own bookings or an entirely manual adventure.
+function manualIdea(parent,a,kind,h,act){
+ const {add,button,textField,setAlert}=h,g=a.getaway;
+ const box=add(parent,"details",undefined,"pc-preferences pc-manual-idea");add(box,"summary","＋ Enter my own "+ideaLabels[kind].toLowerCase());
+ const name=textField(box,"Name or idea","",()=>{},"text",150);
+ const cost=textField(box,"Estimated total for the whole trip ($, optional)","",()=>{},"number");cost.min=0;cost.step=".01";
+ button(box,"Save manual idea",()=>{if(!name.value.trim()){setAlert("Enter your own idea first.");return}act("concierge-getaway-manual",{kind,name:name.value,cost:cost.value===""?null:Number(cost.value)},"Your idea is saved.")},"small");
+ for(const [who,list] of [["You",g?.manual?.own??[]],["Your spouse",g?.manual?.partner??[]]])for(const x of list.filter(x=>x.kind===kind)){
+  const item=add(parent,"div",undefined,"venue-card");add(item,"strong",x.name);add(item,"p",who+" · Manual idea"+(x.cost===null?"":" · "+money(x.cost)),"muted");
+  if(who==="You")button(item,"Remove my manual idea",()=>act("concierge-getaway-remove",{id:x.id},"Idea removed."),"small secondary");
+ }
+}
+function finishExploring(parent,a,h,act){
+ const {add,button,first}=h,g=a.getaway;
+ const box=add(parent,"section",undefined,"card concierge-card");
+ add(box,"h3","Ready to plan?");
+ add(box,"p",g?.ready?.own?(g.ready.partner?"Both ready.":"Your choices are saved. Waiting for your spouse to finish exploring."):"Save the ideas you love or add your own. You can skip anything you don't need.","muted");
+ button(box,g?.ready?.own?"Keep exploring":"I'm done exploring",()=>act("concierge-getaway-ready",{ready:!g?.ready?.own},"Exploration status saved."),"pc-primary");
+}
+function manualExplore(parent,a,h,act){
+ const {add,button}=h,box=add(parent,"section",undefined,"card concierge-card");
+ add(box,"h3","Bring your own ideas");
+ choiceRail(box,ideaKinds.map(k=>({label:ideaLabels[k],done:!!a.getaway?.manual?.own?.some(x=>x.kind===k)})),manualIndex,h,i=>{manualIndex=i;h.rerender?.()},"Manual entry categories");
+ manualIdea(box,a,ideaKinds[manualIndex],h,act);finishExploring(parent,a,h,act);
+}
+function candidateName(kind,id){
+ const list={lodging:live?.lodging,restaurant:live?.restaurant,activity:live?.activity,event:live?.events,experience:live?.experiences}[kind];
+ return list?.find(x=>x.id===id)?.name;
+}
+function wholeAdventurePlan(root,view,h,act){
+ const {add,button,textField,formatDate,pill}=h,a=view.concierge,c=a.context,g=a.getaway;
+ const groups=[["Stay",["lodging"]],["Dine",["restaurant"]],["Do",["activity","event","experience"]],["Timing",["travel","other","moment"]],["Total",[]]];
+ if(wholeIndex==null){const ix=groups.findIndex(([,ks])=>ks.some(k=>!g.draft[k]?.saved));wholeIndex=ix<0?4:ix}
+ add(root,"h2","Our whole adventure");
+ const timeline=add(root,"div",undefined,"pc-discovery-meta");
+ add(timeline,"span",formatDate(c.trip.departureDate)+" · Leave");add(timeline,"span",formatDate(c.trip.date)+" · Main date");add(timeline,"span",formatDate(c.trip.returnDate)+" · Return");
+ choiceRail(root,groups.map(([label,ks],i)=>({label,done:i===4?g.approved.own&&g.approved.partner:ks.every(k=>g.draft[k]?.saved)})),wholeIndex,h,i=>{wholeIndex=i;h.rerender?.()},"Whole adventure review");
+ if(wholeIndex<4){
+  const [,ks]=groups[wholeIndex],section=add(root,"section",undefined,"card concierge-card");
+  add(section,"h3",groups[wholeIndex][0]);add(section,"p","Review the saved ideas or type your own. Enter totals for both people for the entire adventure.","muted");
+  const activeSub=Math.min(wholeSub[wholeIndex]??0,ks.length-1);
+  if(ks.length>1)choiceRail(section,ks.map(k=>({label:ideaLabels[k],done:g.draft[k].saved})),activeSub,h,i=>{wholeSub[wholeIndex]=i;h.rerender?.()},"Plan category");
+  for(const kind of [ks[activeSub]]){
+   const p=g.draft[kind],box=add(section,"div",undefined,"venue-card");add(box,"h4",ideaLabels[kind]);
+   let dropdown=null;
+   const options=g.candidates[kind]??[];
+   if(options.length){const label=add(box,"label","Select a saved idea or enter your own","field-label");dropdown=add(label,"select");const custom=add(dropdown,"option","Manual entry / none");custom.value="";
+    for(const [index,x] of options.entries()){const opt=add(dropdown,"option",x.manual?x.name:candidateName(kind,x.id)||"Saved "+ideaLabels[kind].toLowerCase()+" "+(index+1));opt.value=x.manual?"manual:"+x.id:x.id}
+    dropdown.value=p.id??"";
+   }
+   const detail=textField(box,"Name / manual entry",p.detail??"",()=>{},"text",150),cost=textField(box,"Whole-trip total ($, 0 if free or not needed)",p.cost===null?"":String(p.cost),()=>{},"number"),notes=textField(box,kind==="travel"?"Departure, return, timings and transportation notes":"Timing, reservation or other notes",p.notes??"",()=>{},"textarea",500);cost.min=0;cost.step=".01";
+   if(dropdown)dropdown.onchange=()=>{const picked=options.find(x=>x.manual&&"manual:"+x.id===dropdown.value);detail.value=picked?.name??"";if(picked?.cost!=null)cost.value=String(picked.cost)};
+   button(box,p.saved?"Save changes":"Save "+ideaLabels[kind].toLowerCase(),()=>{if(cost.value===""){h.setAlert("Enter the whole-trip estimate, including 0 if not needed.");return}const id=dropdown?.value&&!dropdown.value.startsWith("manual:")?dropdown.value:null;const remaining=ks.findIndex(k=>k!==kind&&!g.draft[k].saved),next=remaining<0?wholeIndex+1:wholeIndex;act("concierge-getaway-edit",{kind,version:g.version,id,detail:detail.value,cost:Number(cost.value),notes:notes.value},"Shared plan updated.",()=>{if(remaining>=0)wholeSub[wholeIndex]=remaining;wholeIndex=Math.min(next,4)})},"small");
+   if(p.saved)add(box,"small","✓ Saved","pc-favorite-match");
+  }
+ }else{
+  const box=add(root,"section",undefined,"card concierge-card");add(box,"h3","Your all-in estimate");
+  for(const [kind,p] of Object.entries(g.draft)){const row=add(box,"div",undefined,"cost-row");add(row,"span",ideaLabels[kind]+(p.detail?" · "+p.detail:p.id&&candidateName(kind,p.id)?" · "+candidateName(kind,p.id):""));add(row,"strong",p.saved?money(p.cost):"Review")}
+  const child=add(box,"div",undefined,"cost-row");add(child,"span","Childcare");add(child,"strong",money(c.childcareCost));
+  const row=add(box,"div",undefined,"cost-row");add(row,"strong","Total");add(row,"strong",money(g.total));
+  add(box,"p",g.total>c.budget?"Over budget by "+money(g.total-c.budget):money(c.budget-g.total)+" remaining","muted");
+  add(box,"p","These are your estimates, not verified prices or bookings. Check exact availability and arrangements after both approve.","muted");
+  const all=Object.values(g.draft).every(p=>p.saved),within=g.total<=c.budget;
+  if(!all)add(box,"p","Save all remaining sections before approving.","notice-banner");
+  button(box,g.approved.own?"Waiting for your spouse":"Approve our plan",()=>act("concierge-getaway-approve",{version:g.version},"Approval saved."),"pc-primary",!all||!within||g.approved.own);
+  if(g.approved.partner)add(box,"p","✓ Your spouse approved this version.","pc-favorite-match");
+ }
+ const nav=add(root,"div",undefined,"pc-stage-controls");button(nav,"‹ Previous detail",()=>{wholeIndex--;h.rerender?.()},"small secondary",wholeIndex===0);button(nav,"Next detail ›",()=>{wholeIndex++;h.rerender?.()},"small",wholeIndex===4);
+}
 function renderGetawayDiscovery(parent,a,helpers,act){
  const {add,button,formatDate}=helpers,c=a.context;
  const box=add(parent,"section",undefined,live?.discoveryOnly?"pc-discovery-start pc-search-compact":"pc-discovery-start");
@@ -113,7 +183,7 @@ function renderGetawayDiscovery(parent,a,helpers,act){
  const saved=a.discoveryLikes??{own:[],partner:[]};
  if(saved.own.length||saved.partner.length)add(box,"p",saved.own.length+" favorites by you · "+saved.partner.length+" by your spouse","pc-favorite-match");
  add(box,"small","Lodging rates, availability and total trip cost still need confirmation.","muted");
- if(!live?.discoveryOnly)return;
+ if(!live?.discoveryOnly){manualExplore(parent,a,helpers,act);return;}
  const results=add(parent,"section",undefined,"pc-discovery-results");
  add(results,"h2","Discover "+(live.areaLabel||c.area));
  const liked=a.discoveryLikes??{own:[],partner:[]};
@@ -144,7 +214,7 @@ function renderGetawayDiscovery(parent,a,helpers,act){
   if(!focus){detail.open=getawayOpen.has(kind);detail.ontoggle=()=>{if(detail.open)getawayOpen.add(kind);else getawayOpen.delete(kind)}};
   const summary=add(detail,focus?"div":"summary",undefined,"pc-category-title");add(summary,"strong",label);add(summary,"span",String(items.length)+" found");
   add(detail,"p",description,"muted");
-  if(!items.length){add(detail,"p","No leads returned from this search.","muted");continue}
+  if(!items.length){add(detail,"p","No leads returned from this search.","muted");manualIdea(detail,a,kind,helpers,act);continue}
   const page=Math.max(0,Math.min(categoryPages[kind]??0,items.length-1));
   for(const item of (focus?[items[page]]:items)){
    if(kind==="restaurant"||kind==="activity"){favorite(venueCard(detail,item,kind,c,helpers),item,kind);continue}
@@ -159,6 +229,7 @@ function renderGetawayDiscovery(parent,a,helpers,act){
   if(["lodging","restaurant","activity"].includes(kind))attribution(detail,add);
   if(kind==="event")add(detail,"small","Event information from Ticketmaster.","muted");
   if(focus)pager(detail,page,items.length,helpers,i=>{categoryPages[kind]=i;helpers.rerender?.()},kind==="lodging"?"stay":"idea");
+  manualIdea(detail,a,kind,helpers,act);
  }
  if(!focus||groups[categoryIndex][2]==="restaurant")cuisineDiscovery(results,a,helpers,act);
  if(focus){
@@ -166,30 +237,32 @@ function renderGetawayDiscovery(parent,a,helpers,act){
   button(controls,"‹ Previous category",()=>{categoryIndex--;helpers.rerender?.()},"small secondary",categoryIndex===0);
   button(controls,categoryIndex===groups.length-1?"Back to stays":"Next category ›",()=>{categoryIndex=(categoryIndex+1)%groups.length;helpers.rerender?.()},"small");
  }
- add(results,"small","Your favorites are saved. A full getaway itinerary will need confirmed lodging costs.","muted");
+ finishExploring(parent,a,helpers,act);
 }
 export function renderConcierge(view,helpers){
  const {app,add,button,card,pill,sectionTitle,mutate,textField,setAlert,formatDate,first}=helpers;
  const a=view.concierge;if(!a)return;acceptConciergeLive(view);const c=a.context;
- const root=add(app,"section",undefined,"concierge");let panelParent=root;const stage=helpers.journeyStage,explore=!stage||stage==="explore",plan=!stage||stage==="plan",confirm=!stage||stage==="confirm",memory=!stage||stage==="memory";
- const act=(action,body={},label="Saved.")=>mutate(action,body,()=>{if(stage&&["concierge-home","concierge-select","concierge-curated","concierge-proposal"].includes(action)){partIndex=null;helpers.jumpJourney?.(2)}},label);
+ const root=add(app,"section",undefined,"concierge");let panelParent=root;const stage=helpers.journeyStage,explore=stage?stage==="explore":!a.getaway?.draft,plan=stage?stage==="plan":!a.finalized,confirm=!stage||stage==="confirm",memory=!stage||stage==="memory";
+ const act=(action,body={},label="Saved.",after)=>mutate(action,body,()=>{after?.();if(stage&&["concierge-home","concierge-select","concierge-curated","concierge-proposal"].includes(action)){partIndex=null;helpers.jumpJourney?.(2)}},label);
  const panel=(cls="")=>add(panelParent,"section",undefined,"card concierge-card "+cls);
  if(!stage){
   const head=add(root,"div",undefined,"concierge-heading");if(!helpers.premium)add(head,"p","Paraclete","kicker");add(head,"h2",helpers.premium?(a.finalized?(a.finalized.dayOnly?"Your main-day plan is ready.":"Your adventure, ready to enjoy."):"Make it unforgettable."):"Your date, thoughtfully planned");add(head,"p",a.finalized?(a.finalized.dayOnly?"This covers your main adventure day only, not lodging or your whole getaway.":"Your shared adventure is ready."):"Discover something you’ll both love, then confirm the details together.","muted");
   const rail=add(root,"div",undefined,"concierge-steps");for(const [label,done] of [["Dates",!!c.date],["Discover",!!live?.discoveryOnly||a.researched||Object.keys(a.parts).length>0],["Choose",!!a.finalized],["Confirm",!!a.finalized&&a.confirmations?.every(x=>x.done)]])add(rail,"span",label,done?"complete":"");
  }
  let x;
+ if(a.getaway?.draft&&plan){if(a.finalized){add(root,"h2","Your plan is approved");for(const [kind,p] of Object.entries(a.getaway.draft)){const row=add(root,"div",undefined,"cost-row");add(row,"span",ideaLabels[kind]+(p.detail?" · "+p.detail:p.id&&candidateName(kind,p.id)?" · "+candidateName(kind,p.id):""));add(row,"strong",money(p.cost));if(p.notes)add(root,"p",p.notes,"muted")}add(root,"strong","Whole trip "+money(a.getaway.total));button(root,"Reopen plan to make changes",()=>act("concierge-getaway-reopen",{version:a.getaway.version},"Plan reopened for both spouses.",()=>{wholeIndex=null}),"secondary");}else wholeAdventurePlan(root,view,helpers,act);if(stage)return;}
  if(explore){
  x=stage?add(root,"div",undefined,"pc-context-slim"):panel(helpers.premium?"pc-context":"sand");if(!helpers.premium){add(x,"h3","Your shared limits");const metrics=add(x,"div",undefined,"concierge-metrics");for(const [label,val] of [["Total",money(c.budget)],["Time",c.hours+" hours"],["Date",c.date?formatDate(c.date):"Choose above"]]){const m=add(metrics,"div");add(m,"small",label);add(m,"strong",val)}
  add(x,"p",c.styles.join(" · "),"muted");if(c.area)add(x,"p",(live?.areaLabel||c.city||"ZIP "+c.zip)+" · within "+c.miles+" miles","muted");if(c.start)add(x,"p",time(c.start)+" – "+time(c.end)+" · childcare "+money(c.childcareCost),"muted");}
  if(c.deadline){const late=c.deadline<new Date().toISOString().slice(0,10);add(x,"p",a.finalized?"Planned for "+formatDate(c.date):late?"Your date is less than two weeks away. Finalize as soon as possible.":"Choose your adventure by "+formatDate(c.deadline)+" for a two-week booking window.",late&&!a.finalized?"notice-banner":"muted");}
  if(c.adventureReady){add(x,"p",[...(c.matchingMoods??[]),...(c.matchingInterests??[])].join(" · ")||"Explore both sets of interests.","muted");}
  if(!a.adventureReady&&!Object.keys(a.parts).length){add(x,"p",a.ownAdventure?"Waiting for "+first(view.partnerName)+" to finish Adventure Discovery.":"Complete your Adventure Discovery above to unlock shared research.","muted");return;}
+ if(a.getaway?.draft){add(root,"p","Your exploration is complete. Your ideas are in the shared plan.","muted");button(root,"Open our plan",()=>helpers.jumpJourney?.(2),"pc-primary");return;}
  if(c.overnightRequested&&!a.finalized){
   if(!c.dayPlanAgreed)renderGetawayDiscovery(root,a,helpers,act);
   x=stage?add(root,"details",undefined,"pc-preferences pc-overnight-note"):panel("sand");
   add(x,stage?"summary":"h3",c.dayPlanAgreed?"Main-day adventure only":"Your overnight getaway");
-  add(x,"p","Your getaway dates stay saved. Lodging rates and a complete multi-day itinerary still need confirmation.");
+  add(x,"p","Your getaway dates stay saved. Review lodging rates and the full trip in your shared plan.");
   if(!c.dayPlanAgreed)add(x,"p",a.dayPlanConsent?.own?"Waiting for "+first(view.partnerName)+" to agree to main-day-only planning.":"Optional: if you both want to plan just the main date now, you can do that separately. Lodging and return travel remain unplanned.","muted");
   const optional=add(x,"details");add(optional,"summary","Main-day-only planning (optional)");
   button(optional,a.dayPlanConsent?.own?"Withdraw my day-trip approval":"Explore day-trip alternatives instead",()=>act("concierge-day-alternative",{agree:!a.dayPlanConsent?.own},"Day-trip preference saved."),"secondary");
@@ -214,6 +287,7 @@ export function renderConcierge(view,helpers){
   add(x,"p","Ideas are matched to your location, time and all-in budget. Prices and travel times are estimates until verified.","muted");
  }
  if(home&&c.date)button(x,"Build our at-home itinerary",()=>act("concierge-home",{},"At-home itinerary proposed."));
+ if(stage&&(!c.overnightRequested||c.dayPlanAgreed)){const manual=add(root,"details",undefined,"pc-preferences");add(manual,"summary","Use our own ideas / manual entry");manual.open=!!a.getaway;manualExplore(manual,a,helpers,act);}
  if(!home&&!live?.discoveryOnly&&live?.availableCuisines?.length&&!Object.keys(a.parts).length)cuisineDiscovery(root,a,helpers,act);
  if(!home&&live?.curated?.length){
   x=panel(helpers.premium?"pc-adventure-gallery":"sage");add(x,"h3",live.curated.length===3?"Three ways to make the day yours":"Your adventure ideas");
@@ -304,9 +378,10 @@ export function renderConcierge(view,helpers){
  panelParent=root;
  if(stage&&explore)return;
  const parts=a.parts,keys=["restaurant","activity","logistics","romance"],labels={restaurant:"Dinner",activity:"Shared activity",logistics:"Time, travel & childcare",romance:"A moment just for you"};
- if(!Object.keys(parts).length)return;
- if(plan){
+ if(!Object.keys(parts).length&&!a.getaway?.draft)return;
+ if(plan&&!a.getaway?.draft){
  const title=add(root,"div",undefined,"concierge-heading");add(title,"h2","Our itinerary");add(title,"p","Approve each part together. Only changed parts need approval again.","muted");
+ if(stage&&!a.finalized)button(title,"Customize with manual entry",()=>act("concierge-getaway-convert",{},"Your itinerary is ready for manual changes.",()=>{wholeIndex=null}),"small secondary");
  if(parts.restaurant?.id&&parts.restaurant.id!=="home"&&a.googleReady)button(title,"Refresh saved venue details",()=>act("concierge-venues",{},"Saved venue details refreshed."),"small secondary");
  const planTabs=[...keys,"budget"];
  if(stage){
@@ -342,7 +417,7 @@ export function renderConcierge(view,helpers){
    const d=add(x,"details");add(d,"summary","Suggest a different moment");const note=textField(d,"Romantic moment or surprise",p.note,()=>{},"textarea",300),conversation=textField(d,"Conversation starter",p.conversation,()=>{},"textarea",350);button(d,"Save idea",()=>act("concierge-edit",{part:k,version:p.version,note:note.value,conversation:conversation.value}),"small secondary");
   }
   if(p.feedback?.some(Boolean))for(const t of p.feedback.filter(Boolean))add(x,"p","Requested change: "+t,"notice-banner");
-  const controls=add(x,"div",undefined,"part-actions");button(controls,p.own==="approved"?"Undo my approval":"Approve",()=>{const vote=p.own==="approved"?null:"approved";act("concierge-vote",{part:k,version:p.version,vote})},"small"+(p.own==="approved"?" secondary":""));
+  const controls=add(x,"div",undefined,"part-actions");button(controls,p.own==="approved"?"Undo my approval":"Approve",()=>{const vote=p.own==="approved"?null:"approved";act("concierge-vote",{part:k,version:p.version,vote},"Approval saved.",()=>{if(stage&&vote==="approved")partIndex=null})},"small"+(p.own==="approved"?" secondary":""));
   const changes=add(x,"details");add(changes,"summary","Request a change");const feedback=textField(changes,"What would you like to change?","",()=>{},"textarea",300);button(changes,"Send change request",()=>act("concierge-vote",{part:k,version:p.version,vote:"change",feedback:feedback.value}),"small secondary");
  }
  if(stage){

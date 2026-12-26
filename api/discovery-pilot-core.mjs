@@ -1,3 +1,4 @@
+import {clearGetaway} from "../discovery-pilot/getaway-flow.mjs";
 import {createHash,randomBytes,randomUUID} from "node:crypto";
 import {storySupabaseBase,storySupabaseHeaders,PRODUCTION_URL} from "./jj4-database-config.mjs";
 import {eligiblePairs,pilotSmsReady,sendSms} from "./jj41-sms-core.mjs";
@@ -164,6 +165,7 @@ export async function updatePilot(token,b){
    s.intake[i]=next;
    if(next.local)s.settings[i]=next.local;
    if(tasteChanged||s.cuisines[i]===null&&taste.length)s.cuisines[i]=taste.length?taste:null;
+   if(constraintsChanged||tasteChanged||JSON.stringify(next.adventure??null)!==JSON.stringify(old.adventure??null))clearGetaway(s);
    if(constraintsChanged||JSON.stringify(next.adventure??null)!==JSON.stringify(old.adventure??null)){s.catalog={restaurant:[],activity:[]};delete s.discovery;delete s.dayPlanConsent;delete s.pairings;delete s.viatorCatalog;delete s.viatorSaved;delete s.curated;const romance=s.parts.romance;s.parts=romance?{romance}:{};delete s.verified;delete s.finalized}
    else if(tasteChanged&&s.parts.restaurant){delete s.parts.restaurant;delete s.verified;delete s.finalized}
    if(isAdventure(r)&&(b.submit===true||b.share===true)){if(!next.adventure||!next.local)fail("Complete your adventure preferences and travel details before submitting.",409);if(b.submit===true&&next.budgetBasis!=="whole-adventure")fail("Confirm your whole-adventure budget first.",409);responses[i]={consent:true,submittedAt:now(),...(b.submit===true||responses[i]?.sharedOnSubmit===true?{sharedOnSubmit:true}:{})}}
@@ -229,6 +231,7 @@ async function updateConcierge(token,b,session){
  const external=["concierge-discover","concierge-research","concierge-options","concierge-venues","concierge-verify"].includes(b.action);
  if(external){
   let s=initial(r),c=context(r,s,registeredZip);
+  if(s.getaway?.draft)fail("Use your shared plan to update this adventure.",409);
   if(b.action!=="concierge-discover")ensureDayPlan(c);
   else if(!c.overnightRequested||!c.adventureReady||s.finalized||s.memory.some(Boolean))fail("Getaway discovery is available while planning a shared overnight adventure.",409);
   const homeVerify=b.action==="concierge-verify"&&s.parts.logistics?.mode==="home";

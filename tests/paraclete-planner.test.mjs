@@ -248,3 +248,51 @@ test("focused itinerary rail shows one review panel and leaves confirmations for
  find("Total").onclick();assert.ok(find("Estimated total"));assert.equal(find("Dinner"),undefined);assert.ok(find("Verify schedule & budget"));
  stage="confirm";view.concierge.finalized={date};view.concierge.confirmations=[{key:"budget",label:"Money and timing are ready",done:false,version:1}];draw();assert.ok(find("Get the arrangements confirmed"));assert.equal(find("Estimated total"),undefined);assert.equal(find("Dinner"),undefined);
 });
+
+test("whole getaway advances from two exploration completions through mutual approval and confirmations, with manual ideas",async()=>{
+ const {journeyProgress}=await import("../paraclete-pilot/experience.mjs");
+ const r=row(),depart=new Date(Date.now()+7*86400000).toISOString().slice(0,10),back=new Date(Date.now()+8*86400000).toISOString().slice(0,10);
+ r.plan_choices=[{date:depart,departureDate:depart,returnDate:back},{date:depart,departureDate:depart,returnDate:back}];
+ r.planning.budget=400;r.planning.hours=48;
+ r.paraclete={intake:[{adventure:{scope:"An overnight escape",moods:[],interests:[],notes:""},budgetBasis:"whole-adventure"},{adventure:{scope:"An overnight escape",moods:[],interests:[],notes:""},budgetBasis:"whole-adventure"}]};
+ const v=i=>({name:r.names[i],partnerName:r.names[1-i],planning:r.planning,planChoices:{own:r.plan_choices[i],partner:r.plan_choices[1-i]},concierge:viewConcierge(r,i,zip)});
+ assert.equal(journeyProgress(v(0)).frontier,1);
+ for(const [kind,name,cost] of [["lodging","Our own cabin",140],["restaurant","Take our own picnic and dinner",70],["activity","Hike",0],["event","Local concert",25],["experience","Self-booked tour",20]])act(r,0,{action:"concierge-getaway-manual",kind,name,cost});
+ assert.equal(v(1).concierge.getaway.manual.partner.length,5);
+ act(r,0,{action:"concierge-getaway-ready",ready:true});assert.equal(journeyProgress(v(0)).frontier,1);assert.equal(v(1).concierge.getaway.ready.partner,true);
+ act(r,1,{action:"concierge-getaway-ready",ready:true});assert.equal(journeyProgress(v(0)).frontier,2);assert.equal(v(0).concierge.getaway.draft.lodging.detail,"Our own cabin");
+ assert.throws(()=>act(r,0,{action:"concierge-getaway-approve",version:r.paraclete.getaway.version}),/Review and save/);
+ for(const [kind,p] of Object.entries(r.paraclete.getaway.draft))act(r,0,{action:"concierge-getaway-edit",kind,version:r.paraclete.getaway.version,id:p.id,detail:p.detail,cost:kind==="travel"?30:p.cost??0,notes:kind==="travel"?"Leave at noon and return tomorrow":""});
+ const version=r.paraclete.getaway.version;assert.throws(()=>act(r,0,{action:"concierge-getaway-edit",kind:"lodging",version:version-1,id:null,detail:"Stale",cost:1,notes:""}),/changed/);
+ act(r,0,{action:"concierge-getaway-approve",version});assert.equal(journeyProgress(v(0)).frontier,2);
+ act(r,1,{action:"concierge-getaway-approve",version});assert.equal(journeyProgress(v(0)).frontier,3);assert.equal(v(0).concierge.finalized.wholeAdventure,true);
+ const checks=v(1).concierge.confirmations;assert.ok(checks.some(x=>x.key==="lodging"));assert.ok(checks.some(x=>x.key==="travel"));
+ for(const x of checks)act(r,1,{action:"concierge-confirm",key:x.key,version:x.version,date:depart,done:true});
+ assert.ok(v(0).concierge.confirmations.every(x=>x.done));assert.equal(journeyProgress(v(0)).complete[3],true);
+ act(r,0,{action:"concierge-getaway-reopen",version});assert.equal(journeyProgress(v(0)).frontier,2);assert.equal(v(0).concierge.getaway.approved.own,false);assert.equal(v(0).concierge.confirmations.length,0);
+ assert.equal(dateChanged(r).getaway,undefined);
+});
+test("sample journey actually completes with all-manual ideas, without any live research",async()=>{
+ const demo=await import("../discovery-pilot/preview-data.mjs"),{journeyProgress}=await import("../paraclete-pilot/experience.mjs");demo.resetDemo();
+ let v=await demo.demoRequest("read");v=await demo.demoRequest("plan-date",v.planChoices.partner);
+ v=await demo.demoRequest("concierge-getaway-manual",{kind:"lodging",name:"My cabin",cost:100});v=await demo.demoRequest("concierge-getaway-manual",{kind:"restaurant",name:"Our own dinner",cost:50});
+ v=await demo.demoRequest("concierge-getaway-ready",{ready:true});assert.equal(journeyProgress(v).frontier,1);demo.switchDemoViewer();
+ v=await demo.demoRequest("concierge-getaway-ready",{ready:true});assert.equal(journeyProgress(v).frontier,2);
+ for(const [kind,p] of Object.entries(v.concierge.getaway.draft)){v=await demo.demoRequest("concierge-getaway-edit",{kind,version:v.concierge.getaway.version,id:p.id,detail:p.detail,cost:p.cost??20,notes:""})}
+ v=await demo.demoRequest("concierge-getaway-approve",{version:v.concierge.getaway.version});assert.equal(journeyProgress(v).frontier,2);
+ demo.switchDemoViewer();v=await demo.demoRequest("concierge-getaway-approve",{version:v.concierge.getaway.version});assert.equal(journeyProgress(v).frontier,3);
+ for(const x of v.concierge.confirmations)v=await demo.demoRequest("concierge-confirm",{key:x.key,version:x.version,date:v.concierge.context.date,done:true});
+ assert.equal(journeyProgress(v).complete[3],true);
+});
+
+test("manual customization preserves prior day venue IDs and requires a fresh joint review",()=>{
+ const r=row();r.paraclete.catalog={restaurant:["dinner"],activity:["walk"]};r.paraclete.intake=[0,1].map(()=>({adventure:{scope:"An evening out",moods:[],interests:[],notes:""}}));
+ act(r,0,{action:"concierge-select",part:"restaurant",id:"dinner",cuisine:"mexican",cost:45});
+ act(r,1,{action:"concierge-select",part:"activity",id:"walk",cost:0});
+ act(r,0,{action:"concierge-getaway-convert"});
+ const g=viewConcierge(r,1,zip).getaway;assert.equal(g.draft.restaurant.id,"dinner");assert.equal(g.draft.activity.id,"walk");
+ assert.equal(g.draft.restaurant.saved,false);assert.ok(g.candidates.restaurant.some(x=>x.id==="dinner"));
+ act(r,1,{action:"concierge-getaway-edit",kind:"restaurant",version:g.version,id:null,detail:"Picnic at a friend's house",cost:15,notes:"Bring dessert"});
+ assert.equal(viewConcierge(r,0,zip).getaway.draft.restaurant.detail,"Picnic at a friend's house");
+ assert.equal(viewConcierge(r,0,zip).getaway.draft.restaurant.id,null);
+});

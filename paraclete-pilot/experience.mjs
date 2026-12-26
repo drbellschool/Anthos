@@ -19,13 +19,13 @@ const selection={viewer:null,frontier:null,current:null};
 export function journeyProgress(view,now=new Date()){
  const p=view.planning,a=view.concierge,own=normalizeTrip(view.planChoices?.own),partner=normalizeTrip(view.planChoices?.partner);
  const setup=!!p&&p.intakeReady!==false&&p.budgetConfirmed!==false&&!!own&&sameTrip(own,partner)&&(!!a?.finalized||!a?.sharedPreferences?.some(x=>x.budgetBasis!=="whole-adventure"));
- const parts=a?.parts??{},draft=setup&&!!(parts.restaurant||parts.activity||parts.logistics),finalized=setup&&!!a?.finalized;
+ const parts=a?.parts??{},draft=setup&&!!(a?.getaway?.draft||parts.restaurant||parts.activity||parts.logistics),finalized=setup&&!!a?.finalized;
  const confirmed=finalized&&!!a?.confirmations?.length&&a.confirmations.every(x=>x.done);
  const returnDate=own?.returnDate??own?.date;
  const today=now.toISOString().slice(0,10);
- const memories=finalized&&!!returnDate&&returnDate<=today;
+ const memories=confirmed&&!!returnDate&&returnDate<=today;
  const frontier=!setup?0:memories?4:finalized?3:draft?2:1;
- return {frontier,complete:[setup,draft&&!!parts.restaurant&&!!parts.activity,finalized,confirmed,memories&&!!a?.memory&&!!a?.partnerMemory],returnDate};
+ return {frontier,complete:[setup,draft&&(!!a?.getaway?.draft||!!parts.restaurant&&!!parts.activity),finalized,confirmed,memories&&!!a?.memory&&!!a?.partnerMemory],returnDate};
 }
 function journeyRail(parent,view,h){
  const {add,button}=h,p=journeyProgress(view);

@@ -1,13 +1,13 @@
 import {tripOptions,tripLabel,tripDetail,sameTrip,tripNights,renderTripFields} from "./trip-dates.mjs?v=1";
-import {renderConcierge,localFields,acceptConciergeLive,SCOPES,MOODS,INTERESTS} from "./paraclete.mjs?v=16";
-import {premiumPlans,renderCouplePreferences} from "../paraclete-pilot/experience.mjs?v=6";
+import {renderConcierge,localFields,acceptConciergeLive,SCOPES,MOODS,INTERESTS} from "./paraclete.mjs?v=17";
+import {premiumPlans,renderCouplePreferences,journeyProgress} from "../paraclete-pilot/experience.mjs?v=7";
 import {pilotEntryKind,pilotRedirect} from "./pilot-entry.mjs";
 // Anthos mobile customer journey. No third-party assets, tracking, or local token storage.
 const app=document.querySelector("#app"),topbar=document.querySelector("#topbar"),nav=document.querySelector("#nav"),alerts=document.querySelector("#alerts"),shell=document.querySelector(".shell");
 const token=location.hash.slice(1);
 // Sample preview is a distinct static URL; never accepts tokens or uses the private API.
 const samplePreview=location.pathname==="/discovery-pilot/preview.html";
-const previewModule=samplePreview?import("./preview-data.mjs?v=2"):null;
+const previewModule=samplePreview?import("./preview-data.mjs?v=3"):null;
 const entryKind=pilotEntryKind(location.pathname);
 const art=name=>"/discovery-pilot/art/"+name+".webp";
 const topicIds=new Set(["windfall","saturday","purchase","work","repair","pressure","generosity","future"]);
@@ -59,7 +59,7 @@ function setBusy(on){
 function fatal(message){view=null;draft=null;screen=root=entryKind==="paraclete"?"plans":"today";setAlert("");header();app.replaceChildren();const c=card("waiting-card");add(c,"div","✳","waiting-icon");add(c,"h1",entryKind==="paraclete"?"Your private adventure":"Open your private journey");add(c,"p",message);button(c,"Try again",()=>location.reload());}
 async function mutate(action,body={},after=()=>{},message=""){
  if(busy)return;setBusy(true);setAlert("");const ticket=++epoch;
- try{const data=await request(action,body);if(ticket!==epoch)return;view=data;acceptConciergeLive(data);setBusy(false);after();render(!action.startsWith("concierge-")&&action!=="discovery-local-research"&&action!=="plan-local-research");if(message)setAlert(message,"success")}
+ try{const data=await request(action,body);if(ticket!==epoch)return;const advance=isParaclete()&&journeyProgress(view).frontier!==journeyProgress(data).frontier;view=data;acceptConciergeLive(data);setBusy(false);after();render(advance||!action.startsWith("concierge-")&&action!=="discovery-local-research"&&action!=="plan-local-research");if(message)setAlert(message,"success")}
  catch(e){setBusy(false);if(e.status===401||e.status===403){fatal(e.message);return}setAlert(e.message);window.scrollTo({top:0,behavior:"smooth"})}
  finally{if(busy)setBusy(false)}
 }
@@ -69,9 +69,9 @@ async function refresh(manual=false){
  try{
   if(!manual){const state=await request("status");if(ticket!==epoch||busy||state.stateVersion===view.stateVersion)return}
   const next=await request("read");if(ticket!==epoch||busy)return;
-  const changed=viewStamp(view)!==viewStamp(next);view=next;acceptConciergeLive(next);
+  const advance=isParaclete()&&journeyProgress(view).frontier!==journeyProgress(next).frontier;const changed=viewStamp(view)!==viewStamp(next);view=next;acceptConciergeLive(next);
   if(changed||manual){
-   if(ROOTS.has(screen)||manual||(!next.reveal&&["reveal","reveal-list","shared","solo"].includes(screen))||(["shared","solo"].includes(screen)&&!next[screen]))render(false);
+   if(ROOTS.has(screen)||manual||(!next.reveal&&["reveal","reveal-list","shared","solo"].includes(screen))||(["shared","solo"].includes(screen)&&!next[screen]))render(advance);
    if(manual)setAlert("You're up to date.","success");
   }
  }
