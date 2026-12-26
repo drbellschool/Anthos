@@ -144,3 +144,5 @@
 .paraclete-premium .pc-plan-manual{border-color:#627956;padding:6px 11px;margin:9px 0}
 .pc-plan-manual summary{font-size:.79rem;font-weight:550}
 .pc-plan-manual[open]{background:#19392b;padding:9px 12px}
+/* A closed manual-entry disclosure must never occupy form space. */
+.paraclete-premium .pc-plan-manual:not([open]) > :not(summary){display:none!important}

@@ -9,6 +9,7 @@ const root=resolve("."),html=await readFile("discovery-pilot/preview.html","utf8
 const exercise=String.raw`
 document.addEventListener("DOMContentLoaded",async()=>{
  const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],button=t=>all("button").find(x=>x.textContent===t),wait=async f=>{for(let i=0;i<120;i++){if(f())return;await new Promise(r=>setTimeout(r,40))}throw Error("Timed out")},check=(ok,msg)=>{if(!ok)throw Error(msg)};
+ let phase="Explore layout";
  const click=t=>{const b=button(t);check(b&&!b.disabled,"Missing button "+t);b.click()};
  const metrics=()=>{
   const rail=q(".pc-journey-rail"),steps=all(".pc-journey-step"),dots=all(".pc-journey-dot"),r=rail.getBoundingClientRect();
@@ -30,22 +31,22 @@ document.addEventListener("DOMContentLoaded",async()=>{
   click("♡ I like this");await wait(()=>button("♥ Saved to my ideas"));metrics();
   check(q(".pc-compact-trip").getBoundingClientRect().bottom<480,"Header consumed most of phone screen");
   // No favorites in the new sample: the Plan should still display actual recommendation cards.
-  click("Reset sample");await wait(()=>button("That works for me"));click("That works for me");await wait(()=>button("I'm done exploring"));
+  phase="Plan without favorites";click("Reset sample");await wait(()=>button("That works for me"));click("That works for me");await wait(()=>button("I'm done exploring"));
   click("I'm done exploring");await wait(()=>button("Keep exploring"));click("Switch to Jamie");await wait(()=>button("Switch to Alex")&&button("I'm done exploring"));click("I'm done exploring");
   await wait(()=>button("Choose this stay"));metrics();
   check(q(".pc-plan-recommendation").textContent.includes("Sample woodland inn"),"Unfavorited stay did not carry into Plan");
   check(q(".pc-plan-manual")&&!q(".pc-plan-manual").open,"Manual option was opened by default");
   check([...q(".pc-plan-manual").querySelectorAll("input,textarea")].every(x=>x.getBoundingClientRect().height===0),"Manual form visible by default");
   check(q(".pc-plan-recommendation").textContent.includes("Planning allowance"),"Allowance looks like an actual quote");
-  click("Choose this stay");await wait(()=>button("Choose this restaurant"));metrics();
+  phase="Choose a stay";click("Choose this stay");await wait(()=>button("Choose this restaurant"));metrics();
   check(q(".pc-plan-recommendation").textContent.includes("Sample bistro"),"Dining recommendation missing");
-  click("Choose this restaurant");await wait(()=>button("Choose this activity"));click("Choose this activity");
+  phase="Choose dining";click("Choose this restaurant");await wait(()=>button("Choose this activity"));phase="Choose activity";click("Choose this activity");
   await wait(()=>button("Use this suggestion"));check(q(".pc-plan-heading").textContent.includes("Getting there"),"Travel recommendation did not advance");
-  click("Use this suggestion");await wait(()=>button("Approve our plan")&&!button("Approve our plan").disabled);
-  click("Approve our plan");await wait(()=>button("Waiting for your spouse"));click("Switch to Alex");await wait(()=>button("Approve our plan")&&!button("Approve our plan").disabled);click("Approve our plan");
+  phase="Choose travel";click("Use this suggestion");await wait(()=>button("Approve our plan")&&!button("Approve our plan").disabled);
+  phase="Approval";click("Approve our plan");await wait(()=>button("Waiting for your spouse"));click("Switch to Alex");await wait(()=>button("Approve our plan")&&!button("Approve our plan").disabled);click("Approve our plan");
   await wait(()=>q(".pc-journey-rail [aria-current=step]")?.textContent.includes("Confirm"));metrics();
   parent.postMessage({width:innerWidth,result:"PASS"},"*");
- }catch(e){parent.postMessage({width:innerWidth,result:"FAIL: "+e.message},"*")}
+ }catch(e){parent.postMessage({width:innerWidth,result:"FAIL ("+phase+"): "+e.message},"*")}
 });
 `;
 const preview=html.replace("</body>","<script>"+exercise+"</script></body>");
