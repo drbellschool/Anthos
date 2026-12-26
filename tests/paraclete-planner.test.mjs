@@ -117,3 +117,50 @@ test("premium invitation preserves date proposal, acceptance, clearing and priva
 test("premium mobile browser: invitation, date approval and narrow-screen preferences",{skip:process.env.GITHUB_ACTIONS!=="true",timeout:60000},async()=>{
  const {execFile}=await import("node:child_process");const {promisify}=await import("node:util");const result=await promisify(execFile)(process.execPath,["scripts/verify-paraclete-premium-browser.mjs"],{timeout:55000});assert.match(result.stdout,/PARACLETE_PREMIUM_PASS/);
 });
+
+test("mutual sharing reveals individual planning limits and overnight requests never silently become day trips",async()=>{
+ const r=row(),adventure={scope:"An overnight escape",moods:["Relaxing"],interests:["Outdoor adventures"],notes:""};
+ r.paraclete={intake:[{budget:400,duration:48,adventure,notes:"Overnight please"},{budget:180,duration:24,adventure}],settings:[local({miles:40,start:"11:00",end:"21:00"}),local({miles:100,start:"09:00",end:"18:00"})]};
+ const v=viewConcierge(r,0,zip);assert.equal(v.context.overnightRequested,true);
+ assert.deepEqual(v.sharedPreferences.map(x=>[x.budget,x.duration,x.local.miles]),[[400,48,40],[180,24,100]]);
+ assert.equal(v.sharedPreferences[0].notes,"Overnight please");
+ r.responses[1].consent=false;assert.equal(viewConcierge(r,0,zip),null);r.responses[1].consent=true;
+ const blocked=()=>assert.rejects(localResearch(r,initial(r),zip,"concierge-research",()=>{throw Error("must not call provider")}),/overnight getaway/);
+ await blocked();assert.throws(()=>act(r,0,{action:"concierge-home"}),/overnight getaway/);
+ act(r,0,{action:"concierge-day-alternative",agree:true});await blocked();
+ act(r,1,{action:"concierge-day-alternative",agree:true});assert.equal(context(r,initial(r),zip).dayPlanAgreed,true);
+ act(r,0,{action:"concierge-home"});assert.ok(r.paraclete.parts.activity);
+ act(r,1,{action:"concierge-day-alternative",agree:false});await blocked();assert.deepEqual(r.paraclete.parts,{});
+ assert.equal(dateChanged(r).dayPlanConsent,undefined);
+});
+
+test("premium mobile presentation explains both answers and gates overnight alternatives",async()=>{
+ const {premiumPlans}=await import("../paraclete-pilot/experience.mjs"),{renderConcierge}=await import("../discovery-pilot/paraclete.mjs");
+ const r=row(),adventure={scope:"An overnight escape",moods:["Relaxing"],interests:["Outdoor adventures"],notes:""};
+ r.paraclete={intake:[{budget:400,budgetBasis:"whole-adventure",duration:48,adventure},{budget:180,budgetBasis:"whole-adventure",duration:24,adventure:{...adventure,interests:["Outdoor adventures","Hidden gems"]}}],settings:[local({miles:40}),local({miles:100})]};
+ const view={name:"A",partnerName:"B",own:{consent:true},personalPlan:{adventure},planBasicsReady:true,planning:r.planning,planChoices:{own:{date},partner:{date}},concierge:viewConcierge(r,0,zip)};
+ const nodes=[],calls=[],app={children:[]},add=(p,tag,t,cls)=>{const n={tag,textContent:t??"",className:cls??"",children:[],setAttribute(){}};nodes.push(n);p.children.push(n);return n},button=(p,t,fn)=>Object.assign(add(p,"button",t),{onclick:fn});
+ const helpers={app,add,button,first:n=>n,formatDate:d=>d,textField:()=>({value:date}),setAlert(){},mutate:(action,body)=>calls.push({action,body}),openIntake(){},renderConcierge};
+ premiumPlans(view,helpers);const find=t=>nodes.find(n=>n.textContent===t);
+ assert.ok(find("Our answers"));assert.ok(find("Compare our preferences"));assert.ok(nodes.some(n=>n.textContent.includes("Hidden gems")));
+ assert.ok(find("Your overnight getaway"));assert.equal(find("Find adventure ideas"),undefined);
+ find("Explore day-trip alternatives instead").onclick();assert.deepEqual(calls.pop(),{action:"concierge-day-alternative",body:{agree:true}});
+ nodes.length=0;app.children=[];view.concierge.sharedPreferences[0].budgetBasis=null;
+ premiumPlans(view,helpers);assert.ok(find("Review my total budget"));assert.equal(find("Your overnight getaway"),undefined);assert.ok(find("Let's make sure we're budgeting for the same thing."));
+
+});
+
+
+test("three calendar dates must agree, start the booking deadline at departure, and flag the main-day-only planner",()=>{
+ const r=row();r.pilot_kind="paraclete";r.plan_choices=[{date:"2027-01-09",departureDate:"2027-01-08",returnDate:"2027-01-09",tasks:{}},{date:"2027-01-09",departureDate:"2027-01-09",returnDate:"2027-01-10",tasks:{}}];
+ let c=context(r,initial(r),zip);assert.equal(c.date,null);assert.equal(c.trip,null);r.plan_choices[1]={...r.plan_choices[0]};
+ c=context(r,initial(r),zip);assert.equal(c.date,"2027-01-09");assert.equal(c.trip.departureDate,"2027-01-08");assert.equal(c.deadline,"2026-12-25");assert.equal(c.overnightRequested,true);
+ assert.throws(()=>act(r,0,{action:"concierge-home"}),/overnight getaway/);
+});
+test("intake accepts precise range options and only suggests identical potential trips",async()=>{
+ const {validatePlanIntake,planning}=await import("../api/discovery-pilot-core.mjs");
+ const p={budget:400,duration:48,childcare:"Not needed",dates:[],tripOptions:[{date:"2027-01-09",departureDate:"2027-01-09",returnDate:"2027-01-10"}]};
+ const r=row();r.pilot_kind="paraclete";r.paraclete={intake:[validatePlanIntake(r.survey,p),validatePlanIntake(r.survey,p)]};assert.deepEqual(planning(r).tripOptions,p.tripOptions);
+ r.paraclete.intake[1].tripOptions=[{date:"2027-01-09",departureDate:"2027-01-08",returnDate:"2027-01-09"}];assert.deepEqual(planning(r).tripOptions,[]);
+ assert.throws(()=>validatePlanIntake(r.survey,{...p,tripOptions:[{date:"2027-01-11",departureDate:"2027-01-09",returnDate:"2027-01-10"}]}),/valid potential trip/);
+});

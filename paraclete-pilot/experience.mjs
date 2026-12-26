@@ -1,4 +1,5 @@
-// Couple-facing presentation only. All choices and privacy gates use the existing pilot API.
+import {normalizeTrip,sameTrip,tripNights,tripPayload,tripOptions,tripLabel,tripDetail,renderTripFields} from "../discovery-pilot/trip-dates.mjs?v=1";
+// Couple-facing adventure presentation. Submissions remain scoped to the verified couple.
 const dateParts=value=>{
  if(!value)return null;
  const d=new Date(value+"T12:00:00");
@@ -14,51 +15,87 @@ const time=value=>{
 const money=value=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:Number(value)%1?2:0}).format(value);
 export function premiumPlans(view,h){
  const {app,add,button,first,formatDate,mutate,textField,setAlert,openIntake,renderConcierge}=h;
- const p=view.planning,own=view.planChoices?.own?.date,partner=view.planChoices?.partner?.date;
- const ready=!!p&&p.intakeReady!==false,agreed=ready&&!!own&&own===partner;
- const suggested=ready?(partner||own||p.dates?.[0]):null,dt=dateParts(suggested),c=view.concierge?.context;
+ const p=view.planning,own=normalizeTrip(view.planChoices?.own),partner=normalizeTrip(view.planChoices?.partner);
+ const ready=!!p&&p.intakeReady!==false,agreed=ready&&!!own&&sameTrip(own,partner);
+ const sharedOptions=tripOptions(p?.dates??[],p?.tripOptions??[]);
+ const suggested=ready?(partner||own||sharedOptions[0]):null,dt=dateParts(suggested?.departureDate),c=view.concierge?.context,nights=tripNights(suggested);
  const name=first(view.name),other=first(view.partnerName);
  const hero=add(app,"section",undefined,"pc-hero");
  const image=add(hero,"img",undefined,"pc-hero-photo");image.src="/paraclete-pilot/hero.webp";image.alt="";image.fetchPriority="high";
  const copy=add(hero,"div",undefined,"pc-hero-copy");
  add(copy,"div",name+" & "+other,"pc-couple");
- add(copy,"h1",dt?"Let's make "+dt.weekday+" ours.":"Make a little time for us.");
+ add(copy,"h1",nights?"A little getaway together.":dt?"Let's make "+dt.weekday+" ours.":"Make a little time for us.");
  add(copy,"p","A date made for the two of you.");
  if(!ready){
   const invitation=add(app,"section",undefined,"pc-invitation");
   add(invitation,"p","A little about you","pc-eyebrow");
   add(invitation,"h2",view.own?.consent?"You're one step closer.":"Let's dream up your date.");
-  add(invitation,"p",view.own?.consent?"Your preferences are saved. Once "+other+" shares theirs, your date can take shape.":"Tell us what feels right for you. Your adventure will come together around both of your preferences.");
+  add(invitation,"p",view.own?.consent?"Your preferences are saved. Once "+other+" finishes, your date can take shape.":"Tell us what feels right for you. Your adventure will come together around both of your preferences.");
   if(!view.own?.consent)button(invitation,view.planBasicsReady?"Choose my adventure interests":"Set my date preferences",()=>openIntake(view.planBasicsReady?1:0),"pc-primary");
-  else add(invitation,"p","Waiting for "+other+"’s shared preferences.","pc-inline-status");
+  else add(invitation,"p","Waiting for "+other+" to finish.","pc-inline-status");
  }else{
   const invitation=add(app,"section",undefined,"pc-invitation");
-  add(invitation,"p",agreed?"Your date is set":partner&&own!==partner?other+"’s invitation":own?"Your invitation":"A day for the two of you","pc-eyebrow");
+  add(invitation,"p",agreed?(nights?"Your getaway dates are set":"Your date is set"):partner&&!sameTrip(own,partner)?other+"’s invitation":own?"Your invitation":"Time for the two of you","pc-eyebrow");
   if(dt){
-   const row=add(invitation,"div",undefined,"pc-date-display"),tile=add(row,"div",undefined,"pc-date-tile");
-   add(tile,"span",dt.month.toUpperCase());add(tile,"strong",dt.day);add(tile,"span",dt.year);
-   const words=add(row,"div",undefined,"pc-date-copy");
-   add(words,"h2",agreed?dt.weekday+" is yours.":dt.weekday+", "+dt.month+" "+dt.day.replace(/^0/,""));
-   add(words,"p",agreed?"You've both chosen this day.":partner&&own!==partner?other+" would love this day.":own?"Waiting for "+other+" to say yes.":"A day that works for both of you.");
+   if(nights){
+    add(invitation,"h2",tripLabel(suggested,formatDate));
+    add(invitation,"p",nights+" night"+(nights===1?"":"s")+" together · "+(agreed?"You've both chosen the same dates.":partner&&!sameTrip(own,partner)?other+" proposed this getaway.":own?"Waiting for "+other+" to confirm.":"A getaway that works for both of you."));
+    const trip=add(invitation,"div",undefined,"pc-trip-overview");
+    for(const [label,date] of [["Leave home",suggested.departureDate],["Main adventure / date night",suggested.date],["Return home",suggested.returnDate]]){const row=add(trip,"div",undefined,"pc-trip-row");add(row,"span",label);add(row,"strong",formatDate(date))}
+   }else{
+    const row=add(invitation,"div",undefined,"pc-date-display"),tile=add(row,"div",undefined,"pc-date-tile");
+    add(tile,"span",dt.month.toUpperCase());add(tile,"strong",dt.day);add(tile,"span",dt.year);
+    const words=add(row,"div",undefined,"pc-date-copy");
+    add(words,"h2",agreed?dt.weekday+" is yours.":dt.weekday+", "+dt.month+" "+dt.day.replace(/^0/,""));
+    add(words,"p",agreed?"You've both chosen this day.":partner&&!sameTrip(own,partner)?other+" would love this day.":own?"Waiting for "+other+" to say yes.":"A day that works for both of you.");
+    if(c?.overnightRequested)add(invitation,"p","This is a single calendar day. If you're staying overnight, choose when you leave and return below.","notice-banner");
+   }
   }else{
    add(invitation,"h2","When can we escape?");
-   add(invitation,"p","Pick a date to invite "+other+".");
+   add(invitation,"p","Pick a day or a getaway range to invite "+other+".");
   }
-  const select=date=>mutate("plan-date",{date},()=>{},"Date preference saved.");
-  if(!agreed&&suggested&&own!==suggested)button(invitation,partner?"That works for me":"Let's choose this day",()=>select(suggested),"pc-primary");
+  const select=trip=>mutate("plan-date",tripPayload(trip),()=>{},"Adventure dates saved.");
+  if(!agreed&&suggested&&!sameTrip(own,suggested))button(invitation,partner?"That works for me":nights?"Let's choose this getaway":"Let's choose this day",()=>select(suggested),"pc-primary");
   const pair=add(invitation,"div",undefined,"pc-date-status");
-  for(const [person,value] of [[name,own],[other,partner]]){const item=add(pair,"div",undefined,"pc-person-status");add(item,"span",person);add(item,"strong",value?(value===suggested?"✓ ":"")+formatDate(value):"Not chosen")}
-  const alternate=add(invitation,"details",undefined,"pc-alternate");add(alternate,"summary",agreed?"Change our date":suggested?"Suggest a different date":"Choose a date");if(!suggested)alternate.open=true;
-  const dates=[...new Set([...(p.dates??[]),...(partner?[partner]:[]),...(own?[own]:[])])].sort();
-  if(dates.length){const chips=add(alternate,"div",undefined,"date-chips");for(const d of dates){const b=button(chips,formatDate(d)+(own===d?" ✓":""),()=>select(d),"pc-date-choice",own===d);b.setAttribute("aria-pressed",String(own===d))}}
-  const row=add(alternate,"div",undefined,"pc-propose");const input=textField(row,"Another date","",()=>{},"date");
-  button(row,"Propose this date",()=>{if(!input.value){setAlert("Choose a date first.");return}select(input.value)},"secondary");
+  for(const [person,value] of [[name,own],[other,partner]]){
+   const item=add(pair,"div",undefined,"pc-person-status");add(item,"span",person);add(item,"strong",value?(sameTrip(value,suggested)?"✓ ":"")+tripLabel(value,formatDate):"Not chosen");
+   if(value&&tripNights(value))add(item,"small",tripDetail(value,formatDate),"pc-trip-subtitle");
+  }
+  const alternate=add(invitation,"details",undefined,"pc-alternate");add(alternate,"summary",agreed?"Change our dates":suggested?"Suggest different dates":"Choose our dates");if(!suggested)alternate.open=true;
+  const otherOptions=view.concierge?.sharedPreferences?.flatMap(person=>tripOptions(person.dates??[],person.tripOptions??[]))??[];
+  const opts=tripOptions([], [...sharedOptions,...otherOptions,...(partner?[partner]:[]),...(own?[own]:[])]);
+  if(opts.length){
+   add(alternate,"p","Potential dates and getaway ranges","muted");const chips=add(alternate,"div",undefined,"date-chips pc-trip-options");
+   for(const t of opts){
+    const text=tripLabel(t,formatDate)+(tripNights(t)?" · main date "+formatDate(t.date):"")+(sameTrip(own,t)?" ✓":"");
+    const b=button(chips,text,()=>select(t),"pc-date-choice",sameTrip(own,t));b.setAttribute("aria-pressed",String(sameTrip(own,t)));
+   }
+  }
+  const row=add(alternate,"div",undefined,"pc-propose");
+  renderTripFields(row,{add,textField,button,setAlert},own??null,select);
   if(own)button(alternate,"Clear my choice",()=>select(null),"small ghost");
-  add(alternate,"p","Your date is confirmed only when both of you choose it.","muted");
+  add(alternate,"p","Both of you must choose the same departure, main date and return date before the plan is confirmed.","muted");
   const summary=add(app,"section",undefined,"pc-summary");
-  const values=[["For two",money(p.budget)],["Explore",c?.miles?"Within "+c.miles+" miles":p.hours+" hours"],["Your time",c?.start&&c?.end?time(c.start)+" – "+time(c.end):p.hours+" hours"]];
+  const values=[[view.concierge?.sharedPreferences?.some(x=>x.budgetBasis!=="whole-adventure")?"Budget to review":"Whole-trip budget",money(p.budget)],["Search limit",c?.miles?"Within "+c.miles+" miles":p.hours+" hours"],[nights?"Main-day window":"Day window",c?.start&&c?.end?time(c.start)+" – "+time(c.end):p.hours+" hours"]];
   if(!c?.miles)values.splice(1,1);
   for(const [label,value] of values){const item=add(summary,"div");add(item,"span",label);add(item,"strong",value)}
+ }
+ if(ready&&view.concierge?.sharedPreferences?.length===2){
+  const prefs=view.concierge.sharedPreferences,compare=add(app,"details",undefined,"pc-preferences pc-compare");
+  add(compare,"summary","Compare our preferences");
+  renderCouplePreferences(view,{...h,app:compare});
+  const needsBudget=prefs.some(x=>x.budgetBasis!=="whole-adventure");
+  if(needsBudget&&!view.concierge.finalized){
+   const notice=add(app,"section",undefined,"pc-budget-check");
+   add(notice,"h2","Let's make sure we're budgeting for the same thing.");
+   add(notice,"p","Confirm the total for the entire adventure, including lodging if you stay overnight, meals, activities, transportation and childcare.");
+   for(const person of prefs){
+    const row=add(notice,"div",undefined,"pc-budget-status");add(row,"strong",first(person.name));add(row,"span",person.budgetBasis==="whole-adventure"?"✓ Confirmed":money(person.budget)+" · Needs review");
+   }
+   if(view.personalPlan?.budgetBasis!=="whole-adventure")button(notice,"Review my total budget",()=>openIntake(0),"pc-primary");
+   else add(notice,"p","Waiting for "+other+" to confirm their total.","muted");
+   button(notice,"Edit my preferences",()=>openIntake(0),"secondary");
+  }
  }
  const pref=add(app,"details",undefined,"pc-preferences");
  add(pref,"summary","Your planning preferences");if(!ready&&!view.own?.consent)pref.open=true;
@@ -72,5 +109,50 @@ export function premiumPlans(view,h){
   if(c?.childcareCost!=null)add(notes,"p","Childcare estimate: "+money(c.childcareCost),"muted");
   for(const note of p.notes??[])add(notes,"p",note,"muted");
  }
- if(agreed)renderConcierge(view,{...h,premium:true});
+ if(agreed&&(view.concierge?.finalized||!view.concierge?.sharedPreferences?.some(x=>x.budgetBasis!=="whole-adventure")))renderConcierge(view,{...h,premium:true});
 }
+
+
+const cuisineName=s=>s==="cafe"?"Café / casual":s.charAt(0).toUpperCase()+s.slice(1);
+export function renderCouplePreferences(view,h){
+ const {app,add,button,first,formatDate,openIntake}=h;
+ const c=view.concierge?.context,preferences=view.concierge?.sharedPreferences??view.submittedPreferences;
+ if(!preferences?.length)return;
+ const compare=add(app,"section",undefined,"pc-shared-preferences");
+ add(compare,"h2","Our answers");
+ if(h.showTripSummary&&view.planChoices&&(normalizeTrip(view.planChoices.own)||normalizeTrip(view.planChoices.partner))){
+  const agreed=normalizeTrip(view.planChoices.own)&&sameTrip(view.planChoices.own,view.planChoices.partner);
+  const dates=add(compare,"div",undefined,"pc-trip-overview");
+  add(dates,"h3",agreed?"Our agreed dates":"Our proposed dates");
+  if(agreed){const t=normalizeTrip(view.planChoices.own);for(const [label,date] of [["Leave home",t.departureDate],["Main adventure",t.date],["Return home",t.returnDate]]){const row=add(dates,"div",undefined,"pc-trip-row");add(row,"span",label);add(row,"strong",formatDate(date))}}
+  else for(const [name,choice] of [[view.name,view.planChoices.own],[view.partnerName,view.planChoices.partner]]){const row=add(dates,"div",undefined,"pc-trip-row");add(row,"span",first(name));const t=normalizeTrip(choice);add(row,"strong",tripLabel(t,formatDate)+(tripNights(t)?" · "+tripDetail(t,formatDate):""))}
+ }
+ const amounts=add(compare,"div",undefined,"pc-budget-pair");
+ for(const person of preferences){
+  const item=add(amounts,"div");
+  add(item,"span",first(person.name));
+  add(item,"strong",person.budget==null?"Not set":money(person.budget));
+  add(item,"small",person.budgetBasis==="whole-adventure"?"All-in budget":"Budget needs review");
+ }
+ if(preferences.length===1){const other=add(amounts,"div");add(other,"span",first(preferences[0].name===view.name?view.partnerName:view.name));add(other,"strong","—");add(other,"small","Not submitted yet")}
+ if(preferences.length===2&&prefsDiffer(preferences))add(compare,"p","Different budgets are normal. Paraclete plans within the lower confirmed all-in amount, not the sum of your budgets.","muted");
+ for(const person of preferences){
+  const item=add(compare,"article",undefined,"pc-answer-card"),adventure=person.adventure,local=person.local;
+  const head=add(item,"div",undefined,"pc-answer-heading");add(head,"h3",first(person.name));add(head,"span",person.duration==null?"":person.duration+" hours");
+  if(adventure?.scope)add(item,"p",adventure.scope,"pc-answer-scope");
+  if(adventure?.moods?.length){add(item,"h4","The mood");const tags=add(item,"div",undefined,"pc-tags");for(const tag of adventure.moods)add(tags,"span",tag)}
+  if(adventure?.interests?.length){add(item,"h4","What sounds fun");const tags=add(item,"div",undefined,"pc-tags");for(const tag of adventure.interests)add(tags,"span",tag)}
+  if(person.cuisines?.length){add(item,"h4","Food preferences");add(item,"p",person.cuisines.map(cuisineName).join(" · "))}
+  const options=tripOptions(person.dates??[],person.tripOptions??[]);if(options.length){add(item,"h4","Potential dates & trips");for(const t of options)add(item,"p",tripLabel(t,formatDate)+(tripNights(t)?" · "+tripDetail(t,formatDate):""))}
+  if(local){add(item,"h4","Travel & childcare");add(item,"p",[local.area,local.miles+" mile radius",time(local.start)+" – "+time(local.end),person.childcare,money(local.childcareCost)+" childcare"].filter(Boolean).join(" · "),"muted")}
+  for(const note of [person.notes,adventure?.notes,local?.details].filter(Boolean))add(item,"p","“"+note+"”","pc-answer-note");
+ }
+ if(c?.matchingMoods?.length||c?.matchingInterests?.length){
+  const shared=add(compare,"div",undefined,"pc-common-ground");add(shared,"h3","What you have in common");
+  const tags=add(shared,"div",undefined,"pc-tags");for(const tag of [...(c.matchingMoods??[]),...(c.matchingInterests??[])])add(tags,"span",tag);
+ }
+ if(c?.overnightRequested)add(compare,"p","Overnight trips require lodging and a next-day return. Day-trip suggestions do not include these.","notice-banner");
+ button(compare,view.planBasicsReady?"Edit my time & total budget":"Set my time & total budget",()=>openIntake(0),"small secondary");
+ if(view.planBasicsReady)button(compare,view.own?.consent?"Edit my interests & travel":"Complete my adventure preferences",()=>openIntake(1),"small secondary");
+}
+function prefsDiffer(p){return p[0].budget!==p[1].budget}

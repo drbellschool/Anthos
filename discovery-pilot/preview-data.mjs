@@ -1,0 +1,51 @@
+// Synthetic, local-only preview adapter. This module never calls fetch, storage, SMS or booking services.
+import {normalizeTrip,sameTrip,tripNights,tripOptions,tripPayload} from "./trip-dates.mjs";
+const names=["Alex","Jamie"],baseDate="2027-01-09";
+const left={date:baseDate,departureDate:baseDate,returnDate:"2027-01-10"},right={date:baseDate,departureDate:"2027-01-08",returnDate:baseDate};
+const template=(budget,notes)=>({budget,budgetBasis:"whole-adventure",duration:48,dates:[baseDate],tripOptions:[left,right],childcare:"Not needed",notes,adventure:{scope:"An overnight escape",moods:["Romantic","Relaxing"],interests:["Food experiences","Outdoor adventures","Unique accommodations"],notes:"A little time away together."},local:{miles:75,zip:"75501",start:"10:00",end:"21:00",childcareCost:0,details:"",cuisines:["italian","american"]}});
+let viewer=0,plans,choices,consent,revision,researched,selected;
+export function resetDemo(){viewer=0;plans=[template(350,"A cozy overnight getaway."),template(500,"Dinner and a little exploring.")];choices=[{...right,tasks:{}},{...left,tasks:{}}];consent=[false,false];revision=1;researched=false;selected=null}
+resetDemo();
+export function switchDemoViewer(){viewer=1-viewer;revision++}
+export const demoViewer=()=>names[viewer];
+const copy=x=>structuredClone(x);
+function calendarContext(){
+ const trip=normalizeTrip(choices[0])&&sameTrip(choices[0],choices[1])?normalizeTrip(choices[0]):null;
+ const d=trip?new Date(trip.departureDate+"T12:00Z"):null;if(d)d.setUTCDate(d.getUTCDate()-14);
+ const overnightRequested=!!tripNights(trip)||plans.some(p=>["An overnight escape","A weekend getaway"].includes(p.adventure.scope));
+ return {date:trip?.date??null,trip,deadline:d?.toISOString().slice(0,10)??null,budget:Math.min(...plans.map(p=>p.budget)),hours:Math.min(...plans.map(p=>p.duration)),styles:["A shared adventure"],start:"10:00",end:"21:00",childcareCost:Math.max(...plans.map(p=>p.local.childcareCost)),miles:Math.min(...plans.map(p=>p.local.miles)),area:"Sample search area",city:"Sample search area",missing:[false,false],homeRequired:false,adventureReady:true,overnightRequested,dayPlanAgreed:consent.every(Boolean),matchingMoods:plans[0].adventure.moods.filter(x=>plans[1].adventure.moods.includes(x)),matchingInterests:plans[0].adventure.interests.filter(x=>plans[1].adventure.interests.includes(x)),registeredZip:"75501",childcare:plans.map(p=>p.childcare)};
+}
+function liveOptions(c){
+ const restaurants=[{id:"sample-dinner",name:"Sample bistro",address:"Illustrative venue, not a live listing",miles:6,cuisines:["italian"],cost:66,rating:null}];
+ const activity=[{id:"sample-walk",name:"Garden stroll & a slow lunch",category:"Outdoors",address:"Illustrative park, not a live listing",miles:8,rating:null},{id:"sample-art",name:"An afternoon of art",category:"Arts & culture",address:"Illustrative gallery, not a live listing",miles:12,rating:null},{id:"sample-market",name:"A market adventure",category:"Local experience",address:"Illustrative market, not a live listing",miles:9,rating:null}];
+ const curated=activity.map((a,i)=>({provider:"google",activity:a.id,restaurant:restaurants[0].id,cuisine:"italian",activityEstimate:i===0?null:i===1?45:25,mealEstimate:66,transportation:12,estimatedTotal:78+c.childcareCost+(i===0?0:i===1?45:25),originMiles:a.miles,travelMinutes:50,activityMinutes:90,activityStart:"11:00",order:"activity-first",schedule:{activityStart:"11:00",mealStart:"13:00",end:"14:40"},match:{shared:["Food experiences"],individual:i===0?["Outdoor adventures"]:[],moods:["Relaxing"],sharedCuisine:true}}));
+ return {restaurant:restaurants,activity,curated,areaLabel:"Sample area · demonstration",events:[],experiences:[]};
+}
+function view(includeOptions=false){
+ const c=calendarContext(),p=plans[viewer],other=1-viewer;
+ const sharedPreferences=plans.map((p,i)=>({...copy(p),name:names[i],cuisines:p.local.cuisines??[]}));
+ const shared=tripOptions(plans[0].dates,plans[0].tripOptions).filter(t=>tripOptions(plans[1].dates,plans[1].tripOptions).some(x=>sameTrip(t,x)));
+ const result={ok:true,pilotKind:"paraclete",name:names[viewer],partnerName:names[other],stateVersion:revision,stage:0,survey:{title:"Sample adventure"},own:{consent:true},partnerSubmitted:true,partnerConsented:true,personalPlan:copy(p),planBasicsReady:true,submittedPreferences:sharedPreferences,planning:{budget:c.budget,hours:c.hours,intakeReady:true,budgetConfirmed:true,dates:plans[0].dates.filter(d=>plans[1].dates.includes(d)),tripOptions:shared,tasks:[],styles:c.styles,notes:[]},planChoices:{own:copy(choices[viewer]),partner:copy(choices[other])},concierge:{context:c,sharedPreferences,adventureReady:true,ownAdventure:copy(p.adventure),googleReady:true,sharedTasks:[],parts:{},confirmations:[],callsRemaining:60,dayPlanConsent:{own:consent[viewer],partner:consent[other]},researched:researched&&!!c.date,matches:["italian"],settings:p.local},expiresAt:"2027-12-31T00:00:00Z"};
+ if(includeOptions&&researched&&c.date)result.conciergeLive=liveOptions(c);
+ if(selected)result.demoSelected=selected;
+ return result;
+}
+export async function demoRequest(action,body={}){
+ if(action==="status")return {ok:true,stateVersion:revision};
+ if(action==="read")return view(true);
+ if(action==="plan-date"){
+  if(body.date!==null&&!normalizeTrip(body))throw Error("Choose valid departure, main adventure and return dates.");
+  choices[viewer]={...tripPayload(body),tasks:{}};consent=[false,false];researched=false;selected=null;
+ }else if(action==="plan-intake"){
+  const p=body.plan;if(!p||!Number.isFinite(p.budget)||p.budget<=0)throw Error("Enter a sample whole-trip budget.");
+  plans[viewer]=copy(p);consent=[false,false];researched=false;selected=null;
+ }else if(action==="concierge-day-alternative"){
+  consent[viewer]=body.agree===true;researched=false;selected=null;
+ }else if(action==="concierge-research"||action==="concierge-options"||action==="concierge-venues"){
+  const c=calendarContext();if(!c.date||c.overnightRequested&&!c.dayPlanAgreed)throw Error("Both sample spouses must agree before exploring options.");
+  researched=true;
+ }else if(action==="concierge-curated"||action==="concierge-home"||action==="concierge-proposal"||action==="concierge-select"){
+  throw Error("This preview demonstrates the calendar, preferences and idea cards. Live venue selection, verification and booking require your real Anthos invitation on the production site.");
+ }else throw Error("This action is not available in the sample preview.");
+ revision++;return view(true);
+}

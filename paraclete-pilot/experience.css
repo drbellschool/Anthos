@@ -1,5 +1,5 @@
 /* Paraclete: a private, editorial date invitation. Styles activate only for authenticated Paraclete enrollments. */
-:root.paraclete-premium-root{background:#0b2119;color:#f4ead8;color-scheme:dark}
+:root{background:#0b2119;color:#f4ead8;color-scheme:dark}
 body.paraclete-premium{
  --paper:#10281f;--white:#18362a;--ink:#f5ecdb;--text:#f5ecdb;--muted:#b8c6b7;--forest:#e8c88d;
  --line:#48604b;--gold:#e7c68d;--shadow:0 12px 38px #071a1266;
@@ -114,3 +114,83 @@ body.paraclete-premium{
  .pc-hero{min-height:252px}.pc-hero-copy{padding:15px}.pc-invitation{padding:15px 13px}.pc-date-display{gap:10px}.pc-date-tile{flex-basis:60px}.pc-date-copy h2{font-size:1.38rem}.pc-summary strong{font-size:.84rem}.paraclete-premium .date-row{grid-template-columns:minmax(0,1fr)}.paraclete-premium .date-row .btn{width:100%;margin:0}
 }
 @media(min-width:600px){.paraclete-premium .topbar{padding-top:18px}.pc-hero{min-height:340px;aspect-ratio:1.35}}
+
+/* Shared answers and editorial itinerary cards */
+.paraclete-premium .brand-flower{font-family:Georgia,serif;color:#f2d29b}
+.pc-budget-includes{display:grid;gap:8px;padding:13px 0 15px;margin-bottom:14px;border-bottom:1px solid #a99c684f}
+.pc-budget-includes div{display:flex;gap:10px;align-items:baseline;font-size:.9rem;color:#e8dfcd}
+.pc-budget-includes div span:first-child{color:#f2cf8e}
+.pc-budget-example{font-size:.85rem;background:#203c2e;border-left:3px solid #d4ad73;padding:12px;color:#ded7c4;line-height:1.5}
+.pc-budget-check{border:1px solid #b39564;background:linear-gradient(155deg,#3d4732,#18372a);border-radius:14px;padding:18px;margin:18px 0}
+.pc-budget-check h2{font-size:1.55rem;margin:0 0 8px}
+.pc-budget-check p{color:#e2dfcc;font-size:.89rem}
+.pc-budget-status{display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid #c0a87840;padding:11px 0;font-size:.89rem}
+.pc-budget-status span{color:#f1d599;text-align:right}
+.pc-shared-preferences{margin:16px 0}
+.pc-shared-preferences h2{margin:0 0 14px}
+.pc-budget-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.pc-budget-pair>div{display:flex;flex-direction:column;gap:5px;border:1px solid #938052;border-radius:12px;padding:13px;background:linear-gradient(145deg,#304637,#203a2e)}
+.pc-budget-pair span{font-size:.84rem;color:#d6e0d0}
+.pc-budget-pair strong{font:400 1.9rem Georgia,serif;color:#f5dca8;overflow-wrap:anywhere}
+.pc-budget-pair small{font-size:.74rem;color:#d8cfb9}
+.pc-answer-card{border:1px solid #687f62;border-radius:13px;background:#1a3529;padding:15px;margin:12px 0}
+.pc-answer-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.pc-answer-heading h3{margin:0;color:#f2d5a0!important}
+.pc-answer-heading span{font-size:.8rem;color:#d6d9c8}
+.pc-answer-card h4{font-size:.74rem;text-transform:uppercase;letter-spacing:.07em;color:#c4cbb7;margin:14px 0 5px}
+.pc-answer-card p{font-size:.86rem;margin:5px 0;line-height:1.45}
+.pc-answer-scope{color:#ead9b6;font-weight:600}
+.pc-tags{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 9px}
+.pc-tags span{background:#294d3a;border:1px solid #87916a70;border-radius:100px;padding:5px 9px;color:#e8e8d6;font-size:.76rem}
+.pc-answer-note{margin-top:12px!important;padding-left:10px;border-left:2px solid #c4a66b;color:#ead7b3;font-style:italic}
+.pc-common-ground{padding:14px;background:#314936;border:1px solid #8d9a64;border-radius:12px;margin:14px 0}
+.pc-common-ground h3{margin:0 0 8px}
+.paraclete-premium .card.pc-adventure-gallery{background:transparent;border:0;padding:0;margin-top:22px}
+.pc-adventure-gallery>h3{font-size:1.9rem;color:#f3e7d1}
+.paraclete-premium .venue-card.pc-adventure-option{padding:0 15px 15px;border-color:#a18a59;overflow:hidden;background:#17372a;box-shadow:0 12px 28px #020f0960;margin:20px 0}
+.pc-option-hero{position:relative;isolation:isolate;margin:0 -15px 0;min-height:130px;display:flex;align-items:flex-end;background:radial-gradient(ellipse at 100% 0%,#b39a536b,transparent 75%),linear-gradient(135deg,#2b543e,#173126)}
+.pc-option-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.pc-option-hero:has(.pc-option-photo){min-height:220px}
+.pc-option-hero:has(.pc-option-photo)::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#101e18f5 5%,#101e1822 90%);z-index:-1}
+.pc-option-intro{padding:18px 16px 15px;width:100%}
+.pc-option-intro .pc-option-type{color:#f7dda9;font-size:.7rem;letter-spacing:.13em;text-transform:uppercase;font-weight:650;margin:0 0 9px}
+.pc-option-intro h3{font-size:1.85rem!important;line-height:1.09;margin:0 0 8px!important;color:#fff0d6!important}
+.pc-option-intro p.muted{font-size:.83rem;margin:0;color:#e0e2d1}
+.pc-option-price{display:flex;flex-direction:column;gap:3px;margin:0 -15px 14px;padding:14px 16px;background:#e9d3a8;color:#233729}
+.pc-option-price span{font-size:.77rem;font-weight:700}
+.pc-option-price strong{font:400 2.05rem/1.1 Georgia,serif;color:#1b3427}
+.pc-option-price small{font-size:.74rem;color:#4c5541}
+.pc-option-label{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;margin:18px 0 6px!important}
+.pc-adventure-option .itinerary-timeline{border-left:1px solid #b7a477;margin:10px 0 14px 3px;padding-left:13px}
+.pc-adventure-option .itinerary-timeline>div{position:relative;grid-template-columns:76px minmax(0,1fr);gap:9px;align-items:baseline;padding:8px 0;font-size:.86rem}
+.pc-adventure-option .itinerary-timeline>div::before{content:"";width:7px;height:7px;background:#e3c181;border:2px solid #17372a;border-radius:50%;position:absolute;left:-19px;top:12px}
+.pc-stop-kind{display:block;font-size:.71rem;color:#b9c9b6;margin-top:3px}
+.pc-option-details{border-top:1px solid #77805b61;border-bottom:1px solid #77805b61;margin:10px 0!important;padding:8px 0}
+.pc-option-details p{font-size:.8rem;margin:5px 0;color:#d3dcc9}
+.pc-option-cost-row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #66795360;font-size:.79rem}
+.pc-option-cost-row span{color:#c5d1be}
+.pc-option-cost-row strong{text-align:right;font-weight:650;color:#f1e0bc}
+.pc-adventure-option .venue-links{gap:7px;margin:15px 0 0}
+.pc-adventure-option .venue-link{border:1px solid #8c966e80;border-radius:8px;padding:8px 10px;font-size:.76rem;text-decoration:none}
+.pc-adventure-option .btn.pc-primary{width:100%;margin-top:10px}
+
+/* An overnight trip is three explicit calendar decisions, not an ambiguous single date. */
+.pc-trip-overview{display:grid;margin-top:14px;border:1px solid #97845b80;border-radius:10px;background:#10291d65;padding:2px 13px}
+.pc-trip-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid #b49c6545}
+.pc-trip-row:last-child{border:0}
+.pc-trip-row span{color:#c7d4bf;font-size:.84rem}
+.pc-trip-row strong{text-align:right;color:#ffdfa5;font-size:.88rem;min-width:0}
+.pc-trip-subtitle{display:block;color:#c2cfbc;font-size:.73rem;margin-top:4px;line-height:1.35}
+.pc-trip-fields{margin:8px 0 12px;min-width:0}
+.pc-range-toggle{display:flex;align-items:center;gap:10px;padding:10px 0;color:#f0e0bd;font-weight:650;font-size:.9rem}
+.pc-range-toggle input{width:19px;height:19px;accent-color:#e8c88d;flex:none}
+.pc-range-details[hidden]{display:none}
+.pc-trip-fields .field-label{display:block}
+.pc-range-details p{font-size:.79rem;margin:6px 0 10px}
+.pc-trip-options .btn{white-space:normal;max-width:100%;width:auto;text-align:left;padding:9px}
+.pc-preview-controls{background:#263d2d;border-bottom:1px solid #b69359;padding:11px 19px 13px;color:#f7e7cb;display:flex;flex-direction:column;gap:8px}
+.pc-preview-controls strong{font-size:.9rem;color:#f4d494}
+.pc-preview-controls p{font-size:.77rem;margin:2px 0;color:#d0dacc}
+.pc-preview-actions{display:flex;gap:8px}
+.pc-preview-actions button{min-height:36px;background:#19382a;border:1px solid #a79469;border-radius:8px;color:#efd9b3;font:inherit;font-size:.78rem;padding:7px 12px;cursor:pointer}
+.pc-preview-actions button:disabled{opacity:.5}
