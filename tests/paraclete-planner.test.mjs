@@ -300,7 +300,26 @@ test("manual customization preserves prior day venue IDs and requires a fresh jo
 test("mobile rail stylesheet is explicitly linked after the base theme in both entrypoints",async()=>{
  const {readFile}=await import("node:fs/promises");
  const css=await readFile("paraclete-pilot/journey.css","utf8");
- for(const path of ["discovery-pilot/index.html","discovery-pilot/preview.html"]){const html=await readFile(path,"utf8");assert.match(html,/experience\.css\?v=8[\s\S]*journey\.css\?v=2/)}
+ for(const path of ["discovery-pilot/index.html","discovery-pilot/preview.html"]){const html=await readFile(path,"utf8");assert.match(html,/experience\.css\?v=8[\s\S]*journey\.css\?v=3/)}
  assert.match(css,/\.pc-journey-rail\{display:grid/);assert.match(css,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
  assert.match(css,/\.pc-compact-photo\{position:absolute/);assert.match(css,/\.pc-compact-trip\{min-height:96px;max-height:134px/);
+});
+
+test("whole plan uses all recommendations, prioritizes shared favorites and supports one-tap choices without manual entry",async()=>{
+ const {journeyProgress}=await import("../paraclete-pilot/experience.mjs");
+ const demo=await import("../discovery-pilot/preview-data.mjs");demo.resetDemo();
+ let v=await demo.demoRequest("read");v=await demo.demoRequest("plan-date",v.planChoices.partner);
+ // Finish without searching or favoriting: sample recommendations still populate each category.
+ v=await demo.demoRequest("concierge-getaway-ready",{ready:true});demo.switchDemoViewer();
+ v=await demo.demoRequest("concierge-getaway-ready",{ready:true});
+ assert.equal(journeyProgress(v).frontier,2);assert.equal(v.concierge.getaway.candidates.lodging.length,2);
+ assert.equal(v.concierge.getaway.draft.lodging.id,"sample-inn");assert.equal(v.concierge.getaway.draft.lodging.saved,false);
+ const choose=async(kind,choice,id)=>{v=await demo.demoRequest("concierge-getaway-choose",{kind,version:v.concierge.getaway.version,choice,...(id?{id}:{})});return v};
+ await assert.rejects(choose("lodging","provider","forged"),/current recommendation/);
+ await choose("lodging","provider","sample-cabin");await choose("restaurant","provider","sample-dinner");await choose("activity","provider","sample-walk");await choose("travel","suggested");
+ assert.equal(v.concierge.getaway.draft.lodging.costBasis,"allowance");assert.equal(v.concierge.getaway.draft.lodging.id,"sample-cabin");assert.equal(v.concierge.getaway.draft.lodging.detail,"");assert.ok(v.concierge.getaway.total<=v.planning.budget);
+ assert.ok(Object.values(v.concierge.getaway.draft).every(p=>p.saved));
+ v=await demo.demoRequest("concierge-getaway-approve",{version:v.concierge.getaway.version});demo.switchDemoViewer();v=await demo.demoRequest("concierge-getaway-approve",{version:v.concierge.getaway.version});assert.equal(journeyProgress(v).frontier,3);
+ demo.resetDemo();v=await demo.demoRequest("read");v=await demo.demoRequest("plan-date",v.planChoices.partner);v=await demo.demoRequest("concierge-discover");v=await demo.demoRequest("concierge-discovery-like",{kind:"lodging",id:"sample-cabin",liked:true});v=await demo.demoRequest("concierge-getaway-ready",{ready:true});demo.switchDemoViewer();v=await demo.demoRequest("concierge-discovery-like",{kind:"lodging",id:"sample-cabin",liked:true});v=await demo.demoRequest("concierge-getaway-ready",{ready:true});
+ assert.equal(v.concierge.getaway.candidates.lodging[0].id,"sample-cabin");assert.equal(v.concierge.getaway.candidates.lodging[0].likedBy,2);assert.equal(v.concierge.getaway.draft.lodging.id,"sample-cabin");
 });

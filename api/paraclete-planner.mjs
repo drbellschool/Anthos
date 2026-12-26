@@ -336,7 +336,7 @@ export async function searchEvents(c,origin,fetcher=fetch){
 }
 export function researchCost(s,action){
  const events=(ticketmasterEnabled()?1:0)+(viatorEnabled()?VIATOR_MAX_CALLS:0),regional=Number(ticketmasterEnabled())+Number(viatorEnabled());
- if(action==="concierge-discover")return 4+events;
+ if(action==="concierge-discover"||action==="concierge-plan-options")return 4+events;
  if(action==="concierge-research")return 3+events+regional;
  if(action==="concierge-options")return 1+s.catalog.restaurant.length+s.catalog.activity.length+events+regional;
  const provider=s.parts.activity?.provider;
@@ -344,11 +344,11 @@ export function researchCost(s,action){
 }
 export async function localResearch(r,s,registeredZip,action,fetcher=fetch,viatorCache){
  const c=context(r,s,registeredZip);
- if(action==="concierge-discover"){
+ if(action==="concierge-discover"||action==="concierge-plan-options"){
   // Browse only: do not replace an overnight trip with a day-only plan, persist provider records,
   // grant consent, create proposals, or represent any lodging rate/availability as verified.
   ensureContext(c,{discoveryOnly:true});
-  if(!c.overnightRequested||!c.adventureReady||s.finalized||s.memory.some(Boolean))fail("Getaway discovery is available while planning a shared overnight adventure.",409);
+  if(!c.adventureReady||s.finalized||s.memory.some(Boolean)||action==="concierge-discover"&&!c.overnightRequested||action==="concierge-plan-options"&&!s.getaway?.draft)fail("Open your shared adventure to find ideas.",409);
   const origin=await center(c,fetcher);
   const [restaurant,activity,lodging,events,viator]=await Promise.all([
    search("restaurant",c,origin,fetcher,12),search("activity",c,origin,fetcher),

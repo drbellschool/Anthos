@@ -16,19 +16,23 @@ function calendarContext(){
  const overnightRequested=!!tripNights(trip)||plans.some(p=>["An overnight escape","A weekend getaway"].includes(p.adventure.scope));
  return {date:trip?.date??null,trip,deadline:d?.toISOString().slice(0,10)??null,budget:Math.min(...plans.map(p=>p.budget)),hours:Math.min(...plans.map(p=>p.duration)),styles:["A shared adventure"],start:"10:00",end:"21:00",childcareCost:Math.max(...plans.map(p=>p.local.childcareCost)),miles:Math.min(...plans.map(p=>p.local.miles)),area:"Sample search area",city:"Sample search area",missing:[false,false],homeRequired:false,adventureReady:true,overnightRequested,dayPlanAgreed:consent.every(Boolean),matchingMoods:plans[0].adventure.moods.filter(x=>plans[1].adventure.moods.includes(x)),matchingInterests:plans[0].adventure.interests.filter(x=>plans[1].adventure.interests.includes(x)),registeredZip:"75501",childcare:plans.map(p=>p.childcare)};
 }
-function liveOptions(c){
+function liveOptions(c,wholeTrip=false){
  const restaurants=[{id:"sample-dinner",name:"Sample bistro",address:"Illustrative venue, not a live listing",miles:6,cuisines:["italian"],cost:66,rating:null}];
  const activity=[{id:"sample-walk",name:"Garden stroll & a slow lunch",category:"Outdoors",address:"Illustrative park, not a live listing",miles:8,rating:null},{id:"sample-art",name:"An afternoon of art",category:"Arts & culture",address:"Illustrative gallery, not a live listing",miles:12,rating:null},{id:"sample-market",name:"A market adventure",category:"Local experience",address:"Illustrative market, not a live listing",miles:9,rating:null}];
  const curated=activity.map((a,i)=>({provider:"google",activity:a.id,restaurant:restaurants[0].id,cuisine:"italian",activityEstimate:i===0?null:i===1?45:25,mealEstimate:66,transportation:12,estimatedTotal:78+c.childcareCost+(i===0?0:i===1?45:25),originMiles:a.miles,travelMinutes:50,activityMinutes:90,activityStart:"11:00",order:"activity-first",schedule:{activityStart:"11:00",mealStart:"13:00",end:"14:40"},match:{shared:["Food experiences"],individual:i===0?["Outdoor adventures"]:[],moods:["Relaxing"],sharedCuisine:true}}));
- return {restaurant:restaurants,activity,curated,areaLabel:"Sample area · demonstration",events:[],experiences:[],availableCuisines:["italian","american"],...(c.overnightRequested&&!c.dayPlanAgreed?{discoveryOnly:true,curated:[],lodging:[{id:"sample-inn",name:"Sample woodland inn",address:"Illustrative lodging, not a live listing",miles:18},{id:"sample-cabin",name:"Sample riverside cabin",address:"Illustrative lodging, not a live listing",miles:32}]}:{})};
+ return {restaurant:restaurants,activity,curated,areaLabel:"Sample area · demonstration",events:[{id:"sample-jazz",name:"Sample candlelit jazz evening",city:"Illustrative event",time:"19:00",miles:11,minimum:35}],experiences:[{id:"sample-tour",name:"Sample artisan market tour",city:"Illustrative tour",miles:9,fromPrice:18}],availableCuisines:["italian","american"],...(wholeTrip||c.overnightRequested&&!c.dayPlanAgreed?{discoveryOnly:true,curated:[],lodging:[{id:"sample-inn",name:"Sample woodland inn",address:"Illustrative lodging, not a live listing",miles:18},{id:"sample-cabin",name:"Sample riverside cabin",address:"Illustrative lodging, not a live listing",miles:32}]}:{})};
+}
+function setDiscovery(c){
+ const l=liveOptions(c,true),catalog=researched?{lodging:l.lodging.map(x=>x.id),restaurant:l.restaurant.map(x=>x.id),activity:l.activity.map(x=>x.id),event:l.events.map(x=>x.id),experience:l.experiences.map(x=>x.id)}:{};
+ flow.discovery={tripKey:c.trip?[c.trip.departureDate,c.trip.date,c.trip.returnDate].join("|"):"",likes,catalog};
 }
 function view(includeOptions=false){
  const c=calendarContext(),p=plans[viewer],other=1-viewer;
  const sharedPreferences=plans.map((p,i)=>({...copy(p),name:names[i],cuisines:p.local.cuisines??[]}));
  const shared=tripOptions(plans[0].dates,plans[0].tripOptions).filter(t=>tripOptions(plans[1].dates,plans[1].tripOptions).some(x=>sameTrip(t,x)));
- flow.discovery={tripKey:c.trip?[c.trip.departureDate,c.trip.date,c.trip.returnDate].join("|"):"",likes};
+ setDiscovery(c);
  const result={ok:true,pilotKind:"paraclete",name:names[viewer],partnerName:names[other],stateVersion:revision,stage:0,survey:{title:"Sample adventure"},own:{consent:true},partnerSubmitted:true,partnerConsented:true,personalPlan:copy(p),planBasicsReady:true,submittedPreferences:sharedPreferences,planning:{budget:c.budget,hours:c.hours,intakeReady:true,budgetConfirmed:true,dates:plans[0].dates.filter(d=>plans[1].dates.includes(d)),tripOptions:shared,tasks:[],styles:c.styles,notes:[]},planChoices:{own:copy(choices[viewer]),partner:copy(choices[other])},concierge:{context:c,sharedPreferences,adventureReady:true,ownAdventure:copy(p.adventure),googleReady:true,sharedTasks:[],parts:{},getaway:getawayView(flow,c,viewer),finalized:flow.finalized??null,confirmations:getawayConfirmations(flow,c),callsRemaining:60,dayPlanConsent:{own:consent[viewer],partner:consent[other]},researched:researched&&!!c.date,discoveryLikes:{own:copy(likes[viewer]),partner:copy(likes[other])},cuisines:votes[viewer],partnerVoted:!!votes[other],matches:votes.every(Array.isArray)?votes[0].filter(x=>votes[1].includes(x)):null,settings:p.local},expiresAt:"2027-12-31T00:00:00Z"};
- if(includeOptions&&researched&&c.date)result.conciergeLive=liveOptions(c);
+ if(includeOptions&&researched&&c.date)result.conciergeLive=liveOptions(c,!!flow.getaway?.draft);
  if(selected)result.demoSelected=selected;
  return result;
 }
@@ -36,7 +40,7 @@ export async function demoRequest(action,body={}){
  if(action==="status")return {ok:true,stateVersion:revision};
  if(action==="read")return view(true);
  if(appliesGetaway(action,flow)){
-  const c=calendarContext();flow.discovery={tripKey:c.trip?[c.trip.departureDate,c.trip.date,c.trip.returnDate].join("|"):"",likes};applyGetawayAction(flow,c,viewer,{...body,action});
+  const c=calendarContext();if(action==="concierge-getaway-ready"&&body.ready&&c.date)researched=true;setDiscovery(c);applyGetawayAction(flow,c,viewer,{...body,action});
  }else if(action==="plan-date"){
   if(body.date!==null&&!normalizeTrip(body))throw Error("Choose valid departure, main adventure and return dates.");
   choices[viewer]={...tripPayload(body),tasks:{}};consent=[false,false];researched=false;selected=null;likes=[[],[]];flow={memory:[null,null],parts:{}};
@@ -51,6 +55,8 @@ export async function demoRequest(action,body={}){
  }else if(action==="concierge-cuisines"){
   if(!Array.isArray(body.values)||!body.values.length)throw Error("Choose a sample cuisine.");
   votes[viewer]=[...new Set(body.values)];
+ }else if(action==="concierge-plan-options"){
+  if(!flow.getaway?.draft||flow.finalized)throw Error("Open an unfinished sample plan first.");researched=true;
  }else if(action==="concierge-discover"){
   const c=calendarContext();if(!c.date||!c.overnightRequested)throw Error("Agree on the sample getaway dates first.");
   researched=true;

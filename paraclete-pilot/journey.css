@@ -122,3 +122,25 @@
  .pc-preview-controls p{display:none}
  .pc-preview-actions{flex:none}
 }
+
+/* Plan: a curated choice, not a form. Manual entry and adjustments are tucked away. */
+.pc-plan-section{margin:10px 0 14px;min-width:0}
+.pc-plan-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:14px 0 8px}
+.pc-plan-heading h3{font-size:1.38rem}
+.pc-plan-status{font-size:.72rem;color:#e0cc9e;flex:none}
+.pc-plan-current{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:8px 10px;margin:8px 0;border-radius:9px;background:#2b4835;border:1px solid #81936980;font-size:.78rem}
+.pc-plan-current strong{min-width:0;overflow-wrap:anywhere}.pc-plan-current span{white-space:nowrap}
+.pc-plan-recommendation{overflow:hidden;border:1px solid #a38e6180;background:linear-gradient(135deg,#284631,#19392b);border-radius:14px;padding:15px;margin:9px 0 12px}
+.pc-plan-recommendation-copy{min-width:0}
+.pc-plan-recommendation h3{font:400 1.6rem/1.17 Georgia,serif;letter-spacing:-.02em;color:#fff0d5;margin:5px 0 6px;overflow-wrap:anywhere}
+.pc-plan-recommendation p{font-size:.84rem;margin:6px 0}
+.pc-plan-recommendation .pc-eyebrow{font-size:.62rem;letter-spacing:.12em}
+.pc-plan-recommendation small{display:block;margin:5px 0;font-size:.72rem;line-height:1.35}
+.pc-plan-photo{width:100%;height:130px;object-fit:cover;border-radius:8px;margin:0 0 9px}
+.pc-plan-allowance{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;margin:8px 0 3px;border-block:1px solid #bda57140;color:#f6e6c2;font-size:.78rem}
+.pc-plan-allowance strong{font:400 1.45rem Georgia,serif;color:#fbe0a6;white-space:nowrap}
+.paraclete-premium .pc-plan-recommendation .pc-primary{margin:12px 0 3px;min-height:44px;font-size:.88rem}
+.paraclete-premium .pc-plan-skip,.paraclete-premium .pc-more-ideas{font-size:.79rem;min-height:36px;margin:6px 0}
+.paraclete-premium .pc-plan-manual{border-color:#627956;padding:6px 11px;margin:9px 0}
+.pc-plan-manual summary{font-size:.79rem;font-weight:550}
+.pc-plan-manual[open]{background:#19392b;padding:9px 12px}
