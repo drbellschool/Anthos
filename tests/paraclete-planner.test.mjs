@@ -137,12 +137,15 @@ test("mutual sharing reveals individual planning limits and overnight requests n
 test("premium mobile presentation explains both answers and gates overnight alternatives",async()=>{
  const {premiumPlans}=await import("../paraclete-pilot/experience.mjs"),{renderConcierge}=await import("../discovery-pilot/paraclete.mjs");
  const r=row(),adventure={scope:"An overnight escape",moods:["Relaxing"],interests:["Outdoor adventures"],notes:""};
- r.paraclete={intake:[{budget:400,duration:48,adventure},{budget:180,duration:24,adventure:{...adventure,interests:["Outdoor adventures","Hidden gems"]}}],settings:[local({miles:40}),local({miles:100})]};
+ r.paraclete={intake:[{budget:400,budgetBasis:"whole-adventure",duration:48,adventure},{budget:180,budgetBasis:"whole-adventure",duration:24,adventure:{...adventure,interests:["Outdoor adventures","Hidden gems"]}}],settings:[local({miles:40}),local({miles:100})]};
  const view={name:"A",partnerName:"B",own:{consent:true},personalPlan:{adventure},planBasicsReady:true,planning:r.planning,planChoices:{own:{date},partner:{date}},concierge:viewConcierge(r,0,zip)};
  const nodes=[],calls=[],app={children:[]},add=(p,tag,t,cls)=>{const n={tag,textContent:t??"",className:cls??"",children:[],setAttribute(){}};nodes.push(n);p.children.push(n);return n},button=(p,t,fn)=>Object.assign(add(p,"button",t),{onclick:fn});
  const helpers={app,add,button,first:n=>n,formatDate:d=>d,textField:()=>({value:date}),setAlert(){},mutate:(action,body)=>calls.push({action,body}),openIntake(){},renderConcierge};
  premiumPlans(view,helpers);const find=t=>nodes.find(n=>n.textContent===t);
- assert.ok(find("What you each said"));assert.ok(nodes.some(n=>n.textContent.includes("Hidden gems")));
+ assert.ok(find("Our answers"));assert.ok(find("Compare our preferences"));assert.ok(nodes.some(n=>n.textContent.includes("Hidden gems")));
  assert.ok(find("Your overnight getaway"));assert.equal(find("Find adventure ideas"),undefined);
  find("Explore day-trip alternatives instead").onclick();assert.deepEqual(calls.pop(),{action:"concierge-day-alternative",body:{agree:true}});
+ nodes.length=0;app.children=[];view.concierge.sharedPreferences[0].budgetBasis=null;
+ premiumPlans(view,helpers);assert.ok(find("Review my total budget"));assert.equal(find("Your overnight getaway"),undefined);assert.ok(find("Let's make sure we're budgeting for the same thing."));
+
 });

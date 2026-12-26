@@ -1,4 +1,4 @@
-// Couple-facing presentation only. All choices and privacy gates use the existing pilot API.
+// Couple-facing adventure presentation. Submissions remain scoped to the verified couple.
 const dateParts=value=>{
  if(!value)return null;
  const d=new Date(value+"T12:00:00");
@@ -28,9 +28,9 @@ export function premiumPlans(view,h){
   const invitation=add(app,"section",undefined,"pc-invitation");
   add(invitation,"p","A little about you","pc-eyebrow");
   add(invitation,"h2",view.own?.consent?"You're one step closer.":"Let's dream up your date.");
-  add(invitation,"p",view.own?.consent?"Your preferences are saved. Once "+other+" shares theirs, your date can take shape.":"Tell us what feels right for you. Your adventure will come together around both of your preferences.");
+  add(invitation,"p",view.own?.consent?"Your preferences are saved. Once "+other+" finishes, your date can take shape.":"Tell us what feels right for you. Your adventure will come together around both of your preferences.");
   if(!view.own?.consent)button(invitation,view.planBasicsReady?"Choose my adventure interests":"Set my date preferences",()=>openIntake(view.planBasicsReady?1:0),"pc-primary");
-  else add(invitation,"p","Waiting for "+other+"’s shared preferences.","pc-inline-status");
+  else add(invitation,"p","Waiting for "+other+" to finish.","pc-inline-status");
  }else{
   const invitation=add(app,"section",undefined,"pc-invitation");
   add(invitation,"p",agreed?"Your date is set":partner&&own!==partner?other+"’s invitation":own?"Your invitation":"A day for the two of you","pc-eyebrow");
@@ -56,34 +56,26 @@ export function premiumPlans(view,h){
   if(own)button(alternate,"Clear my choice",()=>select(null),"small ghost");
   add(alternate,"p","Your date is confirmed only when both of you choose it.","muted");
   const summary=add(app,"section",undefined,"pc-summary");
-  const values=[["Shared ceiling",money(p.budget)],["Search limit",c?.miles?"Within "+c.miles+" miles":p.hours+" hours"],["Day window",c?.start&&c?.end?time(c.start)+" – "+time(c.end):p.hours+" hours"]];
+  const values=[[view.concierge?.sharedPreferences?.some(x=>x.budgetBasis!=="whole-adventure")?"Budget to review":"Whole-trip budget",money(p.budget)],["Search limit",c?.miles?"Within "+c.miles+" miles":p.hours+" hours"],["Day window",c?.start&&c?.end?time(c.start)+" – "+time(c.end):p.hours+" hours"]];
   if(!c?.miles)values.splice(1,1);
   for(const [label,value] of values){const item=add(summary,"div");add(item,"span",label);add(item,"strong",value)}
  }
  if(ready&&view.concierge?.sharedPreferences?.length===2){
-  const preferences=view.concierge.sharedPreferences,compare=add(app,"section",undefined,"card concierge-card");
-  add(compare,"h3","What you each said");
-  for(const person of preferences){
-   const item=add(compare,"article",undefined,"venue-card"),adventure=person.adventure,local=person.local;
-   add(item,"h3",first(person.name));
-   add(item,"strong",adventure?.scope||"Adventure length not selected");
-   add(item,"p",[person.budget==null?null:money(person.budget)+" budget",person.duration==null?null:person.duration+" hours",local?.miles?local.miles+" mile radius":null].filter(Boolean).join(" · "),"venue-cost");
-   if(local)add(item,"p",time(local.start)+" – "+time(local.end)+" · "+person.childcare+" · "+money(local.childcareCost)+" childcare","muted");
-   if(adventure?.moods?.length)add(item,"p","Mood: "+adventure.moods.join(", "));
-   if(adventure?.interests?.length)add(item,"p","Interests: "+adventure.interests.join(", "));
-   for(const note of [person.notes,adventure?.notes,local?.details].filter(Boolean))add(item,"p","Notes: "+note,"muted");
+  const prefs=view.concierge.sharedPreferences,compare=add(app,"details",undefined,"pc-preferences pc-compare");
+  add(compare,"summary","Compare our preferences");
+  renderCouplePreferences(view,{...h,app:compare});
+  const needsBudget=prefs.some(x=>x.budgetBasis!=="whole-adventure");
+  if(needsBudget&&!view.concierge.finalized){
+   const notice=add(app,"section",undefined,"pc-budget-check");
+   add(notice,"h2","Let's make sure we're budgeting for the same thing.");
+   add(notice,"p","Confirm the total for the entire adventure, including lodging if you stay overnight, meals, activities, transportation and childcare.");
+   for(const person of prefs){
+    const row=add(notice,"div",undefined,"pc-budget-status");add(row,"strong",first(person.name));add(row,"span",person.budgetBasis==="whole-adventure"?"✓ Confirmed":money(person.budget)+" · Needs review");
+   }
+   if(view.personalPlan?.budgetBasis!=="whole-adventure")button(notice,"Review my total budget",()=>openIntake(0),"pc-primary");
+   else add(notice,"p","Waiting for "+other+" to confirm their total.","muted");
+   button(notice,"Edit my preferences",()=>openIntake(0),"secondary");
   }
-  const shared=add(compare,"div",undefined,"pc-practical");
-  add(shared,"h4","What you have in common");
-  const scope=preferences[0].adventure?.scope;
-  if(scope&&scope===preferences[1].adventure?.scope)add(shared,"p","Adventure: "+scope);
-  if(c?.matchingMoods?.length)add(shared,"p","Mood: "+c.matchingMoods.join(", "));
-  if(c?.matchingInterests?.length)add(shared,"p","Interests: "+c.matchingInterests.join(", "));
-  add(shared,"h4","Limits to agree on");
-  add(shared,"p","Until you update your preferences, Paraclete uses the lower budget ("+money(p.budget)+"), the shorter duration ("+p.hours+" hours)"+(c?.miles?", smaller radius ("+c.miles+" miles)":"")+(c?.start&&c?.end?", and overlapping day window ("+time(c.start)+" – "+time(c.end)+").":"."));
-  if(c?.overnightRequested)add(shared,"p","An overnight escape needs lodging and a next-day return. The daytime window is not a complete overnight plan.","notice-banner");
-  button(compare,"Edit my budget or duration",()=>openIntake(0),"small secondary");
-  button(compare,"Edit my interests or travel radius",()=>openIntake(1),"small secondary");
  }
  const pref=add(app,"details",undefined,"pc-preferences");
  add(pref,"summary","Your planning preferences");if(!ready&&!view.own?.consent)pref.open=true;
@@ -97,5 +89,42 @@ export function premiumPlans(view,h){
   if(c?.childcareCost!=null)add(notes,"p","Childcare estimate: "+money(c.childcareCost),"muted");
   for(const note of p.notes??[])add(notes,"p",note,"muted");
  }
- if(agreed)renderConcierge(view,{...h,premium:true});
+ if(agreed&&(view.concierge?.finalized||!view.concierge?.sharedPreferences?.some(x=>x.budgetBasis!=="whole-adventure")))renderConcierge(view,{...h,premium:true});
 }
+
+
+const cuisineName=s=>s==="cafe"?"Café / casual":s.charAt(0).toUpperCase()+s.slice(1);
+export function renderCouplePreferences(view,h){
+ const {app,add,button,first,formatDate,openIntake}=h;
+ const c=view.concierge?.context,preferences=view.concierge?.sharedPreferences;
+ if(!preferences||preferences.length!==2)return;
+ const compare=add(app,"section",undefined,"pc-shared-preferences");
+ add(compare,"h2","Our answers");
+ const amounts=add(compare,"div",undefined,"pc-budget-pair");
+ for(const person of preferences){
+  const item=add(amounts,"div");
+  add(item,"span",first(person.name));
+  add(item,"strong",person.budget==null?"Not set":money(person.budget));
+  add(item,"small",person.budgetBasis==="whole-adventure"?"All-in budget":"Budget needs review");
+ }
+ if(prefsDiffer(preferences))add(compare,"p","Different budgets are normal. Paraclete plans within the lower confirmed all-in amount, not the sum of your budgets.","muted");
+ for(const person of preferences){
+  const item=add(compare,"article",undefined,"pc-answer-card"),adventure=person.adventure,local=person.local;
+  const head=add(item,"div",undefined,"pc-answer-heading");add(head,"h3",first(person.name));add(head,"span",person.duration==null?"":person.duration+" hours");
+  if(adventure?.scope)add(item,"p",adventure.scope,"pc-answer-scope");
+  if(adventure?.moods?.length){add(item,"h4","The mood");const tags=add(item,"div",undefined,"pc-tags");for(const tag of adventure.moods)add(tags,"span",tag)}
+  if(adventure?.interests?.length){add(item,"h4","What sounds fun");const tags=add(item,"div",undefined,"pc-tags");for(const tag of adventure.interests)add(tags,"span",tag)}
+  if(person.cuisines?.length){add(item,"h4","Food preferences");add(item,"p",person.cuisines.map(cuisineName).join(" · "))}
+  if(person.dates?.length){add(item,"h4","Dates");add(item,"p",person.dates.map(formatDate).join(" · "))}
+  if(local){add(item,"h4","Travel & childcare");add(item,"p",[local.area,local.miles+" mile radius",time(local.start)+" – "+time(local.end),person.childcare,money(local.childcareCost)+" childcare"].filter(Boolean).join(" · "),"muted")}
+  for(const note of [person.notes,adventure?.notes,local?.details].filter(Boolean))add(item,"p","“"+note+"”","pc-answer-note");
+ }
+ if(c?.matchingMoods?.length||c?.matchingInterests?.length){
+  const shared=add(compare,"div",undefined,"pc-common-ground");add(shared,"h3","What you have in common");
+  const tags=add(shared,"div",undefined,"pc-tags");for(const tag of [...(c.matchingMoods??[]),...(c.matchingInterests??[])])add(tags,"span",tag);
+ }
+ if(c?.overnightRequested)add(compare,"p","Overnight trips require lodging and a next-day return. Day-trip suggestions do not include these.","notice-banner");
+ button(compare,"Edit my time & total budget",()=>openIntake(0),"small secondary");
+ button(compare,"Edit my interests & travel",()=>openIntake(1),"small secondary");
+}
+function prefsDiffer(p){return p[0].budget!==p[1].budget}

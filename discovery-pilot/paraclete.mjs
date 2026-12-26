@@ -102,20 +102,33 @@ export function renderConcierge(view,helpers){
  if(!home&&a.googleReady&&c.area&&c.date){
   button(x,a.researched?"Refresh saved local options":"Find adventure ideas",()=>act(a.researched?"concierge-options":"concierge-research",{},"Local options are ready."),helpers.premium?"":"secondary");
   if(a.researched)button(x,"Search again for alternatives",()=>act("concierge-research",{},"New local options found."),"small secondary",a.callsRemaining<4);
-  add(x,"p","Search results use your area, distance limit, meal budget and published hours. Confirm actual travel and availability before booking.","muted");
+  add(x,"p","Ideas are matched to your location, time and all-in budget. Prices and travel times are estimates until verified.","muted");
  }
  if(home&&c.date)button(x,"Build our at-home itinerary",()=>act("concierge-home",{},"At-home itinerary proposed."));
  if(!home&&live?.curated?.length){
-  x=panel("sage");add(x,"h3",live.curated.length===3?"Three ways to make this date special":"Your curated date adventures");
-  add(x,"p","Review why each activity was selected, the budget assumptions and the provisional schedule.","muted");
+  x=panel(helpers.premium?"pc-adventure-gallery":"sage");add(x,"h3",live.curated.length===3?"Three ways to make the day yours":"Your adventure ideas");
+  add(x,"p","Choose the experience that feels most like you two. Each includes an activity and a meal, with an estimated budget for both.","muted");
   for(const p of live.curated){
    const a=(p.provider==="ticketmaster"?live.events:p.provider==="viator"?live.experiences:live.activity)?.find(z=>z.id===p.activity),d=live.restaurant?.find(z=>z.id===p.restaurant);if(!a||!d)continue;
-   const v=add(x,"article",undefined,"venue-card");
-   if(a.photo){const im=add(v,"img",undefined,"viator-photo");im.src=a.photo;im.alt=a.name;im.loading="lazy";im.referrerPolicy="no-referrer";im.style.cssText="width:100%;height:160px;object-fit:cover;border-radius:10px";}
-   add(v,"h3",a.name);add(v,"p",[a.city||a.address,p.originMiles+" mi from your area"+(p.approximateLocation?" (city estimate)":"")].filter(Boolean).join(" · "),"muted");
+   const v=add(x,"article",undefined,helpers.premium?"venue-card pc-adventure-option":"venue-card");
+   const heading=helpers.premium?add(v,"div",undefined,"pc-option-hero"):v;
+   if(a.photo){const im=add(heading,"img",undefined,helpers.premium?"pc-option-photo":"viator-photo");im.src=a.photo;im.alt=a.name;im.loading="lazy";im.referrerPolicy="no-referrer";if(!helpers.premium)im.style.cssText="width:100%;height:160px;object-fit:cover;border-radius:10px";}
+   const intro=helpers.premium?add(heading,"div",undefined,"pc-option-intro"):heading;
+   if(helpers.premium){
+    const category=p.provider==="ticketmaster"?"Live event":p.provider==="viator"?"Bookable experience":a.category?a.category.replace(/_/g," "):"Local experience";
+    add(intro,"p",category,"pc-option-type");
+   }
+   add(intro,"h3",a.name);add(intro,"p",[a.city||a.address,p.originMiles+" mi from your area"+(p.approximateLocation?" (city estimate)":"")].filter(Boolean).join(" · "),"muted");
+   if(helpers.premium){
+    const price=add(v,"div",undefined,"pc-option-price");
+    add(price,"span",p.activityEstimate===null?"Known subtotal · for two":"Estimated total · for two");
+    add(price,"strong",money(p.estimatedTotal)+(p.activityEstimate===null?"+":""));
+    add(price,"small",p.activityEstimate===null?"Activity cost not yet included":p.provider==="google"?"Final prices to confirm":"Starting prices; fees may change");
+   }
+
    if(p.match){
-    const reasons=add(v,"div",undefined,"pc-practical");
-    add(reasons,"strong","Why this idea?");
+    const reasons=add(v,"details",undefined,"pc-practical pc-option-details");
+    add(reasons,"summary","Why Paraclete picked this");
     if(p.match.shared.length)add(reasons,"p","Shared interests: "+p.match.shared.join(", "));
     if(p.match.individual.length)add(reasons,"p","One of you selected: "+p.match.individual.join(", "));
     if(p.match.moods.length)add(reasons,"p","Possible mood fit: "+p.match.moods.join(", "));
@@ -124,15 +137,20 @@ export function renderConcierge(view,helpers){
     if(!p.match.sharedCuisine)add(reasons,"p","Meal: nearby and within the estimated budget; not a confirmed shared cuisine.","muted");
    }
    const schedule=[{t:p.schedule.mealStart,label:d.name},{t:p.schedule.activityStart,label:a.name}].sort((a,b)=>a.t.localeCompare(b.t));
-   const line=add(v,"div",undefined,"itinerary-timeline");for(const stop of schedule){const z=add(line,"div");add(z,"strong",time(stop.t));add(z,"span",stop.label)}const z=add(line,"div");add(z,"strong",time(p.schedule.end));add(z,"span","Return / finish");
-   add(v,"p",money(p.estimatedTotal)+(p.activityEstimate===null?" + activity cost still to confirm":" estimated from starting prices for two"),"venue-cost");
-   add(v,"p",money(p.mealEstimate)+" meal · "+money(p.transportation)+" estimated fuel · "+money(c.childcareCost)+" childcare"+(p.activityEstimate!==null?" · "+money(p.activityEstimate)+" activity estimate":""),"muted");
-   if(p.travelBasis){const t=p.travelBasis;add(v,"p","Fuel estimate: "+t.estimatedMiles+" straight-line miles (all legs) ÷ "+t.mpg+" mpg × "+money(t.fuelPrice)+"/gal. Illustrative only; edit your allowance after choosing. Parking, tolls and actual driving mileage are not included.","muted")}
-   add(v,"p",p.travelMinutes+" minutes set aside for travel. "+(p.approximateLocation?"Restaurant is near the destination city; check the exact meeting point. ":"")+"Confirm actual travel time, activity length and availability before booking.","muted");
-   const links=add(v,"div",undefined,"venue-links");externalLink(links,"Explore experience / booking",a.website||a.maps,add);externalLink(links,"Restaurant",d.website||d.maps,add);
+   if(helpers.premium)add(v,"h4","Your time together","pc-option-label");
+   const line=add(v,"div",undefined,"itinerary-timeline");for(const stop of schedule){const z=add(line,"div");add(z,"strong",time(stop.t));const copy=add(z,"span",stop.label);if(helpers.premium)add(copy,"small",stop.label===d.name?"Meal for two":"Experience","pc-stop-kind")}const z=add(line,"div");add(z,"strong",time(p.schedule.end));add(z,"span","Head home");
+   const costs=helpers.premium?add(v,"details",undefined,"pc-option-details pc-option-costs"):v;
+   if(helpers.premium){
+    add(costs,"summary","See the budget breakdown");
+    for(const [label,amount] of [["Meal for two",money(p.mealEstimate)],["Activity for two",p.activityEstimate===null?"Not confirmed":money(p.activityEstimate)],["Estimated fuel",money(p.transportation)],["Childcare",money(c.childcareCost)],["Lodging","Not included · day plan"]]){const row=add(costs,"div",undefined,"pc-option-cost-row");add(row,"span",label);add(row,"strong",amount)}
+    add(costs,"p","Remaining before unconfirmed costs: "+money(Math.max(0,c.budget-p.estimatedTotal)),"muted");
+   }else{add(costs,"p",money(p.estimatedTotal)+(p.activityEstimate===null?" + activity cost still to confirm":" estimated from starting prices for two"),"venue-cost");add(costs,"p",money(p.mealEstimate)+" meal · "+money(p.transportation)+" estimated fuel · "+money(c.childcareCost)+" childcare"+(p.activityEstimate!==null?" · "+money(p.activityEstimate)+" activity estimate":""),"muted");}
+   if(p.travelBasis){const t=p.travelBasis;add(costs,"p","Fuel estimate: "+t.estimatedMiles+" straight-line miles (all legs) ÷ "+t.mpg+" mpg × "+money(t.fuelPrice)+"/gal. Parking, tolls and actual driving mileage are not included.","muted")}
+   add(costs,"p",p.travelMinutes+" minutes set aside for travel. "+(p.approximateLocation?"Restaurant is near the destination city; check the exact meeting point. ":"")+"Confirm actual travel time, activity length and availability before booking.","muted");
+   const links=add(v,"div",undefined,"venue-links");externalLink(links,"Explore "+(p.provider==="google"?"activity":"tickets"),a.website||a.maps,add);externalLink(links,"View restaurant",d.website||d.maps,add);
    if(p.provider==="viator")add(v,"small","Experience by Viator. Anthos may earn a commission on qualifying bookings.","muted");
    if(p.provider==="ticketmaster")add(v,"small","Event information from Ticketmaster.","muted");
-   button(v,"Choose this adventure",()=>act("concierge-curated",{provider:p.provider,activity:p.activity,restaurant:p.restaurant,cuisine:p.cuisine,mealEstimate:p.mealEstimate,activityEstimate:p.activityEstimate,activityMinutes:p.activityMinutes,activityStart:p.activityStart,order:p.order,travelMinutes:p.travelMinutes,transportation:p.transportation},"Adventure proposed. Check the activity time and total for two before approving."),"small");
+   button(v,"Choose this adventure",()=>act("concierge-curated",{provider:p.provider,activity:p.activity,restaurant:p.restaurant,cuisine:p.cuisine,mealEstimate:p.mealEstimate,activityEstimate:p.activityEstimate,activityMinutes:p.activityMinutes,activityStart:p.activityStart,order:p.order,travelMinutes:p.travelMinutes,transportation:p.transportation},"Adventure proposed. Check the activity time and total for two before approving."),helpers.premium?"pc-primary":"small");
   }
   attribution(x,add);
   const more=add(root,"details",undefined,"card concierge-card");add(more,"summary","Explore other restaurants and experiences");panelParent=more;

@@ -1,5 +1,5 @@
-import {renderConcierge,localFields,acceptConciergeLive,SCOPES,MOODS,INTERESTS} from "./paraclete.mjs?v=12";
-import {premiumPlans} from "../paraclete-pilot/experience.mjs?v=2";
+import {renderConcierge,localFields,acceptConciergeLive,SCOPES,MOODS,INTERESTS} from "./paraclete.mjs?v=13";
+import {premiumPlans,renderCouplePreferences} from "../paraclete-pilot/experience.mjs?v=3";
 import {pilotEntryKind,pilotRedirect} from "./pilot-entry.mjs";
 // Anthos mobile customer journey. No third-party assets, tracking, or local token storage.
 const app=document.querySelector("#app"),topbar=document.querySelector("#topbar"),nav=document.querySelector("#nav"),alerts=document.querySelector("#alerts"),shell=document.querySelector(".shell");
@@ -33,7 +33,7 @@ function back(){go(root)}
 function header(){
  topbar.replaceChildren();
  if(ROOTS.has(screen)){
-  const logo=add(topbar,"span",(isParaclete()||!view&&entryKind==="paraclete")?"Paraclete":"anthos","brand");add(logo,"span","✳","brand-flower").setAttribute("aria-hidden","true");
+  const logo=add(topbar,"span",(isParaclete()||!view&&entryKind==="paraclete")?"Paraclete":"anthos","brand");add(logo,"span",isParaclete()?"✧":"✳","brand-flower").setAttribute("aria-hidden","true");
   if(view){const p=add(topbar,"div",undefined,"pair");avatar(p,view.name);avatar(p,view.partnerName,true)}
  }else{
   const b=add(topbar,"button",undefined,"back-top");b.type="button";add(b,"span","‹");add(b,"span",screen==="reveal"?"All discoveries":"Back to "+(root==="today"?"Today":root==="journey"?"Journey":isParaclete()&&root==="plans"?"Adventure":root));b.onclick=()=>screen==="reveal"?go("reveal-list"):screen==="survey"&&draft?mutate("save-draft",{response:draft,step},()=>{screen=root;draft=null},"Draft saved."):back();
@@ -74,9 +74,10 @@ async function refresh(manual=false){
  finally{polling=false}
 }
 function rootStatus(){const own=!!view.own,partner=view.partnerSubmitted;
+ if(isParaclete())return {own:view.own?.consent?"Submitted":"Not submitted",partner:partner?"Submitted":"Not submitted"};
  return {own:own?(view.own.consent?"Submitted":"Private"):"Not submitted",partner:partner?(view.partnerConsented?"Approved":"Submitted"):"Not submitted"}}
 function coupleStatus(parent){const row=add(parent,"div",undefined,"status-pair"),s=rootStatus();
- for(const [n,label,done,other] of [[view.name,s.own,!!view.own,false],[view.partnerName,s.partner,view.partnerSubmitted,true]]){const p=add(row,"div",undefined,"person"+(done?" ready":""));avatar(p,n,other);const d=add(p,"div");add(d,"strong",first(n));add(d,"small",(done?"✓ ":"")+label)}
+ for(const [n,label,done,other] of [[view.name,s.own,isParaclete()?!!view.own?.consent:!!view.own,false],[view.partnerName,s.partner,view.partnerSubmitted,true]]){const p=add(row,"div",undefined,"person"+(done?" ready":""));avatar(p,n,other);const d=add(p,"div");add(d,"strong",first(n));add(d,"small",(done?"✓ ":"")+label)}
  return row
 }
 function journeyRail(parent,hero=false){
@@ -216,9 +217,11 @@ function selectField(parent,label,options,value,format,onChange){
  for(const v of options){const o=add(s,"option",format(v));o.value=String(v)}
  s.value=value==null?"":String(value);s.onchange=()=>onChange(options.find(v=>String(v)===s.value)??null);return s;
 }
-function savePersonal(stepNext=null,share=false){
- const x=intakeDraft;if(x.budget===null||x.duration===null||!x.childcare){setAlert("Choose a budget, time and childcare preference.");return}
- mutate("plan-intake",{plan:x,...(isParaclete()&&share?{share:true}:{})},()=>{intakeDraft=structuredClone(view.personalPlan);if(stepNext===null){screen=root="plans";intakeDraft=null}else intakeStep=stepNext},"Your planning preferences are saved.");
+function savePersonal(stepNext=null,submit=false){
+ const x=intakeDraft;if(x.budget===null||!Number.isFinite(x.budget)||x.budget<1||x.budget>10000||x.duration===null||!x.childcare){setAlert("Choose a budget, time and childcare preference.");return}
+ if(isParaclete()&&intakeStep===0)x.budgetBasis="whole-adventure";
+ if(isParaclete()&&submit&&x.budgetBasis!=="whole-adventure"){setAlert("Please confirm your total budget first.");intakeStep=0;render(true);return}
+ mutate("plan-intake",{plan:x,...(isParaclete()&&submit?{submit:true}:{})},()=>{intakeDraft=structuredClone(view.personalPlan);if(stepNext===null){screen=root="plans";intakeDraft=null}else intakeStep=stepNext},"Your planning preferences are saved.");
 }
 function intake(){
  if(!intakeDraft||!view.own&&!isParaclete()){go("plans");return}
@@ -227,7 +230,14 @@ function intake(){
  heading(titles[intakeStep],["Choose what works for you. You can return later.","What kind of adventure are you dreaming of this month?"][intakeStep]);
  const c=card("flat");
  if(intakeStep===0){
-  const budget=textField(c,"Budget for the two of you ($)",x.budget==null?"":String(x.budget),v=>x.budget=v===""?null:Number(v),"number");budget.min="1";budget.max="10000";budget.step=".01";
+  if(isParaclete()){
+   add(c,"h2","The whole adventure");
+   add(c,"p","What is the most you are comfortable spending in total, from the moment you leave until you come home?");
+   const includes=add(c,"div",undefined,"pc-budget-includes");for(const [symbol,label] of [["◇","Hotel or Airbnb (if staying overnight)"],["◇","Meals, drinks, tax & tips"],["◇","Activities & tickets for both"],["◇","Fuel, parking, tolls & childcare"]]){const item=add(includes,"div");add(item,"span",symbol);add(item,"span",label)}
+   if(x.budget!=null&&x.budgetBasis!=="whole-adventure")add(c,"p","You entered a budget earlier. Please check that it includes the entire trip before saving.","notice-banner");
+  }
+  const budget=textField(c,isParaclete()?"Maximum total for both of you ($)":"Budget for the two of you ($)",x.budget==null?"":String(x.budget),v=>x.budget=v===""?null:Number(v),"number");budget.min="1";budget.max="10000";budget.step=".01";
+  if(isParaclete())add(c,"p","Example: $150 might cover dinner and an activity. If you also want to spend $200 on lodging, enter $350 or more depending on your other expenses. These are example amounts, not quotes.","pc-budget-example");
   selectField(c,"How much time do you have?",[2,4,8,12,24,48,72],x.duration,n=>n+" hours",v=>x.duration=v);
   selectField(c,"Childcare",["Not needed","Arranged","Needs coordination","Prefer at-home"],x.childcare,v=>v,v=>x.childcare=v||"");
   const row=add(c,"div",undefined,"date-row"),picker=textField(row,"Potential date (optional)","",()=>{},"date");button(row,"Add",()=>{if(picker.value&&!x.dates.includes(picker.value)&&x.dates.length<14){x.dates.push(picker.value);render(false)}},"small secondary");
@@ -244,8 +254,8 @@ function intake(){
   function pick(title,options,field){add(c,"h3",title);const grid=add(c,"div",undefined,"cuisine-grid");for(const option of options){const b=add(grid,"button",option,"cuisine-chip"+(v[field].includes(option)?" selected":""));b.type="button";b.setAttribute("aria-pressed",String(v[field].includes(option)));b.onclick=()=>{v[field]=v[field].includes(option)?v[field].filter(z=>z!==option):[...v[field],option];b.classList.toggle("selected",v[field].includes(option));b.setAttribute("aria-pressed",String(v[field].includes(option)))}}}
   pick("How do you want it to feel?",MOODS,"moods");pick("What sounds interesting this month?",INTERESTS,"interests");
   textField(c,"Anything else on your mind? (optional)",v.notes,t=>v.notes=t,"textarea",500);
-  if(isParaclete())add(c,"p","Your preferences stay private until both of you choose to share them. By saving and sharing, you agree to use them together to plan this adventure.","muted");
-  button(app,isParaclete()?"Save & share my adventure preferences":"Save my adventure preferences",()=>{const local=get();if(!local||!v.scope)return;x.local=local;savePersonal(null,isParaclete())});
+  if(isParaclete())add(c,"p","Your submitted answers are part of your shared adventure. You and "+first(view.partnerName)+" can review both sets of answers here once you have each finished.","selection-note");
+  button(app,"Save my adventure preferences",()=>{const local=get();if(!local||!v.scope)return;x.local=local;savePersonal(null,isParaclete())});
  }
  button(app,"Back to Plans",()=>go("plans"),"ghost");
 }
@@ -288,10 +298,16 @@ function plans(){
  for(const node of taskCards)app.append(node);
 }
 function adventureUs(){
- heading("The two of us","Your private adventure planning space.","Paraclete");coupleStatus(app);
- const c=card("flat");add(c,"h2","Preference sharing");add(c,"p",view.partnerConsented?"You've both agreed to share your adventure preferences.":"Your preferences are kept private until both spouses approve sharing.");
- if(view.own?.consent)button(c,"Withdraw sharing permission",()=>{if(confirm("Withdraw sharing? Your private preferences stay saved, but shared planning and approvals will be reset."))mutate("withdraw",{},()=>{},"Sharing withdrawn.")},"danger");
- button(c,"Return to our plans",()=>go("plans"),"secondary");const d=card("flat privacy-card");add(d,"h2","Your private invitation");add(d,"p","Keep your individual Anthos link private. You can return using your original text message.");add(d,"p","Access ends "+formatDate(view.expiresAt.slice(0,10))+".","muted");button(d,"Refresh status",()=>refresh(true),"secondary");
+ heading("The two of us","Your answers, ideas and plans in one place.","Paraclete");coupleStatus(app);
+ if(view.concierge?.sharedPreferences?.length===2){
+  renderCouplePreferences(view,{app,add,button,first,formatDate,openIntake});
+ }else{
+  const c=card("flat");add(c,"h2",view.own?.consent?"One of you is finished":"Our adventure preferences");
+  add(c,"p",view.own?.consent?"Once "+first(view.partnerName)+" finishes, both sets of answers will appear here.":"Answer a few questions about your ideal getaway. You'll both be able to see the submitted answers.");
+  button(c,view.own?.consent?"Review my preferences":"Complete my preferences",()=>openIntake(view.planBasicsReady?1:0),"secondary");
+ }
+ const c=card("flat");button(c,"Return to our adventure",()=>go("plans"),"pc-primary");
+ const d=card("flat privacy-card");add(d,"h3","Your personal access link");add(d,"p","Reopen your original text message to return. Keep the link secure because it identifies you.");add(d,"p","Access ends "+formatDate(view.expiresAt.slice(0,10))+".","muted");
 }
 function us(){
  if(isParaclete())return adventureUs();
