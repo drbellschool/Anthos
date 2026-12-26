@@ -300,7 +300,7 @@ test("manual customization preserves prior day venue IDs and requires a fresh jo
 test("mobile rail stylesheet is explicitly linked after the base theme in both entrypoints",async()=>{
  const {readFile}=await import("node:fs/promises");
  const css=await readFile("paraclete-pilot/journey.css","utf8");
- for(const path of ["discovery-pilot/index.html","discovery-pilot/preview.html"]){const html=await readFile(path,"utf8");assert.match(html,/experience\.css\?v=8[\s\S]*journey\.css\?v=1/)}
+ for(const path of ["discovery-pilot/index.html","discovery-pilot/preview.html"]){const html=await readFile(path,"utf8");assert.match(html,/experience\.css\?v=8[\s\S]*journey\.css\?v=2/)}
  assert.match(css,/\.pc-journey-rail\{display:grid/);assert.match(css,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
  assert.match(css,/\.pc-compact-photo\{position:absolute/);assert.match(css,/\.pc-compact-trip\{min-height:96px;max-height:134px/);
 });

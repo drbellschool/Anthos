@@ -113,3 +113,12 @@
 .paraclete-premium .pc-discovery-start.pc-search-compact{border:0;background:transparent;padding:0!important;margin:0 0 8px!important;display:flex;justify-content:flex-end}
 .paraclete-premium .pc-search-compact>.btn{width:auto;min-height:36px;padding:6px 10px;margin:0!important;font-size:.75rem}
 .paraclete-premium .pc-discovery-results{margin-top:5px}
+
+/* 320px phones: preserve a single compact sample-control row. */
+@media(max-width:380px){
+ .paraclete-premium .pc-preview-controls{display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:5px;padding:6px 10px;min-height:44px}
+ .pc-preview-controls>div:first-child{flex:1;min-width:0;line-height:1.15}
+ .pc-preview-controls strong{display:block;font-size:.69rem;line-height:1.15}
+ .pc-preview-controls p{display:none}
+ .pc-preview-actions{flex:none}
+}
