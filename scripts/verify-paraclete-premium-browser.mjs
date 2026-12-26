@@ -53,9 +53,27 @@ document.addEventListener("DOMContentLoaded",async()=>{
 });
 `;
 const frameHtml=html.replace("<head>","<head><script>"+fixture+"</script>").replace("</body>","<script>"+exercise+"</script></body>");
+const demoHTML=await readFile("discovery-pilot/preview.html","utf8");
+const demoExercise=String.raw`
+document.addEventListener("DOMContentLoaded",async()=>{
+ const q=s=>document.querySelector(s),btn=t=>[...document.querySelectorAll("button")].find(b=>b.textContent===t);
+ const check=(ok,msg)=>{if(!ok)throw Error(msg)},until=async(fn)=>{for(let i=0;i<100;i++){if(fn())return;await new Promise(r=>setTimeout(r,40))}throw Error("Demo timed out")};
+ const click=t=>{const b=btn(t);check(b&&!b.disabled,"Missing demo button "+t);b.click()};
+ try{
+  await until(()=>btn("That works for me"));check(location.hash==="","Preview requires an invitation token");check(location.pathname==="/discovery-pilot/preview.html","Preview redirected away from the demo");
+  check(q("#preview-controls").textContent.includes("Sample couple"),"Sample notice missing");check(q(".pc-date-status").textContent.includes("Jan 8")&&q(".pc-date-status").textContent.includes("Jan 10"),"Conflicting sample dates missing");
+  click("That works for me");await until(()=>q("#app").textContent.includes("Your getaway dates are set"));check(q(".pc-trip-overview").textContent.includes("Jan 10"),"Agreed return date missing");
+  click("Switch to Jamie");await until(()=>btn("Switch to Alex"));check(q("#app").textContent.includes("Your getaway dates are set"),"Shared sample state did not persist between spouses");
+  click("Reset sample");await until(()=>btn("That works for me")&&btn("Switch to Jamie"));
+  q("#nav button:last-child").click();await until(()=>q(".pc-budget-pair"));check(q("#app").textContent.includes("Sample couple")||q("#app").textContent.includes("These answers are fictional"),"Demo disclosure missing in Us");
+  check(document.documentElement.scrollWidth<=innerWidth,"Demo horizontal overflow");parent.postMessage({width:innerWidth,result:"PASS"},"*");
+ }catch(e){parent.postMessage({width:innerWidth,result:"FAIL: "+e.message},"*")}
+});
+`;
+const demoFrame=demoHTML.replace("<head>","<head><script>const nativeFetch=window.fetch.bind(window);window.fetch=(url,...args)=>{if(String(url).includes('/api/'))throw Error('Sample attempted a real API request');return nativeFetch(url,...args)}</script>").replace("</body>","<script>"+demoExercise+"</script></body>");
 const token="A".repeat(43);
-const parentHtml='<!doctype html><html><body><pre id="result">WAIT</pre><script>const got=[];addEventListener("message",e=>{got.push(e.data);if(got.length===2)document.getElementById("result").textContent=got.every(x=>x.result==="PASS")?"PARACLETE_PREMIUM_PASS":JSON.stringify(got)});</script><iframe width="320" height="720" src="/discovery-pilot/#'+token+'"></iframe><iframe width="390" height="844" src="/paraclete-pilot/#'+token+'"></iframe></body></html>';
-const server=createServer(async(req,res)=>{try{const path=new URL(req.url,"http://localhost").pathname;if(path==="/fixture"||path==="/paraclete-pilot/"||path==="/discovery-pilot/"){res.setHeader("Content-Type","text/html");res.end(path==="/fixture"?parentHtml:frameHtml);return}const file=resolve(root,"."+path);if(!file.startsWith(root+"/")){res.writeHead(403);res.end();return}const types={".mjs":"text/javascript",".css":"text/css",".webp":"image/webp"};res.setHeader("Content-Type",types[extname(file)]||"application/octet-stream");res.end(await readFile(file))}catch{res.writeHead(404);res.end()}});
+const parentHtml='<!doctype html><html><body><pre id="result">WAIT</pre><script>const got=[];addEventListener("message",e=>{got.push(e.data);if(got.length===3)document.getElementById("result").textContent=got.every(x=>x.result==="PASS")?"PARACLETE_PREMIUM_PASS":JSON.stringify(got)});</script><iframe width="320" height="720" src="/discovery-pilot/#'+token+'"></iframe><iframe width="390" height="844" src="/paraclete-pilot/#'+token+'"></iframe><iframe width="390" height="844" src="/discovery-pilot/preview.html"></iframe></body></html>';
+const server=createServer(async(req,res)=>{try{const path=new URL(req.url,"http://localhost").pathname;if(path==="/fixture"||path==="/paraclete-pilot/"||path==="/discovery-pilot/"||path==="/discovery-pilot/preview.html"){res.setHeader("Content-Type","text/html");res.end(path==="/fixture"?parentHtml:path==="/discovery-pilot/preview.html"?demoFrame:frameHtml);return}const file=resolve(root,"."+path);if(!file.startsWith(root+"/")){res.writeHead(403);res.end();return}const types={".mjs":"text/javascript",".css":"text/css",".webp":"image/webp"};res.setHeader("Content-Type",types[extname(file)]||"application/octet-stream");res.end(await readFile(file))}catch{res.writeHead(404);res.end()}});
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
 try{
  const url="http://127.0.0.1:"+server.address().port+"/fixture",child=spawn(process.env.CHROME_BIN||"google-chrome",["--headless","--no-sandbox","--disable-dev-shm-usage","--disable-gpu","--window-size=1100,950","--virtual-time-budget=16000","--dump-dom",url]);let out="",err="";

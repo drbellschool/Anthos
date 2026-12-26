@@ -188,3 +188,9 @@ body.paraclete-premium{
 .pc-trip-fields .field-label{display:block}
 .pc-range-details p{font-size:.79rem;margin:6px 0 10px}
 .pc-trip-options .btn{white-space:normal;max-width:100%;width:auto;text-align:left;padding:9px}
+.pc-preview-controls{background:#263d2d;border-bottom:1px solid #b69359;padding:11px 19px 13px;color:#f7e7cb;display:flex;flex-direction:column;gap:8px}
+.pc-preview-controls strong{font-size:.9rem;color:#f4d494}
+.pc-preview-controls p{font-size:.77rem;margin:2px 0;color:#d0dacc}
+.pc-preview-actions{display:flex;gap:8px}
+.pc-preview-actions button{min-height:36px;background:#19382a;border:1px solid #a79469;border-radius:8px;color:#efd9b3;font:inherit;font-size:.78rem;padding:7px 12px;cursor:pointer}
+.pc-preview-actions button:disabled{opacity:.5}

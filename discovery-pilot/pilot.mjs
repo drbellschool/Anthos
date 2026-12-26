@@ -5,6 +5,9 @@ import {pilotEntryKind,pilotRedirect} from "./pilot-entry.mjs";
 // Anthos mobile customer journey. No third-party assets, tracking, or local token storage.
 const app=document.querySelector("#app"),topbar=document.querySelector("#topbar"),nav=document.querySelector("#nav"),alerts=document.querySelector("#alerts"),shell=document.querySelector(".shell");
 const token=location.hash.slice(1);
+// Sample preview is a distinct static URL; never accepts tokens or uses the private API.
+const samplePreview=location.pathname==="/discovery-pilot/preview.html";
+const previewModule=samplePreview?import("./preview-data.mjs?v=1"):null;
 const entryKind=pilotEntryKind(location.pathname);
 const art=name=>"/discovery-pilot/art/"+name+".webp";
 const topicIds=new Set(["windfall","saturday","purchase","work","repair","pressure","generosity","future"]);
@@ -44,6 +47,7 @@ function header(){
  if(!nav.hidden)for(const [key,symbol,label] of (isParaclete()?tabs.filter(([key])=>["plans","us"].includes(key)):tabs)){const b=add(nav,"button",undefined,key===screen?"active":"");b.type="button";if(key===screen)b.setAttribute("aria-current","page");add(b,"span",symbol,"nav-icon "+key).setAttribute("aria-hidden","true");add(b,"span",isParaclete()&&key==="plans"?"Adventure":label);b.onclick=()=>go(key)}
 }
 async function request(action,body={}){
+ if(samplePreview)return (await previewModule).demoRequest(action,body);
  const res=await fetch("/api/discovery-pilot",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},cache:"no-store",body:JSON.stringify({action,...body})});
  let data;try{data=await res.json()}catch{throw Error("Anthos is temporarily unavailable. Please try again.")}
  if(!res.ok||!data.ok){const e=Error(data.error||"Could not open your journey.");e.status=res.status;throw e}return data
@@ -320,7 +324,7 @@ function adventureUs(){
   button(c,view.own?.consent?"Review my preferences":"Complete my preferences",()=>openIntake(view.planBasicsReady?1:0),"secondary");
  }
  const c=card("flat");button(c,"Return to our adventure",()=>go("plans"),"pc-primary");
- const d=card("flat privacy-card");add(d,"h3","Your personal access link");add(d,"p","Reopen your original text message to return. Keep the link secure because it identifies you.");add(d,"p","Access ends "+formatDate(view.expiresAt.slice(0,10))+".","muted");
+ const d=card("flat privacy-card");if(samplePreview){add(d,"h3","About this preview");add(d,"p","These answers are fictional. Refreshing this page resets the sample; no real account or venue search is accessed.");return}add(d,"h3","Your personal access link");add(d,"p","Reopen your original text message to return. Keep the link secure because it identifies you.");add(d,"p","Access ends "+formatDate(view.expiresAt.slice(0,10))+".","muted");
 }
 function us(){
  if(isParaclete())return adventureUs();
@@ -335,5 +339,12 @@ function render(scroll=true){
  if(!view)return;document.body.classList.toggle("paraclete-premium",isParaclete());document.documentElement.classList.toggle("paraclete-premium-root",isParaclete());document.title=isParaclete()?"Paraclete · Our adventure | Anthos":"Anthos · Our journey";document.querySelector('meta[name="theme-color"]')?.setAttribute("content",isParaclete()?"#10281f":"#f8f5ee");if(isParaclete()&&!["plans","intake","us"].includes(screen))screen=root="plans";header();app.replaceChildren();if(screen==="today")today();else if(screen==="journey")journey();else if(screen==="plans")plans();else if(screen==="us")us();else if(screen==="survey"&&!view.reveal&&draft)survey();else if(screen==="intake"&&intakeDraft)intake();else if(screen==="reveal-list"&&view.reveal)revealList();else if(screen==="reveal"&&view.reveal)reveal();else if(["shared","solo"].includes(screen)&&view[screen])episode();else{screen=root="today";header();today()}
  if(scroll){window.scrollTo({top:0,behavior:"instant"});app.focus({preventScroll:true})}
 }
-(async()=>{if(!/^[A-Za-z0-9_-]{43}$/.test(token)){fatal(entryKind==="paraclete"?"To begin planning, open your personal Paraclete invitation from Anthos. Each spouse receives a separate private link.":"Use the individual link Anthos sent to your phone.");return}try{view=await request("read");const redirect=pilotRedirect(view.pilotKind??"discovery",location.pathname,token);if(redirect)history.replaceState(null,"",redirect);if(isParaclete())screen=root="plans";render();setInterval(()=>{if(!document.hidden&&!["survey","intake"].includes(screen))refresh()},20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ROOTS.has(screen))refresh()})}catch(e){fatal(e.message)}})();
+(async()=>{if(!samplePreview&&!/^[A-Za-z0-9_-]{43}$/.test(token)){fatal(entryKind==="paraclete"?"To begin planning, open your personal Paraclete invitation from Anthos. Each spouse receives a separate private link.":"Use the individual link Anthos sent to your phone.");return}try{view=await request("read");const redirect=samplePreview?null:pilotRedirect(view.pilotKind??"discovery",location.pathname,token);if(redirect)history.replaceState(null,"",redirect);if(isParaclete())screen=root="plans";render();
+ if(samplePreview){
+  const demo=await previewModule,switcher=document.querySelector("#preview-switch"),resetter=document.querySelector("#preview-reset");
+  const update=async(reset=false)=>{if(busy)return;if(reset)demo.resetDemo();else demo.switchDemoViewer();view=await request("read");acceptConciergeLive(view);intakeDraft=null;draft=null;screen=root="plans";setAlert("");render(true);if(switcher)switcher.textContent="Switch to "+view.partnerName};
+  if(switcher){switcher.textContent="Switch to "+view.partnerName;switcher.onclick=()=>update(false)}
+  if(resetter)resetter.onclick=()=>update(true);return;
+ }
+ setInterval(()=>{if(!document.hidden&&!["survey","intake"].includes(screen))refresh()},20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ROOTS.has(screen))refresh()})}catch(e){fatal(e.message)}})();
 
