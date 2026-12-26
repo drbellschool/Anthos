@@ -1,6 +1,6 @@
 import {tripOptions,tripLabel,tripDetail,sameTrip,tripNights,renderTripFields} from "./trip-dates.mjs?v=1";
-import {renderConcierge,localFields,acceptConciergeLive,SCOPES,MOODS,INTERESTS} from "./paraclete.mjs?v=15";
-import {premiumPlans,renderCouplePreferences} from "../paraclete-pilot/experience.mjs?v=5";
+import {renderConcierge,localFields,acceptConciergeLive,SCOPES,MOODS,INTERESTS} from "./paraclete.mjs?v=16";
+import {premiumPlans,renderCouplePreferences} from "../paraclete-pilot/experience.mjs?v=6";
 import {pilotEntryKind,pilotRedirect} from "./pilot-entry.mjs";
 // Anthos mobile customer journey. No third-party assets, tracking, or local token storage.
 const app=document.querySelector("#app"),topbar=document.querySelector("#topbar"),nav=document.querySelector("#nav"),alerts=document.querySelector("#alerts"),shell=document.querySelector(".shell");
@@ -283,7 +283,7 @@ function personalPlanCards(){
  for(const [label,done,n] of steps){const r=add(c,"div",undefined,"planning-step"),copy=add(r,"div");add(copy,"strong",label);add(copy,"p",done?"Saved":"Not started","muted");button(r,done?"Edit":"Open",()=>openIntake(n),"small secondary",n===1&&!view.planBasicsReady)}
 }
 function plans(){
- if(isParaclete())return premiumPlans(view,{app,add,button,card,pill,sectionTitle,mutate,textField,setAlert,formatDate,first,openIntake,renderConcierge,rerender:()=>render(false)});
+ if(isParaclete())return premiumPlans(view,{app,add,button,card,pill,sectionTitle,mutate,textField,setAlert,formatDate,first,openIntake,renderConcierge,rerender:(scroll=false)=>render(scroll)});
  heading(isParaclete()?"Our adventure":"Our plans","Plan your date whenever you're ready.","Paraclete");
  if(!view.own&&!isParaclete()){const c=card("waiting-card");add(c,"h2","Start with your interests");add(c,"p","Finish the short Discovery survey first. Date planning lives separately here.");button(c,"Back to Discovery",()=>go("today"));return}
  personalPlanCards();

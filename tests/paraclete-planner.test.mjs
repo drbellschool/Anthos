@@ -111,7 +111,7 @@ test("premium invitation preserves date proposal, acceptance, clearing and priva
  const btn=t=>nodes.find(n=>n.tag==="button"&&n.textContent===t);
  draw();assert.ok(btn("That works for me"));assert.equal(concierge,0);btn("That works for me").onclick();assert.deepEqual(calls.pop(),{action:"plan-date",body:{date:"2027-01-09"}});
  btn("Propose this date").onclick();assert.deepEqual(calls.pop(),{action:"plan-date",body:{date:"2027-01-16"}});
- v.planChoices.own.date="2027-01-09";draw();assert.equal(concierge,1);assert.equal(btn("That works for me"),undefined);btn("Clear my choice").onclick();assert.deepEqual(calls.pop(),{action:"plan-date",body:{date:null}});
+ v.planChoices.own.date="2027-01-09";draw();assert.equal(concierge,1);assert.equal(btn("That works for me"),undefined);assert.equal(btn("Clear my choice"),undefined);btn("Dates & budget").onclick();draw();btn("Clear my choice").onclick();assert.deepEqual(calls.pop(),{action:"plan-date",body:{date:null}});
  v.planning=null;v.planChoices=null;v.concierge=null;v.own=null;draw();assert.equal(concierge,1);assert.ok(btn("Choose my adventure interests"));assert.ok(!btn("That works for me"));
 });
 test("premium mobile browser: invitation, date approval and narrow-screen preferences",{skip:process.env.GITHUB_ACTIONS!=="true",timeout:60000},async()=>{
@@ -142,9 +142,10 @@ test("premium mobile presentation explains both answers and gates overnight alte
  const nodes=[],calls=[],app={children:[]},add=(p,tag,t,cls)=>{const n={tag,textContent:t??"",className:cls??"",children:[],setAttribute(){}};nodes.push(n);p.children.push(n);return n},button=(p,t,fn)=>Object.assign(add(p,"button",t),{onclick:fn});
  const helpers={app,add,button,first:n=>n,formatDate:d=>d,textField:()=>({value:date}),setAlert(){},mutate:(action,body)=>calls.push({action,body}),openIntake(){},renderConcierge};
  premiumPlans(view,helpers);const find=t=>nodes.find(n=>n.textContent===t);
- assert.ok(find("Our answers"));assert.ok(find("Compare our preferences"));assert.ok(nodes.some(n=>n.textContent.includes("Hidden gems")));
+ assert.equal(find("Our answers"),undefined);assert.ok(find("Dates & budget"));
  assert.ok(find("Your overnight getaway"));assert.equal(find("Find adventure ideas"),undefined);
  find("Explore day-trip alternatives instead").onclick();assert.deepEqual(calls.pop(),{action:"concierge-day-alternative",body:{agree:true}});
+ find("Dates & budget").onclick();nodes.length=0;app.children=[];premiumPlans(view,helpers);assert.ok(find("Our answers"));assert.ok(find("Compare our preferences"));assert.ok(nodes.some(n=>n.textContent.includes("Hidden gems")));assert.equal(find("Your overnight getaway"),undefined);
  nodes.length=0;app.children=[];view.concierge.sharedPreferences[0].budgetBasis=null;
  premiumPlans(view,helpers);assert.ok(find("Review my total budget"));assert.equal(find("Your overnight getaway"),undefined);assert.ok(find("Let's make sure we're budgeting for the same thing."));
 
@@ -191,4 +192,59 @@ test("getaway discovery returns lodging and main-day leads without day-only cons
   assert.throws(()=>act(r,0,{action:"concierge-home"}),/overnight getaway/);
   r.plan_choices[1]={date:null};await assert.rejects(localResearch(r,s,zip,"concierge-discover",fetcher),/Agree on/);assert.equal(calls,4);
  }finally{for(const [key,value] of [["GOOGLE_MAPS_API_KEY",previous],["TICKETMASTER_API_KEY",oldTM],["PARACLETE_VIATOR_ENABLED",oldViator]]){if(value===undefined)delete process.env[key];else process.env[key]=value}}
+});
+
+
+test("ordered journey rail advances only from shared saved state and hides unreached stages",async()=>{
+ const {journeyProgress,premiumPlans}=await import("../paraclete-pilot/experience.mjs");
+ const d="2027-02-01",now=new Date("2027-01-20T12:00:00Z"),past=new Date("2027-02-02T12:00:00Z");
+ const v={name:"Rail Alex",partnerName:"Rail Jamie",planning:{intakeReady:true,budget:200,hours:8,notes:[]},planChoices:{own:{date:d},partner:{date:null}},concierge:{context:{date:d},parts:{},sharedPreferences:[{budgetBasis:"whole-adventure"},{budgetBasis:"whole-adventure"}]}};
+ assert.deepEqual(journeyProgress(v,now).complete,[false,false,false,false,false]);assert.equal(journeyProgress(v,now).frontier,0);
+ v.planChoices.partner.date=d;assert.equal(journeyProgress(v,now).frontier,1);assert.deepEqual(journeyProgress(v,now).complete,[true,false,false,false,false]);
+ v.concierge.discoveryLikes={own:[{kind:"lodging",id:"x"}],partner:[{kind:"lodging",id:"x"}]};assert.equal(journeyProgress(v,now).frontier,1);
+ v.concierge.parts={restaurant:{},activity:{}};assert.equal(journeyProgress(v,now).frontier,2);assert.deepEqual(journeyProgress(v,now).complete,[true,true,false,false,false]);
+ v.concierge.finalized={date:d};v.concierge.confirmations=[{done:false}];assert.equal(journeyProgress(v,now).frontier,3);
+ v.concierge.confirmations[0].done=true;assert.equal(journeyProgress(v,now).frontier,3);assert.equal(journeyProgress(v,now).complete[3],true);assert.equal(journeyProgress(v,past).frontier,4);
+ v.concierge.memory={reflection:"One"};assert.equal(journeyProgress(v,past).complete[4],false);v.concierge.partnerMemory={reflection:"Two"};assert.equal(journeyProgress(v,past).complete[4],true);
+ v.planChoices.partner.date=null;assert.equal(journeyProgress(v,past).frontier,0);
+});
+
+test("sample getaway rails browse one stay and category at a time, keeping both spouse favorites",async()=>{
+ const {premiumPlans}=await import("../paraclete-pilot/experience.mjs"),{renderConcierge,acceptConciergeLive}=await import("../discovery-pilot/paraclete.mjs");
+ const demo=await import("../discovery-pilot/preview-data.mjs");
+ demo.resetDemo();let view=await demo.demoRequest("read"),pending=null;
+ const app={children:[]},nodes=[];
+ const add=(p,tag,t,cls)=>{const n={tag,textContent:t??"",className:cls??"",children:[],attributes:{},style:{},classList:{toggle(){}},setAttribute(k,v){this.attributes[k]=v},remove(){const i=p.children.indexOf(this);if(i>=0)p.children.splice(i,1)}};nodes.push(n);p.children.push(n);return n};
+ const button=(p,t,fn,cls,disabled)=>Object.assign(add(p,"button",t,cls),{onclick:fn,disabled:!!disabled});
+ const helpers={app,add,button,first:n=>n,formatDate:d=>d,textField:(p,l,v)=>({value:v}),setAlert(){},openIntake(){},pill:add,renderConcierge,rerender:()=>draw(),mutate:(action,body,after)=>{pending=(async()=>{view=await demo.demoRequest(action,body);acceptConciergeLive(view);after?.();draw()})();return pending}};
+ function draw(){app.children=[];nodes.length=0;premiumPlans(view,helpers)}
+ const text=n=>[n.textContent??"",...n.children.flatMap(x=>text(x))];
+ const find=t=>nodes.find(n=>n.tag==="button"&&n.textContent===t);
+ const attr=t=>nodes.find(n=>n.tag==="button"&&n.attributes["aria-label"]===t);
+ const press=async n=>{assert.ok(n&&!n.disabled);n.onclick();if(pending){const p=pending;pending=null;await p}};
+ draw();assert.ok(find("That works for me"));assert.equal(attr("Explore (locked)").disabled,true);
+ await press(find("That works for me"));assert.ok(find("Explore getaway ideas"));assert.equal(find("Clear my choice"),undefined);
+ assert.equal(attr("Dates (complete)").disabled,false);assert.equal(attr("Plan (locked)").disabled,true);
+ await press(find("Explore getaway ideas"));assert.ok(text(app).includes("Sample woodland inn"));assert.ok(!text(app).includes("Sample riverside cabin"));
+ await press(find("♡ I like this"));assert.ok(find("♥ Saved to my ideas"));
+ await press(attr("Next stay"));assert.ok(text(app).includes("Sample riverside cabin"));assert.ok(!text(app).includes("Sample woodland inn"));
+ await press(attr("Dine"));assert.ok(text(app).includes("Sample bistro"));assert.ok(!text(app).includes("Sample woodland inn"));assert.ok(find("Save my cuisine choices"));
+ demo.switchDemoViewer();view=await demo.demoRequest("read");acceptConciergeLive(view);draw();
+ assert.ok(text(app).includes("♥ Your spouse likes this"));assert.ok(find("♡ I like this"));
+ await press(find("Dates & budget"));assert.ok(find("Clear my choice"));assert.ok(!find("Explore getaway ideas"));
+});
+
+test("focused itinerary rail shows one review panel and leaves confirmations for their own stage",async()=>{
+ const {renderConcierge}=await import("../discovery-pilot/paraclete.mjs"),r=row();
+ act(r,0,{action:"concierge-home"});
+ const view={name:"Plan Rail A",partnerName:"Plan Rail B",personalPlan:{},concierge:viewConcierge(r,0,zip)};
+ const app={children:[]},nodes=[];let stage="plan";
+ const add=(p,tag,t,cls)=>{const n={tag,textContent:t??"",className:cls??"",children:[],attributes:{},setAttribute(k,v){this.attributes[k]=v}};p.children.push(n);nodes.push(n);return n};
+ const button=(p,t,fn,cls,disabled)=>Object.assign(add(p,"button",t,cls),{onclick:fn,disabled:!!disabled});
+ const helpers={app,add,button,pill:add,textField:(p,l,v)=>({value:v}),first:n=>n,formatDate:d=>d,premium:true,mutate(){},setAlert(){},rerender:()=>draw()};
+ function draw(){nodes.length=0;app.children=[];renderConcierge(view,{...helpers,journeyStage:stage})}
+ const find=t=>nodes.find(n=>n.textContent===t);
+ draw();assert.ok(find("Dinner"));assert.equal(find("Shared activity"),undefined);assert.equal(find("Estimated total"),undefined);assert.equal(find("Get the arrangements confirmed"),undefined);
+ find("Total").onclick();assert.ok(find("Estimated total"));assert.equal(find("Dinner"),undefined);assert.ok(find("Verify schedule & budget"));
+ stage="confirm";view.concierge.finalized={date};view.concierge.confirmations=[{key:"budget",label:"Money and timing are ready",done:false,version:1}];draw();assert.ok(find("Get the arrangements confirmed"));assert.equal(find("Estimated total"),undefined);assert.equal(find("Dinner"),undefined);
 });

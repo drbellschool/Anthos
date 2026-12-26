@@ -13,6 +13,56 @@ const time=value=>{
  return (h%12||12)+(m?":"+String(m).padStart(2,"0"):"")+" "+(h<12?"AM":"PM");
 };
 const money=value=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:Number(value)%1?2:0}).format(value);
+const journeyLabels=["Dates","Explore","Plan","Confirm","Memories"];
+const journeyKeys=["setup","explore","plan","confirm","memory"];
+const selection={viewer:null,frontier:null,current:null};
+export function journeyProgress(view,now=new Date()){
+ const p=view.planning,a=view.concierge,own=normalizeTrip(view.planChoices?.own),partner=normalizeTrip(view.planChoices?.partner);
+ const setup=!!p&&p.intakeReady!==false&&p.budgetConfirmed!==false&&!!own&&sameTrip(own,partner)&&(!!a?.finalized||!a?.sharedPreferences?.some(x=>x.budgetBasis!=="whole-adventure"));
+ const parts=a?.parts??{},draft=setup&&!!(parts.restaurant||parts.activity||parts.logistics),finalized=setup&&!!a?.finalized;
+ const confirmed=finalized&&!!a?.confirmations?.length&&a.confirmations.every(x=>x.done);
+ const returnDate=own?.returnDate??own?.date;
+ const today=now.toISOString().slice(0,10);
+ const memories=finalized&&!!returnDate&&returnDate<=today;
+ const frontier=!setup?0:memories?4:finalized?3:draft?2:1;
+ return {frontier,complete:[setup,draft&&!!parts.restaurant&&!!parts.activity,finalized,confirmed,memories&&!!a?.memory&&!!a?.partnerMemory],returnDate};
+}
+function journeyRail(parent,view,h){
+ const {add,button}=h,p=journeyProgress(view);
+ const viewer=view.name+"|"+view.partnerName;
+ if(selection.viewer!==viewer||selection.frontier!==p.frontier){
+  selection.viewer=viewer;selection.frontier=p.frontier;selection.current=p.frontier;
+ }
+ if(selection.current==null||selection.current>p.frontier)selection.current=p.frontier;
+ const active=selection.current,container=add(parent,"section",undefined,"pc-journey");
+ const top=add(container,"div",undefined,"pc-journey-status");
+ add(top,"span","Our adventure","pc-eyebrow");
+ add(top,"strong",journeyLabels[active]+" · "+(active+1)+" of "+journeyLabels.length);
+ const rail=add(container,"nav",undefined,"pc-journey-rail");rail.setAttribute("aria-label","Adventure planning progress");
+ const jump=target=>{if(target<=p.frontier){selection.current=target;h.rerender?.(true)}};
+ journeyLabels.forEach((label,i)=>{
+  const b=button(rail,undefined,()=>jump(i),"pc-journey-step"+(p.complete[i]?" done":"")+(i===active?" active":""),i>p.frontier);
+  // A visible dot shows actual saved progress, not a merely visited screen.
+  add(b,"span",p.complete[i]?"✓":String(i+1),"pc-journey-dot");
+  add(b,"span",label,"pc-journey-label");
+  b.setAttribute("aria-label",label+(i>p.frontier?" (locked)":p.complete[i]?" (complete)":""));
+  if(i===active)b.setAttribute("aria-current","step");
+ });
+ const meter=add(container,"div",undefined,"pc-journey-meter");meter.setAttribute("role","progressbar");meter.setAttribute("aria-valuemin","0");meter.setAttribute("aria-valuemax",String(journeyLabels.length));meter.setAttribute("aria-valuenow",String(p.complete.filter(Boolean).length));meter.setAttribute("aria-label","Completed planning stages");
+ const fill=add(meter,"span");if(fill.style)fill.style.width=(p.complete.filter(Boolean).length/journeyLabels.length*100)+"%";
+ return {key:journeyKeys[active],p,jump};
+}
+function compactTrip(parent,view,h,stage){
+ const {add,button,first,formatDate}=h,p=view.planning,t=normalizeTrip(view.planChoices?.own),c=view.concierge?.context;
+ const card=add(parent,"section",undefined,"pc-compact-trip");
+ const image=add(card,"img",undefined,"pc-compact-photo");image.src="/paraclete-pilot/hero.webp";image.alt="";
+ const copy=add(card,"div",undefined,"pc-compact-copy");
+ add(copy,"p",first(view.name)+" & "+first(view.partnerName),"pc-couple");
+ add(copy,"h1",tripNights(t)?"Our getaway":"Our date");
+ add(copy,"p",tripLabel(t,formatDate)+" · "+money(p.budget)+" all-in","pc-compact-meta");
+ if(c?.area)add(copy,"small",(c.city||("ZIP "+c.zip))+(c.miles?" · "+c.miles+" mi radius":""),"pc-compact-area");
+ button(card,"Dates & budget",()=>stage.jump(0),"small ghost pc-compact-edit");
+}
 export function premiumPlans(view,h){
  const {app,add,button,first,formatDate,mutate,textField,setAlert,openIntake,renderConcierge}=h;
  const p=view.planning,own=normalizeTrip(view.planChoices?.own),partner=normalizeTrip(view.planChoices?.partner);
@@ -20,6 +70,13 @@ export function premiumPlans(view,h){
  const sharedOptions=tripOptions(p?.dates??[],p?.tripOptions??[]);
  const suggested=ready?(partner||own||sharedOptions[0]):null,dt=dateParts(suggested?.departureDate),c=view.concierge?.context,nights=tripNights(suggested);
  const name=first(view.name),other=first(view.partnerName);
+ const stage=journeyRail(app,view,h);
+ if(stage.key!=="setup"){
+  compactTrip(app,view,h,stage);
+  if(view.concierge)renderConcierge(view,{...h,premium:true,journeyStage:stage.key,jumpJourney:stage.jump});
+  else add(app,"p","Your planning details are loading.","muted");
+  return;
+ }
  const hero=add(app,"section",undefined,"pc-hero");
  const image=add(hero,"img",undefined,"pc-hero-photo");image.src="/paraclete-pilot/hero.webp";image.alt="";image.fetchPriority="high";
  const copy=add(hero,"div",undefined,"pc-hero-copy");
@@ -80,7 +137,7 @@ export function premiumPlans(view,h){
   if(!c?.miles)values.splice(1,1);
   for(const [label,value] of values){const item=add(summary,"div");add(item,"span",label);add(item,"strong",value)}
  }
- if(agreed&&(view.concierge?.finalized||!view.concierge?.sharedPreferences?.some(x=>x.budgetBasis!=="whole-adventure")))renderConcierge(view,{...h,premium:true});
+ if(stage.p.complete[0])button(app,"Continue to adventure discovery",()=>stage.jump(1),"pc-primary");
  if(ready&&view.concierge?.sharedPreferences?.length===2){
   const prefs=view.concierge.sharedPreferences,compare=add(app,"details",undefined,"pc-preferences pc-compare");
   add(compare,"summary","Compare our preferences");

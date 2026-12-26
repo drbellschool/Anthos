@@ -32,7 +32,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
   check(!btn("Find adventure ideas"),"Conflicting selections must not unlock research");
   click("That works for me");await until(()=>btn("Find adventure ideas"));bounds();check(window.__fixture.calls.at(-1).date===window.__fixture.date,"Existing partner date not selected");
   click("Find adventure ideas");await until(()=>q(".pc-adventure-option"));bounds();check(q(".pc-option-price").textContent.includes("$70.00+"),"Known subtotal must make unknown activity cost visible");check(q(".pc-option-price").textContent.includes("Activity cost not yet included"),"Missing activity cost hidden");q(".pc-option-costs").open=true;bounds();check(q(".pc-option-costs").textContent.includes("Lodging"),"Lodging exclusion missing");
-  q("#nav button:last-child").click();await until(()=>q(".pc-budget-pair"));bounds();check(!q("#app").textContent.includes("Withdraw sharing permission"),"Sharing permission is still exposed");check(q("#app").textContent.includes("Jamie"),"Partner answers missing");q("#nav button:first-child").click();await until(()=>q(".pc-hero"));
+  q("#nav button:last-child").click();await until(()=>q(".pc-budget-pair"));bounds();check(!q("#app").textContent.includes("Withdraw sharing permission"),"Sharing permission is still exposed");check(q("#app").textContent.includes("Jamie"),"Partner answers missing");q("#nav button:first-child").click();await until(()=>q(".pc-compact-trip"));click("Dates & budget");await until(()=>q(".pc-hero"));
   q(".pc-alternate").open=true;
   const setDate=(field,value)=>{field.value=value;field.dispatchEvent(new Event("input",{bubbles:true}))};
   q(".pc-propose input[type=checkbox]").click();const rangeInputs=q(".pc-propose").querySelectorAll("input[type=date]");
@@ -42,9 +42,10 @@ document.addEventListener("DOMContentLoaded",async()=>{
   check(q(".pc-date-status").textContent.includes("Jan 10"),"Proposal did not display the return date");
   window.__fixture.v.planChoices.partner={date:"2027-01-09",departureDate:"2027-01-08",returnDate:"2027-01-09",tasks:{}};
   q(".pc-alternate").open=true;click("Propose this trip");await until(()=>q(".pc-trip-overview")?.textContent.includes("Jan 8"));bounds();
-  click("That works for me");await until(()=>q(".pc-trip-overview")&&q("#app").textContent.includes("Your getaway dates are set"));bounds();
+  click("That works for me");await until(()=>btn("Explore getaway ideas"));bounds();
   check(window.__fixture.calls.at(-1).departureDate==="2027-01-08","Accepting a getaway did not preserve departure date");check(window.__fixture.calls.at(-1).returnDate==="2027-01-09","Accepting a getaway did not preserve return date");
   check(!btn("Find adventure ideas"),"Overnight selection must not silently start a day-only search");
+  click("Dates & budget");await until(()=>q(".pc-trip-overview"));
   check(q(".pc-trip-overview").textContent.includes("Main adventure / date night"),"Main adventure date not shown separately");
   q(".pc-alternate").open=true;click("Clear my choice");await until(()=>btn("That works for me")&&!btn("That works for me").disabled);check(window.__fixture.calls.at(-1).date===null,"Clear date API mismatch");
   q(".pc-preferences:not(.pc-compare)").open=true;click("Edit");await until(()=>q(".survey-top"));bounds();check(q("#app").textContent.includes("Hotel or Airbnb"),"All-in budget excludes lodging guidance");click("Back to Plans");await until(()=>q(".pc-hero"));bounds();
@@ -62,12 +63,12 @@ document.addEventListener("DOMContentLoaded",async()=>{
  try{
   await until(()=>btn("That works for me"));check(location.hash==="","Preview requires an invitation token");check(location.pathname==="/discovery-pilot/preview.html","Preview redirected away from the demo");
   check(q("#preview-controls").textContent.includes("Sample couple"),"Sample notice missing");check(q(".pc-date-status").textContent.includes("Jan 8")&&q(".pc-date-status").textContent.includes("Jan 10"),"Conflicting sample dates missing");
-  click("That works for me");await until(()=>q("#app").textContent.includes("Your getaway dates are set"));check(q(".pc-trip-overview").textContent.includes("Jan 10"),"Agreed return date missing");
+  click("That works for me");await until(()=>btn("Explore getaway ideas"));check(q(".pc-compact-trip").textContent.includes("Jan 10"),"Agreed return date missing");check(!q(".pc-alternate"),"Date form remains stacked beneath discovery");check(q(".pc-journey-rail [aria-current=step]").textContent.includes("Explore"),"Current step is not Explore");
   click("Explore getaway ideas");await until(()=>q(".pc-discovery-results"));check(q(".pc-discovery-results").textContent.includes("Sample woodland inn"),"Lodging leads missing");check(q(".pc-discovery-results").textContent.includes("Nightly rate & availability: check provider"),"Missing lodging availability caveat");check(!btn("Choose this adventure"),"Read-only getaway search must not silently create a day-only plan");
   click("♡ I like this");await until(()=>btn("♥ Saved to my ideas"));check(q(".pc-discovery-results").textContent.includes("1 saved by you"),"Favorite did not persist.");
-  const chip=q(".pc-cuisine-discovery .cuisine-chip");chip.click();click("Save my cuisine choices");await until(()=>q(".pc-cuisine-discovery").textContent.includes("Your choices are saved"));
+  check(!q(".pc-discovery-results").textContent.includes("Sample riverside cabin"),"Both stays rendered at once");q('.pc-pager button[aria-label="Next stay"]').click();await until(()=>q(".pc-discovery-results").textContent.includes("Sample riverside cabin"));check(!q(".pc-discovery-results").textContent.includes("Sample woodland inn"),"Previous stay remained stacked");q('.pc-choice-rail button[aria-label="Dine"]').click();await until(()=>q(".pc-cuisine-discovery"));const chip=q(".pc-cuisine-discovery .cuisine-chip");chip.click();click("Save my cuisine choices");await until(()=>q(".pc-cuisine-discovery").textContent.includes("Your choices are saved"));
 
-  click("Switch to Jamie");await until(()=>btn("Switch to Alex"));check(q("#app").textContent.includes("Your getaway dates are set"),"Shared sample state did not persist between spouses");check(q(".pc-discovery-results").textContent.includes("Your spouse likes this"),"Favorite missing in other spouse view");
+  click("Switch to Jamie");await until(()=>btn("Switch to Alex"));check(q(".pc-compact-trip").textContent.includes("Jan 10"),"Shared sample state did not persist between spouses");check(q(".pc-discovery-results").textContent.includes("Your spouse likes this"),"Favorite missing in other spouse view");
   click("Reset sample");await until(()=>btn("That works for me")&&btn("Switch to Jamie"));
   q("#nav button:last-child").click();await until(()=>q(".pc-budget-pair"));check(q("#app").textContent.includes("Sample couple")||q("#app").textContent.includes("These answers are fictional"),"Demo disclosure missing in Us");
   check(document.documentElement.scrollWidth<=innerWidth,"Demo horizontal overflow");parent.postMessage({width:innerWidth,result:"PASS"},"*");
