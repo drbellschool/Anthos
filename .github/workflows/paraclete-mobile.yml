@@ -1,0 +1,22 @@
+name: Paraclete mobile layout
+on:
+  push:
+    branches: ['fix/paraclete-all-in-budget-and-shared-adventure']
+    paths:
+      - 'discovery-pilot/**'
+      - 'paraclete-pilot/**'
+      - 'scripts/verify-paraclete-journey-layout.mjs'
+      - '.github/workflows/paraclete-mobile.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  mobile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify rail geometry at 320, 390, and 428 pixels
+        run: node scripts/verify-paraclete-journey-layout.mjs

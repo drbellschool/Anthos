@@ -1,0 +1,115 @@
+/* A single, ordered journey rather than a long planning form. */
+.pc-journey{margin:0 0 15px;padding:9px 2px 12px;border-bottom:1px solid #a68e5540}
+.pc-journey-status{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:13px}
+.pc-journey-status strong{color:#f1d8ae;font-size:.74rem;font-weight:600}
+.pc-journey-rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;gap:0;isolation:isolate}
+.pc-journey-rail::before{content:"";position:absolute;top:16px;left:10%;right:10%;height:1px;background:#536550;z-index:-1}
+.paraclete-premium .pc-journey-rail .btn.pc-journey-step{background:transparent;border:0;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;color:#c3d0be;padding:0 2px;min-height:55px;margin:0;min-width:0;font-size:.67rem;line-height:1.2;font-weight:550;white-space:normal}
+.pc-journey-dot{display:grid;place-items:center;width:32px;height:32px;background:#17382b;border:1px solid #71816b;color:#b6c5b5;border-radius:50%;font-size:.75rem;font-weight:650}
+.pc-journey-step.done .pc-journey-dot{background:#d9bd86;border-color:#d9bd86;color:#18362a}
+.pc-journey-step.active .pc-journey-dot{border:1.5px solid #f4dca7;box-shadow:0 0 0 4px #b5a36325;background:#2c4b38;color:#ffe3ae}
+.pc-journey-step.active.done .pc-journey-dot{background:#e7ca90;color:#193126}
+.paraclete-premium .pc-journey-rail .btn.pc-journey-step.active .pc-journey-label{color:#f4d8a3;font-weight:750}
+.paraclete-premium .pc-journey-rail .btn.pc-journey-step:disabled{opacity:.62}
+.pc-journey-meter{height:3px;margin:8px 5px 0;background:#54705b40;border-radius:6px;overflow:hidden}
+.pc-journey-meter span{display:block;height:100%;background:linear-gradient(90deg,#a88a55,#eed29b);transition:width .25s ease}
+.pc-compact-trip{position:relative;isolation:isolate;overflow:hidden;border:1px solid #8b805582;min-height:130px;border-radius:14px;margin:0 0 15px;padding:16px 14px 13px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px;background:#19392b}
+.pc-compact-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 40%;z-index:-2}
+.pc-compact-trip::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#10271ff5 0%,#10271fd1 47%,#14291d66 100%);z-index:-1}
+.pc-compact-copy{max-width:80%;min-width:0}
+.pc-compact-copy .pc-couple{margin:0 0 5px;font-size:.62rem}
+.pc-compact-copy h1{font-size:1.6rem!important;line-height:1.12;margin:0 0 6px!important;color:#ffedca}
+.pc-compact-meta{font-size:.83rem;color:#f3dfbc;font-weight:650;margin:0 0 3px;line-height:1.35}
+.pc-compact-area{display:block;font-size:.7rem;color:#d6dfd0}
+.paraclete-premium .pc-compact-trip .pc-compact-edit{border:1px solid #b6aa7f8c;background:#152d22b8;color:#f2d8a5;font-size:.68rem;padding:5px 8px;min-height:34px;flex:none;max-width:94px;white-space:normal}
+.pc-context-slim{display:grid;gap:2px;margin:0 0 9px}
+.pc-context-slim p{font-size:.77rem;line-height:1.4;margin:2px 0}
+.pc-context-slim .notice-banner{padding:8px 9px}
+.pc-choice-rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;margin:9px 0 14px;align-items:stretch}
+.paraclete-premium .pc-choice-rail .btn.pc-choice-step{margin:0;min-height:43px;min-width:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid #7c89666d;border-radius:9px;background:#1a382a;color:#d1d8c5;padding:5px 3px;font-size:.7rem;line-height:1.12;box-shadow:none;white-space:normal;overflow-wrap:anywhere}
+.paraclete-premium .pc-choice-rail .btn.pc-choice-step.active{background:#e8cb93;border-color:#e8cb93;color:#173227;font-weight:750}
+.paraclete-premium .pc-choice-rail .btn.pc-choice-step.done:not(.active){border-color:#d1bb83;color:#ead7a9}
+.pc-choice-detail{font-size:.59rem;font-weight:500;opacity:.83}
+.pc-pager{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:11px 0 4px;padding-top:9px;border-top:1px solid #76836445}
+.paraclete-premium .pc-pager .btn{width:41px;min-width:41px;min-height:36px;padding:3px;margin:0;font-size:1.25rem}
+.pc-pager-count{font-size:.79rem;color:#d9d9c4;font-variant-numeric:tabular-nums}
+.pc-stage-controls{display:flex;gap:9px;margin:12px 0;justify-content:space-between}
+.paraclete-premium .pc-stage-controls .btn{margin:0;flex:1;min-width:0;white-space:normal;font-size:.74rem;padding:6px 8px}
+.pc-search-compact{margin:0 0 13px!important;padding:9px 12px!important}
+.pc-search-compact>.btn{margin:2px 0!important}
+.pc-discovery-results{margin:12px 0}
+.pc-discovery-results>h2{font-size:1.65rem;margin:0 0 5px}
+.pc-discovery-results>p{margin:6px 0;font-size:.81rem}
+.pc-discovery-results>small{font-size:.76rem;line-height:1.45}
+.pc-discovery-focused{background:linear-gradient(145deg,#234332,#18362a);margin:0 0 10px;padding:14px}
+.pc-category-title{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#f2d9a5}
+.pc-category-title strong{font:400 1.25rem Georgia,serif}
+.pc-category-title span{font-size:.7rem;color:#bfcdbc}
+.pc-discovery-focused>p.muted{font-size:.76rem;margin:7px 0 12px}
+.pc-discovery-focused .venue-card{margin:0;padding:12px 10px}
+.pc-discovery-focused .venue-card h3,.pc-discovery-focused .venue-card h4{font-size:1.23rem;font-family:Georgia,serif;font-weight:450;color:#f5e5c5;margin:0 0 6px}
+.pc-discovery-focused .venue-card .btn{width:100%;margin-bottom:0}
+.pc-overnight-note{margin-top:13px}
+@media(max-width:350px){.pc-journey-step .pc-journey-label{font-size:.59rem}.pc-compact-copy h1{font-size:1.43rem!important}.pc-compact-meta{font-size:.73rem}.pc-choice-rail{gap:3px}.paraclete-premium .pc-choice-rail .btn.pc-choice-step{font-size:.62rem}.pc-choice-detail{font-size:.55rem}}
+@media(max-width:599px){.pc-journey{position:sticky;top:0;z-index:5;background:#10281ff5;backdrop-filter:blur(12px);margin-left:-2px;margin-right:-2px}}
+.paraclete-premium .pc-compact-trip + .concierge{margin-top:11px}
+.pc-journey-rail .pc-journey-step{position:relative}
+.pc-journey-step.done:not(:last-child)::after{content:"";position:absolute;top:16px;left:calc(50% + 16px);width:calc(100% - 32px);height:1px;background:#c9b27b;pointer-events:none}
+
+/* Mobile-first: the progress indicator is navigation, not a stack of CTAs. */
+.paraclete-premium main{padding-top:12px}
+.paraclete-premium .topbar{min-height:52px;padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:7px}
+.paraclete-premium .brand{font-size:25px}
+.paraclete-premium .pair .avatar{width:33px;height:33px;font-size:12px}
+.pc-journey{position:relative;top:auto;z-index:auto;backdrop-filter:none;background:transparent;padding:3px 0 8px;margin:0 0 11px}
+.pc-journey-status{margin-bottom:7px;align-items:center}
+.pc-journey-status .pc-eyebrow{font-size:.63rem;letter-spacing:.12em}
+.pc-journey-status strong{font-size:.72rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.paraclete-premium .pc-journey-rail{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.paraclete-premium .pc-journey-rail .btn.pc-journey-step{width:100%;min-height:47px;min-width:0;display:flex!important;flex-direction:column;gap:4px;margin:0;padding:0 1px;background:transparent!important;border:0!important;box-shadow:none!important;font-size:.66rem;font-weight:550}
+.pc-journey-dot{width:28px;height:28px;font-size:.72rem;flex:none}
+.pc-journey-rail::before{top:14px}
+.pc-journey-step.done:not(:last-child)::after{top:14px;left:calc(50% + 14px);width:calc(100% - 28px)}
+.pc-journey-meter{height:2px;margin:5px 5px 0}
+.pc-journey-step:disabled .pc-journey-label{color:#b4c2b2}
+.pc-compact-trip{min-height:96px;max-height:134px;border-radius:12px;margin-bottom:12px;padding:12px 11px;align-items:center;gap:8px}
+.pc-compact-photo{position:absolute!important;width:100%!important;height:100%!important;max-height:none;object-fit:cover!important;object-position:center 40%}
+.pc-compact-trip::after{background:linear-gradient(90deg,#10271ffb 0%,#10271fdf 53%,#14291d77 100%)}
+.pc-compact-copy h1{font-size:1.45rem!important;margin-bottom:4px!important}
+.pc-compact-meta{font-size:.78rem}
+.pc-compact-area{font-size:.69rem}
+.paraclete-premium .pc-compact-trip .pc-compact-edit{width:auto;max-width:90px;margin:0;padding:7px 8px;min-height:40px}
+.paraclete-premium .pc-compact-trip + .concierge{margin-top:6px}
+.pc-discovery-start{margin-top:8px!important}
+.pc-discovery-start .pc-primary{margin:8px 0!important;min-height:44px}
+.pc-discovery-results>h2{font-size:1.52rem}
+.pc-discovery-results>p{margin:4px 0}
+.pc-discovery-meta{margin:8px 0}
+.pc-discovery-focused{padding:11px}
+.pc-choice-rail{gap:5px;margin:8px 0 10px}
+.paraclete-premium .pc-choice-rail .btn.pc-choice-step{min-height:42px;padding:5px 2px}
+.paraclete-premium .pc-manual-idea{margin:8px 0;padding:6px 10px}
+.pc-manual-idea summary{font-size:.79rem}
+.paraclete-premium .alerts{position:relative;top:auto;padding:0 16px;z-index:1}
+.paraclete-premium .alert.success{font-size:.76rem;padding:6px 10px;border-radius:9px;box-shadow:none}
+.paraclete-premium .pc-preview-controls{padding:7px 16px 8px;gap:5px;background:#20372a;border-color:#627052;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.pc-preview-controls strong{font-size:.74rem;line-height:1.2}
+.pc-preview-controls p{font-size:.65rem;line-height:1.25;margin:2px 0 0}
+.pc-preview-actions{gap:5px;align-items:center}
+.pc-preview-actions button{font-size:.68rem;min-height:32px;padding:5px 7px;white-space:nowrap}
+@media(max-width:380px){
+ .paraclete-premium main{padding-inline:14px}
+ .pc-journey-status strong{font-size:.69rem}
+ .paraclete-premium .pc-journey-rail .btn.pc-journey-step{font-size:.62rem}
+ .paraclete-premium .pc-preview-controls{padding-inline:13px;grid-template-columns:minmax(0,1fr) auto}
+ .pc-preview-actions{gap:4px}
+ .pc-preview-actions button{font-size:.63rem;padding-inline:5px}
+ .pc-preview-controls p{font-size:.60rem}
+}
+@media(min-width:481px){
+ .pc-compact-trip{min-height:108px;max-height:142px}
+}
+/* The search action should not repeat the itinerary summary. */
+.paraclete-premium .pc-discovery-start.pc-search-compact{border:0;background:transparent;padding:0!important;margin:0 0 8px!important;display:flex;justify-content:flex-end}
+.paraclete-premium .pc-search-compact>.btn{width:auto;min-height:36px;padding:6px 10px;margin:0!important;font-size:.75rem}
+.paraclete-premium .pc-discovery-results{margin-top:5px}

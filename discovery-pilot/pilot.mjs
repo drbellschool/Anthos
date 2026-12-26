@@ -1,5 +1,5 @@
 import {tripOptions,tripLabel,tripDetail,sameTrip,tripNights,renderTripFields} from "./trip-dates.mjs?v=1";
-import {renderConcierge,localFields,acceptConciergeLive,SCOPES,MOODS,INTERESTS} from "./paraclete.mjs?v=17";
+import {renderConcierge,localFields,acceptConciergeLive,SCOPES,MOODS,INTERESTS} from "./paraclete.mjs?v=18";
 import {premiumPlans,renderCouplePreferences,journeyProgress} from "../paraclete-pilot/experience.mjs?v=7";
 import {pilotEntryKind,pilotRedirect} from "./pilot-entry.mjs";
 // Anthos mobile customer journey. No third-party assets, tracking, or local token storage.
@@ -31,7 +31,8 @@ function card(cls=""){return add(app,"section",undefined,"card"+(cls?" "+cls:"")
 function heading(title,sub,kicker){const h=add(app,"section",undefined,"screen-heading");if(kicker)add(h,"p",kicker,"kicker");add(h,"h1",title);if(sub)add(h,"p",sub);return h}
 function sectionTitle(t,other,fn){const row=add(app,"div",undefined,"heading-row");add(row,"h2",t);if(other&&fn)linkButton(row,other,fn);return row}
 function progress(parent,num,den){const p=add(parent,"div",undefined,"progress");p.setAttribute("role","progressbar");p.setAttribute("aria-valuemin","0");p.setAttribute("aria-valuemax",String(den));p.setAttribute("aria-valuenow",String(num));const bar=add(p,"span");bar.style.width=Math.min(100,Math.max(0,num/den*100))+"%";return p}
-function setAlert(message,type=""){alerts.replaceChildren();if(message)add(alerts,"div",message,"alert"+(type?" "+type:""))}
+let alertTimer=null;
+function setAlert(message,type=""){if(alertTimer!==null){clearTimeout(alertTimer);alertTimer=null}alerts.replaceChildren();if(message){const notice=add(alerts,"div",message,"alert"+(type?" "+type:""));if(type==="success")alertTimer=setTimeout(()=>{if(notice.parentNode===alerts)notice.remove();alertTimer=null},2800)}}
 function go(s,{scroll=true}={}){if(ROOTS.has(s))root=s;screen=s;setAlert("");render(scroll)}
 function back(){go(root)}
 function header(){

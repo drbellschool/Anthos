@@ -175,19 +175,16 @@ function renderGetawayDiscovery(parent,a,helpers,act){
  const canSearch=a.googleReady&&c.area&&c.date&&!c.homeRequired&&!c.missing.some(Boolean);
  if(!live?.discoveryOnly){
   add(box,"h2","Where should we go?");
-  add(box,"p","Discover stays, dining and experiences chosen around your plans.");
-  const stats=add(box,"div",undefined,"pc-discovery-meta");add(stats,"span",money(c.budget)+" all-in");if(c.miles)add(stats,"span",c.miles+" mi radius");
+  add(box,"p","Find stays, dining and experiences, or add your own.");
  }
  if(canSearch)button(box,live?.discoveryOnly?"Refresh getaway ideas":"Explore getaway ideas",()=>act("concierge-discover",{},"Getaway leads are ready to explore."),live?.discoveryOnly?"small secondary":"pc-primary",a.callsRemaining<4);
  else add(box,"p",!a.googleReady?"Live place discovery is not configured.":c.homeRequired?"Your shared preferences request an at-home adventure.":!c.area?"Agree on one search city or ZIP first.":"Complete your shared date and travel details first.","notice-banner");
  const saved=a.discoveryLikes??{own:[],partner:[]};
- if(saved.own.length||saved.partner.length)add(box,"p",saved.own.length+" favorites by you · "+saved.partner.length+" by your spouse","pc-favorite-match");
- add(box,"small","Lodging rates, availability and total trip cost still need confirmation.","muted");
+ if(!live?.discoveryOnly){if(saved.own.length||saved.partner.length)add(box,"p",saved.own.length+" favorites by you · "+saved.partner.length+" by your spouse","pc-favorite-match");add(box,"small","Lodging rates and availability still need confirmation.","muted");}
  if(!live?.discoveryOnly){manualExplore(parent,a,helpers,act);return;}
  const results=add(parent,"section",undefined,"pc-discovery-results");
  add(results,"h2","Discover "+(live.areaLabel||c.area));
  const liked=a.discoveryLikes??{own:[],partner:[]};
- add(results,"p","Save what you love. Your spouse can see your picks.","muted");
  add(results,"p",liked.own.length+" saved by you · "+liked.partner.length+" by your spouse","pc-discovery-meta");
  const favorite=(v,item,kind)=>{
   const mine=liked.own.some(x=>x.kind===kind&&x.id===item.id), theirs=liked.partner.some(x=>x.kind===kind&&x.id===item.id);
@@ -235,7 +232,7 @@ function renderGetawayDiscovery(parent,a,helpers,act){
  if(focus){
   const controls=add(results,"div",undefined,"pc-stage-controls");
   button(controls,"‹ Previous category",()=>{categoryIndex--;helpers.rerender?.()},"small secondary",categoryIndex===0);
-  button(controls,categoryIndex===groups.length-1?"Back to stays":"Next category ›",()=>{categoryIndex=(categoryIndex+1)%groups.length;helpers.rerender?.()},"small");
+  button(controls,categoryIndex===groups.length-1?"Finish exploring":"Next category ›",()=>{if(categoryIndex===groups.length-1){if(!a.getaway?.ready?.own)act("concierge-getaway-ready",{ready:true},"Exploration status saved.");return;}categoryIndex++;helpers.rerender?.()},"small",categoryIndex===groups.length-1&&!!a.getaway?.ready?.own);
  }
  finishExploring(parent,a,helpers,act);
 }
