@@ -2,6 +2,7 @@ import {createHash,randomBytes,randomUUID} from "node:crypto";
 import {storySupabaseBase,storySupabaseHeaders,PRODUCTION_URL} from "./jj4-database-config.mjs";
 import {eligiblePairs,pilotSmsReady,sendSms} from "./jj41-sms-core.mjs";
 import {validateLocal,validateAdventure,initial,reset,viewConcierge,preferenceSummary,applyAction,dateChanged,context,reserve,researchCost,localResearch,verifyPlan,ensureDayPlan,discoveryCuisineResearch,googleEnabled} from "./paraclete-planner.mjs";
+import {normalizeTrip,sameTrip,tripPayload,tripOptions} from "../discovery-pilot/trip-dates.mjs";
 import {pilotEntryPath} from "../discovery-pilot/pilot-entry.mjs";
 const TABLE="anthos_discovery_pilots", PETAL="money-stewardship", uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const hash=t=>createHash("sha256").update(t).digest("hex"), fail=(m,status=400)=>{throw Object.assign(Error(m),{status})}, now=()=>new Date().toISOString();
@@ -77,8 +78,11 @@ export function nextPlanChoice(r,i,b){
   if(b.state==="proposed")delete personal.tasks[k];else personal.tasks[k]=b.state;
  }else if(b.action==="plan-date"){
   if(b.date!==null&&!validDate(b.date))fail("Choose a valid date.");
-  if(initial(r).memory.some(Boolean)&&b.date!==personal.date)fail("Your adventure already has saved memories; its date cannot be changed.",409);
-  personal.date=b.date;
+  const hasRange=b.departureDate!==undefined||b.returnDate!==undefined;
+  if(hasRange&&(!isAdventure(r)||!b.departureDate||!b.returnDate||!normalizeTrip(b)))fail("Choose valid departure, main adventure and return dates in order.");
+  if(initial(r).memory.some(Boolean)&&!sameTrip(b,personal))fail("Your adventure already has saved memories; its date cannot be changed.",409);
+  delete personal.departureDate;delete personal.returnDate;
+  Object.assign(personal,tripPayload(b));
  }else fail("Unknown planning action.");
  return choices;
 }
@@ -94,7 +98,7 @@ const CHILDCARE=["Not needed","Arranged","Needs coordination","Prefer at-home"];
 export function personalPlan(r,i){
  const own=r.responses[i]??{},s=initial(r),saved=s.intake?.[i]??{};
  const local=s.settings[i]??saved.local??own.local??null;
- return {budget:saved.budget??own.budget??null,budgetBasis:saved.budgetBasis??null,duration:saved.duration??own.duration??null,dates:saved.dates??own.dates??[],childcare:saved.childcare??own.childcare??"",notes:saved.notes??own.notes??"",adventure:saved.adventure??null,local:local?{...local,cuisines:s.cuisines[i]??local.cuisines??[]}:null};
+ return {budget:saved.budget??own.budget??null,budgetBasis:saved.budgetBasis??null,duration:saved.duration??own.duration??null,dates:saved.dates??own.dates??[],tripOptions:saved.tripOptions??[],childcare:saved.childcare??own.childcare??"",notes:saved.notes??own.notes??"",adventure:saved.adventure??null,local:local?{...local,cuisines:s.cuisines[i]??local.cuisines??[]}:null};
 }
 const validBudget=n=>Number.isFinite(n)&&n>=1&&n<=10000&&Math.abs(Math.round(n*100)-n*100)<1e-7;
 const validDuration=n=>[2,4,8,12,24,48,72].includes(n);
@@ -102,16 +106,18 @@ const basicsReady=(p,d)=>validBudget(p.budget)&&validDuration(p.duration)&&CHILD
 export function validatePlanIntake(d,x){
  if(!x||!validBudget(x.budget)||!validDuration(x.duration)||!CHILDCARE.includes(x.childcare))fail("Choose your budget, available time and childcare preference.");
  if(!Array.isArray(x.dates)||x.dates.length>14||x.dates.some(v=>!validDate(v)))fail("Enter valid potential dates.");
+ if(x.tripOptions!==undefined&&(!Array.isArray(x.tripOptions)||x.tripOptions.length>14||x.tripOptions.some(t=>!t||!t.departureDate||!t.returnDate||!normalizeTrip(t))||tripOptions(x.dates,x.tripOptions).length>14))fail("Enter valid potential trip ranges, including the main adventure day.");
  const local=x.local?validateLocal(x.local):null;
  if(local&&local.childcareCost>x.budget)fail("Childcare exceeds your adventure budget.");
  if(x.budgetBasis!=null&&x.budgetBasis!=="whole-adventure")fail("Choose the total budget for the whole adventure.");
- return {budget:x.budget,...(x.budgetBasis?{budgetBasis:x.budgetBasis}:{}),duration:x.duration,dates:[...new Set(x.dates)].sort(),childcare:x.childcare,notes:clean(x.notes??"",300),local,...(x.adventure?{adventure:validateAdventure(x.adventure)}:{})};
+ return {budget:x.budget,...(x.budgetBasis?{budgetBasis:x.budgetBasis}:{}),duration:x.duration,dates:[...new Set(x.dates)].sort(),...(x.tripOptions!==undefined?{tripOptions:tripOptions([],x.tripOptions)}:{}),childcare:x.childcare,notes:clean(x.notes??"",300),local,...(x.adventure?{adventure:validateAdventure(x.adventure)}:{})};
 }
 export function planning(r){
  if(!ready(r))return null;
  const [a,b]=r.responses, tasks=x=>[...new Set([...(x.tasks??[]),...(x.custom?[x.custom]:[])])],ta=tasks(a),tb=tasks(b);
  const [pa,pb]=[personalPlan(r,0),personalPlan(r,1)],complete=basicsReady(pa,r.survey)&&basicsReady(pb,r.survey);
- return {status:"proposed",tasks:[...new Set([...ta,...tb])].map(title=>({title,by:ta.includes(title)&&tb.includes(title)?"Both":ta.includes(title)?r.names[0]:r.names[1],status:"proposed"})),styles:isAdventure(r)?["A shared adventure"]:[...new Set([a.style,b.style])],intakeReady:complete,...(isAdventure(r)?{budgetConfirmed:pa.budgetBasis==="whole-adventure"&&pb.budgetBasis==="whole-adventure"}:{}),budget:complete?Math.min(pa.budget,pb.budget):null,hours:complete?Math.min(pa.duration,pb.duration):null,dates:complete?pa.dates.filter(x=>pb.dates.includes(x)):[],childcare:complete?[pa.childcare,pb.childcare]:[],notes:complete?[pa.notes,pb.notes].filter(Boolean):[],next:"Choose a task and date together; confirm childcare and actual prices before committing. No reservation or calendar event has been created."};
+ const ranges=complete&&isAdventure(r)?tripOptions(pa.dates,pa.tripOptions).filter(t=>tripOptions(pb.dates,pb.tripOptions).some(other=>sameTrip(t,other))):[];
+ return {status:"proposed",tasks:[...new Set([...ta,...tb])].map(title=>({title,by:ta.includes(title)&&tb.includes(title)?"Both":ta.includes(title)?r.names[0]:r.names[1],status:"proposed"})),styles:isAdventure(r)?["A shared adventure"]:[...new Set([a.style,b.style])],intakeReady:complete,...(isAdventure(r)?{budgetConfirmed:pa.budgetBasis==="whole-adventure"&&pb.budgetBasis==="whole-adventure",tripOptions:ranges}:{}),budget:complete?Math.min(pa.budget,pb.budget):null,hours:complete?Math.min(pa.duration,pb.duration):null,dates:complete?pa.dates.filter(x=>pb.dates.includes(x)):[],childcare:complete?[pa.childcare,pb.childcare]:[],notes:complete?[pa.notes,pb.notes].filter(Boolean):[],next:"Choose a task and date together; confirm childcare and actual prices before committing. No reservation or calendar event has been created."};
 }
 async function episode(mode,slot){
  const [s]=await db("anthos_jj2_scenarios",{petal_slug:"eq."+PETAL,mode:"eq."+mode,slot:"eq."+slot,select:"id,title,learning_objective",limit:1});
@@ -148,6 +154,7 @@ export async function updatePilot(token,b){
    if(!isAdventure(r)&&!responses[i])fail("Submit your Discovery interests first.",409);
    const next=validatePlanIntake(r.survey,b.plan),old=personalPlan(r,i),s=initial(r);
    if(next.budget===old.budget&&!next.budgetBasis&&old.budgetBasis)next.budgetBasis=old.budgetBasis;
+   if(next.tripOptions===undefined&&old.tripOptions?.length)next.tripOptions=old.tripOptions;
    if(s.memory.some(Boolean)&&JSON.stringify(next)!==JSON.stringify(old))fail("This adventure already has saved memories.",409);
    const locality=v=>{if(!v)return null;const {cuisines,...rest}=v;return rest};
    const constraintsChanged=next.budget!==old.budget||next.duration!==old.duration||next.childcare!==old.childcare||JSON.stringify(locality(next.local))!==JSON.stringify(locality(old.local));
@@ -166,7 +173,7 @@ export async function updatePilot(token,b){
    responses[i].consent=false;stage=0;assignment=null;brief=null;choices=emptyChoices();paraclete=reset(r);const prior=initial(r);if(prior.intake)paraclete.intake=prior.intake;drafts[i]=null;progress[0]={shared:0,solo:0};progress[1]={shared:0,solo:0};
   }else if(b.action==="plan-task"||b.action==="plan-date"){
    choices=nextPlanChoice(r,i,b);
-   if(b.action==="plan-date"&&choices[i].date!==r.plan_choices?.[i]?.date)paraclete=dateChanged(r);
+   if(b.action==="plan-date"&&!sameTrip(choices[i],r.plan_choices?.[i]))paraclete=dateChanged(r);
   }else if(b.action==="complete"){
    if(!ready(r))fail("Both spouses must approve sharing first.",403);
    const kind=b.kind,day=b.day;
@@ -250,7 +257,7 @@ function memoryStorage(path){
 }
 async function memoryPhoto(token,b,{r,i,registeredZip}){
  const s=initial(r);
- if(!s.finalized||s.finalized.date>new Date().toISOString().slice(0,10))fail("Memories unlock on your adventure date.",409);
+ if(!s.finalized||(s.finalized.trip?.returnDate??s.finalized.date)>new Date().toISOString().slice(0,10))fail("Memories unlock on your adventure date.",409);
  if(b.action==="concierge-photo-read"){
   const who=b.who==="partner"?1-i:i,entry=s.memory[who];
   if(!entry?.photoPath)fail("No photo has been saved.",404);

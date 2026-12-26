@@ -173,3 +173,18 @@ body.paraclete-premium{
 .pc-adventure-option .venue-links{gap:7px;margin:15px 0 0}
 .pc-adventure-option .venue-link{border:1px solid #8c966e80;border-radius:8px;padding:8px 10px;font-size:.76rem;text-decoration:none}
 .pc-adventure-option .btn.pc-primary{width:100%;margin-top:10px}
+
+/* An overnight trip is three explicit calendar decisions, not an ambiguous single date. */
+.pc-trip-overview{display:grid;margin-top:14px;border:1px solid #97845b80;border-radius:10px;background:#10291d65;padding:2px 13px}
+.pc-trip-row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px solid #b49c6545}
+.pc-trip-row:last-child{border:0}
+.pc-trip-row span{color:#c7d4bf;font-size:.84rem}
+.pc-trip-row strong{text-align:right;color:#ffdfa5;font-size:.88rem;min-width:0}
+.pc-trip-subtitle{display:block;color:#c2cfbc;font-size:.73rem;margin-top:4px;line-height:1.35}
+.pc-trip-fields{margin:8px 0 12px;min-width:0}
+.pc-range-toggle{display:flex;align-items:center;gap:10px;padding:10px 0;color:#f0e0bd;font-weight:650;font-size:.9rem}
+.pc-range-toggle input{width:19px;height:19px;accent-color:#e8c88d;flex:none}
+.pc-range-details[hidden]{display:none}
+.pc-trip-fields .field-label{display:block}
+.pc-range-details p{font-size:.79rem;margin:6px 0 10px}
+.pc-trip-options .btn{white-space:normal;max-width:100%;width:auto;text-align:left;padding:9px}

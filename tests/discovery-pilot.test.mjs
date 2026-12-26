@@ -79,7 +79,20 @@ test("separate Paraclete enrollment uses its own private URL and never depends o
   v=await updatePilot(tokens[0],{action:"plan-intake",plan:{...plan,local:null,adventure:null}});assert.equal(v.planBasicsReady,true);assert.equal(v.own,null);assert.equal(v.personalPlan.budget,120);assert.equal((await readPilot(tokens[1])).personalPlan.budget,null);assert.deepEqual((await readPilot(tokens[1])).submittedPreferences,[]);
   v=await updatePilot(tokens[0],{action:"plan-intake",plan,submit:true});assert.equal(v.own.consent,true);assert.equal(v.planning,null);assert.equal((await readPilot(tokens[1])).submittedPreferences[0].adventure.notes,"Private adventure");assert.equal((await readPilot(tokens[1])).submittedPreferences.length,1);await assert.rejects(updatePilot(tokens[1],{action:"concierge-home"}),/submit their adventure preferences/);
   v=await updatePilot(tokens[1],{action:"plan-intake",plan:{...plan,budget:90},submit:true});assert.equal(v.planning.budget,90);assert.equal(v.planning.tasks.length,0);assert.equal(v.concierge.adventureReady,true);assert.equal(row.assignment,undefined);assert.deepEqual(row.reveal_notice,["waiting","waiting"]);await assert.rejects(manageDiscoveryPilot({...admin,action:"discovery-pilot-next"}),/does not have story stages/);
+  // Exact shared trip dates and a separate main date: identical activity days do not imply identical stays.
+  const previous=new Date(Date.parse(day)-86400000).toISOString().slice(0,10),following=new Date(Date.parse(day)+86400000).toISOString().slice(0,10);
+  const nightBefore={date:day,departureDate:previous,returnDate:day},nightAfter={date:day,departureDate:day,returnDate:following};
+  await assert.rejects(updatePilot(tokens[0],{action:"plan-date",date:day,departureDate:following,returnDate:following}),/valid departure/);
+  await updatePilot(tokens[0],{action:"plan-date",...nightAfter});
+  v=await updatePilot(tokens[1],{action:"plan-date",...nightBefore});
+  assert.equal(v.concierge.context.date,null);assert.deepEqual(v.planChoices.partner,{...nightAfter,tasks:{}});
+  v=await updatePilot(tokens[1],{action:"plan-date",...nightAfter});assert.deepEqual(v.concierge.context.trip,nightAfter);assert.equal(v.concierge.context.overnightRequested,true);
+  assert.equal(v.concierge.context.date,day);await assert.rejects(updatePilot(tokens[0],{action:"concierge-home"}),/overnight getaway/);
+  v=await updatePilot(tokens[0],{action:"concierge-day-alternative",agree:true});
+  v=await updatePilot(tokens[1],{action:"concierge-day-alternative",agree:true});assert.equal(v.concierge.context.dayPlanAgreed,true);
+  v=await updatePilot(tokens[0],{action:"plan-date",...nightBefore});assert.equal(v.concierge.context.date,null);assert.equal(v.concierge.context.dayPlanAgreed,false);
   for(const t of tokens)await updatePilot(t,{action:"plan-date",date:day});
+  v=await readPilot(tokens[0]);assert.deepEqual(v.planChoices.own,{date:day,tasks:{}});assert.equal(v.concierge.context.overnightRequested,false);
   assert.equal(v.concierge.sharedPreferences[0].budgetBasis,"whole-adventure");assert.equal(v.concierge.sharedPreferences[1].budget,90);
   delete row.paraclete.intake[1].budgetBasis;await assert.rejects(updatePilot(tokens[0],{action:"concierge-home"}),/total budget for the whole adventure/);
   v=await updatePilot(tokens[1],{action:"plan-intake",plan:{...plan,budget:90},submit:true});assert.equal(v.planning.budgetConfirmed,true);

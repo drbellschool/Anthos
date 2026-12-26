@@ -1,5 +1,6 @@
-import {renderConcierge,localFields,acceptConciergeLive,SCOPES,MOODS,INTERESTS} from "./paraclete.mjs?v=13";
-import {premiumPlans,renderCouplePreferences} from "../paraclete-pilot/experience.mjs?v=3";
+import {tripOptions,tripLabel,tripDetail,sameTrip,tripNights,renderTripFields} from "./trip-dates.mjs?v=1";
+import {renderConcierge,localFields,acceptConciergeLive,SCOPES,MOODS,INTERESTS} from "./paraclete.mjs?v=14";
+import {premiumPlans,renderCouplePreferences} from "../paraclete-pilot/experience.mjs?v=4";
 import {pilotEntryKind,pilotRedirect} from "./pilot-entry.mjs";
 // Anthos mobile customer journey. No third-party assets, tracking, or local token storage.
 const app=document.querySelector("#app"),topbar=document.querySelector("#topbar"),nav=document.querySelector("#nav"),alerts=document.querySelector("#alerts"),shell=document.querySelector(".shell");
@@ -240,8 +241,20 @@ function intake(){
   if(isParaclete())add(c,"p","Example: $150 might cover dinner and an activity. If you also want to spend $200 on lodging, enter $350 or more depending on your other expenses. These are example amounts, not quotes.","pc-budget-example");
   selectField(c,"How much time do you have?",[2,4,8,12,24,48,72],x.duration,n=>n+" hours",v=>x.duration=v);
   selectField(c,"Childcare",["Not needed","Arranged","Needs coordination","Prefer at-home"],x.childcare,v=>v,v=>x.childcare=v||"");
-  const row=add(c,"div",undefined,"date-row"),picker=textField(row,"Potential date (optional)","",()=>{},"date");button(row,"Add",()=>{if(picker.value&&!x.dates.includes(picker.value)&&x.dates.length<14){x.dates.push(picker.value);render(false)}},"small secondary");
-  const chips=add(c,"div",undefined,"date-chips");for(const date of x.dates){const b=add(chips,"button",formatDate(date)+" ×","date-chip");b.type="button";b.onclick=()=>{x.dates=x.dates.filter(v=>v!==date);render(false)}}
+  if(isParaclete()){
+   x.tripOptions??=[];add(c,"h3","When could we get away?");add(c,"p","Add possible dates or overnight ranges. You can agree on the exact trip together later.","muted");
+   renderTripFields(c,{add,textField,button,setAlert},null,t=>{
+    const existing=tripOptions(x.dates,x.tripOptions);if(existing.some(v=>sameTrip(v,t))){setAlert("That option is already saved.");return}
+    if(existing.length>=14){setAlert("You can suggest up to 14 date options.");return}
+    if(tripNights(t))x.tripOptions.push(t);else x.dates.push(t.date);render(false);
+   },{label:"Add date option",rangeLabel:"Add getaway option"});
+   const chips=add(c,"div",undefined,"date-chips pc-trip-options");for(const t of tripOptions(x.dates,x.tripOptions)){
+    button(chips,tripLabel(t,formatDate)+(tripNights(t)?" · "+tripDetail(t,formatDate):"")+" ×",()=>{x.dates=x.dates.filter(v=>!sameTrip({date:v},t));x.tripOptions=x.tripOptions.filter(v=>!sameTrip(v,t));render(false)},"date-chip secondary");
+   }
+  }else{
+   const row=add(c,"div",undefined,"date-row"),picker=textField(row,"Potential date (optional)","",()=>{},"date");button(row,"Add",()=>{if(picker.value&&!x.dates.includes(picker.value)&&x.dates.length<14){x.dates.push(picker.value);render(false)}},"small secondary");
+   const chips=add(c,"div",undefined,"date-chips");for(const date of x.dates){const b=add(chips,"button",formatDate(date)+" ×","date-chip");b.type="button";b.onclick=()=>{x.dates=x.dates.filter(v=>v!==date);render(false)}}
+  }
   textField(c,"Anything about your schedule? (optional)",x.notes,v=>x.notes=v,"textarea",300);
   button(app,"Save & return to Plans",()=>savePersonal());
   button(app,"Save & continue to Adventure Discovery",()=>savePersonal(1),"secondary");
@@ -250,7 +263,7 @@ function intake(){
   const v=x.adventure;
   selectField(c,"How long would you like to get away?",SCOPES,v.scope,q=>q,q=>v.scope=q);
   const initial=x.local??{miles:25,start:x.duration>=8?"10:00":"17:00",end:x.duration>=8?"20:00":"21:00",childcareCost:0,zip:"",details:""};
-  const get=localFields(c,initial,view.registeredZip,{add,button,textField,setAlert},()=>{},{optional:true,showPractical:!x.local});
+  const get=localFields(c,initial,view.registeredZip,{add,button,textField,setAlert},()=>{},{optional:true,showPractical:!x.local,mainDay:isParaclete()});
   function pick(title,options,field){add(c,"h3",title);const grid=add(c,"div",undefined,"cuisine-grid");for(const option of options){const b=add(grid,"button",option,"cuisine-chip"+(v[field].includes(option)?" selected":""));b.type="button";b.setAttribute("aria-pressed",String(v[field].includes(option)));b.onclick=()=>{v[field]=v[field].includes(option)?v[field].filter(z=>z!==option):[...v[field],option];b.classList.toggle("selected",v[field].includes(option));b.setAttribute("aria-pressed",String(v[field].includes(option)))}}}
   pick("How do you want it to feel?",MOODS,"moods");pick("What sounds interesting this month?",INTERESTS,"interests");
   textField(c,"Anything else on your mind? (optional)",v.notes,t=>v.notes=t,"textarea",500);
@@ -300,7 +313,7 @@ function plans(){
 function adventureUs(){
  heading("The two of us","Your answers, ideas and plans in one place.","Paraclete");coupleStatus(app);
  if(view.submittedPreferences?.length||view.concierge?.sharedPreferences?.length){
-  renderCouplePreferences(view,{app,add,button,first,formatDate,openIntake});
+  renderCouplePreferences(view,{app,add,button,first,formatDate,openIntake,showTripSummary:true});
  }else{
   const c=card("flat");add(c,"h2",view.own?.consent?"One of you is finished":"Our adventure preferences");
   add(c,"p",view.own?.consent?"Once "+first(view.partnerName)+" finishes, their submitted answers will appear here.":"Answer a few questions about your ideal getaway. You'll both be able to see the submitted answers.");

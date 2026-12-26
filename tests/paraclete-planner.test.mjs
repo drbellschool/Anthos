@@ -149,3 +149,18 @@ test("premium mobile presentation explains both answers and gates overnight alte
  premiumPlans(view,helpers);assert.ok(find("Review my total budget"));assert.equal(find("Your overnight getaway"),undefined);assert.ok(find("Let's make sure we're budgeting for the same thing."));
 
 });
+
+
+test("three calendar dates must agree, start the booking deadline at departure, and flag the main-day-only planner",()=>{
+ const r=row();r.pilot_kind="paraclete";r.plan_choices=[{date:"2027-01-09",departureDate:"2027-01-08",returnDate:"2027-01-09",tasks:{}},{date:"2027-01-09",departureDate:"2027-01-09",returnDate:"2027-01-10",tasks:{}}];
+ let c=context(r,initial(r),zip);assert.equal(c.date,null);assert.equal(c.trip,null);r.plan_choices[1]={...r.plan_choices[0]};
+ c=context(r,initial(r),zip);assert.equal(c.date,"2027-01-09");assert.equal(c.trip.departureDate,"2027-01-08");assert.equal(c.deadline,"2026-12-25");assert.equal(c.overnightRequested,true);
+ assert.throws(()=>act(r,0,{action:"concierge-home"}),/overnight getaway/);
+});
+test("intake accepts precise range options and only suggests identical potential trips",async()=>{
+ const {validatePlanIntake,planning}=await import("../api/discovery-pilot-core.mjs");
+ const p={budget:400,duration:48,childcare:"Not needed",dates:[],tripOptions:[{date:"2027-01-09",departureDate:"2027-01-09",returnDate:"2027-01-10"}]};
+ const r=row();r.pilot_kind="paraclete";r.paraclete={intake:[validatePlanIntake(r.survey,p),validatePlanIntake(r.survey,p)]};assert.deepEqual(planning(r).tripOptions,p.tripOptions);
+ r.paraclete.intake[1].tripOptions=[{date:"2027-01-09",departureDate:"2027-01-08",returnDate:"2027-01-09"}];assert.deepEqual(planning(r).tripOptions,[]);
+ assert.throws(()=>validatePlanIntake(r.survey,{...p,tripOptions:[{date:"2027-01-11",departureDate:"2027-01-09",returnDate:"2027-01-10"}]}),/valid potential trip/);
+});

@@ -12,21 +12,21 @@ const time=t=>{if(!t)return "Not chosen";const [h,m]=t.split(":").map(Number);re
 let live=null,contextStamp="",pilotName="",home=false;const photos={};
 function clearPhotos(){for(const key of Object.keys(photos)){URL.revokeObjectURL(photos[key]);delete photos[key]}}
 export function acceptConciergeLive(view){
- const c=view.concierge?.context,stamp=JSON.stringify([c?.area,c?.date,c?.miles,c?.start,c?.end,c?.childcareCost,c?.budget,c?.hours,c?.interests,c?.moods,c?.dayPlanAgreed,view.concierge?.researched]);
+ const c=view.concierge?.context,stamp=JSON.stringify([c?.area,c?.date,c?.trip,c?.miles,c?.start,c?.end,c?.childcareCost,c?.budget,c?.hours,c?.interests,c?.moods,c?.dayPlanAgreed,view.concierge?.researched]);
  if(pilotName!==view.name||contextStamp!==stamp){clearPhotos();live=null;contextStamp=stamp;pilotName=view.name}
  if(view.conciergeLive)live={...live,...view.conciergeLive};
  if(live&&!view.concierge?.verified)delete live.itinerary;
  if(view.memoryPhoto){const {who,jpeg}=view.memoryPhoto;if(photos[who])URL.revokeObjectURL(photos[who]);photos[who]=URL.createObjectURL(new Blob([Uint8Array.from(atob(jpeg),c=>c.charCodeAt(0))],{type:"image/jpeg"}));}
  if(!view.concierge){live=null;clearPhotos()}
 }
-export function localFields(parent,existing,registeredZip,{add,button,textField,setAlert},save,{optional=false,onChange,showPractical=false}={}){
+export function localFields(parent,existing,registeredZip,{add,button,textField,setAlert},save,{optional=false,onChange,showPractical=false,mainDay=false}={}){
  const wrap=add(parent,"div",undefined,"local-fields"),v=existing??{miles:25,start:"17:00",end:"21:00",childcareCost:0,zip:"",details:""};
  const radiusLabel=add(wrap,"label","How far are you willing to travel?","field-label"),radius=add(radiusLabel,"select");
  for(const n of MILES){const o=add(radius,"option","Within "+n+" miles");o.value=n}radius.value=String(v.miles);
  add(wrap,"p","Maximum distance from your city or ZIP, not driving mileage.","muted");
- const more=add(wrap,"details",undefined,"additional-needs");add(more,"summary","Location, time window & childcare estimate");more.open=showPractical||!existing||!(v.city||v.zip||registeredZip);
+ const more=add(wrap,"details",undefined,"additional-needs");add(more,"summary","Location, time window & childcare estimate");if(mainDay)add(more,"p","These times are for the main activity day, not overnight departure or return travel.","muted");more.open=showPractical||!existing||!(v.city||v.zip||registeredZip);
  const area=textField(more,"Search from",v.city||v.zip||registeredZip||"",()=>{},"text",80);area.placeholder="ZIP code or city, state";
- const row=add(more,"div",undefined,"two-fields"),start=textField(row,"Earliest start",v.start,()=>{},"time"),end=textField(row,"Latest return",v.end,()=>{},"time");
+ const row=add(more,"div",undefined,"two-fields"),start=textField(row,mainDay?"Earliest main-day start":"Earliest start",v.start,()=>{},"time"),end=textField(row,mainDay?"Latest main-day finish":"Latest return",v.end,()=>{},"time");
  const child=textField(more,"Childcare cost, if any ($)",String(v.childcareCost),()=>{},"number");child.min="0";child.step=".01";
  const collect=()=>{const value=area.value.trim(),isZip=/^\d{5}$/.test(value);return {miles:Number(radius.value),start:start.value,end:end.value,childcareCost:child.value===""?0:Number(child.value),zip:isZip&&value!==registeredZip?value:"",...(value&&!isZip?{city:value}:{}),details:v.details??"",...(v.cuisines?{cuisines:v.cuisines}:{})}};
  const valid=x=>MILES.includes(x.miles)&&x.start&&x.end&&x.start<x.end&&Number.isFinite(x.childcareCost)&&x.childcareCost>=0&&(!x.city||/^[\p{L}][\p{L} .’'\-]{0,65},\s*[a-zA-Z]{2}$/u.test(x.city));
@@ -71,7 +71,7 @@ export function renderConcierge(view,helpers){
  const {app,add,button,card,pill,sectionTitle,mutate,textField,setAlert,formatDate,first}=helpers;
  const a=view.concierge;if(!a)return;acceptConciergeLive(view);const c=a.context;
  const root=add(app,"section",undefined,"concierge");let panelParent=root;const act=(action,body={},label="Saved.")=>mutate(action,body,()=>{},label),panel=(cls="")=>add(panelParent,"section",undefined,"card concierge-card "+cls);
- const head=add(root,"div",undefined,"concierge-heading");if(!helpers.premium)add(head,"p","Paraclete","kicker");add(head,"h2",helpers.premium?(a.finalized?"Your adventure, ready to enjoy.":"Make it unforgettable."): "Your date, thoughtfully planned");add(head,"p",a.finalized?"Your shared adventure is ready.":"Discover something you’ll both love, then confirm the details together.","muted");
+ const head=add(root,"div",undefined,"concierge-heading");if(!helpers.premium)add(head,"p","Paraclete","kicker");add(head,"h2",helpers.premium?(a.finalized?(a.finalized.dayOnly?"Your main-day plan is ready.":"Your adventure, ready to enjoy."):"Make it unforgettable."): "Your date, thoughtfully planned");add(head,"p",a.finalized?(a.finalized.dayOnly?"This covers your main adventure day only, not lodging or your whole getaway.":"Your shared adventure is ready."):"Discover something you’ll both love, then confirm the details together.","muted");
  const rail=add(root,"div",undefined,"concierge-steps");for(const [label,done] of [["Discover",a.adventureReady],["Choose",!!a.finalized],["Confirm",!!a.finalized&&a.confirmations?.every(x=>x.done)],["Enjoy",!!a.memory||!!a.partnerMemory]])add(rail,"span",label,done?"complete":"");
  let x=panel(helpers.premium?"pc-context":"sand");if(!helpers.premium){add(x,"h3","Your shared limits");const metrics=add(x,"div",undefined,"concierge-metrics");for(const [label,val] of [["Total",money(c.budget)],["Time",c.hours+" hours"],["Date",c.date?formatDate(c.date):"Choose above"]]){const m=add(metrics,"div");add(m,"small",label);add(m,"strong",val)}
  add(x,"p",c.styles.join(" · "),"muted");if(c.area)add(x,"p",(live?.areaLabel||c.city||"ZIP "+c.zip)+" · within "+c.miles+" miles","muted");if(c.start)add(x,"p",time(c.start)+" – "+time(c.end)+" · childcare "+money(c.childcareCost),"muted");}
@@ -80,9 +80,9 @@ export function renderConcierge(view,helpers){
  if(!a.adventureReady&&!Object.keys(a.parts).length){add(x,"p",a.ownAdventure?"Waiting for "+first(view.partnerName)+" to finish Adventure Discovery.":"Complete your Adventure Discovery above to unlock shared research.","muted");return;}
  if(c.overnightRequested&&!a.finalized){
   x=panel("sand");
-  add(x,"h3",c.dayPlanAgreed?"Day-trip alternatives only":"Your overnight getaway");
-  add(x,"p","Your preferences include an overnight trip. Lodging, overnight availability and next-day itineraries are not yet supported here. A restaurant and park alone do not fulfill that request.");
-  if(!c.dayPlanAgreed)add(x,"p",a.dayPlanConsent?.own?"Waiting for "+first(view.partnerName)+" to agree to day-trip alternatives.":"If you'd like, both of you can agree to explore day-trip alternatives while keeping your overnight preferences saved.","muted");
+  add(x,"h3",c.dayPlanAgreed?"Main-day adventure only":"Your overnight getaway");
+  add(x,"p",c.trip?.departureDate!==c.trip?.returnDate&&c.trip?"Your getaway dates are saved. This planner does not yet search lodging or build multi-day itineraries.":"Your preferences include an overnight trip. Lodging, overnight availability and next-day itineraries are not yet supported here. A restaurant and park alone do not fulfill that request.");
+  if(!c.dayPlanAgreed)add(x,"p",a.dayPlanConsent?.own?"Waiting for "+first(view.partnerName)+" to agree to day-trip alternatives.":"If you'd like, both of you can agree to plan only the main adventure day. Lodging and the rest of the trip remain unplanned.","muted");
   button(x,a.dayPlanConsent?.own?"Withdraw my day-trip approval":"Explore day-trip alternatives instead",()=>act("concierge-day-alternative",{agree:!a.dayPlanConsent?.own},"Day-trip preference saved."),"secondary");
   if(!c.dayPlanAgreed)return;
  }
@@ -138,7 +138,7 @@ export function renderConcierge(view,helpers){
    }
    const schedule=[{t:p.schedule.mealStart,label:d.name},{t:p.schedule.activityStart,label:a.name}].sort((a,b)=>a.t.localeCompare(b.t));
    if(helpers.premium)add(v,"h4","Your time together","pc-option-label");
-   const line=add(v,"div",undefined,"itinerary-timeline");for(const stop of schedule){const z=add(line,"div");add(z,"strong",time(stop.t));const copy=add(z,"span",stop.label);if(helpers.premium)add(copy,"small",stop.label===d.name?"Meal for two":"Experience","pc-stop-kind")}const z=add(line,"div");add(z,"strong",time(p.schedule.end));add(z,"span","Head home");
+   const line=add(v,"div",undefined,"itinerary-timeline");for(const stop of schedule){const z=add(line,"div");add(z,"strong",time(stop.t));const copy=add(z,"span",stop.label);if(helpers.premium)add(copy,"small",stop.label===d.name?"Meal for two":"Experience","pc-stop-kind")}const z=add(line,"div");add(z,"strong",time(p.schedule.end));add(z,"span",c.trip?.departureDate!==c.trip?.returnDate&&c.trip?"End of main-day plan":"Head home");
    const costs=helpers.premium?add(v,"details",undefined,"pc-option-details pc-option-costs"):v;
    if(helpers.premium){
     add(costs,"summary","See the budget breakdown");
@@ -229,13 +229,13 @@ export function renderConcierge(view,helpers){
  button(x,"Verify schedule & budget",()=>act("concierge-verify",{},"Schedule and budget verified. Review the time blocks and approve logistics together."),"secondary",!keys.every(k=>parts[k])||total>c.budget);
  add(x,"h4","Backup plan");add(x,"p","If weather, hours or reservations change, use a meal at home with a shared activity and your conversation prompt. Confirm cost and childcare together before leaving.");
  add(x,"p","No reservation has been made. Confirm prices, availability and childcare directly.","muted");
- button(x,a.finalized?"Adventure finalized":"Finalize our adventure",()=>act("concierge-finalize",{},"Your adventure is finalized."),"",!a.approved||!a.verified||!!a.finalized);
+ button(x,a.finalized?(a.finalized.dayOnly?"Main-day plan finalized":"Adventure finalized"):c.trip?.departureDate!==c.trip?.returnDate&&c.trip?"Finalize our main-day plan":"Finalize our adventure",()=>act("concierge-finalize",{},c.trip?.departureDate!==c.trip?.returnDate&&c.trip?"Your main-day plan is finalized; lodging and return travel are not included.":"Your adventure is finalized."),"",!a.approved||!a.verified||!!a.finalized);
 
  if(a.finalized){x=panel("sage");add(x,"h3","Get the arrangements confirmed");
   add(x,"p",a.confirmations?.every(y=>y.done)?"You're all set. Enjoy your time together!":"Check off arrangements as you complete them. Either spouse can update these.","muted");
   for(const item of a.confirmations??[]){const label=add(x,"label",undefined,"choice"),check=add(label,"input");check.type="checkbox";check.checked=item.done;add(label,"span",item.label,"choice-text");check.onchange=()=>act("concierge-confirm",{key:item.key,version:item.version,date:c.date,done:check.checked},"Arrangements updated.");}
  }
- if(a.finalized&&c.date<=new Date().toISOString().slice(0,10)){x=panel("sage");add(x,"h3","Keep a memory");add(x,"p","After the adventure, save what made it meaningful to you. Your spouse can read your reflection.");const r=textField(x,"My reflection",a.memory?.reflection??"",()=>{},"textarea",1000);button(x,"Save reflection",()=>act("concierge-memory",{reflection:r.value}));if(a.partnerMemory?.reflection)add(x,"p",first(view.partnerName)+": "+a.partnerMemory.reflection);
+ if(a.finalized&&(c.trip?.returnDate??c.date)<=new Date().toISOString().slice(0,10)){x=panel("sage");add(x,"h3","Keep a memory");add(x,"p","After the adventure, save what made it meaningful to you. Your spouse can read your reflection.");const r=textField(x,"My reflection",a.memory?.reflection??"",()=>{},"textarea",1000);button(x,"Save reflection",()=>act("concierge-memory",{reflection:r.value}));if(a.partnerMemory?.reflection)add(x,"p",first(view.partnerName)+": "+a.partnerMemory.reflection);
   for(const [who,entry,caption] of [["own",a.memory,"My photo"],["partner",a.partnerMemory,first(view.partnerName)+"’s photo"]]){
    if(photos[who]){const im=add(x,"img",undefined,"memory-photo");im.src=photos[who];im.alt=caption}
    else if(entry?.hasPhoto)button(x,"View "+caption.toLowerCase(),()=>act("concierge-photo-read",{who},"Photo opened."),"secondary");
