@@ -96,8 +96,8 @@ export function premiumPlans(view,h){
 const cuisineName=s=>s==="cafe"?"Café / casual":s.charAt(0).toUpperCase()+s.slice(1);
 export function renderCouplePreferences(view,h){
  const {app,add,button,first,formatDate,openIntake}=h;
- const c=view.concierge?.context,preferences=view.concierge?.sharedPreferences;
- if(!preferences||preferences.length!==2)return;
+ const c=view.concierge?.context,preferences=view.concierge?.sharedPreferences??view.submittedPreferences;
+ if(!preferences?.length)return;
  const compare=add(app,"section",undefined,"pc-shared-preferences");
  add(compare,"h2","Our answers");
  const amounts=add(compare,"div",undefined,"pc-budget-pair");
@@ -107,7 +107,8 @@ export function renderCouplePreferences(view,h){
   add(item,"strong",person.budget==null?"Not set":money(person.budget));
   add(item,"small",person.budgetBasis==="whole-adventure"?"All-in budget":"Budget needs review");
  }
- if(prefsDiffer(preferences))add(compare,"p","Different budgets are normal. Paraclete plans within the lower confirmed all-in amount, not the sum of your budgets.","muted");
+ if(preferences.length===1){const other=add(amounts,"div");add(other,"span",first(preferences[0].name===view.name?view.partnerName:view.name));add(other,"strong","—");add(other,"small","Not submitted yet")}
+ if(preferences.length===2&&prefsDiffer(preferences))add(compare,"p","Different budgets are normal. Paraclete plans within the lower confirmed all-in amount, not the sum of your budgets.","muted");
  for(const person of preferences){
   const item=add(compare,"article",undefined,"pc-answer-card"),adventure=person.adventure,local=person.local;
   const head=add(item,"div",undefined,"pc-answer-heading");add(head,"h3",first(person.name));add(head,"span",person.duration==null?"":person.duration+" hours");
@@ -124,7 +125,7 @@ export function renderCouplePreferences(view,h){
   const tags=add(shared,"div",undefined,"pc-tags");for(const tag of [...(c.matchingMoods??[]),...(c.matchingInterests??[])])add(tags,"span",tag);
  }
  if(c?.overnightRequested)add(compare,"p","Overnight trips require lodging and a next-day return. Day-trip suggestions do not include these.","notice-banner");
- button(compare,"Edit my time & total budget",()=>openIntake(0),"small secondary");
- button(compare,"Edit my interests & travel",()=>openIntake(1),"small secondary");
+ button(compare,view.planBasicsReady?"Edit my time & total budget":"Set my time & total budget",()=>openIntake(0),"small secondary");
+ if(view.planBasicsReady)button(compare,view.own?.consent?"Edit my interests & travel":"Complete my adventure preferences",()=>openIntake(1),"small secondary");
 }
 function prefsDiffer(p){return p[0].budget!==p[1].budget}

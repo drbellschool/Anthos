@@ -75,14 +75,15 @@ const both=p=>p?.approvals?.every(x=>x==="approved");
 const activeDate=c=>dateOK(c.date)&&c.date>=new Date(Date.now()-8*3600000).toISOString().slice(0,10);
 const partsReady=s=>["restaurant","activity","logistics","romance"].every(k=>both(s.parts[k]));
 const memoryView=x=>x?{reflection:x.reflection,at:x.at,hasPhoto:!!x.photoPath}:null;
-export function viewConcierge(r,i,registeredZip){
- if(!r.planning||r.planning.intakeReady===false||!r.responses.every(x=>x?.consent===true))return null;
- const s=initial(r),c=context(r,s,registeredZip),matches=overlap(s);
- const sharedPreferences=r.responses.map((_,j)=>{
+export function preferenceSummary(r,s,j,registeredZip){
   const name=r.names?.[j]??("Spouse "+(j+1));
   const saved=s.intake?.[j]??{},own=r.responses[j]??{},local=s.settings[j]??saved.local??own.local??null,adventure=preference(r,s,j);
   return {name,budget:saved.budget??own.budget??null,budgetBasis:saved.budgetBasis??null,dates:saved.dates??own.dates??[],cuisines:s.cuisines[j]??local?.cuisines??[],duration:saved.duration??own.duration??null,childcare:saved.childcare??own.childcare??null,notes:saved.notes??own.notes??"",adventure,local:local?{miles:local.miles,start:local.start,end:local.end,area:locationFor(local,registeredZip),childcareCost:local.childcareCost,details:local.details??""}:null};
- });
+}
+export function viewConcierge(r,i,registeredZip){
+ if(!r.planning||r.planning.intakeReady===false||!r.responses.every(x=>x?.consent===true))return null;
+ const s=initial(r),c=context(r,s,registeredZip),matches=overlap(s);
+ const sharedPreferences=r.responses.map((_,j)=>preferenceSummary(r,s,j,registeredZip));
  return {context:c,sharedPreferences,dayPlanConsent:{own:s.dayPlanConsent?.[i]===true,partner:s.dayPlanConsent?.[1-i]===true},adventureReady:c.adventureReady,ownAdventure:preference(r,s,i),partnerAdventureReady:!!preference(r,s,1-i),confirmations:confirmationItems(s,c),settings:s.settings[i]??s.intake?.[i]?.local??r.responses[i]?.local??null,partnerSettingsReady:!c.missing[1-i],cuisines:s.cuisines[i],partnerVoted:!!s.cuisines[1-i],matches,partnerCuisines:matches?s.cuisines[1-i]:null,parts:Object.fromEntries(Object.entries(s.parts).map(([k,p])=>[k,{...p,own:p.approvals[i],partner:p.approvals[1-i],approvals:undefined}])),viatorSaved:s.viatorSaved??null,researched:s.catalog.restaurant.length+s.catalog.activity.length>0,hasRestaurant:s.catalog.restaurant.length>0,hasActivity:s.catalog.activity.length>0,googleReady:googleEnabled(),verified:s.verified??null,finalized:s.finalized??null,memory:memoryView(s.memory[i]),partnerMemory:memoryView(s.memory[1-i]),approved:partsReady(s),callsRemaining:Math.max(0,60-s.usage.calls),sharedTasks:r.planning.tasks.filter((_,j)=>r.plan_choices?.every(x=>x.tasks?.[j]==="done")).map(t=>t.title)};
 }
 const invalidate=s=>{delete s.verified;delete s.finalized;};

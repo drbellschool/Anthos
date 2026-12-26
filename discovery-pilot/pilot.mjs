@@ -254,7 +254,7 @@ function intake(){
   function pick(title,options,field){add(c,"h3",title);const grid=add(c,"div",undefined,"cuisine-grid");for(const option of options){const b=add(grid,"button",option,"cuisine-chip"+(v[field].includes(option)?" selected":""));b.type="button";b.setAttribute("aria-pressed",String(v[field].includes(option)));b.onclick=()=>{v[field]=v[field].includes(option)?v[field].filter(z=>z!==option):[...v[field],option];b.classList.toggle("selected",v[field].includes(option));b.setAttribute("aria-pressed",String(v[field].includes(option)))}}}
   pick("How do you want it to feel?",MOODS,"moods");pick("What sounds interesting this month?",INTERESTS,"interests");
   textField(c,"Anything else on your mind? (optional)",v.notes,t=>v.notes=t,"textarea",500);
-  if(isParaclete())add(c,"p","Your submitted answers are part of your shared adventure. You and "+first(view.partnerName)+" can review both sets of answers here once you have each finished.","selection-note");
+  if(isParaclete())add(c,"p","Your submitted answers are part of your shared adventure. "+first(view.partnerName)+" can see them in Us as soon as you finish.","selection-note");
   button(app,"Save my adventure preferences",()=>{const local=get();if(!local||!v.scope)return;x.local=local;savePersonal(null,isParaclete())});
  }
  button(app,"Back to Plans",()=>go("plans"),"ghost");
@@ -299,11 +299,11 @@ function plans(){
 }
 function adventureUs(){
  heading("The two of us","Your answers, ideas and plans in one place.","Paraclete");coupleStatus(app);
- if(view.concierge?.sharedPreferences?.length===2){
+ if(view.submittedPreferences?.length||view.concierge?.sharedPreferences?.length){
   renderCouplePreferences(view,{app,add,button,first,formatDate,openIntake});
  }else{
   const c=card("flat");add(c,"h2",view.own?.consent?"One of you is finished":"Our adventure preferences");
-  add(c,"p",view.own?.consent?"Once "+first(view.partnerName)+" finishes, both sets of answers will appear here.":"Answer a few questions about your ideal getaway. You'll both be able to see the submitted answers.");
+  add(c,"p",view.own?.consent?"Once "+first(view.partnerName)+" finishes, their submitted answers will appear here.":"Answer a few questions about your ideal getaway. You'll both be able to see the submitted answers.");
   button(c,view.own?.consent?"Review my preferences":"Complete my preferences",()=>openIntake(view.planBasicsReady?1:0),"secondary");
  }
  const c=card("flat");button(c,"Return to our adventure",()=>go("plans"),"pc-primary");
