@@ -104,3 +104,7 @@ lodging integration, opt-in Week 3 reminders, and live provider tests after cred
 Provider fixtures are mocked, not billable live results. Before promoting this
 update, test both spouse links, mobile layout, early finalization and shared
 confirmation state in a protected QA deployment.
+
+## Date Discovery after date agreement
+
+The premium pilot places the discovery action before the preference review. Confirmed overnight trips can browse lodging leads, meal estimates and main-day activities/events without opting into a day-only itinerary. Venue records remain transient; only provider IDs, the agreed trip key and both spouses' favorite IDs are stored in the existing JSONB state. Favorites are shared between verified spouses, cleared when dates or planning constraints change, and do not constitute approvals or reservations. Lodging listings from Google Places do not establish nightly rates or date-specific vacancies. A full multi-day itinerary with lodging quotes remains a later planning step. The sample preview uses fictional data only; live provider access is enabled only through existing configured credentials.

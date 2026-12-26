@@ -63,7 +63,11 @@ document.addEventListener("DOMContentLoaded",async()=>{
   await until(()=>btn("That works for me"));check(location.hash==="","Preview requires an invitation token");check(location.pathname==="/discovery-pilot/preview.html","Preview redirected away from the demo");
   check(q("#preview-controls").textContent.includes("Sample couple"),"Sample notice missing");check(q(".pc-date-status").textContent.includes("Jan 8")&&q(".pc-date-status").textContent.includes("Jan 10"),"Conflicting sample dates missing");
   click("That works for me");await until(()=>q("#app").textContent.includes("Your getaway dates are set"));check(q(".pc-trip-overview").textContent.includes("Jan 10"),"Agreed return date missing");
-  click("Switch to Jamie");await until(()=>btn("Switch to Alex"));check(q("#app").textContent.includes("Your getaway dates are set"),"Shared sample state did not persist between spouses");
+  click("Explore getaway ideas");await until(()=>q(".pc-discovery-results"));check(q(".pc-discovery-results").textContent.includes("Sample woodland inn"),"Lodging leads missing");check(q(".pc-discovery-results").textContent.includes("Nightly rate & availability: check provider"),"Missing lodging availability caveat");check(!btn("Choose this adventure"),"Read-only getaway search must not silently create a day-only plan");
+  click("♡ I like this");await until(()=>btn("♥ Saved to my ideas"));check(q(".pc-discovery-results").textContent.includes("1 saved by you"),"Favorite did not persist.");
+  const chip=q(".pc-cuisine-discovery .cuisine-chip");chip.click();click("Save my cuisine choices");await until(()=>q(".pc-cuisine-discovery").textContent.includes("Your choices are saved"));
+
+  click("Switch to Jamie");await until(()=>btn("Switch to Alex"));check(q("#app").textContent.includes("Your getaway dates are set"),"Shared sample state did not persist between spouses");check(q(".pc-discovery-results").textContent.includes("Your spouse likes this"),"Favorite missing in other spouse view");
   click("Reset sample");await until(()=>btn("That works for me")&&btn("Switch to Jamie"));
   q("#nav button:last-child").click();await until(()=>q(".pc-budget-pair"));check(q("#app").textContent.includes("Sample couple")||q("#app").textContent.includes("These answers are fictional"),"Demo disclosure missing in Us");
   check(document.documentElement.scrollWidth<=innerWidth,"Demo horizontal overflow");parent.postMessage({width:innerWidth,result:"PASS"},"*");

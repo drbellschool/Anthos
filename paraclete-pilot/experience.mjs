@@ -80,6 +80,7 @@ export function premiumPlans(view,h){
   if(!c?.miles)values.splice(1,1);
   for(const [label,value] of values){const item=add(summary,"div");add(item,"span",label);add(item,"strong",value)}
  }
+ if(agreed&&(view.concierge?.finalized||!view.concierge?.sharedPreferences?.some(x=>x.budgetBasis!=="whole-adventure")))renderConcierge(view,{...h,premium:true});
  if(ready&&view.concierge?.sharedPreferences?.length===2){
   const prefs=view.concierge.sharedPreferences,compare=add(app,"details",undefined,"pc-preferences pc-compare");
   add(compare,"summary","Compare our preferences");
@@ -109,7 +110,7 @@ export function premiumPlans(view,h){
   if(c?.childcareCost!=null)add(notes,"p","Childcare estimate: "+money(c.childcareCost),"muted");
   for(const note of p.notes??[])add(notes,"p",note,"muted");
  }
- if(agreed&&(view.concierge?.finalized||!view.concierge?.sharedPreferences?.some(x=>x.budgetBasis!=="whole-adventure")))renderConcierge(view,{...h,premium:true});
+
 }
 
 

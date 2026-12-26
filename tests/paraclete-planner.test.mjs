@@ -164,3 +164,31 @@ test("intake accepts precise range options and only suggests identical potential
  r.paraclete.intake[1].tripOptions=[{date:"2027-01-09",departureDate:"2027-01-08",returnDate:"2027-01-09"}];assert.deepEqual(planning(r).tripOptions,[]);
  assert.throws(()=>validatePlanIntake(r.survey,{...p,tripOptions:[{date:"2027-01-11",departureDate:"2027-01-09",returnDate:"2027-01-10"}]}),/valid potential trip/);
 });
+
+test("getaway discovery returns lodging and main-day leads without day-only consent or itinerary mutation",async()=>{
+ const previous=process.env.GOOGLE_MAPS_API_KEY,oldTM=process.env.TICKETMASTER_API_KEY,oldViator=process.env.PARACLETE_VIATOR_ENABLED;
+ process.env.GOOGLE_MAPS_API_KEY="mock-only";delete process.env.TICKETMASTER_API_KEY;delete process.env.PARACLETE_VIATOR_ENABLED;
+ try{
+  const r=row(),adventure={scope:"An overnight escape",moods:["Relaxing"],interests:["Outdoor adventures"],notes:""};
+  r.paraclete={intake:[{adventure},{adventure}]};
+  const s=initial(r),before=structuredClone(s);let calls=0;
+  const fetcher=async(url,opt)=>{calls++;if(url.includes("geocode"))return Response.json({status:"OK",results:[{geometry:{location:{lat:33.4,lng:-94}}}]});
+   const b=JSON.parse(opt.body);
+   return Response.json({places:b.includedType==="lodging"?[place("inn","hotel"),place("non-lodging","museum"),place("far-inn","hotel",{location:{latitude:40,longitude:-94}})]:b.includedType==="restaurant"?[place("meal","italian_restaurant")]:[place("activity","museum")]});
+  };
+  const result=await localResearch(r,s,zip,"concierge-discover",fetcher);
+  assert.equal(calls,4);assert.equal(researchCost(s,"concierge-discover"),4);
+  assert.equal(result.live.discoveryOnly,true);assert.deepEqual(result.live.lodging.map(x=>x.id),["inn"]);
+  assert.equal(result.live.lodging[0].cost,null);assert.deepEqual(result.live.availableCuisines,["italian"]);
+  assert.deepEqual(result.state.parts,before.parts);assert.equal(result.state.dayPlanConsent,undefined);assert.equal(result.state.curated,undefined);
+  assert.equal(JSON.stringify(result.state.discovery).includes("Synthetic address"),false);
+  r.paraclete=result.state;act(r,0,{action:"concierge-discovery-like",kind:"lodging",id:"inn",liked:true});
+  assert.deepEqual(viewConcierge(r,1,zip).discoveryLikes.partner,[{kind:"lodging",id:"inn"}]);
+  act(r,1,{action:"concierge-discovery-like",kind:"lodging",id:"inn",liked:true});
+  assert.deepEqual(viewConcierge(r,0,zip).discoveryLikes.partner,viewConcierge(r,0,zip).discoveryLikes.own);
+  assert.throws(()=>act(r,0,{action:"concierge-discovery-like",kind:"lodging",id:"forged",liked:true}),/not in your current/);
+  assert.equal(dateChanged(r).discovery,undefined);
+  assert.throws(()=>act(r,0,{action:"concierge-home"}),/overnight getaway/);
+  r.plan_choices[1]={date:null};await assert.rejects(localResearch(r,s,zip,"concierge-discover",fetcher),/Agree on/);assert.equal(calls,4);
+ }finally{for(const [key,value] of [["GOOGLE_MAPS_API_KEY",previous],["TICKETMASTER_API_KEY",oldTM],["PARACLETE_VIATOR_ENABLED",oldViator]]){if(value===undefined)delete process.env[key];else process.env[key]=value}}
+});

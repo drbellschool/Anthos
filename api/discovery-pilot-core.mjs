@@ -164,7 +164,7 @@ export async function updatePilot(token,b){
    s.intake[i]=next;
    if(next.local)s.settings[i]=next.local;
    if(tasteChanged||s.cuisines[i]===null&&taste.length)s.cuisines[i]=taste.length?taste:null;
-   if(constraintsChanged||JSON.stringify(next.adventure??null)!==JSON.stringify(old.adventure??null)){s.catalog={restaurant:[],activity:[]};delete s.dayPlanConsent;delete s.pairings;delete s.viatorCatalog;delete s.viatorSaved;delete s.curated;const romance=s.parts.romance;s.parts=romance?{romance}:{};delete s.verified;delete s.finalized}
+   if(constraintsChanged||JSON.stringify(next.adventure??null)!==JSON.stringify(old.adventure??null)){s.catalog={restaurant:[],activity:[]};delete s.discovery;delete s.dayPlanConsent;delete s.pairings;delete s.viatorCatalog;delete s.viatorSaved;delete s.curated;const romance=s.parts.romance;s.parts=romance?{romance}:{};delete s.verified;delete s.finalized}
    else if(tasteChanged&&s.parts.restaurant){delete s.parts.restaurant;delete s.verified;delete s.finalized}
    if(isAdventure(r)&&(b.submit===true||b.share===true)){if(!next.adventure||!next.local)fail("Complete your adventure preferences and travel details before submitting.",409);if(b.submit===true&&next.budgetBasis!=="whole-adventure")fail("Confirm your whole-adventure budget first.",409);responses[i]={consent:true,submittedAt:now(),...(b.submit===true||responses[i]?.sharedOnSubmit===true?{sharedOnSubmit:true}:{})}}
    paraclete=s;brief=planning({...r,responses,paraclete});
@@ -226,10 +226,11 @@ async function updateConcierge(token,b,session){
  if(r.planning.intakeReady===false)fail("Both spouses need to save their planning preferences first.",409);
  if(isAdventure(r)&&!initial(r).finalized&&[0,1].some(j=>personalPlan(r,j).budgetBasis!=="whole-adventure"))fail("Both spouses need to confirm the total budget for the whole adventure first.",409);
  if(b.action==="concierge-photo-upload"||b.action==="concierge-photo-read")return memoryPhoto(token,b,session);
- const external=["concierge-research","concierge-options","concierge-venues","concierge-verify"].includes(b.action);
+ const external=["concierge-discover","concierge-research","concierge-options","concierge-venues","concierge-verify"].includes(b.action);
  if(external){
   let s=initial(r),c=context(r,s,registeredZip);
-  ensureDayPlan(c);
+  if(b.action!=="concierge-discover")ensureDayPlan(c);
+  else if(!c.overnightRequested||!c.adventureReady||s.finalized||s.memory.some(Boolean))fail("Getaway discovery is available while planning a shared overnight adventure.",409);
   const homeVerify=b.action==="concierge-verify"&&s.parts.logistics?.mode==="home";
   if(!homeVerify){
    if(c.missing.some(Boolean)||!c.area||!c.date||c.homeRequired)fail("Complete the shared local planning details first.",409);

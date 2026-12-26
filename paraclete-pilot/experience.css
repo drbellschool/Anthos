@@ -194,3 +194,25 @@ body.paraclete-premium{
 .pc-preview-actions{display:flex;gap:8px}
 .pc-preview-actions button{min-height:36px;background:#19382a;border:1px solid #a79469;border-radius:8px;color:#efd9b3;font:inherit;font-size:.78rem;padding:7px 12px;cursor:pointer}
 .pc-preview-actions button:disabled{opacity:.5}
+
+/* Next-action discovery: keep the agreed trip, make the available leads easy to browse. */
+.paraclete-premium .pc-discovery-start{background:linear-gradient(150deg,#354a34,#193629);border:1px solid #bba16e;border-radius:16px;padding:19px;margin:14px 0 18px}
+.pc-discovery-start h3{font-size:1.8rem!important;margin:7px 0 10px}
+.pc-discovery-start p{line-height:1.45}
+.pc-discovery-start .pc-primary{width:100%;margin:12px 0!important}
+.pc-discovery-meta{display:flex;gap:6px;flex-wrap:wrap;margin:13px 0;color:#f1d6a1;font-size:.79rem}
+.pc-discovery-meta span{border:1px solid #af9b6a88;border-radius:100px;padding:5px 9px}
+.pc-discovery-start>small{display:block;line-height:1.4}
+.pc-discovery-results{margin:20px 0}
+.pc-discovery-category{border:1px solid #8b946b;border-radius:12px;background:#1b382b;padding:12px;margin:9px 0}
+.pc-discovery-category>summary{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#f4d8a7;cursor:pointer;min-height:28px}
+.pc-discovery-category>summary::before{content:"+";color:#dfc58d;flex:none}
+.pc-discovery-category[open]>summary::before{content:"−"}
+.pc-discovery-category>summary strong{flex:1}
+.pc-discovery-category>summary span{font-size:.78rem;border:1px solid #9f9565;border-radius:12px;padding:3px 8px}
+.pc-cuisine-discovery{border:1px solid #8b946b;border-radius:13px;padding:13px;margin:16px 0;background:#1d392c}
+.pc-cuisine-discovery .local-cuisine-preview{background:transparent!important;border:0;padding:0;color:inherit}
+.pc-cuisine-discovery .cuisine-chip{color:#f0debd;background:#294936;border:1px solid #8f9b76}
+.pc-cuisine-discovery .cuisine-chip.selected{background:#e8c990;color:#182f23;border-color:#e8c990}
+.pc-discovery-category .venue-card .btn[aria-pressed=true]{background:#e8c990;color:#17372a;border-color:#e8c990}
+.pc-favorite-match{font-size:.8rem;color:#f1d59c!important;font-weight:650}
