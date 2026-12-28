@@ -38,9 +38,11 @@ async function pairValid(r,viewer=null){
  const a=members.find(x=>x.id===r.customer_ids[0]),b=members.find(x=>x.id===r.customer_ids[1]);
  if(!a||!b||a.group_id!==r.group_id||b.group_id!==r.group_id||!a.phone_verified_at||!b.phone_verified_at||a.record_status==="archived"||b.record_status==="archived"||a.program!=="standard"||b.program!=="standard"||a.phone_e164!==b.spouse_phone_e164||b.phone_e164!==a.spouse_phone_e164)fail("This couple invitation is no longer valid.",403);
  const zip=x=>/^\d{5}(?:-\d{4})?$/.test(x||"")?x.slice(0,5):null;
- const za=zip(a.postal_code),zb=zip(b.postal_code);if(viewer!==null&&!ready(r))return viewer===0?za:zb;return za===zb?za:za&&!zb?za:zb&&!za?zb:null;
+ const za=zip(a.postal_code),zb=zip(b.postal_code),homeZip=viewer===0?za:viewer===1?zb:null;
+ const registeredZip=viewer!==null&&!ready(r)?homeZip:za===zb?za:za&&!zb?za:zb&&!za?zb:null;
+ return {registeredZip,homeZip};
 }
-async function auth(token){if(typeof token!=="string"||!/^[A-Za-z0-9_-]{43}$/.test(token))fail("Invalid or expired invitation.",401);const h=hash(token),[r]=await db(TABLE,{or:"(token_a_hash.eq."+h+",token_b_hash.eq."+h+")",limit:1});if(!current(r))fail("Invalid or expired invitation.",401);const i=r.token_a_hash===h?0:1,registeredZip=await pairValid(r,i);return {r,i,registeredZip}}
+async function auth(token){if(typeof token!=="string"||!/^[A-Za-z0-9_-]{43}$/.test(token))fail("Invalid or expired invitation.",401);const h=hash(token),[r]=await db(TABLE,{or:"(token_a_hash.eq."+h+",token_b_hash.eq."+h+")",limit:1});if(!current(r))fail("Invalid or expired invitation.",401);const i=r.token_a_hash===h?0:1,{registeredZip,homeZip}=await pairValid(r,i);return {r,i,registeredZip,homeZip}}
 const answerOK=(v,n)=>v===null||Number.isInteger(v)&&v>=0&&v<n;
 const clean=(v,n)=>{if(typeof v!=="string"||v.length>n)fail("Invalid response text.");return v.trim()};
 export function validate(d,x){
@@ -141,14 +143,14 @@ export function publicView(r,i,registeredZip=null){
  if(isAdventure(r)){const plan=personalPlan(r,i),s=initial(r);const submittedPreferences=r.responses.flatMap((x,j)=>x?.consent===true&&(unlocked||j===i||x.sharedOnSubmit===true)?[preferenceSummary(r,s,j,registeredZip)]:[]);return {ok:true,pilotKind:"paraclete",submittedPreferences,name:r.names[i],partnerName:r.names[1-i],survey:adventureSurvey,stateVersion:r.revision,own,partnerSubmitted:partner?.consent===true,partnerConsented:unlocked,stage:0,progress:r.progress[i],partnerProgress:null,reveal:null,shared:null,solo:null,registeredZip,personalPlan:plan,personalPlanDraft:r.drafts?.[i]?.paraclete??null,planBasicsReady:basicsReady(plan,r.survey),localDiscoveryReady:googleEnabled(),concierge:unlocked?viewConcierge(r,i,registeredZip):null,planning:unlocked?r.planning:null,planChoices:unlocked?{own:(r.plan_choices||emptyChoices())[i],partner:(r.plan_choices||emptyChoices())[1-i]}:null,expiresAt:r.expires_at}};
  return {ok:true,pilotKind:"discovery",name:r.names[i],partnerName:r.names[1-i],survey:r.survey,revision:r.survey_revision,stateVersion:r.revision,own,draft:unlocked?null:r.drafts?.[i]||null,partnerSubmitted:!!partner,partnerConsented:unlocked,stage:unlocked?r.stage:0,reveal:reveal(r,i),progress:r.progress[i],partnerProgress:unlocked?r.progress[1-i]:null,shared:unlocked&&r.stage>=1?r.assignment?.shared:null,solo:unlocked&&r.stage>=2?r.assignment?.solo?.[i]:null,registeredZip,personalPlan:own?personalPlan(r,i):null,planBasicsReady:!!own&&basicsReady(personalPlan(r,i),r.survey),localDiscoveryReady:googleEnabled(),concierge:unlocked?viewConcierge(r,i,registeredZip):null,planning:unlocked?r.planning:null,planChoices:unlocked?{own:(r.plan_choices||emptyChoices())[i],partner:(r.plan_choices||emptyChoices())[1-i]}:null,expiresAt:r.expires_at};
 }
-export async function readPilot(token){const {r,i,registeredZip}=await auth(token);return publicView(r,i,registeredZip)}
+export async function readPilot(token){const {r,i,registeredZip,homeZip}=await auth(token);return {...publicView(r,i,registeredZip),homeZip}}
 export async function statusPilot(token){const {r}=await auth(token);return {ok:true,stateVersion:r.revision}}
 export async function updatePilot(token,b){
- let {r,i,registeredZip}=await auth(token);
+ let {r,i,registeredZip,homeZip}=await auth(token);
  if(isAdventure(r)&&!["plan-intake","plan-intake-draft","plan-date","withdraw"].includes(b.action)&&!(typeof b.action==="string"&&b.action.startsWith("concierge-")))fail("This action is not available in the Paraclete pilot.",400);
  if(b.action==="plan-local-research")return updatePersonalResearch(token,{r,i,registeredZip});
  if(b.action==="discovery-local-research")return updateDiscoveryCuisine(token,b,{r,i,registeredZip});
- if(typeof b.action==="string"&&b.action.startsWith("concierge-"))return updateConcierge(token,b,{r,i,registeredZip});
+ if(typeof b.action==="string"&&b.action.startsWith("concierge-"))return {...await updateConcierge(token,b,{r,i,registeredZip}),homeZip};
  for(let retry=0;retry<3;retry++){
   const responses=structuredClone(r.responses),progress=structuredClone(r.progress);let stage=r.stage,assignment=r.assignment,brief=r.planning;
   const drafts=structuredClone(r.drafts||noDrafts()),notices=structuredClone(r.reveal_notice||emptyNotices());let choices=structuredClone(r.plan_choices||emptyChoices());let paraclete=r.paraclete;
@@ -196,8 +198,8 @@ export async function updatePilot(token,b){
    if(progress.every(p=>p.shared===7))stage=Math.max(stage,2);
    if(progress.every(p=>p.solo===7))stage=3;
   }else fail("Unknown action.");
-  try{return publicView(await patch(r,{responses,progress,stage,assignment,planning:brief,drafts,reveal_notice:notices,plan_choices:choices,...(paraclete===undefined?{}:{paraclete})}),i,registeredZip)}
-  catch(e){if(e.status!==409||retry===2)throw e;const fresh=await auth(token);r=fresh.r;i=fresh.i;registeredZip=fresh.registeredZip}
+  try{return {...publicView(await patch(r,{responses,progress,stage,assignment,planning:brief,drafts,reveal_notice:notices,plan_choices:choices,...(paraclete===undefined?{}:{paraclete})}),i,registeredZip),homeZip}}
+  catch(e){if(e.status!==409||retry===2)throw e;const fresh=await auth(token);r=fresh.r;i=fresh.i;registeredZip=fresh.registeredZip;homeZip=fresh.homeZip}
  }
 }
 // Individual Paraclete research is independent of the interest survey and consent reveal.
@@ -243,15 +245,24 @@ async function updateConcierge(token,b,session){
  const external=["concierge-plan-options","concierge-discover","concierge-research","concierge-options","concierge-venues","concierge-verify"].includes(b.action);
  if(external){
   let s=initial(r),c=context(r,s,registeredZip);
+  const optionalSearch=["concierge-plan-options","concierge-discover","concierge-research","concierge-options"].includes(b.action);
   if(b.action==="concierge-plan-options"){if(!s.getaway?.draft||s.finalized||s.memory.some(Boolean))fail("Open an unfinished shared plan first.",409)}
   else{if(s.getaway?.draft)fail("Use your shared plan to update this adventure.",409);if(b.action!=="concierge-discover")ensureDayPlan(c);else if(!c.overnightRequested||!c.adventureReady||s.finalized||s.memory.some(Boolean))fail("Getaway discovery is available while planning a shared overnight adventure.",409);}
   const homeVerify=b.action==="concierge-verify"&&s.parts.logistics?.mode==="home";
   if(!homeVerify){
    if(c.missing.some(Boolean)||!c.area||!c.date||c.homeRequired)fail("Complete the shared local planning details first.",409);
+   if(optionalSearch&&!googleEnabled())return {...publicView(r,i,registeredZip),conciergeLive:{researchUnavailable:true}};
    s=reserve(s,researchCost(s,b.action));
    r=await patch(r,{paraclete:s});
   }
-  const result=b.action==="concierge-verify"?await verifyPlan(r,s,registeredZip,fetch,viatorCache()):await localResearch(r,s,registeredZip,b.action,fetch,viatorCache());
+  let result;
+  try{result=b.action==="concierge-verify"?await verifyPlan(r,s,registeredZip,fetch,viatorCache()):await localResearch(r,s,registeredZip,b.action,fetch,viatorCache());}
+  catch(e){
+   // Live suggestions are optional. Do not clear saved favorites or falsely verify venues.
+   if(!optionalSearch||![422,502,503].includes(e.status))throw e;
+   const fresh=await auth(token);if(!ready(fresh.r))fail("Refresh your shared plan.",409);
+   return {...publicView(fresh.r,i,fresh.registeredZip),conciergeLive:{researchUnavailable:true}};
+  }
   const fresh=await auth(token);if(fresh.r.revision!==r.revision||!ready(fresh.r))fail("Your partner changed the plan. Refresh before continuing.",409);
   return {...publicView(await patch(fresh.r,{paraclete:result.state}),i,registeredZip),conciergeLive:result.live};
  }

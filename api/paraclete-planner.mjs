@@ -52,8 +52,9 @@ export function validateCuisines(v){
 }
 export function validateLocal(v){
  if(!v||typeof v!=="object"||!MILES.includes(v.miles)||!timeOK(v.start)||!timeOK(v.end)||min(v.end)<=min(v.start)||!cash(v.childcareCost)||v.zip&&!zipOK(v.zip)||v.city&&!cleanCity(v.city)||v.zip&&v.city)fail("Choose a valid ZIP or city and state, search radius, time window and childcare estimate.");
+ if(v.destinationMode!==undefined&&(!["home","nearby","city"].includes(v.destinationMode)||v.destinationMode==="city"&&!cleanCity(v.city)||v.destinationMode!=="city"&&v.city))fail("Choose an at-home, nearby or city adventure.");
  // Legacy dietary/accessibility fields are deliberately ignored; no new intake or filtering.
- return {miles:v.miles,start:v.start,end:v.end,childcareCost:v.childcareCost,zip:v.zip||"",...(v.city?{city:cleanCity(v.city)}:{}),details:text(v.details??"",300),...(v.cuisines===undefined?{}:{cuisines:validateCuisines(v.cuisines)})};
+ return {miles:v.miles,start:v.start,end:v.end,childcareCost:v.childcareCost,zip:v.zip||"",...(v.city?{city:cleanCity(v.city)}:{}),details:text(v.details??"",300),...(v.destinationMode?{destinationMode:v.destinationMode}:{}),...(v.cuisines===undefined?{}:{cuisines:validateCuisines(v.cuisines)})};
 }
 export function initial(r){
  const saved=r.paraclete&&typeof r.paraclete==="object"?r.paraclete:{};
@@ -64,7 +65,7 @@ export function context(r,s,registeredZip){
  const local=r.responses.map((x,i)=>s.settings[i]??s.intake?.[i]?.local??x?.local??null),a=local[0],b=local[1],p=r.planning,choices=r.plan_choices??[];
  const trip=normalizeTrip(choices[0])&&sameTrip(choices[0],choices[1])?normalizeTrip(choices[0]):null,date=trip?.date??null;
  const prefs=[preference(r,s,0),preference(r,s,1)],ready=prefs.every(Boolean);
- const result={theme:r.survey.title,styles:p.styles,budget:p.budget,hours:p.hours,date,trip,deadline:planningDeadline(trip?.departureDate??date),childcare:p.childcare,registeredZip:registeredZip||null,missing:local.map(x=>!x),homeRequired:p.childcare.includes("Prefer at-home"),adventureReady:ready,overnightRequested:tripNights(trip)>0||ready&&prefs.some(x=>overnightScope(x.scope)),dayPlanAgreed:s.dayPlanConsent?.every(x=>x===true)===true,...(ready?{scopes:prefs.map(x=>x.scope),moods:unique(prefs.flatMap(x=>x.moods)),matchingMoods:prefs[0].moods.filter(x=>prefs[1].moods.includes(x)),interests:unique(prefs.flatMap(x=>x.interests)),matchingInterests:prefs[0].interests.filter(x=>prefs[1].interests.includes(x)),adventureNotes:prefs.map(x=>x.notes).filter(Boolean)}:{})};
+ const result={theme:r.survey.title,styles:p.styles,budget:p.budget,hours:p.hours,date,trip,deadline:planningDeadline(trip?.departureDate??date),childcare:p.childcare,registeredZip:registeredZip||null,missing:local.map(x=>!x),homeRequired:p.childcare.includes("Prefer at-home")||local.some(x=>x?.destinationMode==="home"),adventureReady:ready,overnightRequested:tripNights(trip)>0||ready&&prefs.some(x=>overnightScope(x.scope)),dayPlanAgreed:s.dayPlanConsent?.every(x=>x===true)===true,...(ready?{scopes:prefs.map(x=>x.scope),moods:unique(prefs.flatMap(x=>x.moods)),matchingMoods:prefs[0].moods.filter(x=>prefs[1].moods.includes(x)),interests:unique(prefs.flatMap(x=>x.interests)),matchingInterests:prefs[0].interests.filter(x=>prefs[1].interests.includes(x)),adventureNotes:prefs.map(x=>x.notes).filter(Boolean)}:{})};
  if(!a||!b)return result;
  const areaA=locationFor(a,registeredZip),areaB=locationFor(b,registeredZip);
  const area=areaA&&areaB&&areaA.toLocaleLowerCase("en-US")===areaB.toLocaleLowerCase("en-US")?areaA:null;
@@ -83,7 +84,7 @@ const memoryView=x=>x?{reflection:x.reflection,at:x.at,hasPhoto:!!x.photoPath}:n
 export function preferenceSummary(r,s,j,registeredZip){
   const name=r.names?.[j]??("Spouse "+(j+1));
   const saved=s.intake?.[j]??{},own=r.responses[j]??{},local=s.settings[j]??saved.local??own.local??null,adventure=preference(r,s,j);
-  return {name,budget:saved.budget??own.budget??null,budgetBasis:saved.budgetBasis??null,dates:saved.dates??own.dates??[],tripOptions:saved.tripOptions??[],cuisines:s.cuisines[j]??local?.cuisines??[],duration:saved.duration??own.duration??null,childcare:saved.childcare??own.childcare??null,notes:saved.notes??own.notes??"",adventure,local:local?{miles:local.miles,start:local.start,end:local.end,area:locationFor(local,registeredZip),childcareCost:local.childcareCost,details:local.details??""}:null};
+  return {name,budget:saved.budget??own.budget??null,budgetBasis:saved.budgetBasis??null,dates:saved.dates??own.dates??[],tripOptions:saved.tripOptions??[],cuisines:s.cuisines[j]??local?.cuisines??[],duration:saved.duration??own.duration??null,childcare:saved.childcare??own.childcare??null,notes:saved.notes??own.notes??"",adventure,local:local?{miles:local.miles,start:local.start,end:local.end,area:locationFor(local,registeredZip),...(local.destinationMode?{destinationMode:local.destinationMode}:{}),childcareCost:local.childcareCost,details:local.details??""}:null};
 }
 export function viewConcierge(r,i,registeredZip){
  if(!r.planning||r.planning.intakeReady===false||!r.responses.every(x=>x?.consent===true))return null;
@@ -462,3 +463,4 @@ export async function verifyPlan(r,s,registeredZip,fetcher=fetch,viatorCache){
  recordVerification(s,c,"local",itinerary);
  return {state:s,live:{restaurant:[d],activity:[a],areaLabel:origin.areaLabel,itinerary,attribution:"Google Maps"}};
 }
+

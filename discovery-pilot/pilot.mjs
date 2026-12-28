@@ -1,14 +1,14 @@
 import {tripOptions,tripLabel,tripDetail,sameTrip,tripNights,renderTripFields} from "./trip-dates.mjs?v=3";
-import {renderConcierge,localFields,acceptConciergeLive,SCOPES,MOODS,INTERESTS} from "./paraclete.mjs?v=20";
-import {premiumPlans,renderCouplePreferences,journeyProgress} from "../paraclete-pilot/experience.mjs?v=9";
-import {renderThumbPreferences} from "../paraclete-pilot/thumb.mjs?v=2";
+import {renderConcierge,localFields,acceptConciergeLive,SCOPES,MOODS,INTERESTS} from "./paraclete.mjs?v=21";
+import {premiumPlans,renderCouplePreferences,journeyProgress} from "../paraclete-pilot/experience.mjs?v=10";
+import {renderThumbPreferences} from "../paraclete-pilot/thumb.mjs?v=3";
 import {pilotEntryKind,pilotRedirect} from "./pilot-entry.mjs";
 // Anthos mobile customer journey. No third-party assets, tracking, or local token storage.
 const app=document.querySelector("#app"),topbar=document.querySelector("#topbar"),nav=document.querySelector("#nav"),alerts=document.querySelector("#alerts"),shell=document.querySelector(".shell");
 const token=location.hash.slice(1);
 // Sample preview is a distinct static URL; never accepts tokens or uses the private API.
 const samplePreview=location.pathname==="/discovery-pilot/preview.html";
-const previewModule=samplePreview?import("./preview-data.mjs?v=5"):null;
+const previewModule=samplePreview?import("./preview-data.mjs?v=6"):null;
 const entryKind=pilotEntryKind(location.pathname);
 const art=name=>"/discovery-pilot/art/"+name+".webp";
 const topicIds=new Set(["windfall","saturday","purchase","work","repair","pressure","generosity","future"]);

@@ -223,15 +223,15 @@ test("sample getaway rails browse one stay and category at a time, keeping both 
  const attr=t=>nodes.find(n=>n.tag==="button"&&n.attributes["aria-label"]===t);
  const press=async n=>{assert.ok(n&&!n.disabled);n.onclick();if(pending){const p=pending;pending=null;await p}};
  draw();assert.ok(find("That works for me"));assert.equal(attr("Explore (locked)").disabled,true);
- await press(find("That works for me"));assert.ok(find("Explore getaway ideas"));assert.equal(find("Clear my choice"),undefined);
+ await press(find("That works for me"));assert.ok(find("Find a few local ideas"));assert.equal(find("Clear my choice"),undefined);
  assert.equal(attr("Agreement (complete)").disabled,false);assert.equal(attr("Plan (locked)").disabled,true);
- await press(find("Explore getaway ideas"));assert.ok(text(app).includes("Sample woodland inn"));assert.ok(!text(app).includes("Sample riverside cabin"));
+ await press(find("Find a few local ideas"));assert.ok(text(app).includes("Sample woodland inn"));assert.ok(!text(app).includes("Sample riverside cabin"));
  await press(find("♡ I like this"));assert.ok(find("♥ Saved to my ideas"));
  await press(attr("Next stay"));assert.ok(text(app).includes("Sample riverside cabin"));assert.ok(!text(app).includes("Sample woodland inn"));
  await press(attr("Dine"));assert.ok(text(app).includes("Sample bistro"));assert.ok(!text(app).includes("Sample woodland inn"));assert.ok(find("Save my cuisine choices"));
  demo.switchDemoViewer();view=await demo.demoRequest("read");acceptConciergeLive(view);draw();
  assert.ok(text(app).includes("♥ Your spouse likes this"));assert.ok(find("♡ I like this"));
- await press(find("Dates & budget"));assert.ok(find("Clear my choice"));assert.ok(!find("Explore getaway ideas"));
+ await press(find("Dates & budget"));assert.ok(find("Clear my choice"));assert.ok(!find("Find a few local ideas"));
 });
 
 test("focused itinerary rail shows one review panel and leaves confirmations for their own stage",async()=>{
@@ -309,7 +309,8 @@ test("whole plan uses all recommendations, prioritizes shared favorites and supp
  const {journeyProgress}=await import("../paraclete-pilot/experience.mjs");
  const demo=await import("../discovery-pilot/preview-data.mjs");demo.resetDemo();
  let v=await demo.demoRequest("read");v=await demo.demoRequest("plan-date",v.planChoices.partner);
- // Finish without searching or favoriting: sample recommendations still populate each category.
+ // Opt in to research then finish without favoriting: recommendations populate each category.
+ v=await demo.demoRequest("concierge-discover");
  v=await demo.demoRequest("concierge-getaway-ready",{ready:true});demo.switchDemoViewer();
  v=await demo.demoRequest("concierge-getaway-ready",{ready:true});
  assert.equal(journeyProgress(v).frontier,2);assert.equal(v.concierge.getaway.candidates.lodging.length,2);
@@ -324,3 +325,21 @@ test("whole plan uses all recommendations, prioritizes shared favorites and supp
  assert.equal(v.concierge.getaway.candidates.lodging[0].id,"sample-cabin");assert.equal(v.concierge.getaway.candidates.lodging[0].likedBy,2);assert.equal(v.concierge.getaway.draft.lodging.id,"sample-cabin");
 });
 
+
+
+test("destination choice is optional for legacy rows, persists explicit city and home, and supports a provider-free staycation",()=>{
+ const r=row();
+ assert.equal(validateLocal(local()).destinationMode,undefined);
+ assert.equal(validateLocal(local({destinationMode:"city",city:"Hot Springs, ar"})).city,"Hot Springs, AR");
+ assert.throws(()=>validateLocal(local({destinationMode:"city"})));
+ assert.throws(()=>validateLocal(local({destinationMode:"home",city:"Hot Springs, AR"})));
+ r.responses[0].local=validateLocal(local({destinationMode:"home",zip}));
+ r.responses[1].local=validateLocal(local({destinationMode:"nearby",zip}));
+ const adventure={scope:"An overnight escape",moods:["Romantic"],interests:["Food experiences"],notes:""};r.paraclete.intake=[{adventure},{adventure}];
+ r.plan_choices=r.plan_choices.map(x=>({...x,departureDate:date,returnDate:new Date(Date.parse(date)+86400000).toISOString().slice(0,10)}));
+ let c=context(r,initial(r),zip);assert.equal(c.homeRequired,true);assert.equal(viewConcierge(r,0,zip).sharedPreferences[0].local.destinationMode,"home");
+ act(r,0,{action:"concierge-getaway-ready",ready:true});act(r,1,{action:"concierge-getaway-ready",ready:true});
+ assert.equal(r.paraclete.usage.calls,0);
+ act(r,0,{action:"concierge-getaway-choose",kind:"lodging",choice:"suggested",version:r.paraclete.getaway.version});
+ assert.equal(r.paraclete.getaway.draft.lodging.cost,0);assert.match(r.paraclete.getaway.draft.lodging.detail,/staycation/);
+});

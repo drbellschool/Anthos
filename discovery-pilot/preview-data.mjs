@@ -13,8 +13,9 @@ const copy=x=>structuredClone(x);
 function calendarContext(){
  const trip=normalizeTrip(choices[0])&&sameTrip(choices[0],choices[1])?normalizeTrip(choices[0]):null;
  const d=trip?new Date(trip.departureDate+"T12:00Z"):null;if(d)d.setUTCDate(d.getUTCDate()-14);
+ const areas=plans.map(p=>p.local.city||p.local.zip||"75501"),area=areas[0].toLowerCase()===areas[1].toLowerCase()?areas[0]:null;
  const overnightRequested=!!tripNights(trip)||plans.some(p=>["An overnight escape","A weekend getaway"].includes(p.adventure.scope));
- return {date:trip?.date??null,trip,deadline:d?.toISOString().slice(0,10)??null,budget:Math.min(...plans.map(p=>p.budget)),hours:Math.min(...plans.map(p=>p.duration)),styles:["A shared adventure"],start:"10:00",end:"21:00",childcareCost:Math.max(...plans.map(p=>p.local.childcareCost)),miles:Math.min(...plans.map(p=>p.local.miles)),area:"Sample search area",city:"Sample search area",missing:[false,false],homeRequired:false,adventureReady:true,overnightRequested,dayPlanAgreed:consent.every(Boolean),matchingMoods:plans[0].adventure.moods.filter(x=>plans[1].adventure.moods.includes(x)),matchingInterests:plans[0].adventure.interests.filter(x=>plans[1].adventure.interests.includes(x)),registeredZip:"75501",childcare:plans.map(p=>p.childcare)};
+ return {date:trip?.date??null,trip,deadline:d?.toISOString().slice(0,10)??null,budget:Math.min(...plans.map(p=>p.budget)),hours:Math.min(...plans.map(p=>p.duration)),styles:["A shared adventure"],start:"10:00",end:"21:00",childcareCost:Math.max(...plans.map(p=>p.local.childcareCost)),miles:Math.min(...plans.map(p=>p.local.miles)),area,zip:area&&/^\d{5}$/.test(area)?area:null,city:area&&!/^\d{5}$/.test(area)?area:null,missing:[false,false],homeRequired:plans.some(p=>p.local.destinationMode==="home"||p.childcare==="Prefer at-home"),adventureReady:true,overnightRequested,dayPlanAgreed:consent.every(Boolean),matchingMoods:plans[0].adventure.moods.filter(x=>plans[1].adventure.moods.includes(x)),matchingInterests:plans[0].adventure.interests.filter(x=>plans[1].adventure.interests.includes(x)),registeredZip:"75501",childcare:plans.map(p=>p.childcare)};
 }
 function liveOptions(c,wholeTrip=false){
  const restaurants=[{id:"sample-dinner",name:"Sample bistro",address:"Illustrative venue, not a live listing",miles:6,cuisines:["italian"],cost:66,rating:null}];
@@ -28,10 +29,10 @@ function setDiscovery(c){
 }
 function view(includeOptions=false){
  const c=calendarContext(),p=plans[viewer],other=1-viewer;
- const sharedPreferences=plans.map((p,i)=>({...copy(p),name:names[i],cuisines:p.local.cuisines??[]}));
+ const sharedPreferences=plans.map((p,i)=>({...copy(p),name:names[i],local:{...p.local,area:p.local.city||p.local.zip||"75501"},cuisines:p.local.cuisines??[]}));
  const shared=tripOptions(plans[0].dates,plans[0].tripOptions).filter(t=>tripOptions(plans[1].dates,plans[1].tripOptions).some(x=>sameTrip(t,x)));
  setDiscovery(c);
- const result={ok:true,pilotKind:"paraclete",name:names[viewer],partnerName:names[other],stateVersion:revision,stage:0,survey:{title:"Sample adventure"},own:{consent:true},partnerSubmitted:true,partnerConsented:true,personalPlan:copy(p),personalPlanDraft:copy(drafts[viewer]),planBasicsReady:true,submittedPreferences:sharedPreferences,planning:{budget:c.budget,hours:c.hours,intakeReady:true,budgetConfirmed:true,dates:plans[0].dates.filter(d=>plans[1].dates.includes(d)),tripOptions:shared,tasks:[],styles:c.styles,notes:[]},planChoices:{own:copy(choices[viewer]),partner:copy(choices[other])},concierge:{context:c,sharedPreferences,adventureReady:true,ownAdventure:copy(p.adventure),googleReady:true,sharedTasks:[],parts:{},getaway:getawayView(flow,c,viewer),finalized:flow.finalized??null,confirmations:getawayConfirmations(flow,c),callsRemaining:60,dayPlanConsent:{own:consent[viewer],partner:consent[other]},researched:researched&&!!c.date,discoveryLikes:{own:copy(likes[viewer]),partner:copy(likes[other])},cuisines:votes[viewer],partnerVoted:!!votes[other],matches:votes.every(Array.isArray)?votes[0].filter(x=>votes[1].includes(x)):null,settings:p.local},expiresAt:"2027-12-31T00:00:00Z"};
+ const result={ok:true,pilotKind:"paraclete",name:names[viewer],partnerName:names[other],registeredZip:"75501",homeZip:"75501",stateVersion:revision,stage:0,survey:{title:"Sample adventure"},own:{consent:true},partnerSubmitted:true,partnerConsented:true,personalPlan:copy(p),personalPlanDraft:copy(drafts[viewer]),planBasicsReady:true,submittedPreferences:sharedPreferences,planning:{budget:c.budget,hours:c.hours,intakeReady:true,budgetConfirmed:true,dates:plans[0].dates.filter(d=>plans[1].dates.includes(d)),tripOptions:shared,tasks:[],styles:c.styles,notes:[]},planChoices:{own:copy(choices[viewer]),partner:copy(choices[other])},concierge:{context:c,sharedPreferences,adventureReady:true,ownAdventure:copy(p.adventure),googleReady:true,sharedTasks:[],parts:{},getaway:getawayView(flow,c,viewer),finalized:flow.finalized??null,confirmations:getawayConfirmations(flow,c),callsRemaining:60,dayPlanConsent:{own:consent[viewer],partner:consent[other]},researched:researched&&!!c.date,discoveryLikes:{own:copy(likes[viewer]),partner:copy(likes[other])},cuisines:votes[viewer],partnerVoted:!!votes[other],matches:votes.every(Array.isArray)?votes[0].filter(x=>votes[1].includes(x)):null,settings:p.local},expiresAt:"2027-12-31T00:00:00Z"};
  if(includeOptions&&researched&&c.date)result.conciergeLive=liveOptions(c,!!flow.getaway?.draft);
  if(selected)result.demoSelected=selected;
  return result;
@@ -40,7 +41,7 @@ export async function demoRequest(action,body={}){
  if(action==="status")return {ok:true,stateVersion:revision};
  if(action==="read")return view(true);
  if(appliesGetaway(action,flow)){
-  const c=calendarContext();if(action==="concierge-getaway-ready"&&body.ready&&c.date)researched=true;setDiscovery(c);applyGetawayAction(flow,c,viewer,{...body,action});
+  const c=calendarContext();setDiscovery(c);applyGetawayAction(flow,c,viewer,{...body,action});
  }else if(action==="plan-date"){
   if(body.date!==null&&!normalizeTrip(body))throw Error("Choose valid departure, main adventure and return dates.");
   choices[viewer]={...tripPayload(body),tasks:{}};consent=[false,false];researched=false;selected=null;likes=[[],[]];flow={memory:[null,null],parts:{}};

@@ -63,7 +63,7 @@ function compactTrip(parent,view,h,stage){
  add(copy,"p",first(view.name)+" & "+first(view.partnerName),"pc-couple");
  add(copy,"h1",tripNights(t)?"Our getaway":"Our date");
  add(copy,"p",tripLabel(t,formatDate)+" · "+money(p.budget)+" all-in","pc-compact-meta");
- if(c?.area)add(copy,"small",(c.city||("ZIP "+c.zip))+(c.miles?" · "+c.miles+" mi radius":""),"pc-compact-area");
+ if(c?.homeRequired)add(copy,"small","At home","pc-compact-area");else if(c?.area)add(copy,"small",(c.city||("ZIP "+c.zip))+(c.miles?" · "+c.miles+" mi radius":""),"pc-compact-area");
  button(card,"Dates & budget",()=>stage.jump(0),"small ghost pc-compact-edit");
 }
 export function premiumPlans(view,h){
@@ -177,7 +177,7 @@ export function premiumPlans(view,h){
  }
  if(ready){
   const notes=add(pref,"div",undefined,"pc-practical");
-  if(c?.area)add(notes,"p",(c.city||("ZIP "+c.zip))+" · within "+c.miles+" miles","muted");
+  if(c?.homeRequired)add(notes,"p","At home","muted");else if(c?.area)add(notes,"p",(c.city||("ZIP "+c.zip))+" · within "+c.miles+" miles","muted");
   if(c?.childcareCost!=null)add(notes,"p","Childcare estimate: "+money(c.childcareCost),"muted");
   for(const note of p.notes??[])add(notes,"p",note,"muted");
  }
@@ -216,7 +216,7 @@ export function renderCouplePreferences(view,h){
   if(adventure?.interests?.length){add(item,"h4","What sounds fun");const tags=add(item,"div",undefined,"pc-tags");for(const tag of adventure.interests)add(tags,"span",tag)}
   if(person.cuisines?.length){add(item,"h4","Food preferences");add(item,"p",person.cuisines.map(cuisineName).join(" · "))}
   const options=tripOptions(person.dates??[],person.tripOptions??[]);if(options.length){add(item,"h4","Potential dates & trips");for(const t of options)add(item,"p",tripLabel(t,formatDate)+(tripNights(t)?" · "+tripDetail(t,formatDate):""))}
-  if(local){add(item,"h4","Travel & childcare");add(item,"p",[local.area,local.miles+" mile radius",time(local.start)+" – "+time(local.end),person.childcare,money(local.childcareCost)+" childcare"].filter(Boolean).join(" · "),"muted")}
+  if(local){add(item,"h4","Travel & childcare");add(item,"p",[local.destinationMode==="home"?"Stay home":local.area,local.destinationMode==="home"?null:local.miles+" mile radius",time(local.start)+" – "+time(local.end),person.childcare,money(local.childcareCost)+" childcare"].filter(Boolean).join(" · "),"muted")}
   for(const note of [person.notes,adventure?.notes,local?.details].filter(Boolean))add(item,"p","“"+note+"”","pc-answer-note");
  }
  if(c?.matchingMoods?.length||c?.matchingInterests?.length){

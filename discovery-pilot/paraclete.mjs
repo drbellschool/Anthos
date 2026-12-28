@@ -1,4 +1,4 @@
-import {ideaKinds,ideaLabels} from "./getaway-flow.mjs?v=2";
+import {ideaKinds,ideaLabels,suggestedPlanDetail} from "./getaway-flow.mjs?v=3";
 // Existing Anthos mobile design: display provider data only in the current browser session.
 const CUISINES={american:"American",barbecue:"Barbecue",mexican:"Mexican",italian:"Italian",pizza:"Pizza",chinese:"Chinese",japanese:"Japanese",thai:"Thai",indian:"Indian",seafood:"Seafood",steak:"Steakhouse",mediterranean:"Mediterranean",korean:"Korean",vietnamese:"Vietnamese",french:"French",cafe:"Café / casual",other:"Other / local"};
 const MILES=[5,10,15,25,40,50,60,75,100,150,200,250,350];
@@ -14,9 +14,9 @@ let live=null,contextStamp="",pilotName="",home=false;const photos={},getawayOpe
 let categoryIndex=0,curatedIndex=0,partIndex=null,wholeIndex=null,manualIndex=0,confirmIndex=null;const wholeSub={},wholePages={};const categoryPages={};
 function clearPhotos(){for(const key of Object.keys(photos)){URL.revokeObjectURL(photos[key]);delete photos[key]}}
 export function acceptConciergeLive(view){
- const c=view.concierge?.context,stamp=JSON.stringify([c?.area,c?.date,c?.trip,c?.miles,c?.start,c?.end,c?.childcareCost,c?.budget,c?.hours,c?.interests,c?.moods,c?.dayPlanAgreed,view.concierge?.researched]);
- if(pilotName!==view.name||contextStamp!==stamp){clearPhotos();live=null;getawayOpen.clear();getawayOpen.add("lodging");categoryIndex=0;curatedIndex=0;partIndex=null;wholeIndex=null;manualIndex=0;confirmIndex=null;for(const k of Object.keys(wholeSub))delete wholeSub[k];for(const k of Object.keys(wholePages))delete wholePages[k];for(const k of Object.keys(categoryPages))delete categoryPages[k];contextStamp=stamp;pilotName=view.name}
- if(view.conciergeLive)live=view.conciergeLive.discoveryOnly||live?.discoveryOnly?{...view.conciergeLive}:{...live,...view.conciergeLive};
+ const c=view.concierge?.context,stamp=JSON.stringify([c?.area,c?.date,c?.trip,c?.miles,c?.start,c?.end,c?.childcareCost,c?.budget,c?.hours,c?.interests,c?.moods,c?.dayPlanAgreed,c?.homeRequired,view.concierge?.researched]);
+ if(pilotName!==view.name||contextStamp!==stamp){clearPhotos();live=null;getawayOpen.clear();getawayOpen.add("lodging");categoryIndex=0;curatedIndex=0;partIndex=null;wholeIndex=null;manualIndex=0;confirmIndex=null;for(const k of Object.keys(wholeSub))delete wholeSub[k];for(const k of Object.keys(wholePages))delete wholePages[k];for(const k of Object.keys(categoryPages))delete categoryPages[k];contextStamp=stamp;pilotName=view.name;home=!!c?.homeRequired}
+ if(view.conciergeLive){if(view.conciergeLive.researchUnavailable)live={...live,researchUnavailable:true};else live=view.conciergeLive.discoveryOnly||live?.discoveryOnly?{...view.conciergeLive}:{...live,...view.conciergeLive,researchUnavailable:false}}
  if(live&&!view.concierge?.verified)delete live.itinerary;
  if(view.memoryPhoto){const {who,jpeg}=view.memoryPhoto;if(photos[who])URL.revokeObjectURL(photos[who]);photos[who]=URL.createObjectURL(new Blob([Uint8Array.from(atob(jpeg),c=>c.charCodeAt(0))],{type:"image/jpeg"}));}
  if(!view.concierge){live=null;clearPhotos()}
@@ -30,7 +30,7 @@ export function localFields(parent,existing,registeredZip,{add,button,textField,
  const area=textField(more,"Search from",v.city||v.zip||registeredZip||"",()=>{},"text",80);area.placeholder="ZIP code or city, state";
  const row=add(more,"div",undefined,"two-fields"),start=textField(row,mainDay?"Earliest main-day start":"Earliest start",v.start,()=>{},"time"),end=textField(row,mainDay?"Latest main-day finish":"Latest return",v.end,()=>{},"time");
  const child=textField(more,"Childcare cost, if any ($)",String(v.childcareCost),()=>{},"number");child.min="0";child.step=".01";
- const collect=()=>{const value=area.value.trim(),isZip=/^\d{5}$/.test(value);return {miles:Number(radius.value),start:start.value,end:end.value,childcareCost:child.value===""?0:Number(child.value),zip:isZip&&value!==registeredZip?value:"",...(value&&!isZip?{city:value}:{}),details:v.details??"",...(v.cuisines?{cuisines:v.cuisines}:{})}};
+ const collect=()=>{const value=area.value.trim(),isZip=/^\d{5}$/.test(value);return {miles:Number(radius.value),start:start.value,end:end.value,childcareCost:child.value===""?0:Number(child.value),zip:isZip&&(v.destinationMode||value!==registeredZip)?value:"",...(value&&!isZip?{city:value}:{}),...(v.destinationMode?{destinationMode:value&&!isZip?"city":v.destinationMode==="home"?"home":"nearby"}:{}),details:v.details??"",...(v.cuisines?{cuisines:v.cuisines}:{})}};
  const valid=x=>MILES.includes(x.miles)&&x.start&&x.end&&x.start<x.end&&Number.isFinite(x.childcareCost)&&x.childcareCost>=0&&(!x.city||/^[\p{L}][\p{L} .’'\-]{0,65},\s*[a-zA-Z]{2}$/u.test(x.city));
  const get=()=>{const x=collect();if(!valid(x)){setAlert("Enter a valid ZIP or city and state, time window and childcare estimate.");return null}return x};
  function changed(){const x=collect();onChange?.(x,valid(x))}for(const f of [area,start,end,child])f.oninput=changed;radius.onchange=changed;
@@ -119,14 +119,14 @@ function finishExploring(parent,a,h,act){
  const {add,button,first}=h,g=a.getaway;
  const box=add(parent,"section",undefined,"card concierge-card");
  add(box,"h3","Ready to plan?");
- add(box,"p",g?.ready?.own?(g.ready.partner?"Both ready.":"Your choices are saved. Waiting for your spouse to finish exploring."):"Save the ideas you love or add your own. You can skip anything you don't need.","muted");
- button(box,g?.ready?.own?"Keep exploring":"I'm done exploring",()=>act("concierge-getaway-ready",{ready:!g?.ready?.own},"Exploration status saved."),"pc-primary");
+ add(box,"p",g?.ready?.own?(g.ready.partner?"Both ready.":"Your choices are saved. Waiting for your spouse to finish exploring."):"Let’s build something wonderful with what you already know. Live ideas are optional.","muted");
+ button(box,g?.ready?.own?"Keep exploring":"Ready to plan",()=>act("concierge-getaway-ready",{ready:!g?.ready?.own},"Exploration status saved."),"pc-primary");
 }
-function manualExplore(parent,a,h,act){
+function manualExplore(parent,a,h,act,{finish=true}={}){
  const {add,button}=h,box=add(parent,"section",undefined,"card concierge-card");
  add(box,"h3","Bring your own ideas");
  choiceRail(box,ideaKinds.map(k=>({label:ideaLabels[k],done:!!a.getaway?.manual?.own?.some(x=>x.kind===k)})),manualIndex,h,i=>{manualIndex=i;h.rerender?.()},"Manual entry categories");
- manualIdea(box,a,ideaKinds[manualIndex],h,act);finishExploring(parent,a,h,act);
+ manualIdea(box,a,ideaKinds[manualIndex],h,act);if(finish)finishExploring(parent,a,h,act);
 }
 function candidateRecord(kind,id){
  const list={lodging:live?.lodging,restaurant:live?.restaurant,activity:live?.activity,event:live?.events,experience:live?.experiences}[kind];
@@ -134,7 +134,7 @@ function candidateRecord(kind,id){
 }
 function candidateName(kind,id){return candidateRecord(kind,id)?.name}
 const requiredPlanKind=(kind,c)=>kind==="restaurant"||kind==="travel"||kind==="lodging"&&c.trip.departureDate!==c.trip.returnDate;
-const simpleSuggestions={restaurant:"A meal together (venue to be chosen)",activity:"A phone-free walk together",travel:"Transportation and return home",moment:"A meaningful moment together"};
+
 function recommendationAmount(kind,x,g){
  const allowance=g.allowances?.[kind]??0;
  const known=kind==="restaurant"?x?.cost:kind==="event"?x?.minimum:kind==="experience"?x?.fromPrice!=null?x.fromPrice*2:null:null;
@@ -154,7 +154,7 @@ function wholeAdventurePlan(root,view,h,act){
   const activeSub=Math.min(wholeSub[wholeIndex]??Math.max(0,firstPending),ks.length-1);
   if(ks.length>1)choiceRail(section,ks.map(k=>({label:ideaLabels[k],done:g.draft[k].saved})),activeSub,h,i=>{wholeSub[wholeIndex]=i;h.rerender?.()},"Plan category");
   const kind=ks[activeSub],p=g.draft[kind],providerKind=ideaKinds.includes(kind),options=g.candidates[kind]??[],required=requiredPlanKind(kind,c),canResearch=providerKind&&a.googleReady&&c.area&&c.date&&!c.homeRequired&&!c.missing?.some(Boolean);
-  const visible=options.filter(x=>x.manual||candidateRecord(kind,x.id));
+  const visible=options.filter(x=>x.manual||candidateRecord(kind,x.id)),simpleSuggestion=suggestedPlanDetail(kind,c);
   const initialPage=Math.max(0,visible.findIndex(x=>p.id===x.id||x.manual&&p.detail===x.name));
   const page=Math.min(wholePages[kind]??initialPage,Math.max(0,visible.length-1));
   const chosen=visible[page];
@@ -183,16 +183,16 @@ function wholeAdventurePlan(root,view,h,act){
    pager(copy,page,visible.length,h,i=>{wholePages[kind]=i;h.rerender?.()},"recommendation");
    if(!chosen.manual){if(["lodging","restaurant","activity"].includes(kind))attribution(copy,add);else if(kind==="event")add(copy,"small","Ticketmaster","muted");else if(kind==="experience")add(copy,"small","Viator · Anthos may earn a commission on qualifying bookings.","muted")}
   }else if(providerKind&&canResearch){
-   const card=add(section,"article",undefined,"pc-plan-recommendation");add(card,"h3",options.length?"Bring back your recommendations":"Let Paraclete find ideas");add(card,"p","Find options for your dates, preferences and search area.","muted");button(card,"Find recommendations",()=>act("concierge-plan-options",{},"Recommendations are ready."),"pc-primary",a.callsRemaining<4);
+   const card=add(section,"article",undefined,"pc-plan-recommendation");add(card,"h3",options.length?"Bring back your recommendations":"Let Paraclete find ideas");add(card,"p","Find options for your dates, preferences and search area.","muted");button(card,"Find local ideas",()=>act("concierge-plan-options",{},"Options updated."),"small secondary",a.callsRemaining<4);if(live?.researchUnavailable)add(card,"p","No new suggestions right now. You can still plan your own.","muted");
    if(a.callsRemaining<4)add(card,"p","Your research limit has been reached.","muted");
-  }else if(providerKind&&!canResearch&&!simpleSuggestions[kind]){
+  }else if(providerKind&&!canResearch&&!simpleSuggestion){
    add(section,"p",c.homeRequired?"You're planning time at home.":"No live recommendations are available for this category.","muted");
   }
-  if((!visible.length&&simpleSuggestions[kind])||kind==="travel"||kind==="moment"){
+  if(simpleSuggestion){
    const suggestion=add(section,"article",undefined,"pc-plan-recommendation");
-   add(suggestion,"p","Paraclete's suggestion","pc-eyebrow");add(suggestion,"h3",simpleSuggestions[kind]);
+   add(suggestion,"p","Paraclete's suggestion","pc-eyebrow");add(suggestion,"h3",simpleSuggestion);
    if(kind==="travel")add(suggestion,"p",formatDate(c.trip.departureDate)+" → "+formatDate(c.trip.returnDate),"muted");
-   else if(kind==="moment")add(suggestion,"p","Share a handwritten appreciation and take one photo together.","muted");
+
    const budget=add(suggestion,"div",undefined,"pc-plan-allowance");add(budget,"span","Whole-trip allowance");add(budget,"strong",money(g.allowances?.[kind]??0));
    button(suggestion,"Use this suggestion",()=>choose("suggested"),"pc-primary");
   }
@@ -229,14 +229,15 @@ function renderGetawayDiscovery(parent,a,helpers,act){
  const box=add(parent,"section",undefined,live?.discoveryOnly?"pc-discovery-start pc-search-compact":"pc-discovery-start");
  const canSearch=a.googleReady&&c.area&&c.date&&!c.homeRequired&&!c.missing.some(Boolean);
  if(!live?.discoveryOnly){
-  add(box,"h2","Where should we go?");
-  add(box,"p","Find stays, dining and experiences, or add your own.");
+  add(box,"h2",c.homeRequired?"Make home feel like a getaway":c.area?"A getaway near "+c.area:"A getaway of your own");
+  add(box,"p",suggestedPlanDetail("moment",c),"muted");
  }
- if(canSearch)button(box,live?.discoveryOnly?"Refresh getaway ideas":"Explore getaway ideas",()=>act("concierge-discover",{},"Getaway leads are ready to explore."),live?.discoveryOnly?"small secondary":"pc-primary",a.callsRemaining<4);
- else add(box,"p",!a.googleReady?"Live place discovery is not configured.":c.homeRequired?"Your shared preferences request an at-home adventure.":!c.area?"Agree on one search city or ZIP first.":"Complete your shared date and travel details first.","notice-banner");
+ if(canSearch)button(box,live?.discoveryOnly?"Refresh local ideas":"Find a few local ideas",()=>act("concierge-discover",{},"Options updated."),"small secondary",a.callsRemaining<4);
+ if(!canSearch&&!c.homeRequired&&!c.area)add(box,"p","For local suggestions, agree on one destination. You can still plan your own.","muted");
+ if(live?.researchUnavailable)add(box,"p","No new suggestions right now. You can still make this your own.","muted");
  const saved=a.discoveryLikes??{own:[],partner:[]};
  if(!live?.discoveryOnly){if(saved.own.length||saved.partner.length)add(box,"p",saved.own.length+" favorites by you · "+saved.partner.length+" by your spouse","pc-favorite-match");add(box,"small","Lodging rates and availability still need confirmation.","muted");}
- if(!live?.discoveryOnly){manualExplore(parent,a,helpers,act);return;}
+ if(!live?.discoveryOnly){finishExploring(parent,a,helpers,act);const manual=add(parent,"details",undefined,"pc-preferences");add(manual,"summary","＋ Add your own ideas");manual.open=!!a.getaway?.manual?.own?.length;manualExplore(manual,a,helpers,act,{finish:false});return;}
  const results=add(parent,"section",undefined,"pc-discovery-results");
  add(results,"h2","Discover "+(live.areaLabel||c.area));
  const liked=a.discoveryLikes??{own:[],partner:[]};
@@ -327,19 +328,19 @@ export function renderConcierge(view,helpers){
  else localFields(x,null,c.registeredZip,helpers,settings=>act("concierge-settings",{settings},"Your logistics were saved."));
  }
  if(c.missing.some(Boolean)){add(root,"p","Both spouses need to save travel and practical details above before local research.","muted");return}
- if(!c.homeRequired&&!c.area)add(root,"p","Agree on the same ZIP code or city and state in your logistics to search locally.","muted");
+ if(!c.homeRequired&&!c.area)add(root,"p","Agree on one destination for local suggestions, or plan your own.","muted");
  x=stage&&live?.curated?.length?add(root,"details",undefined,"pc-preferences pc-search-compact"):panel(helpers.premium?"pc-discovery-start":"");if(stage&&live?.curated?.length)add(x,"summary","Search options");else add(x,"h2","What sounds good?");
- if(c.homeRequired||!a.googleReady)home=true;
+ if(c.homeRequired)home=true;
  const choose=add(x,"div",undefined,"mode-choice");button(choose,"Explore nearby",()=>{home=false;helpers.rerender()},"small"+(home||!helpers.premium?" secondary":""),c.homeRequired||!c.area||!a.googleReady);button(choose,"At-home date",()=>{home=true;helpers.rerender()},"small"+(home?"":" secondary"));
- if(!a.googleReady)add(x,"p","Live local discovery is not configured yet. You can plan an at-home adventure or return when local research is available.","notice-banner");
+ if(live?.researchUnavailable)add(x,"p","No new suggestions right now. You can still make this your own.","muted");
  if(!c.date)add(x,"p","Agree on a date above before researching or building a plan.","muted");
  if(!home&&a.googleReady&&c.area&&c.date){
-  button(x,a.researched?"Refresh saved local options":"Find adventure ideas",()=>act(a.researched?"concierge-options":"concierge-research",{},"Local options are ready."),helpers.premium?"":"secondary");
+  button(x,a.researched?"Refresh saved local options":"Find adventure ideas",()=>act(a.researched?"concierge-options":"concierge-research",{},"Options updated."),"small secondary");
   if(a.researched)button(x,"Search again for alternatives",()=>act("concierge-research",{},"New local options found."),"small secondary",a.callsRemaining<4);
   add(x,"p","Ideas are matched to your location, time and all-in budget. Prices and travel times are estimates until verified.","muted");
  }
- if(home&&c.date)button(x,"Build our at-home itinerary",()=>act("concierge-home",{},"At-home itinerary proposed."));
- if(stage&&(!c.overnightRequested||c.dayPlanAgreed)){const manual=add(root,"details",undefined,"pc-preferences");add(manual,"summary","Use our own ideas / manual entry");manual.open=!!a.getaway;manualExplore(manual,a,helpers,act);}
+ if(home&&c.date&&(!stage||Object.keys(a.parts).length))button(x,"Build our at-home itinerary",()=>act("concierge-home",{},"At-home itinerary proposed."),"secondary");
+ if(stage&&c.date&&(!c.overnightRequested||c.dayPlanAgreed)&&!Object.keys(a.parts).length){add(x,"p",suggestedPlanDetail("moment",c),"muted");finishExploring(root,a,helpers,act);const manual=add(root,"details",undefined,"pc-preferences");add(manual,"summary","＋ Add your own ideas");manual.open=!!a.getaway?.manual?.own?.length;manualExplore(manual,a,helpers,act,{finish:false});}
  if(!home&&!live?.discoveryOnly&&live?.availableCuisines?.length&&!Object.keys(a.parts).length)cuisineDiscovery(root,a,helpers,act);
  if(!home&&live?.curated?.length){
   x=panel(helpers.premium?"pc-adventure-gallery":"sage");add(x,"h3",live.curated.length===3?"Three ways to make the day yours":"Your adventure ideas");

@@ -30,14 +30,18 @@ function candidates(s,g,kind){
 export function recommendedAllowance(c,kind){
  const available=Math.max(0,(c.budget??0)-(c.childcareCost??0)),nights=tripNights(c.trip);
  const rates=nights?{lodging:.45,restaurant:.25,activity:.10,event:.10,experience:.10,travel:.10}:{lodging:0,restaurant:.40,activity:.25,event:.25,experience:.25,travel:.15};
- return c.homeRequired&&kind==="travel"?0:Math.floor(available*(rates[kind]??0)*100)/100;
+ return c.homeRequired&&["travel","lodging"].includes(kind)?0:Math.floor(available*(rates[kind]??0)*100)/100;
 }
-const suggestion=(kind,c)=>({
- restaurant:c.homeRequired?"Dinner together at home":"A meal together — decide the venue later",
- activity:"Take a relaxed, phone-free walk together",
- travel:c.homeRequired?"Stay home and enjoy your time":"Set aside transportation funds for the round trip",
- moment:"Share a handwritten appreciation and take one photo together"
-})[kind];
+export const suggestedPlanDetail=(kind,c)=>{
+ const tastes=c.matchingInterests?.length?c.matchingInterests:c.interests??[],moods=c.matchingMoods?.length?c.matchingMoods:c.moods??[];
+ return ({
+  lodging:c.homeRequired?"A cozy staycation in your own home":null,
+  restaurant:c.homeRequired?"Make a favorite meal together and set the table like a special occasion":"A meal together — decide the venue later",
+  activity:tastes.includes("Food experiences")&&c.homeRequired?"Create your own two-person tasting menu":tastes.includes("Arts & culture")?"Make time to discover a piece of art together":tastes.includes("Outdoor adventures")?"Take a relaxed, phone-free walk together":moods.includes("Playful")?"Try a tiny challenge or game together":"Take a relaxed, phone-free walk together",
+  travel:c.homeRequired?"Stay home and enjoy your time":"Set aside transportation funds for the round trip",
+  moment:moods.includes("Playful")?"Each choose one small surprise for the other.":moods.includes("Nostalgic")?"Recreate a moment from your first dates.":"Share a handwritten appreciation and take one photo together"
+ })[kind];
+};
 function makeDraft(s,g,c){
  const draft={};
  for(const kind of fields){
@@ -121,7 +125,7 @@ export function applyGetawayAction(s,c,i,b,{now=new Date()}={}){
    if(selected.manual){detail=selected.name;cost=selected.cost??recommendedAllowance(c,kind);costBasis=selected.cost===null?"allowance":"entered"}
    else{id=selected.id;cost=recommendedAllowance(c,kind)}
   }else if(b.choice==="suggested"){
-   detail=suggestion(kind,c);if(!detail)error("Choose a recommendation for this category.");
+   detail=suggestedPlanDetail(kind,c);if(!detail)error("Choose a recommendation for this category.");
    cost=recommendedAllowance(c,kind);
   }else if(b.choice==="skip"){
    if(required(kind,c))error("Choose a plan for this category.");
@@ -144,3 +148,4 @@ export function applyGetawayAction(s,c,i,b,{now=new Date()}={}){
  }else error("Unknown adventure action.");
  s.getaway=g;return s;
 }
+
