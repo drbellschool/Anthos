@@ -224,8 +224,23 @@ function wholeAdventurePlan(root,view,h,act){
  }
  const nav=add(root,"div",undefined,"pc-stage-controls");button(nav,"‹ Previous detail",()=>{wholeIndex--;h.rerender?.()},"small secondary",wholeIndex===0);button(nav,"Next detail ›",()=>{wholeIndex++;h.rerender?.()},"small",wholeIndex===4);
 }
-function renderGetawayDiscovery(parent,a,helpers,act){
- const {add,button,formatDate}=helpers,c=a.context;
+// A changed preference must never silently hide the route back to local research.
+function destinationRecovery(parent,view,helpers,act){
+ const {add,button,openIntake}=helpers,a=view.concierge,c=a.context,settings=a.settings;
+ if(!c.homeRequired&&c.area)return;
+ const ownHome=settings?.destinationMode==="home",childcareHome=c.childcare?.includes("Prefer at-home");
+ const partnerHome=a.sharedPreferences?.some(p=>p.name!==view.name&&p.local?.destinationMode==="home");
+ if(c.homeRequired)add(parent,"p",ownHome?"You chose Stay home, so local suggestions are paused.":"Your shared preferences include time at home, so local suggestions are paused.","muted");
+ else add(parent,"p","To find local ideas, agree on one destination. You can still make your own plan.","muted");
+ const zip=Object.hasOwn(view,"homeZip")?view.homeZip:c.registeredZip;
+ const ideasSaved=!!(a.getaway?.manual?.own?.length||a.getaway?.manual?.partner?.length||a.discoveryLikes?.own?.length||a.discoveryLikes?.partner?.length||Object.keys(a.parts??{}).length);
+ if(ownHome&&!childcareHome&&!partnerHome&&!ideasSaved&&/^\d{5}$/.test(zip||"")){
+  button(parent,"Explore near home instead",()=>{const next={...settings,destinationMode:"nearby",zip};delete next.city;act("concierge-settings",{settings:next},"Nearby exploration is available again.")},"small secondary");
+ }
+ if(openIntake)button(parent,childcareHome?"Review my childcare & destination":"Change my destination",()=>openIntake(childcareHome?2:4),"small ghost");
+}
+function renderGetawayDiscovery(parent,view,helpers,act){
+ const {add,button,formatDate}=helpers,a=view.concierge,c=a.context;
  const box=add(parent,"section",undefined,live?.discoveryOnly?"pc-discovery-start pc-search-compact":"pc-discovery-start");
  const canSearch=a.googleReady&&c.area&&c.date&&!c.homeRequired&&!c.missing.some(Boolean);
  if(!live?.discoveryOnly){
@@ -233,7 +248,7 @@ function renderGetawayDiscovery(parent,a,helpers,act){
   add(box,"p",suggestedPlanDetail("moment",c),"muted");
  }
  if(canSearch)button(box,live?.discoveryOnly?"Refresh local ideas":"Find a few local ideas",()=>act("concierge-discover",{},"Options updated."),"small secondary",a.callsRemaining<4);
- if(!canSearch&&!c.homeRequired&&!c.area)add(box,"p","For local suggestions, agree on one destination. You can still plan your own.","muted");
+ if(!canSearch)destinationRecovery(box,view,helpers,act);
  if(live?.researchUnavailable)add(box,"p","No new suggestions right now. You can still make this your own.","muted");
  const saved=a.discoveryLikes??{own:[],partner:[]};
  if(!live?.discoveryOnly){if(saved.own.length||saved.partner.length)add(box,"p",saved.own.length+" favorites by you · "+saved.partner.length+" by your spouse","pc-favorite-match");add(box,"small","Lodging rates and availability still need confirmation.","muted");}
@@ -312,7 +327,7 @@ export function renderConcierge(view,helpers){
  if(!a.adventureReady&&!Object.keys(a.parts).length){add(x,"p",a.ownAdventure?"Waiting for "+first(view.partnerName)+" to finish Adventure Discovery.":"Complete your Adventure Discovery above to unlock shared research.","muted");return;}
  if(a.getaway?.draft){add(root,"p","Your exploration is complete. Your ideas are in the shared plan.","muted");button(root,"Open our plan",()=>helpers.jumpJourney?.(2),"pc-primary");return;}
  if(c.overnightRequested&&!a.finalized){
-  if(!c.dayPlanAgreed)renderGetawayDiscovery(root,a,helpers,act);
+  if(!c.dayPlanAgreed)renderGetawayDiscovery(root,view,helpers,act);
   x=stage?add(root,"details",undefined,"pc-preferences pc-overnight-note"):panel("sand");
   add(x,stage?"summary":"h3",c.dayPlanAgreed?"Main-day adventure only":"Your overnight getaway");
   add(x,"p","Your getaway dates stay saved. Review lodging rates and the full trip in your shared plan.");
@@ -328,10 +343,10 @@ export function renderConcierge(view,helpers){
  else localFields(x,null,c.registeredZip,helpers,settings=>act("concierge-settings",{settings},"Your logistics were saved."));
  }
  if(c.missing.some(Boolean)){add(root,"p","Both spouses need to save travel and practical details above before local research.","muted");return}
- if(!c.homeRequired&&!c.area)add(root,"p","Agree on one destination for local suggestions, or plan your own.","muted");
  x=stage&&live?.curated?.length?add(root,"details",undefined,"pc-preferences pc-search-compact"):panel(helpers.premium?"pc-discovery-start":"");if(stage&&live?.curated?.length)add(x,"summary","Search options");else add(x,"h2","What sounds good?");
  if(c.homeRequired)home=true;
  const choose=add(x,"div",undefined,"mode-choice");button(choose,"Explore nearby",()=>{home=false;helpers.rerender()},"small"+(home||!helpers.premium?" secondary":""),c.homeRequired||!c.area||!a.googleReady);button(choose,"At-home date",()=>{home=true;helpers.rerender()},"small"+(home?"":" secondary"));
+ destinationRecovery(x,view,helpers,act);
  if(live?.researchUnavailable)add(x,"p","No new suggestions right now. You can still make this your own.","muted");
  if(!c.date)add(x,"p","Agree on a date above before researching or building a plan.","muted");
  if(!home&&a.googleReady&&c.area&&c.date){

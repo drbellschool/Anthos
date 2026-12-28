@@ -50,6 +50,8 @@ export async function demoRequest(action,body={}){
  }else if(action==="plan-intake"){
   const p=body.plan;if(!p||!Number.isFinite(p.budget)||p.budget<=0)throw Error("Enter a sample whole-trip budget.");
   plans[viewer]=copy(p);drafts[viewer]=null;consent=[false,false];researched=false;selected=null;likes=[[],[]];flow={memory:[null,null],parts:{}};
+ }else if(action==="concierge-settings"){
+  plans[viewer].local=copy(body.settings);consent=[false,false];researched=false;selected=null;likes=[[],[]];flow={memory:[null,null],parts:{}};
  }else if(action==="concierge-day-alternative"){
   consent[viewer]=body.agree===true;researched=false;selected=null;
  }else if(action==="concierge-discovery-like"){

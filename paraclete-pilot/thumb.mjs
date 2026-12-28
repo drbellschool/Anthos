@@ -1,5 +1,5 @@
 import {tripOptions,tripLabel,tripDetail,tripNights,sameTrip,renderTripFields} from "../discovery-pilot/trip-dates.mjs?v=3";
-import {MOODS,INTERESTS,SCOPES,localFields} from "../discovery-pilot/paraclete.mjs?v=21";
+import {MOODS,INTERESTS,SCOPES,localFields} from "../discovery-pilot/paraclete.mjs?v=22";
 const titles=["Budget","Time","Childcare","Dates","Destination","Mood","Interests","Details","Ready"];
 let lastStep=null;
 const amounts=[50,100,150,250,350,500,750,1000];

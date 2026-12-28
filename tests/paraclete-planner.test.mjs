@@ -343,3 +343,26 @@ test("destination choice is optional for legacy rows, persists explicit city and
  act(r,0,{action:"concierge-getaway-choose",kind:"lodging",choice:"suggested",version:r.paraclete.getaway.version});
  assert.equal(r.paraclete.getaway.draft.lodging.cost,0);assert.match(r.paraclete.getaway.draft.lodging.detail,/staycation/);
 });
+
+test("home destination explains paused local search and offers a one-tap nearby recovery",async()=>{
+ const {renderConcierge}=await import("../discovery-pilot/paraclete.mjs");
+ const demo=await import("../discovery-pilot/preview-data.mjs");demo.resetDemo();
+ let view=await demo.demoRequest("read");
+ view=await demo.demoRequest("plan-date",view.planChoices.partner);
+ const original=structuredClone(view.personalPlan);
+ view=await demo.demoRequest("plan-intake",{plan:{...original,local:{...original.local,destinationMode:"home"}}});
+ const app={children:[]},nodes=[];let pending;
+ const add=(p,tag,t,cls)=>{const n={tag,textContent:t??"",className:cls??"",children:[],setAttribute(){}};p.children.push(n);nodes.push(n);return n};
+ const button=(p,t,fn,cls,disabled)=>Object.assign(add(p,"button",t,cls),{onclick:fn,disabled:!!disabled});
+ const h={app,add,button,first:n=>n,formatDate:d=>d,premium:true,journeyStage:"explore",openIntake(){},textField:(p,l,v)=>({value:v}),mutate:(action,body)=>{pending=demo.demoRequest(action,body)},setAlert(){}};
+ renderConcierge(view,h);
+ assert.ok(nodes.some(n=>n.textContent.includes("local suggestions are paused")));
+ const recover=nodes.find(n=>n.textContent==="Explore near home instead");assert.ok(recover&&!recover.disabled);
+ assert.ok(!nodes.some(n=>n.textContent==="Find a few local ideas"));
+ recover.onclick();view=await pending;
+ assert.equal(view.personalPlan.local.destinationMode,"nearby");
+ assert.equal(view.personalPlan.budget,original.budget);assert.deepEqual(view.personalPlan.adventure,original.adventure);
+ assert.equal(view.concierge.context.homeRequired,false);assert.ok(view.concierge.context.date);
+ nodes.length=0;app.children=[];renderConcierge(view,h);
+ assert.ok(nodes.some(n=>n.textContent==="Find a few local ideas"&&!n.disabled));
+});
