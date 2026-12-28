@@ -1,13 +1,14 @@
-import {tripOptions,tripLabel,tripDetail,sameTrip,tripNights,renderTripFields} from "./trip-dates.mjs?v=1";
-import {renderConcierge,localFields,acceptConciergeLive,SCOPES,MOODS,INTERESTS} from "./paraclete.mjs?v=19";
-import {premiumPlans,renderCouplePreferences,journeyProgress} from "../paraclete-pilot/experience.mjs?v=7";
+import {tripOptions,tripLabel,tripDetail,sameTrip,tripNights,renderTripFields} from "./trip-dates.mjs?v=2";
+import {renderConcierge,localFields,acceptConciergeLive,SCOPES,MOODS,INTERESTS} from "./paraclete.mjs?v=20";
+import {premiumPlans,renderCouplePreferences,journeyProgress} from "../paraclete-pilot/experience.mjs?v=8";
+import {renderThumbPreferences} from "../paraclete-pilot/thumb.mjs?v=1";
 import {pilotEntryKind,pilotRedirect} from "./pilot-entry.mjs";
 // Anthos mobile customer journey. No third-party assets, tracking, or local token storage.
 const app=document.querySelector("#app"),topbar=document.querySelector("#topbar"),nav=document.querySelector("#nav"),alerts=document.querySelector("#alerts"),shell=document.querySelector(".shell");
 const token=location.hash.slice(1);
 // Sample preview is a distinct static URL; never accepts tokens or uses the private API.
 const samplePreview=location.pathname==="/discovery-pilot/preview.html";
-const previewModule=samplePreview?import("./preview-data.mjs?v=4"):null;
+const previewModule=samplePreview?import("./preview-data.mjs?v=5"):null;
 const entryKind=pilotEntryKind(location.pathname);
 const art=name=>"/discovery-pilot/art/"+name+".webp";
 const topicIds=new Set(["windfall","saturday","purchase","work","repair","pressure","generosity","future"]);
@@ -216,7 +217,10 @@ function episode(){
 }
 function taskState(own,partner){if(own==="done"&&partner==="done")return ["Completed by both",""];if(own==="done")return ["You finished",""];if(partner==="done")return ["Partner finished",""];if(own==="accepted"&&partner==="accepted")return ["Agreed together",""];if(own==="accepted")return ["You approved","neutral"];if(partner==="accepted")return ["Partner approved","neutral"];return ["Proposed","neutral"]}
 let intakeStep=0,intakeDraft=null;
-function openIntake(step){intakeStep=step;intakeDraft=structuredClone(view.personalPlan);go("intake")}
+function openIntake(step){
+ const saved=isParaclete()?view.personalPlanDraft:null;
+ intakeStep=saved?.step??(isParaclete()&&step===1?4:step);intakeDraft=structuredClone(saved?.plan??view.personalPlan);go("intake");
+}
 function selectField(parent,label,options,value,format,onChange){
  const l=add(parent,"label",label,"field-label"),s=add(l,"select");
  const blank=add(s,"option","Choose…");blank.value="";
@@ -231,6 +235,11 @@ function savePersonal(stepNext=null,submit=false){
 }
 function intake(){
  if(!intakeDraft||!view.own&&!isParaclete()){go("plans");return}
+ if(isParaclete()){
+  const save=target=>mutate("plan-intake-draft",{draft:{step:target,plan:intakeDraft}},()=>{intakeDraft=structuredClone(view.personalPlanDraft.plan);intakeStep=target});
+  const submit=()=>{if(!intakeDraft.adventure||!intakeDraft.local||intakeDraft.budgetBasis!=="whole-adventure"){setAlert("Complete your budget and adventure preferences first.");return}savePersonal(null,true)};
+  return renderThumbPreferences({app,add,button,textField,setAlert,formatDate,registeredZip:view.registeredZip,view,first,save,submit,exit:()=>go("plans")},intakeDraft,intakeStep);
+ }
  const x=intakeDraft,d=view.survey;const titles=["Time & budget","Adventure Discovery"];
  const top=add(app,"div",undefined,"survey-top");add(top,"p","Paraclete · "+(intakeStep+1)+" of 2","kicker");progress(top,intakeStep+1,2);
  heading(titles[intakeStep],["Choose what works for you. You can return later.","What kind of adventure are you dreaming of this month?"][intakeStep]);
@@ -348,4 +357,5 @@ function render(scroll=true){
   if(resetter)resetter.onclick=()=>update(true);return;
  }
  setInterval(()=>{if(!document.hidden&&!["survey","intake"].includes(screen))refresh()},20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ROOTS.has(screen))refresh()})}catch(e){fatal(e.message)}})();
+
 

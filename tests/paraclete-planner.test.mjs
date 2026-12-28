@@ -105,14 +105,14 @@ test("premium invitation preserves date proposal, acceptance, clearing and priva
  const {premiumPlans}=await import("../paraclete-pilot/experience.mjs");
  const v={name:"Alex Example",partnerName:"Jamie Example",own:{consent:true},personalPlan:{adventure:{}},planBasicsReady:true,planning:{intakeReady:true,budget:150,hours:24,dates:["2027-01-09"],notes:[]},planChoices:{own:{date:null},partner:{date:"2027-01-09"}},concierge:{context:{miles:25,start:"10:00",end:"17:00"}}};
  let nodes=[],calls=[],concierge=0,app={children:[]};
- const add=(p,tag,t,cls)=>{const n={tag,textContent:t??"",className:cls??"",children:[],setAttribute(){}};nodes.push(n);p.children.push(n);return n};
+ const add=(p,tag,t,cls)=>{const n={tag,textContent:t??"",className:cls??"",children:[],replaceChildren(){this.children=[]},setAttribute(){}};nodes.push(n);p.children.push(n);return n};
  const button=(p,t,fn)=>Object.assign(add(p,"button",t),{onclick:fn});
  const draw=()=>{nodes=[];app.children=[];premiumPlans(v,{app,add,button,first:n=>n.split(" ")[0],formatDate:d=>d,textField:()=>({value:"2027-01-16"}),setAlert(){},mutate:(action,body)=>calls.push({action,body}),openIntake(){},renderConcierge:()=>concierge++})};
  const btn=t=>nodes.find(n=>n.tag==="button"&&n.textContent===t);
  draw();assert.ok(btn("That works for me"));assert.equal(concierge,0);btn("That works for me").onclick();assert.deepEqual(calls.pop(),{action:"plan-date",body:{date:"2027-01-09"}});
- btn("Propose this date").onclick();assert.deepEqual(calls.pop(),{action:"plan-date",body:{date:"2027-01-16"}});
+ nodes.filter(n=>n.tag==="button"&&n.textContent==="Propose this date").at(-1).onclick();assert.deepEqual(calls.pop(),{action:"plan-date",body:{date:"2027-01-16"}});
  v.planChoices.own.date="2027-01-09";draw();assert.equal(concierge,1);assert.equal(btn("That works for me"),undefined);assert.equal(btn("Clear my choice"),undefined);btn("Dates & budget").onclick();draw();btn("Clear my choice").onclick();assert.deepEqual(calls.pop(),{action:"plan-date",body:{date:null}});
- v.planning=null;v.planChoices=null;v.concierge=null;v.own=null;draw();assert.equal(concierge,1);assert.ok(btn("Choose my adventure interests"));assert.ok(!btn("That works for me"));
+ v.planning=null;v.planChoices=null;v.concierge=null;v.own=null;draw();assert.equal(concierge,1);assert.ok(btn("Let's begin"));assert.ok(!btn("That works for me"));
 });
 test("premium mobile browser: invitation, date approval and narrow-screen preferences",{skip:process.env.GITHUB_ACTIONS!=="true",timeout:60000},async()=>{
  const {execFile}=await import("node:child_process");const {promisify}=await import("node:util");const result=await promisify(execFile)(process.execPath,["scripts/verify-paraclete-premium-browser.mjs"],{timeout:55000});assert.match(result.stdout,/PARACLETE_PREMIUM_PASS/);
@@ -139,7 +139,7 @@ test("premium mobile presentation explains both answers and gates overnight alte
  const r=row(),adventure={scope:"An overnight escape",moods:["Relaxing"],interests:["Outdoor adventures"],notes:""};
  r.paraclete={intake:[{budget:400,budgetBasis:"whole-adventure",duration:48,adventure},{budget:180,budgetBasis:"whole-adventure",duration:24,adventure:{...adventure,interests:["Outdoor adventures","Hidden gems"]}}],settings:[local({miles:40}),local({miles:100})]};
  const view={name:"A",partnerName:"B",own:{consent:true},personalPlan:{adventure},planBasicsReady:true,planning:r.planning,planChoices:{own:{date},partner:{date}},concierge:viewConcierge(r,0,zip)};
- const nodes=[],calls=[],app={children:[]},add=(p,tag,t,cls)=>{const n={tag,textContent:t??"",className:cls??"",children:[],setAttribute(){}};nodes.push(n);p.children.push(n);return n},button=(p,t,fn)=>Object.assign(add(p,"button",t),{onclick:fn});
+ const nodes=[],calls=[],app={children:[]},add=(p,tag,t,cls)=>{const n={tag,textContent:t??"",className:cls??"",children:[],replaceChildren(){this.children=[]},setAttribute(){}};nodes.push(n);p.children.push(n);return n},button=(p,t,fn)=>Object.assign(add(p,"button",t),{onclick:fn});
  const helpers={app,add,button,first:n=>n,formatDate:d=>d,textField:()=>({value:date}),setAlert(){},mutate:(action,body)=>calls.push({action,body}),openIntake(){},renderConcierge};
  premiumPlans(view,helpers);const find=t=>nodes.find(n=>n.textContent===t);
  assert.equal(find("Our answers"),undefined);assert.ok(find("Dates & budget"));
@@ -214,7 +214,7 @@ test("sample getaway rails browse one stay and category at a time, keeping both 
  const demo=await import("../discovery-pilot/preview-data.mjs");
  demo.resetDemo();let view=await demo.demoRequest("read"),pending=null;
  const app={children:[]},nodes=[];
- const add=(p,tag,t,cls)=>{const n={tag,textContent:t??"",className:cls??"",children:[],attributes:{},style:{},classList:{toggle(){}},setAttribute(k,v){this.attributes[k]=v},remove(){const i=p.children.indexOf(this);if(i>=0)p.children.splice(i,1)}};nodes.push(n);p.children.push(n);return n};
+ const add=(p,tag,t,cls)=>{const n={tag,textContent:t??"",className:cls??"",children:[],replaceChildren(){this.children=[]},attributes:{},style:{},classList:{toggle(){}},setAttribute(k,v){this.attributes[k]=v},remove(){const i=p.children.indexOf(this);if(i>=0)p.children.splice(i,1)}};nodes.push(n);p.children.push(n);return n};
  const button=(p,t,fn,cls,disabled)=>Object.assign(add(p,"button",t,cls),{onclick:fn,disabled:!!disabled});
  const helpers={app,add,button,first:n=>n,formatDate:d=>d,textField:(p,l,v)=>({value:v}),setAlert(){},openIntake(){},pill:add,renderConcierge,rerender:()=>draw(),mutate:(action,body,after)=>{pending=(async()=>{view=await demo.demoRequest(action,body);acceptConciergeLive(view);after?.();draw()})();return pending}};
  function draw(){app.children=[];nodes.length=0;premiumPlans(view,helpers)}
@@ -224,7 +224,7 @@ test("sample getaway rails browse one stay and category at a time, keeping both 
  const press=async n=>{assert.ok(n&&!n.disabled);n.onclick();if(pending){const p=pending;pending=null;await p}};
  draw();assert.ok(find("That works for me"));assert.equal(attr("Explore (locked)").disabled,true);
  await press(find("That works for me"));assert.ok(find("Explore getaway ideas"));assert.equal(find("Clear my choice"),undefined);
- assert.equal(attr("Dates (complete)").disabled,false);assert.equal(attr("Plan (locked)").disabled,true);
+ assert.equal(attr("Agreement (complete)").disabled,false);assert.equal(attr("Plan (locked)").disabled,true);
  await press(find("Explore getaway ideas"));assert.ok(text(app).includes("Sample woodland inn"));assert.ok(!text(app).includes("Sample riverside cabin"));
  await press(find("♡ I like this"));assert.ok(find("♥ Saved to my ideas"));
  await press(attr("Next stay"));assert.ok(text(app).includes("Sample riverside cabin"));assert.ok(!text(app).includes("Sample woodland inn"));
@@ -300,8 +300,8 @@ test("manual customization preserves prior day venue IDs and requires a fresh jo
 test("mobile rail stylesheet is explicitly linked after the base theme in both entrypoints",async()=>{
  const {readFile}=await import("node:fs/promises");
  const css=await readFile("paraclete-pilot/journey.css","utf8");
- for(const path of ["discovery-pilot/index.html","discovery-pilot/preview.html"]){const html=await readFile(path,"utf8");assert.match(html,/experience\.css\?v=8[\s\S]*journey\.css\?v=4/)}
- assert.match(css,/\.pc-journey-rail\{display:grid/);assert.match(css,/grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+ for(const path of ["discovery-pilot/index.html","discovery-pilot/preview.html"]){const html=await readFile(path,"utf8");assert.match(html,/experience\.css\?v=8[\s\S]*journey\.css\?v=5/)}
+ assert.match(css,/\.pc-journey-rail\{display:grid/);assert.match(css,/grid-template-columns:repeat\(6,minmax\(0,1fr\)\)/);
  assert.match(css,/\.pc-compact-photo\{position:absolute/);assert.match(css,/\.pc-compact-trip\{min-height:96px;max-height:134px/);
 });
 
@@ -323,3 +323,4 @@ test("whole plan uses all recommendations, prioritizes shared favorites and supp
  demo.resetDemo();v=await demo.demoRequest("read");v=await demo.demoRequest("plan-date",v.planChoices.partner);v=await demo.demoRequest("concierge-discover");v=await demo.demoRequest("concierge-discovery-like",{kind:"lodging",id:"sample-cabin",liked:true});v=await demo.demoRequest("concierge-getaway-ready",{ready:true});demo.switchDemoViewer();v=await demo.demoRequest("concierge-discovery-like",{kind:"lodging",id:"sample-cabin",liked:true});v=await demo.demoRequest("concierge-getaway-ready",{ready:true});
  assert.equal(v.concierge.getaway.candidates.lodging[0].id,"sample-cabin");assert.equal(v.concierge.getaway.candidates.lodging[0].likedBy,2);assert.equal(v.concierge.getaway.draft.lodging.id,"sample-cabin");
 });
+

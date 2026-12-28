@@ -113,6 +113,14 @@ export function validatePlanIntake(d,x){
  if(x.budgetBasis!=null&&x.budgetBasis!=="whole-adventure")fail("Choose the total budget for the whole adventure.");
  return {budget:x.budget,...(x.budgetBasis?{budgetBasis:x.budgetBasis}:{}),duration:x.duration,dates:[...new Set(x.dates)].sort(),...(x.tripOptions!==undefined?{tripOptions:tripOptions([],x.tripOptions)}:{}),childcare:x.childcare,notes:clean(x.notes??"",300),local,...(x.adventure?{adventure:validateAdventure(x.adventure)}:{})};
 }
+// Private preference drafts do not alter submitted answers, shared constraints or an active itinerary.
+export function validateParacleteDraft(survey,d){
+ if(!d||!Number.isInteger(d.step)||d.step<0||d.step>8||!d.plan||typeof d.plan!=="object")fail("Invalid preference draft.");
+ const x=d.plan;
+ const checked=validatePlanIntake(survey,{...x,budget:10000,duration:x.duration??2,childcare:x.childcare||"Not needed"});
+ if(x.budget!=null&&!validBudget(x.budget))fail("Choose a valid whole-adventure budget.");
+ return {step:d.step,plan:{...checked,budget:x.budget??null,duration:x.duration??null,childcare:x.childcare||""}};
+}
 export function planning(r){
  if(!ready(r))return null;
  const [a,b]=r.responses, tasks=x=>[...new Set([...(x.tasks??[]),...(x.custom?[x.custom]:[])])],ta=tasks(a),tb=tasks(b);
@@ -130,14 +138,14 @@ async function episode(mode,slot){
 async function assign(responses){const slots=selectSlots(responses);const [shared,...solo]=await Promise.all([episode("shared",slots.shared),...slots.solo.map(s=>episode("individual",s))]);return {shared,solo}}
 export function publicView(r,i,registeredZip=null){
  const unlocked=ready(r),own=r.responses[i],partner=r.responses[1-i];
- if(isAdventure(r)){const plan=personalPlan(r,i),s=initial(r);const submittedPreferences=r.responses.flatMap((x,j)=>x?.consent===true&&(unlocked||j===i||x.sharedOnSubmit===true)?[preferenceSummary(r,s,j,registeredZip)]:[]);return {ok:true,pilotKind:"paraclete",submittedPreferences,name:r.names[i],partnerName:r.names[1-i],survey:adventureSurvey,stateVersion:r.revision,own,partnerSubmitted:partner?.consent===true,partnerConsented:unlocked,stage:0,progress:r.progress[i],partnerProgress:null,reveal:null,shared:null,solo:null,registeredZip,personalPlan:plan,planBasicsReady:basicsReady(plan,r.survey),localDiscoveryReady:googleEnabled(),concierge:unlocked?viewConcierge(r,i,registeredZip):null,planning:unlocked?r.planning:null,planChoices:unlocked?{own:(r.plan_choices||emptyChoices())[i],partner:(r.plan_choices||emptyChoices())[1-i]}:null,expiresAt:r.expires_at}};
+ if(isAdventure(r)){const plan=personalPlan(r,i),s=initial(r);const submittedPreferences=r.responses.flatMap((x,j)=>x?.consent===true&&(unlocked||j===i||x.sharedOnSubmit===true)?[preferenceSummary(r,s,j,registeredZip)]:[]);return {ok:true,pilotKind:"paraclete",submittedPreferences,name:r.names[i],partnerName:r.names[1-i],survey:adventureSurvey,stateVersion:r.revision,own,partnerSubmitted:partner?.consent===true,partnerConsented:unlocked,stage:0,progress:r.progress[i],partnerProgress:null,reveal:null,shared:null,solo:null,registeredZip,personalPlan:plan,personalPlanDraft:r.drafts?.[i]?.paraclete??null,planBasicsReady:basicsReady(plan,r.survey),localDiscoveryReady:googleEnabled(),concierge:unlocked?viewConcierge(r,i,registeredZip):null,planning:unlocked?r.planning:null,planChoices:unlocked?{own:(r.plan_choices||emptyChoices())[i],partner:(r.plan_choices||emptyChoices())[1-i]}:null,expiresAt:r.expires_at}};
  return {ok:true,pilotKind:"discovery",name:r.names[i],partnerName:r.names[1-i],survey:r.survey,revision:r.survey_revision,stateVersion:r.revision,own,draft:unlocked?null:r.drafts?.[i]||null,partnerSubmitted:!!partner,partnerConsented:unlocked,stage:unlocked?r.stage:0,reveal:reveal(r,i),progress:r.progress[i],partnerProgress:unlocked?r.progress[1-i]:null,shared:unlocked&&r.stage>=1?r.assignment?.shared:null,solo:unlocked&&r.stage>=2?r.assignment?.solo?.[i]:null,registeredZip,personalPlan:own?personalPlan(r,i):null,planBasicsReady:!!own&&basicsReady(personalPlan(r,i),r.survey),localDiscoveryReady:googleEnabled(),concierge:unlocked?viewConcierge(r,i,registeredZip):null,planning:unlocked?r.planning:null,planChoices:unlocked?{own:(r.plan_choices||emptyChoices())[i],partner:(r.plan_choices||emptyChoices())[1-i]}:null,expiresAt:r.expires_at};
 }
 export async function readPilot(token){const {r,i,registeredZip}=await auth(token);return publicView(r,i,registeredZip)}
 export async function statusPilot(token){const {r}=await auth(token);return {ok:true,stateVersion:r.revision}}
 export async function updatePilot(token,b){
  let {r,i,registeredZip}=await auth(token);
- if(isAdventure(r)&&!["plan-intake","plan-date","withdraw"].includes(b.action)&&!(typeof b.action==="string"&&b.action.startsWith("concierge-")))fail("This action is not available in the Paraclete pilot.",400);
+ if(isAdventure(r)&&!["plan-intake","plan-intake-draft","plan-date","withdraw"].includes(b.action)&&!(typeof b.action==="string"&&b.action.startsWith("concierge-")))fail("This action is not available in the Paraclete pilot.",400);
  if(b.action==="plan-local-research")return updatePersonalResearch(token,{r,i,registeredZip});
  if(b.action==="discovery-local-research")return updateDiscoveryCuisine(token,b,{r,i,registeredZip});
  if(typeof b.action==="string"&&b.action.startsWith("concierge-"))return updateConcierge(token,b,{r,i,registeredZip});
@@ -151,6 +159,9 @@ export async function updatePilot(token,b){
    if(responses[i]&&r.stage>0)fail("The shared reveal has begun. Withdraw consent instead of editing submitted answers.",409);
    responses[i]=validate(r.survey,b.response);drafts[i]=null;
    if(responses.every(x=>x?.consent===true)){assignment=await assign(responses);const s=initial(r);s.cuisines=responses.map((x,j)=>s.cuisines[j]??(s.intake?.[j]?.local?.cuisines?.length?s.intake[j].local.cuisines:x.local?.cuisines?.length?x.local.cuisines:null));paraclete=s;brief=planning({...r,responses,paraclete});stage=1;for(let j=0;j<2;j++)if(notices[j]==="waiting")notices[j]="pending";}
+  }else if(b.action==="plan-intake-draft"){
+   if(!isAdventure(r))fail("This draft belongs to the Paraclete pilot.");
+   drafts[i]={paraclete:validateParacleteDraft(r.survey,b.draft)};
   }else if(b.action==="plan-intake"){
    if(!isAdventure(r)&&!responses[i])fail("Submit your Discovery interests first.",409);
    const next=validatePlanIntake(r.survey,b.plan),old=personalPlan(r,i),s=initial(r);
@@ -169,6 +180,7 @@ export async function updatePilot(token,b){
    if(constraintsChanged||JSON.stringify(next.adventure??null)!==JSON.stringify(old.adventure??null)){s.catalog={restaurant:[],activity:[]};delete s.discovery;delete s.dayPlanConsent;delete s.pairings;delete s.viatorCatalog;delete s.viatorSaved;delete s.curated;const romance=s.parts.romance;s.parts=romance?{romance}:{};delete s.verified;delete s.finalized}
    else if(tasteChanged&&s.parts.restaurant){delete s.parts.restaurant;delete s.verified;delete s.finalized}
    if(isAdventure(r)&&(b.submit===true||b.share===true)){if(!next.adventure||!next.local)fail("Complete your adventure preferences and travel details before submitting.",409);if(b.submit===true&&next.budgetBasis!=="whole-adventure")fail("Confirm your whole-adventure budget first.",409);responses[i]={consent:true,submittedAt:now(),...(b.submit===true||responses[i]?.sharedOnSubmit===true?{sharedOnSubmit:true}:{})}}
+   if(isAdventure(r)&&b.submit===true)drafts[i]=null;
    paraclete=s;brief=planning({...r,responses,paraclete});
   }else if(b.action==="withdraw"){
    if(!responses[i])fail("No survey has been submitted.");
@@ -359,4 +371,5 @@ export async function tickDiscoveryNotices({
  }
  return result;
 }
+
 

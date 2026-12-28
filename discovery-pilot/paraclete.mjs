@@ -11,11 +11,11 @@ const selectedVenue=(k,p,live)=>k==="restaurant"?live?.restaurant?.find(x=>x.id=
 const nameFor=(k,p,live)=>p.id==="home"?(k==="restaurant"?"Dinner at home":"An evening together"):selectedVenue(k,p,live)?.name||"Saved "+(k==="restaurant"?"restaurant":"activity");
 const time=t=>{if(!t)return "Not chosen";const [h,m]=t.split(":").map(Number);return (h%12||12)+":"+String(m).padStart(2,"0")+(h<12?" AM":" PM")};
 let live=null,contextStamp="",pilotName="",home=false;const photos={},getawayOpen=new Set(["lodging"]);
-let categoryIndex=0,curatedIndex=0,partIndex=null,wholeIndex=null,manualIndex=0;const wholeSub={},wholePages={};const categoryPages={};
+let categoryIndex=0,curatedIndex=0,partIndex=null,wholeIndex=null,manualIndex=0,confirmIndex=null;const wholeSub={},wholePages={};const categoryPages={};
 function clearPhotos(){for(const key of Object.keys(photos)){URL.revokeObjectURL(photos[key]);delete photos[key]}}
 export function acceptConciergeLive(view){
  const c=view.concierge?.context,stamp=JSON.stringify([c?.area,c?.date,c?.trip,c?.miles,c?.start,c?.end,c?.childcareCost,c?.budget,c?.hours,c?.interests,c?.moods,c?.dayPlanAgreed,view.concierge?.researched]);
- if(pilotName!==view.name||contextStamp!==stamp){clearPhotos();live=null;getawayOpen.clear();getawayOpen.add("lodging");categoryIndex=0;curatedIndex=0;partIndex=null;wholeIndex=null;manualIndex=0;for(const k of Object.keys(wholeSub))delete wholeSub[k];for(const k of Object.keys(wholePages))delete wholePages[k];for(const k of Object.keys(categoryPages))delete categoryPages[k];contextStamp=stamp;pilotName=view.name}
+ if(pilotName!==view.name||contextStamp!==stamp){clearPhotos();live=null;getawayOpen.clear();getawayOpen.add("lodging");categoryIndex=0;curatedIndex=0;partIndex=null;wholeIndex=null;manualIndex=0;confirmIndex=null;for(const k of Object.keys(wholeSub))delete wholeSub[k];for(const k of Object.keys(wholePages))delete wholePages[k];for(const k of Object.keys(categoryPages))delete categoryPages[k];contextStamp=stamp;pilotName=view.name}
  if(view.conciergeLive)live=view.conciergeLive.discoveryOnly||live?.discoveryOnly?{...view.conciergeLive}:{...live,...view.conciergeLive};
  if(live&&!view.concierge?.verified)delete live.itinerary;
  if(view.memoryPhoto){const {who,jpeg}=view.memoryPhoto;if(photos[who])URL.revokeObjectURL(photos[who]);photos[who]=URL.createObjectURL(new Blob([Uint8Array.from(atob(jpeg),c=>c.charCodeAt(0))],{type:"image/jpeg"}));}
@@ -95,6 +95,9 @@ function choiceRail(parent,items,index,helpers,onChoose,label){
 function pager(parent,index,count,helpers,onChoose,label="idea"){
  const {add,button}=helpers;
  if(count<2)return;
+ let startX=0,startY=0;
+ parent.addEventListener?.("touchstart",e=>{startX=e.changedTouches[0].clientX;startY=e.changedTouches[0].clientY},{passive:true});
+ parent.addEventListener?.("touchend",e=>{const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.6){const next=index+(dx<0?1:-1);if(next>=0&&next<count)onChoose(next)}},{passive:true});
  const bar=add(parent,"div",undefined,"pc-pager");
  const back=button(bar,"‹",()=>onChoose(index-1),"small secondary",index===0);back.setAttribute("aria-label","Previous "+label);
  add(bar,"span",(index+1)+" of "+count,"pc-pager-count");
@@ -211,6 +214,7 @@ function wholeAdventurePlan(root,view,h,act){
   for(const [kind,p] of Object.entries(g.draft)){if(p.saved&&p.cost===0&&!p.detail&&!p.id&&!requiredPlanKind(kind,c))continue;const row=add(box,"div",undefined,"cost-row");add(row,"span",ideaLabels[kind]+(p.detail?" · "+p.detail:p.id&&candidateName(kind,p.id)?" · "+candidateName(kind,p.id):""));add(row,"strong",p.saved?money(p.cost):"Review")}
   const child=add(box,"div",undefined,"cost-row");add(child,"span","Childcare");add(child,"strong",money(c.childcareCost));
   const row=add(box,"div",undefined,"cost-row");add(row,"strong","Total");add(row,"strong",money(g.total));
+  const meter=add(box,"div",undefined,"pc-budget-meter"+(g.total>c.budget?" over":""));const fill=add(meter,"span");if(fill.style)fill.style.width=Math.min(100,g.total/c.budget*100)+"%";meter.setAttribute("aria-label","Estimated budget used");
   add(box,"p",g.total>c.budget?"Over budget by "+money(g.total-c.budget):money(c.budget-g.total)+" remaining","muted");
   add(box,"p","Suggested amounts are budget allowances, not booking prices. Confirm final costs and actual availability before making arrangements.","muted");
   const all=Object.values(g.draft).every(p=>p.saved),within=g.total<=c.budget;
@@ -418,9 +422,9 @@ export function renderConcierge(view,helpers){
   const preferred=[...live.restaurant].sort((p,q)=>Number(q.cuisines.some(k=>a.matches?.includes(k)))-Number(p.cuisines.some(k=>a.matches?.includes(k))));
   x=panel();add(x,"h3","Restaurants near "+(live.areaLabel||c.area));
   if(!preferred.length)add(x,"p","No restaurants met your current limits. Try another search area or an at-home dinner.","muted");
-  for(const p of preferred)venueCard(x,p,"restaurant",c,helpers,()=>act("concierge-select",{part:"restaurant",id:p.id,cuisine:p.cuisines.find(k=>a.matches?.includes(k))??p.cuisines[0],cost:p.cost},"Restaurant proposal saved."));
+  const restaurantRail=stage?add(x,"div",undefined,"pc-venue-rail"):x;for(const p of preferred)venueCard(restaurantRail,p,"restaurant",c,helpers,()=>act("concierge-select",{part:"restaurant",id:p.id,cuisine:p.cuisines.find(k=>a.matches?.includes(k))??p.cuisines[0],cost:p.cost},"Restaurant proposal saved."));
   attribution(x,add);
-  if(live.activity?.length){x=panel();add(x,"h3","Things to do near "+(live.areaLabel||c.area));for(const p of live.activity)venueCard(x,p,"activity",c,helpers,cost=>act("concierge-select",{part:"activity",id:p.id,cost},"Activity proposal saved."));attribution(x,add)}
+  if(live.activity?.length){x=panel();add(x,"h3","Things to do near "+(live.areaLabel||c.area));const activityRail=stage?add(x,"div",undefined,"pc-venue-rail"):x;for(const p of live.activity)venueCard(activityRail,p,"activity",c,helpers,cost=>act("concierge-select",{part:"activity",id:p.id,cost},"Activity proposal saved."));attribution(x,add)}
  }
  }
  panelParent=root;
@@ -476,6 +480,7 @@ export function renderConcierge(view,helpers){
  x=panel("sand");add(x,"h3","Estimated total");
  const [dinner,activity,logistics]=keys.map(k=>parts[k]);const total=(dinner?.cost??0)+(activity?.cost??0)+(logistics?.transport??0)+c.childcareCost;
  for(const [label,val] of [["Meal incl. estimated tax/tip",dinner?.cost],["Activity",activity?.cost],["Travel",logistics?.transport],["Childcare",c.childcareCost],["Total",total]]){const row=add(x,"div",undefined,"cost-row");add(row,"span",label);add(row,"strong",val===undefined?"Pending":money(val))}
+ const meter=add(x,"div",undefined,"pc-budget-meter"+(total>c.budget?" over":""));const fill=add(meter,"span");if(fill.style)fill.style.width=Math.min(100,total/c.budget*100)+"%";meter.setAttribute("aria-label","Estimated budget used");
  add(x,"p",total>c.budget?"Over budget by "+money(total-c.budget):money(c.budget-total)+" remaining","muted");
  if(a.verified){pill(x,"Budget & schedule checked "+new Date(a.verified.at).toLocaleDateString());if(a.verified.providerBookingPending)add(x,"p","The experience listing and meal hours were rechecked. Exact provider availability, meeting place, time and price still require booking confirmation.","muted");if(!live?.itinerary)add(x,"p","Confirm venue hours, availability and actual travel time before leaving.","muted")}
  const it=live?.itinerary??a.verified?.schedule;if(it&&a.verified){const timeline=add(x,"div",undefined,"itinerary-timeline");for(const [t,txt] of [[logistics?.start,"Leave / begin"],[it.mealStart,"Dinner"],[it.activityStart,"Shared activity"],[it.end,"Return / finish"]].sort((a,b)=>String(a[0]).localeCompare(String(b[0])))){const row=add(timeline,"div");add(row,"strong",time(t));add(row,"span",txt)}
@@ -491,8 +496,11 @@ export function renderConcierge(view,helpers){
   add(x,"p",a.confirmations?.every(y=>y.done)?"You're all set. Enjoy your time together!":"Check off arrangements as you complete them. Either spouse can update these.","muted");
   if(a.finalized.dayOnly)add(x,"p","Main-day plan only. Lodging and return travel still need separate arrangements.","notice-banner");
   if(stage){const count=(a.confirmations??[]).filter(y=>y.done).length,total=(a.confirmations??[]).length;add(x,"p",count+" of "+total+" arrangements confirmed","pc-favorite-match");button(x,"Review our itinerary",()=>helpers.jumpJourney?.(2),"small secondary");}
-  for(const item of a.confirmations??[]){const label=add(x,"label",undefined,"choice"),check=add(label,"input");check.type="checkbox";check.checked=item.done;add(label,"span",item.label,"choice-text");check.onchange=()=>act("concierge-confirm",{key:item.key,version:item.version,date:c.date,done:check.checked},"Arrangements updated.");}
+  const checks=a.confirmations??[];
+  if(stage&&checks.length){if(confirmIndex==null||confirmIndex>=checks.length)confirmIndex=Math.max(0,checks.findIndex(z=>!z.done));choiceRail(x,checks.map((item,i)=>({label:String(i+1),done:item.done})),confirmIndex,helpers,i=>{confirmIndex=i;helpers.rerender?.()},"Arrangement progress")}
+  for(const item of stage&&checks.length?[checks[confirmIndex]]:checks){const label=add(x,"label",undefined,"choice"),check=add(label,"input");check.type="checkbox";check.checked=item.done;add(label,"span",item.label,"choice-text");check.onchange=()=>act("concierge-confirm",{key:item.key,version:item.version,date:c.date,done:check.checked},"Arrangements updated.",()=>{if(check.checked)confirmIndex=null});}
  }
+ if(confirm&&a.finalized&&stage&&a.confirmations?.length){const count=a.confirmations.filter(z=>z.done).length;const controls=add(root,"div",undefined,"pc-stage-controls");button(controls,"‹ Previous",()=>{confirmIndex=Math.max(0,(confirmIndex??0)-1);helpers.rerender?.()},"small secondary",(confirmIndex??0)===0);button(controls,"Next ›",()=>{confirmIndex=Math.min(a.confirmations.length-1,(confirmIndex??0)+1);helpers.rerender?.()},"small",(confirmIndex??0)>=a.confirmations.length-1);if(count===a.confirmations.length)add(root,"p","✧ All arrangements confirmed. Enjoy your adventure!","pc-celebration") }
  if(memory&&a.finalized&&(c.trip?.returnDate??c.date)<=new Date().toISOString().slice(0,10)){x=panel("sage");add(x,"h3","Keep a memory");add(x,"p","After the adventure, save what made it meaningful to you. Your spouse can read your reflection.");const r=textField(x,"My reflection",a.memory?.reflection??"",()=>{},"textarea",1000);button(x,"Save reflection",()=>act("concierge-memory",{reflection:r.value}));if(a.partnerMemory?.reflection)add(x,"p",first(view.partnerName)+": "+a.partnerMemory.reflection);
   for(const [who,entry,caption] of [["own",a.memory,"My photo"],["partner",a.partnerMemory,first(view.partnerName)+"’s photo"]]){
    if(photos[who]){const im=add(x,"img",undefined,"memory-photo");im.src=photos[who];im.alt=caption}
@@ -509,3 +517,4 @@ async function compressPhoto(file){
  for(const q of [.82,.68,.50,.34]){const value=canvas.toDataURL("image/jpeg",q).split(",")[1];if(value.length<=290000)return value}throw Error("Photo too large");
  }finally{URL.revokeObjectURL(url)}
 }
+

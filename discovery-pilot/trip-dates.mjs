@@ -29,7 +29,7 @@ export function tripDetail(choice,formatDate){
 }
 const nextDate=value=>{const d=new Date(value+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+1);return d.toISOString().slice(0,10)};
 // Both the availability survey and the couple proposal use the same unambiguous calendar fields.
-export function renderTripFields(parent,{add,textField,button,setAlert},initial,submit,{label="Propose this date",rangeLabel="Propose this trip",allowSingle=true}={}){
+function renderManualTripFields(parent,{add,textField,button,setAlert},initial,submit,{label="Propose this date",rangeLabel="Propose this trip",allowSingle=true}={}){
  const t=normalizeTrip(initial),form=add(parent,"div",undefined,"pc-trip-fields");
  const sameDayLabel=add(form,"label",undefined,"pc-range-toggle"),toggle=add(sameDayLabel,"input");toggle.type="checkbox";toggle.checked=!!tripNights(t)||!allowSingle;toggle.disabled=!allowSingle;add(sameDayLabel,"span","Overnight or multi-day trip");
  const depart=textField(form,"Departure date",t?.departureDate??"",()=>{},"date");
@@ -55,4 +55,38 @@ export function renderTripFields(parent,{add,textField,button,setAlert},initial,
  }
  depart.oninput=sync;back.oninput=()=>{if(validTripDate(depart.value)&&validTripDate(back.value)){main.max=back.value;if(main.value>back.value)main.value=depart.value}};toggle.onchange=sync;sync();
  return form;
+}
+
+
+
+// Calendar taps choose one date or a range; confirmation is intentional to avoid accidental proposals.
+export function renderTripFields(parent,h,initial,submit,options={}){
+ const {add,button,setAlert}=h,{label="Propose this date",rangeLabel="Propose this trip",allowSingle=true}=options;
+ const t=normalizeTrip(initial),wrap=add(parent,"div",undefined,"pc-calendar");
+ const d=new Date(),today=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+ let a=t?.departureDate??null,b=t&&tripNights(t)?t.returnDate:null,main=t?.date??null;
+ let month=new Date((a??today).slice(0,7)+"-01T12:00:00Z");
+ const fmt=v=>new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",timeZone:"UTC"}).format(new Date(v+"T12:00:00Z"));
+ const controls=add(wrap,"div",undefined,"pc-calendar-nav");
+ const head=add(controls,"strong","");const prev=button(controls,"‹",()=>changeMonth(-1),"small secondary");prev.setAttribute("aria-label","Previous month");const next=button(controls,"›",()=>changeMonth(1),"small secondary");next.setAttribute("aria-label","Next month");
+ const weekdays=add(wrap,"div",undefined,"pc-calendar-grid pc-calendar-week");for(const day of ["S","M","T","W","T","F","S"])add(weekdays,"span",day);
+ const grid=add(wrap,"div",undefined,"pc-calendar-grid");grid.setAttribute("aria-label","Choose departure and return dates");
+ const summary=add(wrap,"div",undefined,"pc-calendar-summary");summary.setAttribute("aria-live","polite");
+ const extra=add(wrap,"details",undefined,"pc-calendar-custom");add(extra,"summary","Customize main adventure day");const mainInput=h.textField(extra,"Main adventure day","",v=>{if(a&&b&&v>=a&&v<=b){main=v;paint()}else setAlert("Choose a main day within your getaway.")},"date");
+ const choose=button(wrap,label,()=>{if(!a||!b&&!allowSingle){setAlert("Choose your dates first.");return}submit(b?{date:main,departureDate:a,returnDate:b}:{date:a})},"pc-primary");
+ const clear=button(wrap,"Clear selection",()=>{a=b=main=null;paint()},"small ghost");
+ const manual=add(wrap,"details",undefined,"pc-calendar-custom");add(manual,"summary","Enter dates manually");renderManualTripFields(manual,h,t,submit,options);
+ function changeMonth(delta){month.setUTCMonth(month.getUTCMonth()+delta);paint()}
+ function select(value){if(!a||b){a=value;b=null;main=value}else if(value===a){a=b=main=null}else{b=value;if(b<a)[a,b]=[b,a];main=a}paint()}
+ function paint(){
+  head.textContent=new Intl.DateTimeFormat("en-US",{month:"long",year:"numeric",timeZone:"UTC"}).format(month);grid.replaceChildren();
+  const first=new Date(Date.UTC(month.getUTCFullYear(),month.getUTCMonth(),1,12)),last=new Date(Date.UTC(month.getUTCFullYear(),month.getUTCMonth()+1,0,12));
+  for(let i=0;i<first.getUTCDay();i++)add(grid,"span");
+  for(let i=1;i<=last.getUTCDate();i++){const value=new Date(Date.UTC(month.getUTCFullYear(),month.getUTCMonth(),i,12)).toISOString().slice(0,10),selected=value===a||value===b,inRange=!!a&&!!b&&value>=a&&value<=b;
+   const day=button(grid,String(i),()=>select(value),"pc-calendar-day"+(selected?" selected":"")+(inRange?" in-range":""),value<today&&value!==a&&value!==b);day.setAttribute("aria-label",fmt(value)+(selected?" selected":""));day.setAttribute("aria-pressed",String(selected));}
+  summary.replaceChildren();add(summary,"strong",a?(b?fmt(a)+" – "+fmt(b):fmt(a)):"Tap your first date");
+  add(summary,"small",a?(b?tripNights({date:main,departureDate:a,returnDate:b})+" night(s) · Main adventure "+fmt(main):"Single day · tap another date for a getaway"):"One date for a day out, two for a getaway.");
+  extra.hidden=!b;mainInput.min=a??"";mainInput.max=b??"";mainInput.value=main??"";choose.textContent=b?rangeLabel:label;choose.disabled=!a||!b&&!allowSingle;clear.hidden=!a;
+ }
+ paint();return wrap;
 }

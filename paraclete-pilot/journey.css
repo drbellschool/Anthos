@@ -146,3 +146,74 @@
 .pc-plan-manual[open]{background:#19392b;padding:9px 12px}
 /* A closed manual-entry disclosure must never occupy form space. */
 .paraclete-premium .pc-plan-manual:not([open]) > :not(summary){display:none!important}
+
+
+/* Paraclete 4.0: thumb-first, compact and comfortably tappable. */
+.paraclete-premium .pc-journey{position:sticky;top:0;z-index:10;background:linear-gradient(180deg,#10281f 80%,#10281ff2);margin:0 0 10px;padding:8px 2px 9px}
+.pc-journey-rail{grid-template-columns:repeat(6,minmax(0,1fr))}
+.pc-journey-rail::before{left:8.33%;right:8.33%}
+.paraclete-premium .pc-journey-rail .btn.pc-journey-step{font-size:clamp(.53rem,2.45vw,.69rem);min-height:49px;gap:4px;letter-spacing:-.015em}
+.pc-journey-step.done .pc-journey-dot{box-shadow:0 0 12px #e6c58d40}
+.pc-journey-step.active .pc-journey-dot{animation:pc-breathe 3s ease-in-out infinite}
+@keyframes pc-breathe{0%,100%{box-shadow:0 0 0 3px #dbbd7326,0 0 8px #dbbd7326}50%{box-shadow:0 0 0 5px #dbbd7338,0 0 18px #dbbd7344}}
+.pc-agreement-hero,.pc-preference-hero{height:180px;min-height:180px;aspect-ratio:auto}
+.pc-agreement-hero h1,.pc-preference-hero h1{font-size:2rem;max-width:18ch}
+.pc-agreement-hero .pc-hero-copy,.pc-preference-hero .pc-hero-copy{padding:14px 17px}
+.pc-intake-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 9px}
+.pc-intake-top strong{font-size:.75rem;color:#ead7a7}
+.pc-intake-rail{display:flex;gap:5px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:3px 0 5px}
+.paraclete-premium .pc-intake-rail .btn{flex:none;width:auto;min-height:40px;margin:0;padding:7px 12px;font-size:.75rem;scroll-snap-align:center}
+.paraclete-premium .pc-intake-rail .btn.active{color:#153026;background:#edce95;border-color:#edce95}
+.pc-thumb-panel{position:relative;isolation:isolate;padding:17px 0 12px;animation:pc-slide-in .26s cubic-bezier(.2,.65,.3,1)}
+.pc-thumb-panel h1{font-size:clamp(1.85rem,8vw,2.6rem);margin:0 0 6px;line-height:1.04;max-width:18ch}
+.pc-thumb-panel>p{margin:0 0 14px;font-size:.87rem;line-height:1.4}
+.pc-thumb-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.paraclete-premium .pc-thumb-choices .btn.pc-thumb-choice{display:flex;flex-direction:column;align-items:flex-start;text-align:left;justify-content:center;gap:4px;width:100%;margin:0;padding:11px 13px;min-height:58px;min-width:0;white-space:normal;border-color:#7883639c;background:linear-gradient(135deg,#254738,#193b2c);color:#f4e9d2;box-shadow:none;transition:border-color .18s,box-shadow .18s,background .18s}
+.pc-thumb-choice strong{font-size:.95rem;font-weight:650;line-height:1.15}
+.pc-thumb-choice small{font-size:.73rem;color:#c6d1bd;font-weight:400}
+.paraclete-premium .pc-thumb-choices .btn.pc-thumb-choice.selected{background:linear-gradient(135deg,#f0d49e,#caaa67);border-color:#f6dfac;color:#172d24;box-shadow:0 0 12px #e5c18555}
+.pc-thumb-choice.selected small{color:#314a39}
+.pc-thumb-custom{margin:8px 0;border-bottom:1px solid #9caa783d;padding:4px 0}
+.pc-thumb-custom summary,.pc-calendar-custom summary{min-height:40px;display:list-item;padding:10px 0}
+.pc-thumb-panel p.pc-thumb-footnote{font-size:.75rem;color:#c7d4c5;margin:10px 0}
+.pc-thumb-review{border-top:1px solid #9aa97d44;margin:15px 0}
+.pc-thumb-review>div{display:flex;align-items:center;gap:8px;border-bottom:1px solid #9aa97d44;min-height:45px;padding:8px 0;font-size:.84rem}
+.pc-thumb-review>div>span{flex:0 0 32%;font-size:.78rem;color:#c6d1bd}
+.pc-thumb-review>div>strong{flex:1;min-width:0;overflow-wrap:anywhere;color:#f4e9d2}
+.paraclete-premium .pc-thumb-review .btn{width:auto;flex:none;margin:0;padding:4px 8px;font-size:.73rem}
+.pc-thumb-saved{display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin;margin:8px 0}
+.paraclete-premium .pc-thumb-saved .btn{flex:none;width:auto;max-width:90%;margin:0;white-space:normal;text-align:left}
+.pc-thumb-dock{position:sticky;bottom:0;z-index:8;display:grid;grid-template-columns:minmax(84px,1fr) 2.2fr;gap:9px;padding:9px 0 calc(8px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#10281f 85%,#10281fe6);margin-top:12px}
+.paraclete-premium .pc-thumb-dock .btn{margin:0;min-height:49px;min-width:0}
+.pc-calendar{margin:8px 0;min-width:0}
+.pc-calendar-nav{display:grid;grid-template-columns:40px minmax(0,1fr) 40px;align-items:center;text-align:center;gap:5px}
+.pc-calendar-nav strong{grid-column:2;grid-row:1;font-size:.95rem}
+.paraclete-premium .pc-calendar-nav .btn{width:40px;min-height:40px;margin:0;padding:0;font-size:1.4rem;grid-row:1}
+.pc-calendar-nav .btn:first-of-type{grid-column:1}.pc-calendar-nav .btn:last-of-type{grid-column:3}
+.pc-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
+.pc-calendar-week{margin:8px 0 4px;font-size:.71rem;color:#bacbb8}
+.paraclete-premium .pc-calendar-grid .btn.pc-calendar-day{background:#1d3f30;color:#f3e6ca;border:1px solid transparent;border-radius:7px;min-height:40px;min-width:0;width:100%;margin:0;padding:0;box-shadow:none;font-size:.81rem;font-weight:550}
+.paraclete-premium .pc-calendar-grid .btn.pc-calendar-day.in-range{background:#5b623f;color:#fff3d4;border-color:#8f8554}
+.paraclete-premium .pc-calendar-grid .btn.pc-calendar-day.selected{background:#edce95;color:#163026;border-color:#f5dcad;box-shadow:0 0 8px #edce9560;font-weight:750}
+.paraclete-premium .pc-calendar-grid .btn.pc-calendar-day:disabled{opacity:.32}
+.pc-calendar-summary{display:grid;gap:4px;padding:9px 0}
+.pc-calendar-summary strong{color:#efdaae;font-size:1rem}
+.pc-calendar-summary small{font-size:.76rem;color:#c6d1bd}
+.paraclete-premium .pc-calendar .pc-primary{margin:3px 0 5px}
+.pc-calendar-custom{margin:2px 0}
+.pc-venue-rail{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;margin:5px 0}
+.pc-venue-rail>.venue-card{flex:0 0 90%;min-width:0;scroll-snap-align:start}
+.pc-budget-meter{height:8px;margin:12px 0 8px;background:#3d5140;border-radius:12px;overflow:hidden}
+.pc-budget-meter span{display:block;height:100%;border-radius:12px;background:linear-gradient(90deg,#ab8955,#f3d69b)}
+.pc-budget-meter.over span{background:#e48c74}
+.pc-celebration{padding:10px;color:#f1d7a5;border:1px solid #ad925a;border-radius:10px;background:#304635}
+.paraclete-premium .pc-stage-controls{position:sticky;bottom:68px;z-index:5;background:#10281ff2;padding:6px 0}
+.paraclete-premium .pc-choice-rail{overflow-x:auto;grid-auto-columns:minmax(57px,1fr);scroll-snap-type:x proximity;scrollbar-width:none}
+.paraclete-premium .pc-choice-rail .btn{scroll-snap-align:center}
+@keyframes pc-slide-in{from{transform:translateX(18px);opacity:.7}to{transform:translateX(0);opacity:1}}
+.paraclete-premium .pc-discovery-focused,.paraclete-premium .pc-plan-section,.paraclete-premium .pc-adventure-option{animation:pc-slide-in .24s ease-out}
+@media(max-width:360px){.pc-journey-dot{width:29px;height:29px}.pc-journey-rail::before{top:14px}.pc-thumb-choices{gap:6px}.paraclete-premium .pc-thumb-choices .btn.pc-thumb-choice{padding:9px 10px}.pc-calendar-grid{gap:2px}}
+@media(prefers-reduced-motion:reduce){.pc-journey-step.active .pc-journey-dot,.pc-thumb-panel,.paraclete-premium .pc-discovery-focused,.paraclete-premium .pc-plan-section,.paraclete-premium .pc-adventure-option{animation:none}}
+
+@keyframes pc-slide-back{from{transform:translateX(-18px);opacity:.7}to{transform:translateX(0);opacity:1}}
+@media(prefers-reduced-motion:no-preference){.pc-thumb-panel.pc-thumb-back{animation:pc-slide-back .26s cubic-bezier(.2,.65,.3,1)}}

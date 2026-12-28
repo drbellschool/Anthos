@@ -4,8 +4,8 @@ import {normalizeTrip,sameTrip,tripNights,tripOptions,tripPayload} from "./trip-
 const names=["Alex","Jamie"],baseDate="2027-01-09";
 const left={date:baseDate,departureDate:baseDate,returnDate:"2027-01-10"},right={date:baseDate,departureDate:"2027-01-08",returnDate:baseDate};
 const template=(budget,notes)=>({budget,budgetBasis:"whole-adventure",duration:48,dates:[baseDate],tripOptions:[left,right],childcare:"Not needed",notes,adventure:{scope:"An overnight escape",moods:["Romantic","Relaxing"],interests:["Food experiences","Outdoor adventures","Unique accommodations"],notes:"A little time away together."},local:{miles:75,zip:"75501",start:"10:00",end:"21:00",childcareCost:0,details:"",cuisines:["italian","american"]}});
-let viewer=0,plans,choices,consent,revision,researched,selected,votes,likes,flow;
-export function resetDemo(){viewer=0;plans=[template(350,"A cozy overnight getaway."),template(500,"Dinner and a little exploring.")];choices=[{...right,tasks:{}},{...left,tasks:{}}];consent=[false,false];revision=1;researched=false;selected=null;votes=[null,null];likes=[[],[]];flow={memory:[null,null],parts:{}}}
+let viewer=0,plans,choices,consent,revision,researched,selected,votes,likes,flow,drafts;
+export function resetDemo(){drafts=[null,null];viewer=0;plans=[template(350,"A cozy overnight getaway."),template(500,"Dinner and a little exploring.")];choices=[{...right,tasks:{}},{...left,tasks:{}}];consent=[false,false];revision=1;researched=false;selected=null;votes=[null,null];likes=[[],[]];flow={memory:[null,null],parts:{}}}
 resetDemo();
 export function switchDemoViewer(){viewer=1-viewer;revision++}
 export const demoViewer=()=>names[viewer];
@@ -31,7 +31,7 @@ function view(includeOptions=false){
  const sharedPreferences=plans.map((p,i)=>({...copy(p),name:names[i],cuisines:p.local.cuisines??[]}));
  const shared=tripOptions(plans[0].dates,plans[0].tripOptions).filter(t=>tripOptions(plans[1].dates,plans[1].tripOptions).some(x=>sameTrip(t,x)));
  setDiscovery(c);
- const result={ok:true,pilotKind:"paraclete",name:names[viewer],partnerName:names[other],stateVersion:revision,stage:0,survey:{title:"Sample adventure"},own:{consent:true},partnerSubmitted:true,partnerConsented:true,personalPlan:copy(p),planBasicsReady:true,submittedPreferences:sharedPreferences,planning:{budget:c.budget,hours:c.hours,intakeReady:true,budgetConfirmed:true,dates:plans[0].dates.filter(d=>plans[1].dates.includes(d)),tripOptions:shared,tasks:[],styles:c.styles,notes:[]},planChoices:{own:copy(choices[viewer]),partner:copy(choices[other])},concierge:{context:c,sharedPreferences,adventureReady:true,ownAdventure:copy(p.adventure),googleReady:true,sharedTasks:[],parts:{},getaway:getawayView(flow,c,viewer),finalized:flow.finalized??null,confirmations:getawayConfirmations(flow,c),callsRemaining:60,dayPlanConsent:{own:consent[viewer],partner:consent[other]},researched:researched&&!!c.date,discoveryLikes:{own:copy(likes[viewer]),partner:copy(likes[other])},cuisines:votes[viewer],partnerVoted:!!votes[other],matches:votes.every(Array.isArray)?votes[0].filter(x=>votes[1].includes(x)):null,settings:p.local},expiresAt:"2027-12-31T00:00:00Z"};
+ const result={ok:true,pilotKind:"paraclete",name:names[viewer],partnerName:names[other],stateVersion:revision,stage:0,survey:{title:"Sample adventure"},own:{consent:true},partnerSubmitted:true,partnerConsented:true,personalPlan:copy(p),personalPlanDraft:copy(drafts[viewer]),planBasicsReady:true,submittedPreferences:sharedPreferences,planning:{budget:c.budget,hours:c.hours,intakeReady:true,budgetConfirmed:true,dates:plans[0].dates.filter(d=>plans[1].dates.includes(d)),tripOptions:shared,tasks:[],styles:c.styles,notes:[]},planChoices:{own:copy(choices[viewer]),partner:copy(choices[other])},concierge:{context:c,sharedPreferences,adventureReady:true,ownAdventure:copy(p.adventure),googleReady:true,sharedTasks:[],parts:{},getaway:getawayView(flow,c,viewer),finalized:flow.finalized??null,confirmations:getawayConfirmations(flow,c),callsRemaining:60,dayPlanConsent:{own:consent[viewer],partner:consent[other]},researched:researched&&!!c.date,discoveryLikes:{own:copy(likes[viewer]),partner:copy(likes[other])},cuisines:votes[viewer],partnerVoted:!!votes[other],matches:votes.every(Array.isArray)?votes[0].filter(x=>votes[1].includes(x)):null,settings:p.local},expiresAt:"2027-12-31T00:00:00Z"};
  if(includeOptions&&researched&&c.date)result.conciergeLive=liveOptions(c,!!flow.getaway?.draft);
  if(selected)result.demoSelected=selected;
  return result;
@@ -44,9 +44,11 @@ export async function demoRequest(action,body={}){
  }else if(action==="plan-date"){
   if(body.date!==null&&!normalizeTrip(body))throw Error("Choose valid departure, main adventure and return dates.");
   choices[viewer]={...tripPayload(body),tasks:{}};consent=[false,false];researched=false;selected=null;likes=[[],[]];flow={memory:[null,null],parts:{}};
+ }else if(action==="plan-intake-draft"){
+  drafts[viewer]=copy(body.draft);
  }else if(action==="plan-intake"){
   const p=body.plan;if(!p||!Number.isFinite(p.budget)||p.budget<=0)throw Error("Enter a sample whole-trip budget.");
-  plans[viewer]=copy(p);consent=[false,false];researched=false;selected=null;likes=[[],[]];flow={memory:[null,null],parts:{}};
+  plans[viewer]=copy(p);drafts[viewer]=null;consent=[false,false];researched=false;selected=null;likes=[[],[]];flow={memory:[null,null],parts:{}};
  }else if(action==="concierge-day-alternative"){
   consent[viewer]=body.agree===true;researched=false;selected=null;
  }else if(action==="concierge-discovery-like"){
@@ -76,3 +78,4 @@ export async function demoRequest(action,body={}){
  }else throw Error("This action is not available in the sample preview.");
  revision++;return view(true);
 }
+

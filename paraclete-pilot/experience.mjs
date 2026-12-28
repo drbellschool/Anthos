@@ -1,4 +1,4 @@
-import {normalizeTrip,sameTrip,tripNights,tripPayload,tripOptions,tripLabel,tripDetail,renderTripFields} from "../discovery-pilot/trip-dates.mjs?v=1";
+import {normalizeTrip,sameTrip,tripNights,tripPayload,tripOptions,tripLabel,tripDetail,renderTripFields} from "../discovery-pilot/trip-dates.mjs?v=2";
 // Couple-facing adventure presentation. Submissions remain scoped to the verified couple.
 const dateParts=value=>{
  if(!value)return null;
@@ -13,8 +13,8 @@ const time=value=>{
  return (h%12||12)+(m?":"+String(m).padStart(2,"0"):"")+" "+(h<12?"AM":"PM");
 };
 const money=value=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:Number(value)%1?2:0}).format(value);
-const journeyLabels=["Dates","Explore","Plan","Confirm","Memories"];
-const journeyKeys=["setup","explore","plan","confirm","memory"];
+const journeyLabels=["Preferences","Agreement","Explore","Plan","Confirm","Memories"];
+const journeyKeys=["preferences","setup","explore","plan","confirm","memory"];
 const selection={viewer:null,frontier:null,current:null};
 export function journeyProgress(view,now=new Date()){
  const p=view.planning,a=view.concierge,own=normalizeTrip(view.planChoices?.own),partner=normalizeTrip(view.planChoices?.partner);
@@ -29,28 +29,31 @@ export function journeyProgress(view,now=new Date()){
 }
 function journeyRail(parent,view,h){
  const {add,button}=h,p=journeyProgress(view);
+ const prefsDone=!!view.planning&&view.planning.intakeReady!==false;
+ const frontier=prefsDone?p.frontier+1:0,complete=[prefsDone,...p.complete];
  const viewer=view.name+"|"+view.partnerName;
- if(selection.viewer!==viewer||selection.frontier!==p.frontier){
-  selection.viewer=viewer;selection.frontier=p.frontier;selection.current=p.frontier;
+ if(selection.viewer!==viewer||selection.frontier!==frontier){
+  selection.viewer=viewer;selection.frontier=frontier;selection.current=frontier;
  }
- if(selection.current==null||selection.current>p.frontier)selection.current=p.frontier;
+ if(selection.current==null||selection.current>frontier)selection.current=frontier;
  const active=selection.current,container=add(parent,"section",undefined,"pc-journey");
  const top=add(container,"div",undefined,"pc-journey-status");
  add(top,"span","Our adventure","pc-eyebrow");
  add(top,"strong",journeyLabels[active]+" · "+(active+1)+" of "+journeyLabels.length);
  const rail=add(container,"nav",undefined,"pc-journey-rail");rail.setAttribute("aria-label","Adventure planning progress");
- const jump=target=>{if(target<=p.frontier){selection.current=target;h.rerender?.(true)}};
+ const jumpTo=target=>{if(target<=frontier){selection.current=target;h.rerender?.(true)}};
+ const jump=target=>jumpTo(target+1);
  journeyLabels.forEach((label,i)=>{
-  const b=button(rail,undefined,()=>jump(i),"pc-journey-step"+(p.complete[i]?" done":"")+(i===active?" active":""),i>p.frontier);
+  const b=button(rail,undefined,()=>jumpTo(i),"pc-journey-step"+(complete[i]?" done":"")+(i===active?" active":""),i>frontier);
   // A visible dot shows actual saved progress, not a merely visited screen.
-  add(b,"span",p.complete[i]?"✓":String(i+1),"pc-journey-dot");
+  add(b,"span",complete[i]?"✓":String(i+1),"pc-journey-dot");
   add(b,"span",label,"pc-journey-label");
-  b.setAttribute("aria-label",label+(i>p.frontier?" (locked)":p.complete[i]?" (complete)":""));
+  b.setAttribute("aria-label",label+(i>frontier?" (locked)":complete[i]?" (complete)":""));
   if(i===active)b.setAttribute("aria-current","step");
  });
- const meter=add(container,"div",undefined,"pc-journey-meter");meter.setAttribute("role","progressbar");meter.setAttribute("aria-valuemin","0");meter.setAttribute("aria-valuemax",String(journeyLabels.length));meter.setAttribute("aria-valuenow",String(p.complete.filter(Boolean).length));meter.setAttribute("aria-label","Completed planning stages");
- const fill=add(meter,"span");if(fill.style)fill.style.width=(p.complete.filter(Boolean).length/journeyLabels.length*100)+"%";
- return {key:journeyKeys[active],p,jump};
+ const meter=add(container,"div",undefined,"pc-journey-meter");meter.setAttribute("role","progressbar");meter.setAttribute("aria-valuemin","0");meter.setAttribute("aria-valuemax",String(journeyLabels.length));meter.setAttribute("aria-valuenow",String(complete.filter(Boolean).length));meter.setAttribute("aria-label","Completed planning stages");
+ const fill=add(meter,"span");if(fill.style)fill.style.width=(complete.filter(Boolean).length/journeyLabels.length*100)+"%";
+ return {key:journeyKeys[active],p,jump,jumpTo};
 }
 function compactTrip(parent,view,h,stage){
  const {add,button,first,formatDate}=h,p=view.planning,t=normalizeTrip(view.planChoices?.own),c=view.concierge?.context;
@@ -71,13 +74,24 @@ export function premiumPlans(view,h){
  const suggested=ready?(partner||own||sharedOptions[0]):null,dt=dateParts(suggested?.departureDate),c=view.concierge?.context,nights=tripNights(suggested);
  const name=first(view.name),other=first(view.partnerName);
  const stage=journeyRail(app,view,h);
+ if(stage.key==="preferences"){
+  const hero=add(app,"section",undefined,"pc-hero pc-preference-hero");const image=add(hero,"img",undefined,"pc-hero-photo");image.src="/paraclete-pilot/hero.webp";image.alt="";const copy=add(hero,"div",undefined,"pc-hero-copy");add(copy,"div",name+" & "+other,"pc-couple");add(copy,"h1","Make a little time for us.");
+  const section=add(app,"section",undefined,"pc-invitation");add(section,"h2",view.own?.consent?"Your preferences are saved.":"What would you love?");
+  const pair=add(section,"div",undefined,"pc-date-status");
+  for(const [person,done] of [[name,view.own?.consent],[other,view.partnerSubmitted]]){const status=add(pair,"div",undefined,"pc-person-status");add(status,"span",person);add(status,"strong",done?"✓ Submitted":"In progress")}
+  if(view.own?.consent&&!view.partnerSubmitted)add(section,"p","Waiting for "+other+" to finish. You can still review your own preferences.","muted");
+  button(section,view.personalPlanDraft?"Resume my preferences":view.own?.consent?"Review my preferences":"Let's begin",()=>openIntake(0),"pc-primary");
+  if(ready)button(section,"Continue to agreement",()=>stage.jumpTo(1),"secondary");
+  if(view.submittedPreferences?.length){const compare=add(app,"details",undefined,"pc-preferences");add(compare,"summary","Compare submitted preferences");renderCouplePreferences(view,{...h,app:compare})}
+  return;
+ }
  if(stage.key!=="setup"){
   compactTrip(app,view,h,stage);
   if(view.concierge)renderConcierge(view,{...h,premium:true,journeyStage:stage.key,jumpJourney:stage.jump});
   else add(app,"p","Your planning details are loading.","muted");
   return;
  }
- const hero=add(app,"section",undefined,"pc-hero");
+ const hero=add(app,"section",undefined,"pc-hero pc-agreement-hero");
  const image=add(hero,"img",undefined,"pc-hero-photo");image.src="/paraclete-pilot/hero.webp";image.alt="";image.fetchPriority="high";
  const copy=add(hero,"div",undefined,"pc-hero-copy");
  add(copy,"div",name+" & "+other,"pc-couple");
@@ -214,3 +228,4 @@ export function renderCouplePreferences(view,h){
  if(view.planBasicsReady)button(compare,view.own?.consent?"Edit my interests & travel":"Complete my adventure preferences",()=>openIntake(1),"small secondary");
 }
 function prefsDiffer(p){return p[0].budget!==p[1].budget}
+

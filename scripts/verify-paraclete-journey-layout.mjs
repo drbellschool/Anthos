@@ -14,7 +14,7 @@ document.addEventListener("DOMContentLoaded",async()=>{
  const metrics=()=>{
   const rail=q(".pc-journey-rail"),steps=all(".pc-journey-step"),dots=all(".pc-journey-dot"),r=rail.getBoundingClientRect();
   check(getComputedStyle(rail).display==="grid","Rail CSS missing");
-  check(steps.length===5&&steps.every(x=>Math.abs(x.getBoundingClientRect().top-r.top)<2),"Progress steps stacked vertically");
+  check(steps.length===6&&steps.every(x=>Math.abs(x.getBoundingClientRect().top-r.top)<2),"Progress steps stacked vertically");
   check(steps.every(x=>x.getBoundingClientRect().width<=innerWidth/4),"Progress buttons oversized");
   check(dots.every(x=>x.getBoundingClientRect().height<=34),"Progress dots oversized");
   check(q(".pc-journey").getBoundingClientRect().height<=100,"Progress rail too tall");
@@ -59,3 +59,4 @@ try{
  child.stdout.on("data",b=>out+=b);child.stderr.on("data",b=>err+=b);
  const timer=setTimeout(()=>child.kill(),45000);const code=await new Promise((r,j)=>{child.on("error",j);child.on("exit",r)});clearTimeout(timer);assert.equal(code,0,err.slice(-1000));const result=out.match(/<pre id="result">([^<]*)<\/pre>/)?.[1];assert.equal(result,"PARACLETE_JOURNEY_LAYOUT_PASS",result||"No mobile browser result");console.log(result);
 }finally{server.close()}
+
