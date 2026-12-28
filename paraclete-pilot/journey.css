@@ -2,7 +2,7 @@
 .pc-journey{margin:0 0 15px;padding:9px 2px 12px;border-bottom:1px solid #a68e5540}
 .pc-journey-status{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:13px}
 .pc-journey-status strong{color:#f1d8ae;font-size:.74rem;font-weight:600}
-.pc-journey-rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative;gap:0;isolation:isolate}
+.pc-journey-rail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));position:relative;gap:0;isolation:isolate}
 .pc-journey-rail::before{content:"";position:absolute;top:16px;left:10%;right:10%;height:1px;background:#536550;z-index:-1}
 .paraclete-premium .pc-journey-rail .btn.pc-journey-step{background:transparent;border:0;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;color:#c3d0be;padding:0 2px;min-height:55px;margin:0;min-width:0;font-size:.67rem;line-height:1.2;font-weight:550;white-space:normal}
 .pc-journey-dot{display:grid;place-items:center;width:32px;height:32px;background:#17382b;border:1px solid #71816b;color:#b6c5b5;border-radius:50%;font-size:.75rem;font-weight:650}
@@ -65,7 +65,7 @@
 .pc-journey-status{margin-bottom:7px;align-items:center}
 .pc-journey-status .pc-eyebrow{font-size:.63rem;letter-spacing:.12em}
 .pc-journey-status strong{font-size:.72rem;font-variant-numeric:tabular-nums;white-space:nowrap}
-.paraclete-premium .pc-journey-rail{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:0}
+.paraclete-premium .pc-journey-rail{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));gap:0}
 .paraclete-premium .pc-journey-rail .btn.pc-journey-step{width:100%;min-height:47px;min-width:0;display:flex!important;flex-direction:column;gap:4px;margin:0;padding:0 1px;background:transparent!important;border:0!important;box-shadow:none!important;font-size:.66rem;font-weight:550}
 .pc-journey-dot{width:28px;height:28px;font-size:.72rem;flex:none}
 .pc-journey-rail::before{top:14px}
@@ -217,3 +217,11 @@
 
 @keyframes pc-slide-back{from{transform:translateX(-18px);opacity:.7}to{transform:translateX(0);opacity:1}}
 @media(prefers-reduced-motion:no-preference){.pc-thumb-panel.pc-thumb-back{animation:pc-slide-back .26s cubic-bezier(.2,.65,.3,1)}}
+
+/* Keep every stage on one row and controls in the thumb zone. */
+.paraclete-premium .pc-journey-rail{grid-template-columns:repeat(6,minmax(0,1fr))}
+.paraclete-premium .pc-calendar [hidden]{display:none!important}
+.paraclete-premium .pc-thumb-dock{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,580px);padding:10px 20px calc(10px + env(safe-area-inset-bottom));margin:0;z-index:21;box-shadow:0 -8px 22px #081a1477}
+.paraclete-premium .no-nav main:has(.pc-thumb-dock){padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+@media(max-width:350px){.paraclete-premium .pc-thumb-dock{padding-left:13px;padding-right:13px}}
+@media(min-width:600px){.paraclete-premium .pc-thumb-dock{bottom:24px;border-radius:0 0 25px 25px}}

@@ -1,4 +1,4 @@
-import {normalizeTrip,sameTrip,tripNights,tripPayload,tripOptions,tripLabel,tripDetail,renderTripFields} from "../discovery-pilot/trip-dates.mjs?v=2";
+import {normalizeTrip,sameTrip,tripNights,tripPayload,tripOptions,tripLabel,tripDetail,renderTripFields} from "../discovery-pilot/trip-dates.mjs?v=3";
 // Couple-facing adventure presentation. Submissions remain scoped to the verified couple.
 const dateParts=value=>{
  if(!value)return null;

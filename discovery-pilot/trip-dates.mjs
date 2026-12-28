@@ -61,11 +61,11 @@ function renderManualTripFields(parent,{add,textField,button,setAlert},initial,s
 
 // Calendar taps choose one date or a range; confirmation is intentional to avoid accidental proposals.
 export function renderTripFields(parent,h,initial,submit,options={}){
- const {add,button,setAlert}=h,{label="Propose this date",rangeLabel="Propose this trip",allowSingle=true}=options;
+ const {add,button,setAlert}=h,{label="Propose this date",rangeLabel="Propose this trip",allowSingle=true,monthHint=null}=options;
  const t=normalizeTrip(initial),wrap=add(parent,"div",undefined,"pc-calendar");
  const d=new Date(),today=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
  let a=t?.departureDate??null,b=t&&tripNights(t)?t.returnDate:null,main=t?.date??null;
- let month=new Date((a??today).slice(0,7)+"-01T12:00:00Z");
+ let month=new Date((a??(validTripDate(monthHint)?monthHint:today)).slice(0,7)+"-01T12:00:00Z");
  const fmt=v=>new Intl.DateTimeFormat("en-US",{month:"short",day:"numeric",timeZone:"UTC"}).format(new Date(v+"T12:00:00Z"));
  const controls=add(wrap,"div",undefined,"pc-calendar-nav");
  const head=add(controls,"strong","");const prev=button(controls,"‹",()=>changeMonth(-1),"small secondary");prev.setAttribute("aria-label","Previous month");const next=button(controls,"›",()=>changeMonth(1),"small secondary");next.setAttribute("aria-label","Next month");
@@ -85,7 +85,7 @@ export function renderTripFields(parent,h,initial,submit,options={}){
   for(let i=1;i<=last.getUTCDate();i++){const value=new Date(Date.UTC(month.getUTCFullYear(),month.getUTCMonth(),i,12)).toISOString().slice(0,10),selected=value===a||value===b,inRange=!!a&&!!b&&value>=a&&value<=b;
    const day=button(grid,String(i),()=>select(value),"pc-calendar-day"+(selected?" selected":"")+(inRange?" in-range":""),value<today&&value!==a&&value!==b);day.setAttribute("aria-label",fmt(value)+(selected?" selected":""));day.setAttribute("aria-pressed",String(selected));}
   summary.replaceChildren();add(summary,"strong",a?(b?fmt(a)+" – "+fmt(b):fmt(a)):"Tap your first date");
-  add(summary,"small",a?(b?tripNights({date:main,departureDate:a,returnDate:b})+" night(s) · Main adventure "+fmt(main):"Single day · tap another date for a getaway"):"One date for a day out, two for a getaway.");
+  add(summary,"small",a?(b?tripNights({date:main,departureDate:a,returnDate:b})+(tripNights({date:main,departureDate:a,returnDate:b})===1?" night":" nights")+" · Main adventure "+fmt(main):"Single day · tap another date for a getaway"):"One date for a day out, two for a getaway.");
   extra.hidden=!b;mainInput.min=a??"";mainInput.max=b??"";mainInput.value=main??"";choose.textContent=b?rangeLabel:label;choose.disabled=!a||!b&&!allowSingle;clear.hidden=!a;
  }
  paint();return wrap;

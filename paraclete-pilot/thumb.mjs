@@ -1,4 +1,4 @@
-import {tripOptions,tripLabel,tripDetail,tripNights,sameTrip,renderTripFields} from "../discovery-pilot/trip-dates.mjs?v=2";
+import {tripOptions,tripLabel,tripDetail,tripNights,sameTrip,renderTripFields} from "../discovery-pilot/trip-dates.mjs?v=3";
 import {MOODS,INTERESTS,SCOPES,localFields} from "../discovery-pilot/paraclete.mjs?v=20";
 const titles=["Budget","Time","Childcare","Dates","Travel","Mood","Interests","Details","Ready"];
 let lastStep=null;
@@ -38,11 +38,11 @@ export function renderThumbPreferences(h,p,step){
   const g=grid();for(const value of ["Not needed","Arranged","Needs coordination","Prefer at-home"])option(g,value,null,p.childcare===value,()=>{p.childcare=value;next()});canContinue=!!p.childcare;
  }else if(step===3){
   heading("When can we escape?","Tap one day or two dates for a getaway. Add more than one possibility.");
-  renderTripFields(panel,h,null,t=>{const all=tripOptions(p.dates,p.tripOptions);if(all.some(x=>sameTrip(x,t))){setAlert("That option is already saved.");return}if(all.length>=14){setAlert("Choose up to 14 options.");return}if(tripNights(t))p.tripOptions.push(t);else p.dates.push(t.date);save(step)},{label:"Add date option",rangeLabel:"Add getaway option"});
+  renderTripFields(panel,h,null,t=>{const all=tripOptions(p.dates,p.tripOptions);if(all.some(x=>sameTrip(x,t))){setAlert("That option is already saved.");return}if(all.length>=14){setAlert("Choose up to 14 options.");return}if(tripNights(t))p.tripOptions.push(t);else p.dates.push(t.date);save(step)},{label:"Add date option",rangeLabel:"Add getaway option",monthHint:tripOptions(p.dates,p.tripOptions).at(-1)?.departureDate});
   const choices=add(panel,"div",undefined,"pc-thumb-saved");for(const t of tripOptions(p.dates,p.tripOptions))button(choices,tripLabel(t,formatDate)+(tripNights(t)?" · "+tripDetail(t,formatDate):"")+" ×",()=>{p.dates=p.dates.filter(v=>!sameTrip({date:v},t));p.tripOptions=p.tripOptions.filter(v=>!sameTrip(v,t));save(step)},"small secondary");
  }else if(step===4){
   heading("How far should we go?","Set the search radius from your registered ZIP or chosen city.");
-  const l=local(),g=grid();for(const n of [5,10,15,25,40,50,60,75,100,150,200,250,350])option(g,n+" mi",null,l.miles===n,()=>{l.miles=n;next()});
+  const l=local(),g=grid();for(const n of [...new Set([10,25,50,75,100,150,250,350,l.miles])].sort((a,b)=>a-b))option(g,n+" mi",null,l.miles===n,()=>{l.miles=n;next()});
   const d=custom("Customize search city, radius & timing");const get=localFields(d,l,registeredZip,h,()=>{},{optional:true,showPractical:true,mainDay:true});button(d,"Use these details",()=>{const v=get();if(!v)return;if(v.childcareCost>p.budget){setAlert("Childcare exceeds your total budget.");return}p.local=v;next()},"small");
  }else if(step===5){heading("What should it feel like?","Choose as many moods as you like.");selectMulti(MOODS,"moods")
  }else if(step===6){heading("What sounds fun?","Pick the experiences that catch your eye.");selectMulti(INTERESTS,"interests")

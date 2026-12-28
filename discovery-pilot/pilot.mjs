@@ -1,7 +1,7 @@
-import {tripOptions,tripLabel,tripDetail,sameTrip,tripNights,renderTripFields} from "./trip-dates.mjs?v=2";
+import {tripOptions,tripLabel,tripDetail,sameTrip,tripNights,renderTripFields} from "./trip-dates.mjs?v=3";
 import {renderConcierge,localFields,acceptConciergeLive,SCOPES,MOODS,INTERESTS} from "./paraclete.mjs?v=20";
-import {premiumPlans,renderCouplePreferences,journeyProgress} from "../paraclete-pilot/experience.mjs?v=8";
-import {renderThumbPreferences} from "../paraclete-pilot/thumb.mjs?v=1";
+import {premiumPlans,renderCouplePreferences,journeyProgress} from "../paraclete-pilot/experience.mjs?v=9";
+import {renderThumbPreferences} from "../paraclete-pilot/thumb.mjs?v=2";
 import {pilotEntryKind,pilotRedirect} from "./pilot-entry.mjs";
 // Anthos mobile customer journey. No third-party assets, tracking, or local token storage.
 const app=document.querySelector("#app"),topbar=document.querySelector("#topbar"),nav=document.querySelector("#nav"),alerts=document.querySelector("#alerts"),shell=document.querySelector(".shell");
