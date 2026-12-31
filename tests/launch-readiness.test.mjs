@@ -27,3 +27,8 @@ test("primary registry mounted with old progress and fidelity panels preserved",
  const html=readFileSync(new URL("../admin/index.html",import.meta.url),"utf8");assert.ok(html.indexOf('id="anthosLaunchTracker"')<html.indexOf('id="anthos5Fidelity"'));
  assert.match(html,/launch-readiness\.mjs/);assert.match(html,/class="progress-panel launch-archive"/);assert.match(html,/id="productCompletion"/);assert.match(html,/id="featureList"/);
 });
+test("launch readiness registry renders in a real desktop and narrow mobile browser",{skip:process.env.GITHUB_ACTIONS!=="true",timeout:60000},async()=>{
+ const {execFile}=await import("node:child_process");const {promisify}=await import("node:util");
+ const result=await promisify(execFile)(process.execPath,["scripts/verify-launch-readiness-browser.mjs"],{timeout:55000});
+ assert.match(result.stdout,/LAUNCH_READINESS_BROWSER_PASS/);
+});

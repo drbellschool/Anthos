@@ -216,5 +216,26 @@
     "skipped": 11,
     "legacyGate": "Blocked; G1–G7 partial, G8 blocked. No bypass.",
     "releaseEligible": false
-  }
+  },
+  "candidateEvaluations": [
+    {
+      "sha": "f0178fc9f4dfb5fe2c0a5502d28c292129a3df1a",
+      "environment": "GitHub Actions draft PR #149",
+      "timestamp": "2026-12-31T13:29:34Z",
+      "verifier": "GitHub Actions; results inspected in workflow job output",
+      "criteria": [
+        "R01",
+        "R02",
+        "R03"
+      ],
+      "general": "https://github.com/drbellschool/Anthos/actions/runs/52973200377",
+      "fidelity": "https://github.com/drbellschool/Anthos/actions/runs/52973200397",
+      "passed": 879,
+      "failed": 0,
+      "skipped": 11,
+      "result": "Application tests, focused Atlas tests, Discovery/Paraclete tests, premium mobile browser, unified studio browser, 5.x fidelity integrity, source recovery and synthetic schema rehearsal passed.",
+      "blocker": "Legacy Atlas release certification failed; 11 skips require classification; deploy enforcement, owner approval and production rollback rehearsal remain unverified.",
+      "approval": null
+    }
+  ]
 }
