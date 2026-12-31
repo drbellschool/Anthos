@@ -1,0 +1,43 @@
+# Phase 0 release-control verification (R01–R03)
+
+## Scope and current release status
+
+Current deployed production remains READY on `52ccca5f98817a73efdc00706248d3724d00679a`, Vercel `dpl_9LMyuiLGdzLUkwryr9YbkqQnZzxY`. Main is an ancestor with no independent changes. Draft PR [#149](https://github.com/drbellschool/Anthos/pull/149) targets the active production source branch. Do not merge or promote this review without owner review. No existing customer route, content, data, provider credentials or billing was modified.
+
+The latest inspected review SHA `7e866d40e4ed15cd1f1e66f6960d8433de3f2290` passed 880/891 general tests (11 skipped, no failures) and all fidelity workflow jobs, including current tracker desktop/mobile. [General CI](https://github.com/drbellschool/Anthos/actions/runs/52973572078) still failed the original Atlas release gate. [Fidelity CI](https://github.com/drbellschool/Anthos/actions/runs/52973572146) passed; it is not software certification.
+
+## R02 — distinct regression and certification evidence
+
+The [legacy skip register](LEGACY-SKIP-REGISTER.json) lists all 11 literal old UI assertions and exact replacement test titles, explains why the assertions cannot apply to the currently served browser UI, and identifies later acceptance work. Originals have not been deleted or converted to passing no-ops. The runtime TAP auditor fails on missing, unregistered or extra skips. The legacy API and admin handlers are still present; the retired HTML is not proof of safe server retirement. Current user privacy, individual completion, real carrier parity and human editorial acceptance remain mandatory.
+
+The existing `atlas-release-gate` is unchanged. The new `production-release-eligibility` job runs even if its dependencies fail, are cancelled or skipped; it rejects missing/non-success general and focused checks, invokes the original legacy and 5.x software verifiers, and requires accepted P0/operational release evidence. Native Vercel promotion checks must also require `fidelity`, `source-recovery`, `phase0-rollback-source`, and `comic-schema-rehearsal` on the exact deployed commit. The general workflow now also runs on production source branch pushes, not just main and PRs.
+
+**Important:** CI alone is not a production traffic lock. GitHub reports no required status checks on `feature/anthos-5-fidelity` and no repository rulesets. The existing production deployment was READY although its general workflow was red. We must configure actual native deployment checks and verify a failing candidate is held; no claims of enforcement yet. The new workflow is a review-branch proposal, not a modification to live project settings. Exact deployed SHA, branch and project ownership must be checked before policy configuration.
+
+### Required promotion policy (owner review before applying)
+
+- Vercel project `threefold-preview`, environment Production only: require `production-release-eligibility` and the named fidelity, source-recovery, phase0-rollback-source and comic-schema-rehearsal checks. No force promotion or bypass.
+- Require reviewed GitHub PRs on the actual production source branch and main; do not require merely successful preview deployment as proof of release certification. Apply rules in the account UI if the connection lacks repository administration permission.
+- Verify a failed release check holds a staged candidate without production-domain assignment. Use isolated non-customer preview or staged build only after approval; do not test by deliberately breaking live traffic.
+- Only then can production enforcement be recorded as verified. If platform capabilities prevent setting checks, stop and record the gap; never report success based solely on repo workflow presence.
+
+### Legacy Atlas versus Phase 0 exit
+
+Existing 5.x mapping remains binding. The Atlas certification script requires real-model/human evidence, and 5.x software certification requires later milestones. The Phase 0 contract remains unchanged unless Adam explicitly approves a new contract version distinguishing green engineering jobs and demonstrated fail-closed production promotion from actual release certification. Such a revision would not weaken any paid-launch or legacy cutover condition. Do not mark R02 complete just because the release lock correctly rejects the candidate.
+
+## R01 — non-destructive recovery / rollback runbook
+
+| Role | Exact Git SHA | Vercel immutable deployment |
+|---|---|---|
+| Current production | `52ccca5f98817a73efdc00706248d3724d00679a` | `dpl_9LMyuiLGdzLUkwryr9YbkqQnZzxY` |
+| Previous READY rollback target | `5cea21983022901574a71f655e22526cb9d77665` | `dpl_7zWV7JkVK8o8uk5ALNXU6Lao8htU` |
+
+Both were reported READY and rollback eligible in Vercel during the read-only inspection. This is not proof of restored production. The separate source recovery job checks candidate ancestry, exact current/fallback Git trees, validates required source files in isolated detached worktrees, and leaves the checkout unchanged. The existing synthetic comic-schema restore job is independent and uses disposable data.
+
+**Before an authorized production change:** verify custom-domain alias and current deployment ID; compare source branch to latest main, review all checks/current SHA, confirm prior deployment remains rollback eligible, verify no incompatible DB migration or queue change, confirm owner authorization and incident responder.
+
+**If an authorized rollout needs rollback:** confirm desired prior immutable production ID and current environment; stop rollout, use Vercel rollback to that exact approved deployment (not preview), inspect production alias reassignment/health, confirm no unexpected messages/charges or schema state change, preserve logs and record new incident. Do not roll back database or backups without separate approval and tested recovery. After rollback, review auto-assignment settings before any subsequent promote. Read-only inventory and isolated Git recovery are completed separately from actual traffic rollback; a safe platform-level rehearsal remains outstanding.
+
+## R03 — preservation and review
+
+The canonical issue #4 remains the source of product scope and its historical body is preserved. The evidence tracker adds Phase 0 findings and reviewed candidates without claiming verification. Existing 5.x legacy mapping and 16 operational gates remain intact. Review the actual proposed dashboard and accept the exact tested implementation before marking any criterion complete.

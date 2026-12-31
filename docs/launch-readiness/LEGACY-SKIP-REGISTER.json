@@ -1,0 +1,164 @@
+{
+  "schemaVersion": 1,
+  "source": "https://github.com/drbellschool/Anthos/actions/runs/52973572078",
+  "classification": "archived UI expectation; original assertion retained",
+  "policy": "Exact count is not proof of launch readiness. Unknown skips fail CI. Current replacement test coverage is not certification of legacy retirement, customer E2E or carrier delivery. Closure requires owner acceptance of the classification.",
+  "skips": [
+    {
+      "file": "tests/interactive-branching-pilot.test.mjs",
+      "title": "fixed-height mobile pilot keeps scene and chat in separate scroll areas",
+      "reason": "Retired 1.x/2.x chat layout; 3.x browser uses private scene and conversation; 5.x uses a daily comic reader, not a fixed-height shared chat.",
+      "replacement": {
+        "file": "tests/jj3-conversation-ui.test.mjs",
+        "title": "both private character screens use one natural chat composer"
+      },
+      "remainingCriteria": [
+        "R07",
+        "R15"
+      ],
+      "remainingVerification": "Verify current mobile reader usability; fixed-height old layout is not a current assertion."
+    },
+    {
+      "file": "tests/interactive-branching-pilot.test.mjs",
+      "title": "feedback remains anchored and distinct from live dialogue sent to OpenAI",
+      "reason": "Old outcome-feedback UI retired; approved 5.x separates editorial review and participant responses.",
+      "replacement": {
+        "file": "tests/jj54-edit.test.mjs",
+        "title": "multi-panel edit saves together, invalidates audits, retains old safe page"
+      },
+      "remainingCriteria": [
+        "R15",
+        "R28"
+      ],
+      "remainingVerification": "Role/permission and feedback isolation in the current reader still require full acceptance."
+    },
+    {
+      "file": "tests/live-pilot-room.test.mjs",
+      "title": "pilot screens are real API-backed, not local mocked Sophia responses",
+      "reason": "Old HTML no longer loads pilot/app.js. Current legacy 3.x uses its own private API; current 5.x reader uses its own API.",
+      "replacement": {
+        "file": "tests/jj3-integration.test.mjs",
+        "title": "3.0 private character conversation is distinct, with genuine character introductions"
+      },
+      "remainingCriteria": [
+        "R05",
+        "R15",
+        "R20"
+      ],
+      "remainingVerification": "Mock integration is not live provider or customer E2E proof."
+    },
+    {
+      "file": "tests/message-first-team.test.mjs",
+      "title": "fluid rooms are distinct from legacy pilot rooms and require two spouse contributions",
+      "reason": "Fluid shared-chat UI replaced by private character conversations and authored daily comics; legacy backend remains.",
+      "replacement": {
+        "file": "tests/jj3-integration.test.mjs",
+        "title": "3.0 two private coaches must both confirm; one shared outcome; fresh next-scene character hook"
+      },
+      "remainingCriteria": [
+        "R08",
+        "R15"
+      ],
+      "remainingVerification": "Old fluid backend non-destructive compatibility remains in scope; new comics do not require coaching-driven plot."
+    },
+    {
+      "file": "tests/message-first-team.test.mjs",
+      "title": "the browser and future SMS use identical chapter delivery even without any spouse message",
+      "reason": "Eight-chapter fluid messages replaced by immutable seven-day editions; old browser/SMS parity claim was specific to old transport.",
+      "replacement": {
+        "file": "tests/comic-pilot-snapshot.test.mjs",
+        "title": "snapshot pins all seven real page references, anchored annotations, and three optional interactions"
+      },
+      "remainingCriteria": [
+        "R15",
+        "R30"
+      ],
+      "remainingVerification": "Actual carrier and browser parity is still R30; no carrier evidence claimed."
+    },
+    {
+      "file": "tests/pilot-answer-clarity.test.mjs",
+      "title": "reviewing spouse has explicit approval and discussion alternatives",
+      "reason": "Old joint final-answer UI is retired; current shared planning requires both spouses' approval, while the comic reader records individual participation.",
+      "replacement": {
+        "file": "tests/paraclete-planner.test.mjs",
+        "title": "at-home itinerary and per-part revision/approval gates"
+      },
+      "remainingCriteria": [
+        "R15",
+        "R25"
+      ],
+      "remainingVerification": "Current independent response and approval E2E remain required."
+    },
+    {
+      "file": "tests/pilot-answer-clarity.test.mjs",
+      "title": "avoid overlapping Back to conversation and Keep talking buttons",
+      "reason": "Obsolete old button names; current comic reader has two distinct completion actions.",
+      "replacement": {
+        "file": "tests/comic-pilot-startup.test.mjs",
+        "title": "only two chapter actions; finishing saves current chapter without downloading next page"
+      },
+      "remainingCriteria": [
+        "R07",
+        "R15"
+      ],
+      "remainingVerification": "Current mobile reader visual E2E remains required."
+    },
+    {
+      "file": "tests/pilot-conversation-readiness.test.mjs",
+      "title": "phone UI lets either spouse continue or explicitly choose ready",
+      "reason": "Old shared-chat readiness screen is retired; reader saves either individual completion or continue.",
+      "replacement": {
+        "file": "tests/comic-pilot-startup.test.mjs",
+        "title": "continue saves current chapter and loads next; failed save does not claim completion"
+      },
+      "remainingCriteria": [
+        "R08",
+        "R15"
+      ],
+      "remainingVerification": "Two independently authenticated current spouses must still be tested."
+    },
+    {
+      "file": "tests/pilot-longform-feedback.test.mjs",
+      "title": "pilot editor can critique chapters, individual options, messages, shared answer, and general UX",
+      "reason": "Old 1.x/2.x comment modal retired; new 5.x chapter editing retains prior safe art and invalidates affected reviews.",
+      "replacement": {
+        "file": "tests/jj54-edit.test.mjs",
+        "title": "multi-panel edit saves together, invalidates audits, retains old safe page"
+      },
+      "remainingCriteria": [
+        "R28"
+      ],
+      "remainingVerification": "Current editor human approval, evidence retention and clickable blocker journey still required."
+    },
+    {
+      "file": "tests/pilot-render-regression.test.mjs",
+      "title": "generic pilot room creation now opts into fluid mode without mutating classic sessions",
+      "reason": "Public pilot create routes now target 3.x; historical admin handlers and legacy room records remain, so no retirement certification is claimed.",
+      "replacement": {
+        "file": "tests/jj3-integration.test.mjs",
+        "title": "3.0 private character conversation is distinct, with genuine character introductions"
+      },
+      "remainingCriteria": [
+        "R01",
+        "R04",
+        "R05"
+      ],
+      "remainingVerification": "Validate old-room compatibility and prove P7.4 retirement before cutover; do not invoke live room creation."
+    },
+    {
+      "file": "tests/pilot-sophia-names-listening.test.mjs",
+      "title": "room collects names at consent, supports edits, and includes them in spouse message labels",
+      "reason": "Old shared-chat participant name widgets are no longer rendered; current 3.x join collects individual names with consent.",
+      "replacement": {
+        "file": "tests/pilot-sophia-names-listening.test.mjs",
+        "title": "name is user-controlled, consent-gated and persists in server-only pilot participant record"
+      },
+      "remainingCriteria": [
+        "R04",
+        "R05",
+        "R06"
+      ],
+      "remainingVerification": "Current account and display-name privacy E2E remains required."
+    }
+  ]
+}

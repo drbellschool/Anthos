@@ -1,7 +1,7 @@
 name: Anthos checks
 on:
   push:
-    branches: [main]
+    branches: [main, 'feature/anthos-5-fidelity']
   pull_request:
 jobs:
   tests:
@@ -15,7 +15,12 @@ jobs:
         with:
           node-version: "22"
       - name: Validate Anthos public site, demo, API and admin
-        run: node --test tests/*.test.mjs
+        shell: bash
+        run: |
+          set -o pipefail
+          node --test --test-reporter=tap tests/*.test.mjs | tee "$RUNNER_TEMP/anthos-tests.tap"
+      - name: Reject any unregistered test skips
+        run: node scripts/verify-test-skips.mjs "$RUNNER_TEMP/anthos-tests.tap"
 
   atlas-tests:
     runs-on: ubuntu-latest
@@ -42,3 +47,26 @@ jobs:
           node-version: "22"
       - name: Block 4.3 release until eight gates are proven
         run: node scripts/verify-atlas-release.mjs
+
+  production-release-eligibility:
+    # Always fail if any prerequisite is missing, cancelled, skipped or red.
+    # Do not use an implicitly skipped job as a required promotion check.
+    needs: [tests, atlas-tests, atlas-release-gate]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Require green engineering checks and all existing release certifications
+        env:
+          ANTHOS_CI_TESTS: ${{ needs.tests.result }}
+          ANTHOS_CI_ATLAS_TESTS: ${{ needs.atlas-tests.result }}
+          ANTHOS_CI_ATLAS_RELEASE: ${{ needs.atlas-release-gate.result }}
+        run: node scripts/verify-production-release.mjs

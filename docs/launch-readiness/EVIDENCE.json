@@ -11,7 +11,16 @@
     "deployment": "dpl_9LMyuiLGdzLUkwryr9YbkqQnZzxY",
     "deploymentUrl": "https://threefold-preview-qqifb3tzk-the-mind-s-eye.vercel.app/",
     "reviewBranch": "release/anthos-phase-0",
-    "note": "Pinned deployed baseline only; this registry does not assert that a staged review build is deployed or accepted."
+    "note": "Pinned deployed baseline only; this registry does not assert that a staged review build is deployed or accepted.",
+    "previousRollback": {
+      "sha": "5cea21983022901574a71f655e22526cb9d77665",
+      "tree": "3d53a27bc376fc0577e4acc47e27e9adace10b98",
+      "deployment": "dpl_7zWV7JkVK8o8uk5ALNXU6Lao8htU",
+      "state": "READY",
+      "rollbackCandidate": true,
+      "verification": "Observed Vercel metadata; no traffic mutation."
+    },
+    "tree": "1c548322987dcbd64552f18423a4cf853ad942c1"
   },
   "events": [
     {
@@ -236,6 +245,64 @@
       "result": "Application tests, focused Atlas tests, Discovery/Paraclete tests, premium mobile browser, unified studio browser, 5.x fidelity integrity, source recovery and synthetic schema rehearsal passed.",
       "blocker": "Legacy Atlas release certification failed; 11 skips require classification; deploy enforcement, owner approval and production rollback rehearsal remain unverified.",
       "approval": null
+    },
+    {
+      "sha": "7e866d40e4ed15cd1f1e66f6960d8433de3f2290",
+      "environment": "GitHub Actions draft PR #149",
+      "timestamp": "2026-12-31T13:31:54Z",
+      "verifier": "GitHub Actions; reported jobs and TAP verified",
+      "criteria": [
+        "R01",
+        "R02",
+        "R03"
+      ],
+      "general": "https://github.com/drbellschool/Anthos/actions/runs/52973572078",
+      "fidelity": "https://github.com/drbellschool/Anthos/actions/runs/52973572146",
+      "passed": 880,
+      "failed": 0,
+      "skipped": 11,
+      "result": "General application suite passed; the new permanent registry passed actual desktop and 390px mobile browser verification. Discovery/Paraclete, focused Atlas, unified studio, fidelity integrity and source/schema rehearsal passed.",
+      "blocker": "Atlas certification failed; release enforcement and owner acceptance remain outstanding. Exact tested SHA only.",
+      "approval": null
     }
-  ]
+  ],
+  "phase0Review": {
+    "asOf": "2026-12-31",
+    "status": "in-progress",
+    "reviewPR": "https://github.com/drbellschool/Anthos/pull/149",
+    "skipRegister": "docs/launch-readiness/LEGACY-SKIP-REGISTER.json",
+    "skipCount": 11,
+    "items": [
+      {
+        "criterion": "R01",
+        "title": "Reconciled deployed branch and main ancestry",
+        "state": "observed",
+        "detail": "Production remains READY on 52ccca5f; main is 490 commits behind, zero independent changes. PR #149 targets the actual deployed source, not stale main."
+      },
+      {
+        "criterion": "R01",
+        "title": "Rollback target inventory",
+        "state": "observed",
+        "detail": "Current immutable deployment and previous READY production deployment are both flagged rollback candidates by Vercel; isolated source-recovery job added. Actual traffic rollback is not tested."
+      },
+      {
+        "criterion": "R02",
+        "title": "11 historical UI skips classified",
+        "state": "review",
+        "detail": "Exact source assertions retained; every skip mapped to a named executable successor and remaining verification. Runtime skip audit fails on any unregistered skip. Legacy handlers remain; no cutover certification."
+      },
+      {
+        "criterion": "R02",
+        "title": "Production release lock",
+        "state": "review",
+        "detail": "Required-check policy is proposed in review branch. Production branch currently has no required GitHub status checks. Native Vercel deployment checks and a real failing-check hold still need verification; protected certification stays mandatory."
+      },
+      {
+        "criterion": "R03",
+        "title": "Permanent tracker and canonical 5.x scope",
+        "state": "observed",
+        "detail": "Passed 390px/desktop browser tests on 7e866d40. No owner acceptance or production merge; historical research, source and operational gates remain."
+      }
+    ]
+  }
 }

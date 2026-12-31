@@ -62,6 +62,24 @@ jobs:
           node --check "$work/api/jj44-illustration.mjs"
           echo "Isolated source recovery passed; deployment and database restore not tested."
 
+  phase0-rollback-source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Rehearse recovery of exact deployed source and previous rollback target without production access
+        env:
+          REVIEW_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: bash scripts/rehearse-phase0-source-recovery.sh "$REVIEW_SHA"
+
   comic-schema-rehearsal:
     runs-on: ubuntu-latest
     permissions:
