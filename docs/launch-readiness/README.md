@@ -29,3 +29,7 @@ Eleven skips need classification with evidence: fixed-height pilot scroll; feedb
 Existing G1–G8 dispositions are preserved as written, not marked complete: G1 identity (R04/R05/R15); G2 authored causality (R12/R16); G3 fiction vs genuine participant evidence (R15/R19/R21); G4 retire adaptive score-driven plot only after approved cutover (R12/R16); G5 incidental skills (R21); G6 privacy/human review (R05/R06/R13/R20); G7 couple-scoped progress and retention (R08/R15/R33); G8 real-model comics and human review (R13/R16/R34). This cross-reference supplements, not overrides, the existing 5.x milestone mapping. Review registry rendering, contract-stale evidence behavior, original register preservation, and issue #4 update before accepting R03.
 
 Phase 0 exit is R01–R03 verified on a named current candidate; only then proceed to customer foundation. No live billing, production deployment, SMS or data mutation authorized by this change.
+
+### Owner-approved contract clarification — December 31, 2026
+
+R02 v2 distinguishes Phase 0 engineering acceptance from paid-release certification; requires exact-candidate green engineering checks, documented skips and a demonstrated native fail-closed production promotion policy. Original R02 v1 remains in ROADMAP.json revision history. Paid release still requires all Atlas, 5.x, P0 and operations acceptance. This is not approval of any milestone.

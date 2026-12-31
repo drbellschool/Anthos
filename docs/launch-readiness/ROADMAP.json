@@ -46,13 +46,13 @@
       "id": "R02",
       "phase": 0,
       "priority": "P0",
-      "acceptance": "Diagnose current general app, discovery/Paraclete and Atlas gate failures; green full CI on pinned candidate with no unjustified critical skips; build deploy requires test pass.",
+      "acceptance": "Diagnose general app, Discovery/Paraclete and Atlas gate failures; pass engineering checks on the exact pinned candidate with no unjustified critical skips; demonstrate fail-closed native production promotion for missing or failed required checks. Atlas G1–G8, 5.x software/content certification, 2027 P0 and operational evidence, and owner acceptance remain mandatory before paid launch.",
       "reference": "#98, #110",
       "issues": [
         98,
         110
       ],
-      "contract": "2027-v1"
+      "contract": "2027-v2"
     },
     {
       "id": "R03",
@@ -545,6 +545,27 @@
         "R35",
         "R36"
       ]
+    }
+  ],
+  "contractRevisions": [
+    {
+      "criterion": "R02",
+      "previous": {
+        "id": "R02",
+        "phase": 0,
+        "priority": "P0",
+        "acceptance": "Diagnose current general app, discovery/Paraclete and Atlas gate failures; green full CI on pinned candidate with no unjustified critical skips; build deploy requires test pass.",
+        "reference": "#98, #110",
+        "issues": [
+          98,
+          110
+        ],
+        "contract": "2027-v1"
+      },
+      "approvedBy": "Adam Bell, product owner",
+      "approvedAt": "2026-12-31",
+      "decision": "Phase 0 engineering foundation acceptance is distinct from paid-release certification. No certification waiver, no production bypass, no criterion marked verified by approval alone.",
+      "reference": "https://github.com/drbellschool/Anthos/issues/4"
     }
   ]
 }

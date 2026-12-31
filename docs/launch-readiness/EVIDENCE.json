@@ -70,6 +70,22 @@
       "link": "https://github.com/drbellschool/Anthos/blob/52ccca5f98817a73efdc00706248d3724d00679a/docs/anthos-5.0/LEGACY-RELEASE-MAPPING.json",
       "blocker": "Tracker review/render and owner acceptance outstanding; no legacy gates waived.",
       "nextAction": "Review permanent registry and scope mapping; verify admin rendering, evidence staleness and preservation of original registers."
+    },
+    {
+      "sha": "52ccca5f98817a73efdc00706248d3724d00679a",
+      "environment": "Phase 0 review / production metadata",
+      "timestamp": "2026-12-31T18:08:13Z",
+      "verifier": "Product owner decision and exact-candidate GitHub Actions review",
+      "approval": null,
+      "id": "R02",
+      "contract": "2027-v2",
+      "criterion": "Diagnose general app, Discovery/Paraclete and Atlas gate failures; pass engineering checks on the exact pinned candidate with no unjustified critical skips; demonstrate fail-closed native production promotion for missing or failed required checks. Atlas G1–G8, 5.x software/content certification, 2027 P0 and operational evidence, and owner acceptance remain mandatory before paid launch.",
+      "status": "blocked",
+      "stage": 2,
+      "result": "Owner approved a versioned distinction between engineering acceptance and paid launch. Exact review candidate 583e0acedd7e768c830564fec1d069957deae8cc: 884 executed application tests passed, 11 classified legacy skips, zero failures; fidelity passed. Atlas and aggregate paid-release gates failed as expected.",
+      "link": "https://github.com/drbellschool/Anthos/actions/runs/53006391271",
+      "blocker": "Native promotion policy and fail-closed hold have not been verified. No release certification or live deployment acceptance is claimed.",
+      "nextAction": "Configure and independently verify required production checks. Keep all paid-release certification gates mandatory; do not promote a failed gate."
     }
   ],
   "operations": {
@@ -284,6 +300,26 @@
       "blocker": "Legacy Atlas certification and aggregate production-release-eligibility correctly failed; 5.x certification and launch register are also unaccepted. Native promotion hold and owner acceptance are not verified. Actual production traffic rollback not performed.",
       "approval": null,
       "preview": "https://threefold-preview-4hjpgf2mc-the-mind-s-eye.vercel.app/admin/"
+    },
+    {
+      "sha": "583e0acedd7e768c830564fec1d069957deae8cc",
+      "environment": "GitHub Actions draft PR #149 / Vercel preview",
+      "timestamp": "2026-12-31",
+      "verifier": "GitHub Actions individual jobs and Vercel immutable deployment metadata inspected",
+      "criteria": [
+        "R01",
+        "R02",
+        "R03"
+      ],
+      "general": "https://github.com/drbellschool/Anthos/actions/runs/53006391271",
+      "fidelity": "https://github.com/drbellschool/Anthos/actions/runs/53006391388",
+      "passed": 884,
+      "failed": 0,
+      "skipped": 11,
+      "result": "895 tests: 884 executed tests passed, 11 registered historical skips, zero unexpected skips. Focused Atlas and all fidelity jobs passed, including exact source recovery and browser fixtures. Preview READY.",
+      "blocker": "Atlas and aggregate production-release-eligibility jobs correctly failed; platform promotion safeguards and acceptance remain outstanding.",
+      "approval": null,
+      "preview": "https://threefold-preview-6hd7tw97m-the-mind-s-eye.vercel.app/admin/"
     }
   ],
   "phase0Review": {
@@ -318,7 +354,7 @@
         "criterion": "R02",
         "title": "Production release lock",
         "state": "review",
-        "detail": "Aggregate release-eligibility job correctly failed even with green application and focused tests: Atlas, 5.x and 2027 release evidence incomplete. No required GitHub checks on production source branch; Vercel account settings require sign-in. Native promotion hold is not yet verified.",
+        "detail": "Exact candidate 583e0ace: aggregate release eligibility correctly failed despite green application, focused and fidelity jobs. Owner approved v2 contract distinguishing engineering acceptance from paid launch, and platform release safeguards. Native promotion hold remains unverified.",
         "link": "https://github.com/drbellschool/Anthos/actions/runs/53006020975/job/164124027207"
       },
       {
@@ -328,6 +364,13 @@
         "detail": "Permanent tracker verified in desktop and 390px browser fixtures; exact latest review build preview READY. Owner review and approval pending; no production merge or deploy.",
         "link": "https://threefold-preview-4hjpgf2mc-the-mind-s-eye.vercel.app/admin/"
       }
-    ]
+    ],
+    "ownerDecision": {
+      "by": "Adam Bell",
+      "at": "2026-12-31",
+      "contract": "2027-v2",
+      "status": "approved-contract-distinction-and-platform-configuration",
+      "detail": "Engineering foundation and paid-release certification distinguished. Applying release safeguards authorized; no criterion marked verified by this decision."
+    }
   }
 }

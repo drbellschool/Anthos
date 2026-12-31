@@ -50,3 +50,7 @@ Both were reported READY and rollback eligible in Vercel during the read-only in
 ## R03 — preservation and review
 
 The canonical issue #4 remains the source of product scope and its historical body is preserved. The evidence tracker adds Phase 0 findings and reviewed candidates without claiming verification. Existing 5.x legacy mapping and 16 operational gates remain intact. Review the actual proposed dashboard and accept the exact tested implementation before marking any criterion complete.
+
+## Owner-approved R02 contract decision (December 31, 2026)
+
+Adam approved the versioned R02 engineering-foundation versus paid-release acceptance distinction and platform safeguard configuration. The original criterion is retained in ROADMAP.json contractRevisions and historical evidence. Engineering green alone does not verify R02: native required checks must fail closed. Atlas, 5.x software/content certification, P0/operational evidence and owner approval remain mandatory for paid launch. The exact review SHA 583e0acedd7e768c830564fec1d069957deae8cc passed application and fidelity suites (884 passed, 11 classified skips, zero failures) while aggregate release eligibility and Atlas certification remained red. The review is not proof of production enforcement; no gate has been waived.
