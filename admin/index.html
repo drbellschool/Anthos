@@ -19,6 +19,7 @@
 <script src="/admin/couples.js" defer></script>
 <script src="/admin/progress.js?v=5231" defer></script>
 <script src="/admin/anthos5-fidelity.js?v=5231" defer></script>
+<script type="module" src="/admin/launch-readiness.mjs?v=202701"></script>
 <script src="/admin/jj2-manager.js" defer></script>
 <script src="/pilot-v4/player.js?v=44premium2" defer></script>
 <script src="/admin/comic50.js?v=557import" defer></script>
@@ -423,7 +424,9 @@
         </section>
 
         <section data-studio-page="progress" class="studio-page progress-console" hidden>
+          <section id="anthosLaunchTracker" class="progress-panel" aria-label="Launch readiness tracker"><h3>Launch readiness · 2027</h3><p>Loading acceptance evidence…</p></section>
           <section id="anthos5Fidelity" class="progress-panel" aria-live="polite"><h3>Anthos 5.0 — Implementation fidelity</h3><p>Loading evidence register…</p></section>
+          <details class="progress-panel launch-archive"><summary>Archived October 2026 planning snapshot (not release readiness)</summary>
           <div class="progress-heading"><div><div class="page-kicker">PRODUCT OPERATIONS / 25 OCT 2026</div><h2 class="studio-title">Implementation <em>command center.</em></h2><p>Feature status snapshot · Live GitHub issue updates</p></div><a href="https://github.com/drbellschool/Anthos/issues/4" class="button primary" target="_blank" rel="noopener noreferrer">GitHub tracker ↗</a></div>
           <div class="readiness-scorecard" aria-label="Commercial readiness scorecard">
             <div class="readiness-main">
@@ -453,6 +456,7 @@
           </div>
                     <div class="progress-action"><strong>NEXT: Foundation audit</strong><span>Verify production routes, Supabase permissions, messaging consent, webhook handling, and real operating costs.</span><a href="https://github.com/drbellschool/Anthos/issues/4" target="_blank" rel="noopener noreferrer">Open tasks ↗</a></div>
           <p class="hint">Tracked snapshot · October 25, 2026. GitHub issue state and timestamps update live; feature completion remains a curated, evidence-based snapshot. Vercel deployment state is not synchronized.</p>
+          </details>
         </section>
       </div>
       <p class="global-message" id="globalStatus" role="status"></p>

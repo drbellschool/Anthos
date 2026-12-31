@@ -1,0 +1,220 @@
+{
+  "schemaVersion": 1,
+  "asOf": "2026-12-31",
+  "baseline": {
+    "environment": "production",
+    "sha": "52ccca5f98817a73efdc00706248d3724d00679a",
+    "branch": "feature/anthos-5-fidelity",
+    "mainSha": "3f434ba2f2ba0c567c8fd9fed6064ac5d320a3af",
+    "mainBehind": 490,
+    "mainAhead": 0,
+    "deployment": "dpl_9LMyuiLGdzLUkwryr9YbkqQnZzxY",
+    "deploymentUrl": "https://threefold-preview-qqifb3tzk-the-mind-s-eye.vercel.app/",
+    "reviewBranch": "release/anthos-phase-0",
+    "note": "Pinned deployed baseline only; this registry does not assert that a staged review build is deployed or accepted."
+  },
+  "events": [
+    {
+      "sha": "52ccca5f98817a73efdc00706248d3724d00679a",
+      "environment": "repository / production deployment metadata",
+      "timestamp": "2026-12-31",
+      "verifier": "Phase 0 read-only source and CI audit",
+      "approval": null,
+      "id": "R01",
+      "contract": "2027-v1",
+      "criterion": "Pin release candidate SHA; compare main and production branch; reconcile PR/base, no destructive merge, preserve old pilots and rollback target.",
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Deployed SHA pinned; main is an ancestor, 490 commits behind, zero independent commits. Target rollback SHA preserved.",
+      "link": "https://github.com/drbellschool/Anthos/compare/3f434ba2f2ba0c567c8fd9fed6064ac5d320a3af...52ccca5f98817a73efdc00706248d3724d00679a",
+      "blocker": "Review branch, integration approval and isolated rollback rehearsal remain outstanding.",
+      "nextAction": "Review focused PR; reconcile main with approved release branch non-destructively; rehearse rollback."
+    },
+    {
+      "sha": "52ccca5f98817a73efdc00706248d3724d00679a",
+      "environment": "repository / production deployment metadata",
+      "timestamp": "2026-12-31",
+      "verifier": "Phase 0 read-only source and CI audit",
+      "approval": null,
+      "id": "R02",
+      "contract": "2027-v1",
+      "criterion": "Diagnose current general app, discovery/Paraclete and Atlas gate failures; green full CI on pinned candidate with no unjustified critical skips; build deploy requires test pass.",
+      "status": "blocked",
+      "stage": 2,
+      "result": "General CI: 874 passed, 1 failed, 11 skipped. Premium browser agreement fixture failed; Atlas release gate deliberately blocked.",
+      "link": "https://github.com/drbellschool/Anthos/actions/runs/52313528077",
+      "blocker": "Full current-candidate CI and deploy gate not verified; legacy Atlas G1–G8 gate remains binding.",
+      "nextAction": "Validate updated browser fixture on CI; classify skips, meet or formally supersede gates through existing 5.x cutover evidence; verify failing-check deploy block."
+    },
+    {
+      "sha": "52ccca5f98817a73efdc00706248d3724d00679a",
+      "environment": "repository / production deployment metadata",
+      "timestamp": "2026-12-31",
+      "verifier": "Phase 0 read-only source and CI audit",
+      "approval": null,
+      "id": "R03",
+      "contract": "2027-v1",
+      "criterion": "Update canonical roadmap scope to 5.x; map superseded legacy gates to equivalent current behavior, preserve research history; replace stale admin progress with evidence-based registry of criteria.",
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Approved 2027 roadmap establishes 36 stable acceptance criteria. Existing 5.x legacy mapping identified.",
+      "link": "https://github.com/drbellschool/Anthos/blob/52ccca5f98817a73efdc00706248d3724d00679a/docs/anthos-5.0/LEGACY-RELEASE-MAPPING.json",
+      "blocker": "Tracker review/render and owner acceptance outstanding; no legacy gates waived.",
+      "nextAction": "Review permanent registry and scope mapping; verify admin rendering, evidence staleness and preservation of original registers."
+    }
+  ],
+  "operations": {
+    "source": "https://github.com/drbellschool/Anthos/issues/97",
+    "asOf": "2026-11-15",
+    "gates": [
+      {
+        "id": "01",
+        "priority": "Foundational",
+        "title": "Production deployment READY",
+        "issue": null,
+        "status": "verified",
+        "note": "Production deployment existence only"
+      },
+      {
+        "id": "02",
+        "priority": "Foundational",
+        "title": "Supabase reachable and healthy",
+        "issue": null,
+        "status": "verified",
+        "note": "Infrastructure existence only"
+      },
+      {
+        "id": "03",
+        "priority": "P0",
+        "title": "CI and critical skips",
+        "issue": 98,
+        "status": "unverified",
+        "note": ""
+      },
+      {
+        "id": "04",
+        "priority": "P0",
+        "title": "Identity and spouse membership",
+        "issue": 99,
+        "status": "unverified",
+        "note": ""
+      },
+      {
+        "id": "05",
+        "priority": "P0",
+        "title": "Cross-couple and private authorization",
+        "issue": 100,
+        "status": "unverified",
+        "note": ""
+      },
+      {
+        "id": "06",
+        "priority": "P0",
+        "title": "Subscriptions and entitlements",
+        "issue": 101,
+        "status": "unverified",
+        "note": ""
+      },
+      {
+        "id": "07",
+        "priority": "P0",
+        "title": "Queue and exactly-once scene commit",
+        "issue": 102,
+        "status": "unverified",
+        "note": ""
+      },
+      {
+        "id": "08",
+        "priority": "P0",
+        "title": "Cost ledger, limits and margins",
+        "issue": 103,
+        "status": "unverified",
+        "note": ""
+      },
+      {
+        "id": "09",
+        "priority": "P0",
+        "title": "Monthly state machine",
+        "issue": 104,
+        "status": "unverified",
+        "note": ""
+      },
+      {
+        "id": "10",
+        "priority": "P0",
+        "title": "SMS consent/delivery/opt-out",
+        "issue": 105,
+        "status": "unverified",
+        "note": ""
+      },
+      {
+        "id": "11",
+        "priority": "P0",
+        "title": "Recovery, deletion and export",
+        "issue": 106,
+        "status": "unverified",
+        "note": ""
+      },
+      {
+        "id": "12",
+        "priority": "P0",
+        "title": "Relationship safety",
+        "issue": 107,
+        "status": "unverified",
+        "note": ""
+      },
+      {
+        "id": "13",
+        "priority": "P1",
+        "title": "Database indexes and query tuning",
+        "issue": 108,
+        "status": "unverified",
+        "note": ""
+      },
+      {
+        "id": "14",
+        "priority": "P0",
+        "title": "Backup and restore",
+        "issue": 109,
+        "status": "unverified",
+        "note": ""
+      },
+      {
+        "id": "15",
+        "priority": "P0",
+        "title": "CI gates, monitoring and rollback",
+        "issue": 110,
+        "status": "unverified",
+        "note": ""
+      },
+      {
+        "id": "16",
+        "priority": "P1",
+        "title": "Capacity validation and launch review",
+        "issue": 111,
+        "status": "unverified",
+        "note": ""
+      }
+    ]
+  },
+  "content": {
+    "asOf": "2026-12-31",
+    "catalogWorkspaces": 120,
+    "chapterSlots": 840,
+    "storedArtworkPaths": 15,
+    "sevenPathWorkspaces": 2,
+    "compiledEditions": 0,
+    "certifiedEditions": 0,
+    "comicPilots": 1,
+    "note": "Audit snapshot, not live counters. Stored paths are not visual acceptance; launch assortment requires owner approval."
+  },
+  "ci": {
+    "general": "https://github.com/drbellschool/Anthos/actions/runs/52313528077",
+    "fidelity": "https://github.com/drbellschool/Anthos/actions/runs/52313527938",
+    "passed": 874,
+    "failed": 1,
+    "skipped": 11,
+    "legacyGate": "Blocked; G1–G7 partial, G8 blocked. No bypass.",
+    "releaseEligible": false
+  }
+}
