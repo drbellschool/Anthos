@@ -70,3 +70,25 @@ jobs:
           ANTHOS_CI_ATLAS_TESTS: ${{ needs.atlas-tests.result }}
           ANTHOS_CI_ATLAS_RELEASE: ${{ needs.atlas-release-gate.result }}
         run: node scripts/verify-production-release.mjs
+
+  phase0-admin-maintenance:
+    # This one-time admin maintenance check cannot certify paid launch.
+    needs: [tests, atlas-tests]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Verify narrow admin, tests and documentation diff against deployed source
+        env:
+          ANTHOS_CI_TESTS: ${{ needs.tests.result }}
+          ANTHOS_CI_ATLAS_TESTS: ${{ needs.atlas-tests.result }}
+        run: node scripts/verify-phase0-maintenance-scope.mjs

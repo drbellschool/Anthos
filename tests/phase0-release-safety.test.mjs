@@ -40,3 +40,12 @@ test("actual release check refuses absent CI job evidence regardless of certific
  const blockers=checkRelease({statuses:{}});
  for(const name of ["tests","atlas-tests","atlas-release-gate"])assert.ok(blockers.includes(name+" is missing"));
 });
+
+test("one-time admin maintenance scope is fail-closed; never treats customer or config changes as maintenance",async()=>{
+ const {check}=await import("../scripts/verify-phase0-maintenance-scope.mjs");
+ const statuses={tests:"success","atlas-tests":"success"};
+ assert.deepEqual(check({paths:["admin/index.html","docs/launch-readiness/ROADMAP.json"],statuses}),[]);
+ for(const path of ["api/admin.mjs","vercel.json","index.html","discovery-pilot/pilot.mjs","api/billing.mjs","supabase/migrations/new.sql","admin/episode-studio.js"])assert.ok(check({paths:[path],statuses}).length);
+ for(const state of ["skipped","failure","cancelled",undefined])assert.ok(check({paths:["admin/index.html"],statuses:{...statuses,tests:state}}).length);
+ assert.ok(check({paths:[],statuses}).length);
+});
