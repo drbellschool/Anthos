@@ -6,6 +6,15 @@ Current deployed production remains READY on `52ccca5f98817a73efdc00706248d3724d
 
 The latest inspected review SHA `7e866d40e4ed15cd1f1e66f6960d8433de3f2290` passed 880/891 general tests (11 skipped, no failures) and all fidelity workflow jobs, including current tracker desktop/mobile. [General CI](https://github.com/drbellschool/Anthos/actions/runs/52973572078) still failed the original Atlas release gate. [Fidelity CI](https://github.com/drbellschool/Anthos/actions/runs/52973572146) passed; it is not software certification.
 
+### Verified follow-up, exact candidate 5ca70e7090e298d3c4ee70ee1d74c908ccdd4865
+
+- [Application CI](https://github.com/drbellschool/Anthos/actions/runs/53006020975/job/164123805787): 895 tests, 884 pass, 0 fail, 11 registered historical skips, zero unexpected skips.
+- [New aggregate release gate](https://github.com/drbellschool/Anthos/actions/runs/53006020975/job/164124027207): correctly failed on mandatory legacy certification, 5.x software certification and unaccepted 2027 release register. No evidence of native Vercel enforcement yet.
+- [Fidelity CI](https://github.com/drbellschool/Anthos/actions/runs/53006024919): all jobs passed, including exact [source rollback rehearsal](https://github.com/drbellschool/Anthos/actions/runs/53006024919/job/164123818872), green current/fallback Git tree recovery, synthetic restore, current browser smoke and tracker browser (general job).
+- [Review preview](https://threefold-preview-4hjpgf2mc-the-mind-s-eye.vercel.app/admin/) READY, immutable `dpl_G9p6tipEkTVjJPyGJ7j27HtJyzJh`, preview target only. Actual production retains its original custom-domain aliases. Sign-in required to inspect native Vercel release settings. Owner review and actual platform hold outstanding.
+
+These are results for the named tested SHA, not certification of subsequent edits. No R01–R03 criterion has been marked verified.
+
 ## R02 — distinct regression and certification evidence
 
 The [legacy skip register](LEGACY-SKIP-REGISTER.json) lists all 11 literal old UI assertions and exact replacement test titles, explains why the assertions cannot apply to the currently served browser UI, and identifies later acceptance work. Originals have not been deleted or converted to passing no-ops. The runtime TAP auditor fails on missing, unregistered or extra skips. The legacy API and admin handlers are still present; the retired HTML is not proof of safe server retirement. Current user privacy, individual completion, real carrier parity and human editorial acceptance remain mandatory.

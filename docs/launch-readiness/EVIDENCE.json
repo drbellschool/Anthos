@@ -264,6 +264,26 @@
       "result": "General application suite passed; the new permanent registry passed actual desktop and 390px mobile browser verification. Discovery/Paraclete, focused Atlas, unified studio, fidelity integrity and source/schema rehearsal passed.",
       "blocker": "Atlas certification failed; release enforcement and owner acceptance remain outstanding. Exact tested SHA only.",
       "approval": null
+    },
+    {
+      "sha": "5ca70e7090e298d3c4ee70ee1d74c908ccdd4865",
+      "environment": "GitHub Actions draft PR #149 / Vercel preview",
+      "timestamp": "2026-12-31T17:12:13Z",
+      "verifier": "GitHub Actions TAP, individual jobs and immutable Vercel metadata inspected",
+      "criteria": [
+        "R01",
+        "R02",
+        "R03"
+      ],
+      "general": "https://github.com/drbellschool/Anthos/actions/runs/53006020975",
+      "fidelity": "https://github.com/drbellschool/Anthos/actions/runs/53006024919",
+      "passed": 884,
+      "failed": 0,
+      "skipped": 11,
+      "result": "895 application tests; all 884 executed tests passed; exactly 11 registered historical UI skips and zero unexpected runtime skips. Focused Atlas, Discovery/Paraclete, current tracker and unified studio browsers, fidelity integrity, exact deployed-source recovery and disposable schema restore passed. Preview READY.",
+      "blocker": "Legacy Atlas certification and aggregate production-release-eligibility correctly failed; 5.x certification and launch register are also unaccepted. Native promotion hold and owner acceptance are not verified. Actual production traffic rollback not performed.",
+      "approval": null,
+      "preview": "https://threefold-preview-4hjpgf2mc-the-mind-s-eye.vercel.app/admin/"
     }
   ],
   "phase0Review": {
@@ -277,31 +297,36 @@
         "criterion": "R01",
         "title": "Reconciled deployed branch and main ancestry",
         "state": "observed",
-        "detail": "Production remains READY on 52ccca5f; main is 490 commits behind, zero independent changes. PR #149 targets the actual deployed source, not stale main."
+        "detail": "Production remains READY on 52ccca5f; main is 490 commits behind, zero independent changes. PR #149 targets the actual deployed source, not stale main; the production aliases have not changed.",
+        "link": "https://github.com/drbellschool/Anthos/pull/149"
       },
       {
         "criterion": "R01",
         "title": "Rollback target inventory",
         "state": "observed",
-        "detail": "Current immutable deployment and previous READY production deployment are both flagged rollback candidates by Vercel; isolated source-recovery job added. Actual traffic rollback is not tested."
+        "detail": "Current and previous immutable deployments are both READY and rollback eligible. Exact candidate, production and fallback Git trees recovered in isolated CI worktrees; source-recovery passed. No production traffic switch or live database restore was performed.",
+        "link": "https://github.com/drbellschool/Anthos/actions/runs/53006024919/job/164123818872"
       },
       {
         "criterion": "R02",
         "title": "11 historical UI skips classified",
-        "state": "review",
-        "detail": "Exact source assertions retained; every skip mapped to a named executable successor and remaining verification. Runtime skip audit fails on any unregistered skip. Legacy handlers remain; no cutover certification."
+        "state": "observed",
+        "detail": "Exact 11 historical UI skips retained; each mapped to a named passing replacement and remaining verification. Actual full CI runtime audit passed with zero unexpected skips. Old handlers remain; owner acceptance of classification and safe cutover outstanding.",
+        "link": "https://github.com/drbellschool/Anthos/actions/runs/53006020975/job/164123805787"
       },
       {
         "criterion": "R02",
         "title": "Production release lock",
         "state": "review",
-        "detail": "Required-check policy is proposed in review branch. Production branch currently has no required GitHub status checks. Native Vercel deployment checks and a real failing-check hold still need verification; protected certification stays mandatory."
+        "detail": "Aggregate release-eligibility job correctly failed even with green application and focused tests: Atlas, 5.x and 2027 release evidence incomplete. No required GitHub checks on production source branch; Vercel account settings require sign-in. Native promotion hold is not yet verified.",
+        "link": "https://github.com/drbellschool/Anthos/actions/runs/53006020975/job/164124027207"
       },
       {
         "criterion": "R03",
         "title": "Permanent tracker and canonical 5.x scope",
         "state": "observed",
-        "detail": "Passed 390px/desktop browser tests on 7e866d40. No owner acceptance or production merge; historical research, source and operational gates remain."
+        "detail": "Permanent tracker verified in desktop and 390px browser fixtures; exact latest review build preview READY. Owner review and approval pending; no production merge or deploy.",
+        "link": "https://threefold-preview-4hjpgf2mc-the-mind-s-eye.vercel.app/admin/"
       }
     ]
   }
