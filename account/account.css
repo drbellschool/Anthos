@@ -1,3 +1,63 @@
-:root{--ink:#35192f;--purple:#71327d;--deep:#451b4b;--muted:#746776;--line:#e7dce5;--paper:#fcf8fb;--white:#fff;--warm:#f6eff6}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{max-width:680px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:24px 20px 12px;gap:12px;color:var(--muted);font-size:13px}.brand{font:36px/1 Georgia,serif;letter-spacing:-.07em;text-decoration:none;color:var(--deep)}.brand span{color:var(--purple)}main{max-width:610px;margin:auto;padding:8px 16px 32px}#notice{color:var(--muted);min-height:24px;font-size:14px;overflow-wrap:anywhere;margin:8px 0}#notice.error{color:#922d4f}.card{background:var(--white);border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:0 13px 35px #4825480b}h1{font:400 clamp(32px,8vw,42px)/1.1 Georgia,serif;letter-spacing:-.035em;margin:0 0 16px}h2{font:400 25px Georgia,serif;margin:20px 0 12px}.eyebrow{font-weight:750;color:var(--purple);font-size:12px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px}p{color:var(--muted);margin:0 0 18px}p.small{font-size:13px;margin-top:16px}form{display:grid;gap:10px}label{font-size:14px;font-weight:650}input[type=tel]{width:100%;min-width:0;border:1px solid #c7b6c6;color:var(--ink);background:white;border-radius:14px;padding:15px;font:inherit;min-height:54px}button{width:100%;min-height:54px;background:linear-gradient(130deg,var(--purple),var(--deep));color:white;border:0;border-radius:14px;font-size:16px;font-weight:650;padding:14px;cursor:pointer;margin-top:8px}button.secondary{background:white;color:var(--purple);border:1px solid #c9b3ca}button:disabled{opacity:.55;cursor:default}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #a86cac;outline-offset:3px}.check{display:flex;gap:12px;align-items:flex-start;font-weight:400;margin:10px 0}.check input{width:22px;height:22px;flex:none;accent-color:var(--purple)}.activity{display:grid;gap:4px;border:1px solid var(--line);padding:16px;border-radius:18px;margin-bottom:12px;background:var(--warm)}.activity strong{font-size:17px}.activity p{margin:0;font-size:14px}.activity button{text-align:left;padding-left:17px}.confirm{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:14px}footer{text-align:center;font-size:13px;color:var(--muted);padding:16px}footer a,.card a{color:var(--purple)}@media(max-width:400px){header{padding:20px 14px 8px}.card{padding:19px}main{padding:6px 12px 24px}}
-
-.month-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:26px 0 14px}.month-head h2{margin:0;color:var(--deep)}.month-head .eyebrow{margin:0 0 3px}.month-state{border-radius:999px;background:var(--warm);color:var(--deep);font-weight:650;font-size:12px;padding:6px 10px;white-space:nowrap}.progress-line{display:flex;justify-content:space-between;gap:12px;align-items:center;font-size:14px}.progress-line span{color:var(--purple);font-variant-numeric:tabular-nums}progress{width:100%;height:12px;border:0;border-radius:10px;overflow:hidden;accent-color:var(--purple);margin:7px 0 18px}progress::-webkit-progress-bar{background:#eadfeb;border-radius:10px}progress::-webkit-progress-value{background:linear-gradient(90deg,#b16aa9,var(--deep));border-radius:10px}.month-rail{padding:0;list-style:none;margin:12px 0 18px;display:grid;gap:0}.rail-step{position:relative;padding:0 0 20px 28px;min-width:0}.rail-step:not(:last-child):before{content:"";position:absolute;left:7px;top:18px;bottom:0;width:2px;background:#e4d6e0}.rail-step:after{content:"";position:absolute;left:1px;top:4px;width:12px;height:12px;border:2px solid #d9cbd9;border-radius:100%;background:#fff}.rail-step.is-active:after{border-color:#9b59a5;box-shadow:0 0 0 4px #f2e4f2}.rail-step.is-complete:after{background:#75477b;border-color:#75477b}.rail-name{font-size:14px;font-weight:650;line-height:1.2;color:var(--muted)}.rail-step strong{display:block;font-size:18px;margin:3px 0}.rail-step p{font-size:14px;margin:0 0 4px}.rail-step button{margin-top:4px}.next-up{border:1px solid #d8bfdc;border-radius:16px;background:#f8eef8;padding:12px;margin:0 0 18px;font-size:14px;font-weight:650;color:var(--deep)}#existingActivities{margin:20px 0 8px;border-top:1px solid var(--line);padding-top:12px}#existingActivities summary{font-weight:650;color:var(--purple);cursor:pointer;padding:8px 0}#existingActivities .activity{margin-top:12px}#monthAssigned .small{margin:10px 0;font-size:13px}#monthStart strong{overflow-wrap:anywhere}
+/* Account layout only: the existing Paraclete styles provide the palette,
+   typography, controls and rail appearance. */
+[hidden]{display:none!important}
+.anthos-account .brand{text-decoration:none}
+.anthos-account .account-header-label{color:var(--muted);font-size:.78rem;text-align:right}
+.anthos-account main{padding:16px 18px 22px;min-height:0;flex:1}
+.anthos-account .shell{min-height:100dvh;display:flex;flex-direction:column}
+.anthos-account footer{padding:16px 18px calc(18px + env(safe-area-inset-bottom));color:var(--muted);font-size:.77rem;text-align:center}
+.anthos-account footer a,.anthos-account .card a{color:var(--gold)}
+.anthos-account #notice{font-size:.81rem;color:var(--muted);overflow-wrap:anywhere;margin:0 0 10px}
+.anthos-account #notice:empty{display:none}
+.anthos-account #notice.error{padding:9px 12px;border:1px solid #ad7965;border-radius:12px;color:#f7dfd1;background:#532f27}
+.anthos-account h1,.anthos-account h2,.anthos-account h3{margin:0 0 8px}
+.anthos-account p{color:var(--muted);margin:0 0 13px;overflow-wrap:anywhere}
+.anthos-account p.small{font-size:.78rem;line-height:1.45}
+.anthos-account .pc-eyebrow{margin:0 0 6px}
+.anthos-account .account-greeting{padding:2px 2px 8px}
+.anthos-account .account-greeting h1{font-size:clamp(1.75rem,6vw,2.15rem);margin-bottom:5px}
+.anthos-account #pairStatus{font-size:.88rem;margin:0 0 7px}
+.anthos-account form{display:grid;gap:7px;margin:16px 0}
+.anthos-account input[type=tel]{font:inherit;width:100%;min-width:0;min-height:48px;padding:11px 12px;border:1px solid #9eab90;border-radius:9px;background:#f7f0df;color:#192e23;color-scheme:light}
+.anthos-account form .btn{margin-top:2px}
+.anthos-account .check{display:flex;align-items:flex-start;gap:10px;font-size:.88rem;color:var(--ink)}
+.anthos-account .check input{width:21px;height:21px;flex:none;accent-color:var(--gold)}
+.anthos-account .month-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 1px 12px}
+.anthos-account .month-head h2{font-size:1.75rem;margin:0;color:var(--ink)}
+.anthos-account .month-head .pc-eyebrow{margin-bottom:4px}
+.anthos-account .account-month-rail{margin:0 0 13px;padding:6px 1px 10px}
+.anthos-account .account-month-rail .pc-journey-status{margin-bottom:10px}
+.anthos-account #nextUp{margin-bottom:0;min-width:0;overflow-wrap:anywhere}
+.anthos-account .account-month-rail .pc-journey-rail{grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;margin:0;padding:0}
+.anthos-account .account-month-rail .pc-journey-rail::before{left:12.5%;right:12.5%}
+.anthos-account .account-month-rail .pc-journey-rail li{min-width:0;margin:0;padding:0}
+.anthos-account .account-month-rail .pc-journey-rail .btn.pc-journey-step{font-size:clamp(.64rem,2.45vw,.75rem);min-height:67px;gap:4px;padding:0 2px}
+.anthos-account .account-month-rail .pc-journey-step::after{display:none}
+.anthos-account .account-month-rail .pc-journey-label{overflow-wrap:anywhere;text-align:center}
+.anthos-account .rail-status{font-size:.64rem;line-height:1.1;font-weight:500;color:var(--muted)}
+.anthos-account .pc-journey-step.active .rail-status,.anthos-account .pc-journey-step.done .rail-status{color:var(--gold)}
+.anthos-account #progressBar{display:block;width:100%;height:3px;appearance:none;-webkit-appearance:none;border:0;border-radius:6px;overflow:hidden;accent-color:var(--gold);background:#54705b40;margin:10px 0 5px}
+.anthos-account #progressBar::-webkit-progress-bar{background:#54705b40}
+.anthos-account #progressBar::-webkit-progress-value{background:linear-gradient(90deg,#a88a55,#eed29b)}
+.anthos-account #progressBar::-moz-progress-bar{background:linear-gradient(90deg,#a88a55,#eed29b)}
+.anthos-account .progress-caption{font-size:.77rem;margin:0;color:var(--muted)}
+.anthos-account .account-detail{margin-top:0;margin-bottom:12px;padding:17px 16px 16px;border-color:#a69065}
+.anthos-account .account-detail h2{font-size:1.65rem;margin:3px 0 7px;text-wrap:balance}
+.anthos-account .account-detail p{margin:4px 0 9px;color:#cdd5c6;font-size:.9rem}
+.anthos-account .account-detail .btn{margin-top:13px}
+.anthos-account .account-detail .detail-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.anthos-account .account-detail .detail-header .pc-eyebrow{margin:0}
+.anthos-account #monthDescription{margin:0 2px 13px;font-size:.75rem;color:var(--muted)}
+.anthos-account .account-options,.anthos-account #existingActivities{border:1px solid var(--line);border-radius:12px;margin:10px 0 0;padding:6px 12px;background:#18362a}
+.anthos-account .account-options[open],.anthos-account #existingActivities[open]{padding-bottom:12px}
+.anthos-account .account-options summary,.anthos-account #existingActivities summary{padding:9px 0;min-height:40px}
+.anthos-account .account-options .small{margin:7px 0;font-size:.77rem}
+.anthos-account .activity{display:grid;gap:4px;border:1px solid var(--line);padding:13px;border-radius:12px;margin:8px 0;background:var(--paper)}
+.anthos-account .activity strong{font-size:1rem;color:var(--ink)}
+.anthos-account .activity p{margin:0;font-size:.83rem}
+.anthos-account .activity .btn{margin-top:4px}
+.anthos-account .confirm{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:12px}
+.anthos-account #refresh{font-size:.86rem;min-height:44px;margin-top:12px}
+.anthos-account #login,.anthos-account #redeem,.anthos-account #unavailable{margin-top:4px}
+@media(max-width:370px){.anthos-account main{padding:13px 14px 20px}.anthos-account .account-detail{padding:14px}.anthos-account .account-month-rail .pc-journey-rail .btn.pc-journey-step{font-size:.64rem}.anthos-account .rail-status{font-size:.6rem}}
+@media(prefers-reduced-motion:reduce){.anthos-account .pc-journey-step.active .pc-journey-dot{animation:none}}
