@@ -464,6 +464,74 @@
       "nextAction": "Connect actual approved edition/page IDs and verify all measured completion evidence; obtain owner denominator approval.",
       "approval": null,
       "candidateSha": "6e7e666c76e9e5f8a5d35f01754d70b7e5288b4e"
+    },
+    {
+      "id": "R04",
+      "contract": "2027-v1",
+      "criterion": "Independent account login, email/phone recovery if offered, invitation expiration and revocation, exactly one membership per verified spouse, no impersonation in acceptance.",
+      "status": "in-progress",
+      "stage": 2,
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "environment": "Hosted isolated Anthos Quality Lab / branch-scoped Vercel preview configuration",
+      "timestamp": "2027-01-01T13:30:40Z",
+      "verifier": "Actual Supabase migration history, catalog privileges/RLS, health and security checks; no acceptance",
+      "result": "Quality Lab restored; real database migration installed, two previously authorized independent verified-directory test email hashes allowlisted; preview-only branch configuration created; zero actual Auth users before activation.",
+      "link": "https://supabase.com/dashboard/project/ktkjyrgooylksyhfajyj",
+      "blocker": "Actual provider email template and SMTP delivery, independent OTP sessions, invite and recovery acceptance not yet tested.",
+      "nextAction": "Verify email templates and SMTP; owner initiates first QA sign-in, then spouse signs in independently.",
+      "approval": null,
+      "candidateSha": "21d931340311ff1aa9148fb04c87b10772b3eab0"
+    },
+    {
+      "id": "R05",
+      "contract": "2027-v1",
+      "criterion": "Negative authorization matrix: unauthenticated, partner, unrelated couple, retired token and admin; verify private Solo/AI drafts, assets and export.",
+      "status": "in-progress",
+      "stage": 2,
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "environment": "Hosted isolated Anthos Quality Lab / branch-scoped Vercel preview configuration",
+      "timestamp": "2027-01-01T13:30:40Z",
+      "verifier": "Actual Supabase migration history, catalog privileges/RLS, health and security checks; no acceptance",
+      "result": "Actual hosted Quality Lab catalog confirms RLS on 16 new tables, anonymous RPC execution denied, authenticated direct event reads and privileged month assignment denied; security advisor complete with no warning findings.",
+      "link": "https://supabase.com/dashboard/project/ktkjyrgooylksyhfajyj",
+      "blocker": "Real JWT and full cross-product authorization/asset tests outstanding.",
+      "nextAction": "Run real two-identity negative tests when preview sign-ins are complete.",
+      "approval": null,
+      "candidateSha": "21d931340311ff1aa9148fb04c87b10772b3eab0"
+    },
+    {
+      "id": "R07",
+      "contract": "2027-v1",
+      "criterion": "Signed-in Today entry: start/resume next activity with partner pending/paused states; mobile 360/390/430px, keyboard navigation, no dead-end links.",
+      "status": "in-progress",
+      "stage": 2,
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "environment": "Hosted isolated Anthos Quality Lab / branch-scoped Vercel preview configuration",
+      "timestamp": "2027-01-01T13:30:40Z",
+      "verifier": "Actual Supabase migration history, catalog privileges/RLS, health and security checks; no acceptance",
+      "result": "Quality Lab account/journey schema installed; preview account entry may now use the real isolated DB once rebuilt; no customer month or account enrolled.",
+      "link": "https://supabase.com/dashboard/project/ktkjyrgooylksyhfajyj",
+      "blocker": "Direct authenticated activity resume, actual browser session and month assignment outstanding.",
+      "nextAction": "Enable isolated account preview and run approved real sign-in; implement direct resume path.",
+      "approval": null,
+      "candidateSha": "21d931340311ff1aa9148fb04c87b10772b3eab0"
+    },
+    {
+      "id": "R08",
+      "contract": "2027-v1",
+      "criterion": "One durable couple/month state model; idempotent events and week transitions; both devices resume correctly after reload, expiry, offline retry, timezone changes.",
+      "status": "in-progress",
+      "stage": 2,
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "environment": "Hosted isolated Anthos Quality Lab / branch-scoped Vercel preview configuration",
+      "timestamp": "2027-01-01T13:30:40Z",
+      "verifier": "Actual Supabase migration history, catalog privileges/RLS, health and security checks; no acceptance",
+      "result": "Previously tested additive monthly journey and account-to-legacy association schema now installed in hosted isolated Quality Lab; no live or copied customer data.",
+      "link": "https://supabase.com/dashboard/project/ktkjyrgooylksyhfajyj",
+      "blocker": "Real current-month assignment and approved mapped pilot data, actual adapters and two-device acceptance outstanding.",
+      "nextAction": "After real couple linking, assign synthetic QA month and run persisted flow; then complete real source adapters.",
+      "approval": null,
+      "candidateSha": "21d931340311ff1aa9148fb04c87b10772b3eab0"
     }
   ],
   "operations": {
@@ -844,9 +912,15 @@
   "activeFocus": 1,
   "phase1Review": {
     "status": "in-progress",
-    "detail": "Durable journey foundation now implemented in review branch. Real PostgreSQL and four-width browser fixtures passed; source-derived legacy progress, two-sided history consent, pause/retry/withdrawal and assigned-page denominator implemented. No live migration or account activation; direct activity resume and remaining adapters pending.",
+    "detail": "Quality Lab restored and hosted private account + durable journey schema installed and verified. Two approved identities allowlisted by hash; Vercel preview-only branch vars configured. Actual email template/delivery and independent account acceptance pending; zero Auth users and no production data copied.",
     "source": "docs/launch-readiness/PHASE-1-CUSTOMER-FOUNDATION.md",
     "items": [
+      {
+        "criterion": "R04–R08",
+        "title": "Hosted Quality Lab reactivated",
+        "detail": "Migration 20270101133040 applied in isolated project; 16 RLS-enabled new tables; account/journey RPC authenticated-only, no direct private event or assign grant; warning-level security check complete with no findings. Two permitted email hashes, zero Auth users at check. Delivery and real identity acceptance next.",
+        "link": "https://supabase.com/dashboard/project/ktkjyrgooylksyhfajyj"
+      },
       {
         "criterion": "R07–R09",
         "title": "Persistent Today and assigned progress",
@@ -877,6 +951,15 @@
         "detail": "Actual browser fixture passed desktop/390px account flow and honest unassigned Today; durable month and progress remain open.",
         "link": "https://github.com/drbellschool/Anthos/actions/runs/53066969803/job/164325230684"
       }
-    ]
+    ],
+    "lab": {
+      "project": "ktkjyrgooylksyhfajyj",
+      "migrationVersion": "20270101133040",
+      "migrationName": "anthos_phase1_isolated_account_journey_foundation",
+      "baseSource": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "accountJourneyCandidate": "21d931340311ff1aa9148fb04c87b10772b3eab0",
+      "status": "schema-installed",
+      "note": "QA only; no benchmark table modifications, existing data copied or auth enrollment. Branch preview-only QA credentials."
+    }
   }
 }
