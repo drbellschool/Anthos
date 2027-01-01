@@ -230,6 +230,70 @@
       "blocker": "Actual assigned-content denominator and milestone approval not certified.",
       "nextAction": "Apply only genuine completion events to signed-in view; retain labeled demo separately.",
       "approval": null
+    },
+    {
+      "id": "R04",
+      "contract": "2027-v1",
+      "criterion": "Independent account login, email/phone recovery if offered, invitation expiration and revocation, exactly one membership per verified spouse, no impersonation in acceptance.",
+      "status": "in-progress",
+      "stage": 2,
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "environment": "Production read-only audit / Phase 1 review branch",
+      "timestamp": "2027-01-01T01:10:34Z",
+      "verifier": "Exact Phase 1 candidate CI and preview inspection; not acceptance",
+      "result": "Exact draft candidate 4ff82a7b: fixture SQL invitation/consent/session matrix and 9/9 API tests pass; preview READY; no real enrollment.",
+      "link": "https://github.com/drbellschool/Anthos/actions/runs/53066969803/job/164325230407",
+      "blocker": "Lab health reports hibernated; connection and migration listing time out. Real independent emails, sessions, recovery and CRM association remain unverified.",
+      "nextAction": "Restore existing QA lab, configure approved QA-only identities and exercise independent sessions; do not apply to production.",
+      "approval": null
+    },
+    {
+      "id": "R05",
+      "contract": "2027-v1",
+      "criterion": "Negative authorization matrix: unauthenticated, partner, unrelated couple, retired token and admin; verify private Solo/AI drafts, assets and export.",
+      "status": "in-progress",
+      "stage": 2,
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "environment": "Production read-only audit / Phase 1 review branch",
+      "timestamp": "2027-01-01T01:10:34Z",
+      "verifier": "Exact Phase 1 candidate CI and preview inspection; not acceptance",
+      "result": "Exact SQL negative matrix passed: unauthenticated/metadata role, cross-couple, wrong recipient, unverified/anonymous, expired/revoked session and direct grant checks.",
+      "link": "https://github.com/drbellschool/Anthos/actions/runs/53066969803/job/164325230407",
+      "blocker": "Synthetic claims only; full customer endpoint/asset/privacy and actual JWT negative matrices outstanding.",
+      "nextAction": "Repeat with real QA JWTs; audit remaining customer/pilot/private and staff surfaces.",
+      "approval": null
+    },
+    {
+      "id": "R06",
+      "contract": "2027-v1",
+      "criterion": "Explicit share/withdraw and safe link policies; leave/unlink and deletion/export flow; inspect actual data retention, keys, storage and service endpoints.",
+      "status": "in-progress",
+      "stage": 2,
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "environment": "Production read-only audit / Phase 1 review branch",
+      "timestamp": "2027-01-01T01:10:34Z",
+      "verifier": "Exact Phase 1 candidate CI and preview inspection; not acceptance",
+      "result": "Fixture SQL proves invite replace/revoke/reject, explicit unlink and retained membership history; both spouses lose shared link.",
+      "link": "https://github.com/drbellschool/Anthos/actions/runs/53066969803/job/164325230407",
+      "blocker": "Real lifecycle, data export/deletion/retention, share withdrawal and queue propagation unverified.",
+      "nextAction": "Verify actual QA sessions; implement lifecycle policy and export/withdraw before destructive operations.",
+      "approval": null
+    },
+    {
+      "id": "R07",
+      "contract": "2027-v1",
+      "criterion": "Signed-in Today entry: start/resume next activity with partner pending/paused states; mobile 360/390/430px, keyboard navigation, no dead-end links.",
+      "status": "in-progress",
+      "stage": 2,
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "environment": "Production read-only audit / Phase 1 review branch",
+      "timestamp": "2027-01-01T01:10:34Z",
+      "verifier": "Exact Phase 1 candidate CI and preview inspection; not acceptance",
+      "result": "Real desktop and 390px browser fixture passed account flow and truthful linked/unassigned Today state; preview static account page verified.",
+      "link": "https://github.com/drbellschool/Anthos/actions/runs/53066969803/job/164325230684",
+      "blocker": "Fixture data only; durable monthly routing and pause/resume missing, independent device acceptance not yet run.",
+      "nextAction": "Complete actual account pilot and connect R08 durable state; verify 360/390/430px and keyboard.",
+      "approval": null
     }
   ],
   "operations": {
@@ -484,6 +548,29 @@
       "blocker": "Paid certification red; native required-check enforcement, actual rollback exercise and owner-authenticated tracker acceptance not verified.",
       "approval": null,
       "preview": "https://anthos.love/admin/"
+    },
+    {
+      "sha": "4ff82a7bafe7f4b388a54a92c69254f8d34a279b",
+      "environment": "Phase 1 draft PR #150 / Vercel preview",
+      "timestamp": "2027-01-01T01:10:34Z",
+      "verifier": "Exact candidate GitHub Actions jobs, TAP logs and immutable Vercel preview metadata",
+      "criteria": [
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09"
+      ],
+      "general": "https://github.com/drbellschool/Anthos/actions/runs/53066969789",
+      "fidelity": "https://github.com/drbellschool/Anthos/actions/runs/53066969767",
+      "passed": 894,
+      "failed": 0,
+      "skipped": 11,
+      "result": "905 application tests; 894 executed and passed, 11 exact registered historical skips. All fidelity jobs passed. Dedicated Phase 1 SQL role negative matrix and synthetic browser account flow passed with 9/9 API tests. Preview READY; static account page, module and evidence return 200, GET-only probe to account API returns expected 405.",
+      "blocker": "Atlas/aggregate paid-release gates red; maintenance-only allowlist correctly rejected Phase 1 diff. Real Quality Lab identity/email/real JWT and all full acceptance still unverified. Health check reports lab hibernated and migration listing timed out.",
+      "approval": null,
+      "preview": "https://threefold-preview-itszumq8k-the-mind-s-eye.vercel.app/account/"
     }
   ],
   "phase0Review": {
@@ -564,26 +651,26 @@
   "activeFocus": 1,
   "phase1Review": {
     "status": "in-progress",
-    "detail": "R04–R09 started with isolated account foundation. No customer account created or enabled; Phase 0 and paid-launch gates stay open.",
+    "detail": "First isolated account foundation passes dedicated SQL and browser fixtures and complete app regression. No customer account enabled, no live DB changes. Quality Lab hibernated; real Auth verification blocked.",
     "source": "docs/launch-readiness/PHASE-1-CUSTOMER-FOUNDATION.md",
     "items": [
       {
         "criterion": "R04",
         "title": "Independent account and mutual spouse linking",
-        "detail": "New private QA-only account screen and disabled-by-default server route; atomic SQL invitation contract. Quality Lab timed out.",
-        "link": "https://github.com/drbellschool/Anthos/issues/99"
+        "detail": "Exact candidate 4ff82a7b: 9/9 account API tests, actual SQL role fixture, and mobile/desktop browser fixture passed. Preview READY; pilot is disabled. Lab health unavailable due to hibernation; actual two-device email verification pending.",
+        "link": "https://github.com/drbellschool/Anthos/actions/runs/53066969803"
       },
       {
         "criterion": "R05–R06",
         "title": "Identity, invitation and lifecycle boundaries",
-        "detail": "Fixture and real provider negative matrices separated. No direct end-user grants, profile/role impersonation, data deletion or pilot mutation.",
-        "link": "https://github.com/drbellschool/Anthos/issues/100"
+        "detail": "Disposable PostgreSQL matrix passed for wrong recipient, second couple, expired/replayed/revoked invite, unverified and revoked session, explicit unlink, and denied direct table access; real JWT and other product surfaces pending.",
+        "link": "https://github.com/drbellschool/Anthos/actions/runs/53066969803/job/164325230407"
       },
       {
         "criterion": "R07–R09",
         "title": "Today and genuine activity evidence",
-        "detail": "Signed-in Today shell is unassigned until durable state exists. Prior journey/cord demos remain labeled; no pretend progress.",
-        "link": "https://github.com/drbellschool/Anthos/issues/104"
+        "detail": "Actual browser fixture passed desktop/390px account flow and honest unassigned Today; durable month and progress remain open.",
+        "link": "https://github.com/drbellschool/Anthos/actions/runs/53066969803/job/164325230684"
       }
     ]
   }
