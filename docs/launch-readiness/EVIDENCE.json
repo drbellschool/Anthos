@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "asOf": "2026-12-31",
+  "asOf": "2027-01-01",
   "baseline": {
     "environment": "production",
     "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
@@ -379,6 +379,91 @@
       "nextAction": "Implement explicit verified-pair association and persistent couple-month events without sending messages or resetting existing pilots.",
       "approval": null,
       "candidateSha": "f8a341b1ad8e4ec52dfa69b89db7fbad33ecec2d"
+    },
+    {
+      "id": "R05",
+      "contract": "2027-v1",
+      "criterion": "Negative authorization matrix: unauthenticated, partner, unrelated couple, retired token and admin; verify private Solo/AI drafts, assets and export.",
+      "status": "in-progress",
+      "stage": 2,
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "environment": "Isolated review branch / disposable PostgreSQL / synthetic real-browser fixture",
+      "timestamp": "2027-01-01T06:50:36Z",
+      "verifier": "Exact candidate dedicated CI logs; no milestone acceptance",
+      "result": "Isolated candidate 6e7e666: Journey RPC uses existing authenticated account boundary; direct table/privileged function grants denied, unrelated/unlinked blocked, private Solo owner-only projection in PostgreSQL fixture.",
+      "link": "https://github.com/drbellschool/Anthos/actions/runs/53102944523/job/164439775365",
+      "blocker": "Actual provider JWT, whole-product asset/AI/privileged access and real legacy resume handoff still pending.",
+      "nextAction": "Continue role matrix across existing pilot/token, activity, asset and administrative interfaces.",
+      "approval": null,
+      "candidateSha": "6e7e666c76e9e5f8a5d35f01754d70b7e5288b4e"
+    },
+    {
+      "id": "R06",
+      "contract": "2027-v1",
+      "criterion": "Explicit share/withdraw and safe link policies; leave/unlink and deletion/export flow; inspect actual data retention, keys, storage and service endpoints.",
+      "status": "in-progress",
+      "stage": 2,
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "environment": "Isolated review branch / disposable PostgreSQL / synthetic real-browser fixture",
+      "timestamp": "2027-01-01T06:50:36Z",
+      "verifier": "Exact candidate dedicated CI logs; no milestone acceptance",
+      "result": "Isolated candidate 6e7e666: Reviewed exact legacy pair; per-spouse opt-in and either-side history withdrawal tested; stale consent replay and unlink denied; original pilot data retained.",
+      "link": "https://github.com/drbellschool/Anthos/actions/runs/53102944523/job/164439775365",
+      "blocker": "Real consent/provider evidence, broader data export/deletion, retention and queue propagation pending.",
+      "nextAction": "Verify actual consent and complete retention/export/notification behavior.",
+      "approval": null,
+      "candidateSha": "6e7e666c76e9e5f8a5d35f01754d70b7e5288b4e"
+    },
+    {
+      "id": "R07",
+      "contract": "2027-v1",
+      "criterion": "Signed-in Today entry: start/resume next activity with partner pending/paused states; mobile 360/390/430px, keyboard navigation, no dead-end links.",
+      "status": "in-progress",
+      "stage": 2,
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "environment": "Isolated review branch / disposable PostgreSQL / synthetic real-browser fixture",
+      "timestamp": "2027-01-01T06:50:36Z",
+      "verifier": "Exact candidate dedicated CI logs; no milestone acceptance",
+      "result": "Isolated candidate 6e7e666: Today reads persisted month projection; next activity, partner pending, pause/resume, distinct own/shared/page counts, refresh and history approval controls passed desktop and 360/390/430px browser fixtures.",
+      "link": "https://github.com/drbellschool/Anthos/actions/runs/53102944523/job/164439775616",
+      "blocker": "Existing private invitations are still used for legacy activity resume; direct authenticated handoff, keyboard review and real sessions pending.",
+      "nextAction": "Implement secure direct resume handoff to existing Discovery/Paraclete and remaining adapters; verify real session and keyboard acceptance.",
+      "approval": null,
+      "candidateSha": "6e7e666c76e9e5f8a5d35f01754d70b7e5288b4e"
+    },
+    {
+      "id": "R08",
+      "contract": "2027-v1",
+      "criterion": "One durable couple/month state model; idempotent events and week transitions; both devices resume correctly after reload, expiry, offline retry, timezone changes.",
+      "status": "in-progress",
+      "stage": 2,
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "environment": "Isolated review branch / disposable PostgreSQL / synthetic real-browser fixture",
+      "timestamp": "2027-01-01T06:50:36Z",
+      "verifier": "Exact candidate dedicated CI logs; no milestone acceptance",
+      "result": "Isolated candidate 6e7e666: Implemented additive durable couple-month versioned assignments, consented legacy association, revisioned event/command persistence and actual source-derived Discovery/Paraclete completion; SQL fixture passed duplicate/outsider/replay, timezone boundary, expiry, withdrawal and two-spouse consistency.",
+      "link": "https://github.com/drbellschool/Anthos/actions/runs/53102944523/job/164439775365",
+      "blocker": "QA SQL not deployed; operator assignment UI, owning comic/Solo/Adventure evidence adapter integration, real provider sessions and notification pause behavior pending.",
+      "nextAction": "Implement exact source-validated owning adapters and authorized resume/assignment workflow; run real QA end-to-end.",
+      "approval": null,
+      "candidateSha": "6e7e666c76e9e5f8a5d35f01754d70b7e5288b4e"
+    },
+    {
+      "id": "R09",
+      "contract": "2027-v1",
+      "criterion": "Reconcile yearly progress denominator with seven-page editions and approved monthly milestones. Remove preview sliders/fake counts from signed-in UI; keep design demo labeled separately.",
+      "status": "in-progress",
+      "stage": 2,
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "environment": "Isolated review branch / disposable PostgreSQL / synthetic real-browser fixture",
+      "timestamp": "2027-01-01T06:50:36Z",
+      "verifier": "Exact candidate dedicated CI logs; no milestone acceptance",
+      "result": "Isolated candidate 6e7e666: Implemented assigned shared and personal milestones, distinct seven-page fixture count and yearly count from actual assigned page rows; SQL/browser fixtures pass with no invented denominator.",
+      "link": "https://github.com/drbellschool/Anthos/actions/runs/53102944523/job/164439775365",
+      "blocker": "Actual approved twelve-month content allocations and source-connected comic page proof not yet certified.",
+      "nextAction": "Connect actual approved edition/page IDs and verify all measured completion evidence; obtain owner denominator approval.",
+      "approval": null,
+      "candidateSha": "6e7e666c76e9e5f8a5d35f01754d70b7e5288b4e"
     }
   ],
   "operations": {
@@ -656,6 +741,29 @@
       "blocker": "Atlas/aggregate paid-release gates red; maintenance-only allowlist correctly rejected Phase 1 diff. Real Quality Lab identity/email/real JWT and all full acceptance still unverified. Health check reports lab hibernated and migration listing timed out.",
       "approval": null,
       "preview": "https://threefold-preview-itszumq8k-the-mind-s-eye.vercel.app/account/"
+    },
+    {
+      "sha": "6e7e666c76e9e5f8a5d35f01754d70b7e5288b4e",
+      "environment": "Phase 1 draft PR #150 / Vercel preview",
+      "timestamp": "2027-01-01T06:50:36Z",
+      "verifier": "Exact candidate GitHub Actions job logs and Vercel metadata",
+      "criteria": [
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09"
+      ],
+      "general": "https://github.com/drbellschool/Anthos/actions/runs/53102944495",
+      "fidelity": "https://github.com/drbellschool/Anthos/actions/runs/53102944462",
+      "passed": 895,
+      "failed": 0,
+      "skipped": 11,
+      "result": "906 application tests: 895 passed, 0 failures, 11 previously registered skips. Dedicated account/journey SQL, account API 10/10 and phone/desktop browser fixtures pass; fidelity passed. Preview READY.",
+      "blocker": "Paid release and maintenance-only gates correctly remain red. Quality Lab/real Auth, direct legacy handoff, actual source-connected comic/Solo/Adventure, actual approved plan assignments, and owner acceptance outstanding.",
+      "approval": null,
+      "preview": "https://threefold-preview-f2d2x8529-the-mind-s-eye.vercel.app/account/"
     }
   ],
   "phase0Review": {
@@ -736,9 +844,15 @@
   "activeFocus": 1,
   "phase1Review": {
     "status": "in-progress",
-    "detail": "Code-driven couple integration passed against actual account API and SQL, plus original browser and role matrix. Existing active pilots were checked read-only; no account activation, private data copied to CI, or live writes. Real Auth acceptance remains pending; durable journey work may proceed in isolated fixtures.",
+    "detail": "Durable journey foundation now implemented in review branch. Real PostgreSQL and four-width browser fixtures passed; source-derived legacy progress, two-sided history consent, pause/retry/withdrawal and assigned-page denominator implemented. No live migration or account activation; direct activity resume and remaining adapters pending.",
     "source": "docs/launch-readiness/PHASE-1-CUSTOMER-FOUNDATION.md",
     "items": [
+      {
+        "criterion": "R07–R09",
+        "title": "Persistent Today and assigned progress",
+        "detail": "Exact 6e7e666: PostgreSQL journey matrix PASS, 10/10 API tests, real browser flow at 360/390/430px and desktop PASS. Current month, independent consent, assigned shared/private/page milestones, revisioned events, pause/resume and expiry/withdrawal tested. Direct resume and owning comic/Solo/Adventure adapters pending.",
+        "link": "https://github.com/drbellschool/Anthos/actions/runs/53102944523"
+      },
       {
         "criterion": "R04–R08",
         "title": "Existing-couple integration regression",
