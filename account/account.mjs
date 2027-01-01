@@ -86,7 +86,7 @@ function syncWhenVisible(){
  if(!account||document.hidden)return;
  if(navigator.onLine===false){freshness("Offline · showing last saved status. Reconnect to check for updates.");return}
  if(busy){refreshQueued=true;return}
- return act(refresh,{quiet:true})
+ return act(async()=>{const wasStale=stale;await refresh();if(wasStale&&!stale&&q("notice").classList.contains("error"))note("")},{quiet:true})
 }
 q("startMonth").addEventListener("click",()=>act(async()=>{renderMonth(await call("journey-start",{confirm:true,zone}));note(month.monthState==="not-assigned"?"No new activities are ready to assign yet.":"Your shared month is saved.")}));
 q("togglePause").addEventListener("click",()=>act(async()=>{
