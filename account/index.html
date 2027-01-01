@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f8f5ef">
+  <title>Your Anthos Account</title>
+  <link rel="stylesheet" href="/account/account.css">
+  <script type="module" src="/account/account.mjs"></script>
+</head>
+<body>
+<header class="mast"><a href="/" aria-label="Anthos home">anthos<span>.</span></a><span>Private account pilot</span></header>
+<main>
+  <p id="notice" role="status" aria-live="polite">Checking account availability…</p>
+  <section id="unavailable" class="panel" hidden>
+    <h1>Account access is not open yet.</h1>
+    <p>Existing Anthos invitations and pilot experiences have not changed. Your account will be available after private onboarding is verified.</p>
+    <a class="secondary link" href="/">Return to Anthos</a>
+  </section>
+  <section id="login" class="panel" hidden>
+    <h1>Welcome to your Anthos.</h1>
+    <p>Use your own approved email. Each spouse signs in separately.</p>
+    <form id="requestForm">
+      <label for="email">Your email</label>
+      <input id="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
+      <button type="submit">Send my sign-in code</button>
+    </form>
+    <form id="codeForm" hidden>
+      <label for="code">Six-digit email code</label>
+      <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+      <button type="submit">Sign in</button>
+      <button type="button" class="secondary" id="changeEmail">Use a different email</button>
+    </form>
+  </section>
+  <section id="profile" class="panel" hidden>
+    <h1>Your private profile</h1>
+    <p>Your account belongs to you. It does not link to your spouse automatically.</p>
+    <form id="profileForm">
+      <label for="displayName">What should we call you?</label>
+      <input id="displayName" maxlength="80" required autocomplete="given-name">
+      <label class="check"><input type="checkbox" id="adult" required><span>I am at least 18 years old.</span></label>
+      <label class="check"><input type="checkbox" id="married" required><span>I am participating as a married adult.</span></label>
+      <label class="check"><input type="checkbox" id="consent" required><span>I agree to this private account pilot. I understand my spouse must consent separately.</span></label>
+      <button type="submit">Save my profile</button>
+    </form>
+  </section>
+  <section id="today" class="panel" hidden>
+    <p class="eyebrow">Today</p>
+    <h1 id="greeting"></h1>
+    <div class="state" id="accountState" aria-live="polite"></div>
+    <p id="nextStep"></p>
+    <div id="pairing" hidden>
+      <form id="inviteForm">
+        <label for="partnerEmail">Your spouse's separate email</label>
+        <input id="partnerEmail" type="email" required maxlength="254" autocomplete="off">
+        <label class="check"><input id="inviteConsent" type="checkbox" required><span>I consent to linking our accounts if my spouse accepts.</span></label>
+        <button type="submit">Create a private invitation</button>
+      </form>
+      <div id="newInvite" class="details" hidden>
+        <label for="inviteCode">Invitation code — share only with your spouse</label>
+        <textarea id="inviteCode" readonly rows="3" aria-label="Invitation code"></textarea>
+        <button type="button" id="copyInvite" class="secondary">Copy code</button>
+        <p>This code expires after 24 hours. No email or text has been sent.</p>
+      </div>
+      <div id="pending" class="details" hidden>
+        <p id="pendingText"></p>
+        <button type="button" id="revoke" class="secondary">Revoke invitation</button>
+      </div>
+      <div class="separator"><span>Received an invitation?</span></div>
+      <form id="receivedForm">
+        <label for="receivedToken">Your spouse's invitation code</label>
+        <input id="receivedToken" maxlength="64" pattern="[a-f0-9]{64}" required autocomplete="off" spellcheck="false">
+        <button type="submit" class="secondary">Review invitation</button>
+      </form>
+      <div id="review" class="details" hidden>
+        <p id="reviewText"></p>
+        <label class="check"><input id="agreeLink" type="checkbox"><span>I consent to linking my account to this spouse.</span></label>
+        <button type="button" id="accept" disabled>Link our accounts</button>
+        <button type="button" id="reject" class="secondary">Decline invitation</button>
+      </div>
+    </div>
+    <div id="linked" hidden>
+      <p>No monthly experience has been assigned yet. Your completed activities will appear here only when they are genuinely recorded.</p>
+      <button type="button" id="unlink" class="secondary danger">Disconnect spouse</button>
+      <div id="unlinkConfirm" class="details" hidden>
+        <p>Disconnecting removes shared access for both spouses immediately. It does not delete private or shared history.</p>
+        <button type="button" id="confirmUnlink" class="danger">Confirm disconnect</button>
+        <button type="button" id="cancelUnlink" class="secondary">Keep our link</button>
+      </div>
+    </div>
+  </section>
+  <button id="signOut" class="secondary signout" type="button" hidden>Sign out of this device</button>
+</main>
+<footer><a href="/privacy/">Privacy</a> <span>·</span> <a href="/">Anthos</a></footer>
+</body>
+</html>

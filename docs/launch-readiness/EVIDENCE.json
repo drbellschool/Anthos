@@ -3,24 +3,24 @@
   "asOf": "2026-12-31",
   "baseline": {
     "environment": "production",
-    "sha": "52ccca5f98817a73efdc00706248d3724d00679a",
+    "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
     "branch": "feature/anthos-5-fidelity",
     "mainSha": "3f434ba2f2ba0c567c8fd9fed6064ac5d320a3af",
-    "mainBehind": 490,
+    "mainBehind": 496,
     "mainAhead": 0,
-    "deployment": "dpl_9LMyuiLGdzLUkwryr9YbkqQnZzxY",
-    "deploymentUrl": "https://threefold-preview-qqifb3tzk-the-mind-s-eye.vercel.app/",
-    "reviewBranch": "release/anthos-phase-0",
-    "note": "Pinned deployed baseline only; this registry does not assert that a staged review build is deployed or accepted.",
+    "deployment": "dpl_Ga6bHhbq6Qwh45iYLKjYT9Cyg47S",
+    "deploymentUrl": "https://anthos.love/admin/",
+    "reviewBranch": "release/anthos-phase-1",
+    "note": "Pinned actual live Phase 0 internal-admin maintenance; previous customer behavior baseline preserved. Phase 1 work is review-only; no production account changes.",
     "previousRollback": {
-      "sha": "5cea21983022901574a71f655e22526cb9d77665",
-      "tree": "3d53a27bc376fc0577e4acc47e27e9adace10b98",
-      "deployment": "dpl_7zWV7JkVK8o8uk5ALNXU6Lao8htU",
+      "sha": "52ccca5f98817a73efdc00706248d3724d00679a",
+      "tree": "1c548322987dcbd64552f18423a4cf853ad942c1",
+      "deployment": "dpl_9LMyuiLGdzLUkwryr9YbkqQnZzxY",
       "state": "READY",
       "rollbackCandidate": true,
-      "verification": "Observed Vercel metadata; no traffic mutation."
+      "verification": "Observed after Phase 0 internal admin promotion; no actual rollback performed."
     },
-    "tree": "1c548322987dcbd64552f18423a4cf853ad942c1"
+    "tree": "0bfe9bc16565496dd7181dc9bb2e0497330eb81d"
   },
   "events": [
     {
@@ -86,6 +86,150 @@
       "link": "https://github.com/drbellschool/Anthos/actions/runs/53006391271",
       "blocker": "Native promotion policy and fail-closed hold have not been verified. No release certification or live deployment acceptance is claimed.",
       "nextAction": "Configure and independently verify required production checks. Keep all paid-release certification gates mandatory; do not promote a failed gate."
+    },
+    {
+      "id": "R01",
+      "contract": "2027-v1",
+      "criterion": "Pin release candidate SHA; compare main and production branch; reconcile PR/base, no destructive merge, preserve old pilots and rollback target.",
+      "status": "in-progress",
+      "stage": 2,
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "environment": "Live internal admin maintenance evidence",
+      "timestamp": "2027-01-01T01:08:03Z",
+      "verifier": "Phase 1 source/catalog review and staged implementation; inspect linked evidence",
+      "result": "Live internal maintenance deployed on exact source; old baseline and rollback ID preserved; main 496 commits behind, zero independent.",
+      "link": "https://github.com/drbellschool/Anthos/pull/149",
+      "blocker": "Actual traffic rollback and owner acceptance outstanding.",
+      "nextAction": "Review baseline, preserve immutable rollback and verify authorized safe rollback.",
+      "approval": null
+    },
+    {
+      "id": "R02",
+      "contract": "2027-v2",
+      "criterion": "Diagnose general app, Discovery/Paraclete and Atlas gate failures; pass engineering checks on the exact pinned candidate with no unjustified critical skips; demonstrate fail-closed native production promotion for missing or failed required checks. Atlas G1–G8, 5.x software/content certification, 2027 P0 and operational evidence, and owner acceptance remain mandatory before paid launch.",
+      "status": "blocked",
+      "stage": 2,
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "environment": "Live internal admin maintenance evidence",
+      "timestamp": "2027-01-01T01:08:03Z",
+      "verifier": "Phase 1 source/catalog review and staged implementation; inspect linked evidence",
+      "result": "Engineering and one-time maintenance checks pass; paid certification and aggregate gate deliberately red. Staged custom-domain hold demonstrated; native GitHub/Vercel required checks not verified.",
+      "link": "https://github.com/drbellschool/Anthos/actions/runs/53015002697",
+      "blocker": "Native required-check enforcement and branch protection unverified.",
+      "nextAction": "Configure and prove native fail-closed check enforcement; do not waive paid release.",
+      "approval": null
+    },
+    {
+      "id": "R03",
+      "contract": "2027-v1",
+      "criterion": "Update canonical roadmap scope to 5.x; map superseded legacy gates to equivalent current behavior, preserve research history; replace stale admin progress with evidence-based registry of criteria.",
+      "status": "in-progress",
+      "stage": 2,
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "environment": "Live internal admin maintenance evidence",
+      "timestamp": "2027-01-01T01:08:03Z",
+      "verifier": "Phase 1 source/catalog review and staged implementation; inspect linked evidence",
+      "result": "Permanent 36-criterion tracker is deployed and live smoke passed; canonical scope and test evidence preserved.",
+      "link": "https://anthos.love/admin/",
+      "blocker": "Authenticated owner acceptance outstanding.",
+      "nextAction": "Review tracker as owner and accept exact evidence.",
+      "approval": null
+    },
+    {
+      "id": "R04",
+      "contract": "2027-v1",
+      "criterion": "Independent account login, email/phone recovery if offered, invitation expiration and revocation, exactly one membership per verified spouse, no impersonation in acceptance.",
+      "status": "in-progress",
+      "stage": 2,
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "environment": "Production read-only audit / Phase 1 review branch",
+      "timestamp": "2027-01-01T01:08:03Z",
+      "verifier": "Phase 1 source/catalog review and staged implementation; inspect linked evidence",
+      "result": "Production audit: zero Auth users/participants/couples/members; four provisional directory contacts. Review-only isolated passwordless account, consent and hashed one-use invitation/link contract staged; local fixture API tests passed.",
+      "link": "https://github.com/drbellschool/Anthos/issues/99",
+      "blocker": "Quality Lab connection timed out; SQL/browser CI and real provider two-device identity, recovery and CRM association not yet certified.",
+      "nextAction": "Complete disposable CI, restore Quality Lab, verify two independently controlled accounts on approved QA-only preview.",
+      "approval": null
+    },
+    {
+      "id": "R05",
+      "contract": "2027-v1",
+      "criterion": "Negative authorization matrix: unauthenticated, partner, unrelated couple, retired token and admin; verify private Solo/AI drafts, assets and export.",
+      "status": "in-progress",
+      "stage": 2,
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "environment": "Production read-only audit / Phase 1 review branch",
+      "timestamp": "2027-01-01T01:08:03Z",
+      "verifier": "Phase 1 source/catalog review and staged implementation; inspect linked evidence",
+      "result": "Account perimeter implementation keeps direct client tables denied; session-bound actor RPC and minimization matrix prepared in review.",
+      "link": "https://github.com/drbellschool/Anthos/issues/100",
+      "blocker": "No real JWT evidence or full product private data/action matrix.",
+      "nextAction": "Execute SQL role matrix; test full customer/private assets and admin boundaries on actual QA identities.",
+      "approval": null
+    },
+    {
+      "id": "R06",
+      "contract": "2027-v1",
+      "criterion": "Explicit share/withdraw and safe link policies; leave/unlink and deletion/export flow; inspect actual data retention, keys, storage and service endpoints.",
+      "status": "in-progress",
+      "stage": 2,
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "environment": "Production read-only audit / Phase 1 review branch",
+      "timestamp": "2027-01-01T01:08:03Z",
+      "verifier": "Phase 1 source/catalog review and staged implementation; inspect linked evidence",
+      "result": "Review-only invite revoke/decline and explicit disconnect immediately close shared membership without deleting history.",
+      "link": "https://github.com/drbellschool/Anthos/issues/106",
+      "blocker": "Share/withdraw, export/deletion, retention, queued work and provider revocations remain unverified.",
+      "nextAction": "Verify lifecycle with actual QA sessions and define export/retention rules before irreversible operations.",
+      "approval": null
+    },
+    {
+      "id": "R07",
+      "contract": "2027-v1",
+      "criterion": "Signed-in Today entry: start/resume next activity with partner pending/paused states; mobile 360/390/430px, keyboard navigation, no dead-end links.",
+      "status": "in-progress",
+      "stage": 2,
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "environment": "Production read-only audit / Phase 1 review branch",
+      "timestamp": "2027-01-01T01:08:03Z",
+      "verifier": "Phase 1 source/catalog review and staged implementation; inspect linked evidence",
+      "result": "Mobile account/Today entry with truthful partner and unassigned-month state staged; existing journey demos untouched.",
+      "link": "https://github.com/drbellschool/Anthos/issues/44",
+      "blocker": "Live monthly next-action routing, pause/resume and independent device acceptance absent.",
+      "nextAction": "Test mobile account flow; connect approved durable monthly state before promising customer next actions.",
+      "approval": null
+    },
+    {
+      "id": "R08",
+      "contract": "2027-v1",
+      "criterion": "One durable couple/month state model; idempotent events and week transitions; both devices resume correctly after reload, expiry, offline retry, timezone changes.",
+      "status": "in-progress",
+      "stage": 1,
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "environment": "Production read-only audit / Phase 1 review branch",
+      "timestamp": "2027-01-01T01:08:03Z",
+      "verifier": "Phase 1 source/catalog review and staged implementation; inspect linked evidence",
+      "result": "Existing journey is browser-local demo. Durable couple-month and idempotent event contract documented without changing current pilot content.",
+      "link": "https://github.com/drbellschool/Anthos/issues/104",
+      "blocker": "Persistent orchestration, real completion ingestion and two-device end-to-end unimplemented.",
+      "nextAction": "Implement versioned couple-month state after verified account/couple identity.",
+      "approval": null
+    },
+    {
+      "id": "R09",
+      "contract": "2027-v1",
+      "criterion": "Reconcile yearly progress denominator with seven-page editions and approved monthly milestones. Remove preview sliders/fake counts from signed-in UI; keep design demo labeled separately.",
+      "status": "in-progress",
+      "stage": 1,
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "environment": "Production read-only audit / Phase 1 review branch",
+      "timestamp": "2027-01-01T01:08:03Z",
+      "verifier": "Phase 1 source/catalog review and staged implementation; inspect linked evidence",
+      "result": "96-checkpoint slider is labeled design preview; seven-page assigned edition denominator and distinct shared/private milestones proposed.",
+      "link": "https://github.com/drbellschool/Anthos/issues/9",
+      "blocker": "Actual assigned-content denominator and milestone approval not certified.",
+      "nextAction": "Apply only genuine completion events to signed-in view; retain labeled demo separately.",
+      "approval": null
     }
   ],
   "operations": {
@@ -234,12 +378,12 @@
     "note": "Audit snapshot, not live counters. Stored paths are not visual acceptance; launch assortment requires owner approval."
   },
   "ci": {
-    "general": "https://github.com/drbellschool/Anthos/actions/runs/52313528077",
-    "fidelity": "https://github.com/drbellschool/Anthos/actions/runs/52313527938",
-    "passed": 874,
-    "failed": 1,
+    "general": "https://github.com/drbellschool/Anthos/actions/runs/53015002697",
+    "fidelity": "https://github.com/drbellschool/Anthos/actions/runs/53015002751",
+    "passed": 885,
+    "failed": 0,
     "skipped": 11,
-    "legacyGate": "Blocked; G1–G7 partial, G8 blocked. No bypass.",
+    "legacyGate": "Blocked: Atlas certification and aggregate paid release remain red",
     "releaseEligible": false
   },
   "candidateEvaluations": [
@@ -320,6 +464,26 @@
       "blocker": "Atlas and aggregate production-release-eligibility jobs correctly failed; platform promotion safeguards and acceptance remain outstanding.",
       "approval": null,
       "preview": "https://threefold-preview-6hd7tw97m-the-mind-s-eye.vercel.app/admin/"
+    },
+    {
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "environment": "Live internal admin maintenance / GitHub production-source CI",
+      "timestamp": "2026-12-31",
+      "verifier": "GitHub Actions and verified live custom-domain deployment metadata",
+      "criteria": [
+        "R01",
+        "R02",
+        "R03"
+      ],
+      "general": "https://github.com/drbellschool/Anthos/actions/runs/53015002697",
+      "fidelity": "https://github.com/drbellschool/Anthos/actions/runs/53015002751",
+      "passed": 885,
+      "failed": 0,
+      "skipped": 11,
+      "result": "896 total tests; 885 pass, zero failures, 11 accounted skips; all fidelity and recovery jobs green. One-time narrow maintenance gate passed; PR #149 merged and both custom domains were verified on exact READY deployment.",
+      "blocker": "Paid certification red; native required-check enforcement, actual rollback exercise and owner-authenticated tracker acceptance not verified.",
+      "approval": null,
+      "preview": "https://anthos.love/admin/"
     }
   ],
   "phase0Review": {
@@ -333,14 +497,14 @@
         "criterion": "R01",
         "title": "Reconciled deployed branch and main ancestry",
         "state": "observed",
-        "detail": "Production remains READY on 52ccca5f; main is 490 commits behind, zero independent changes. PR #149 targets the actual deployed source, not stale main; the production aliases have not changed.",
+        "detail": "Current exact live maintenance SHA aa5f14a9; main is 496 commits behind, zero independent commits. PR #149 merged; original customer behavior baseline retained.",
         "link": "https://github.com/drbellschool/Anthos/pull/149"
       },
       {
         "criterion": "R01",
         "title": "Rollback target inventory",
         "state": "observed",
-        "detail": "Current and previous immutable deployments are both READY and rollback eligible. Exact candidate, production and fallback Git trees recovered in isolated CI worktrees; source-recovery passed. No production traffic switch or live database restore was performed.",
+        "detail": "Prior production deployment remains READY and rollback eligible; isolated exact-source rehearsal passed. No live traffic rollback/database restore performed.",
         "link": "https://github.com/drbellschool/Anthos/actions/runs/53006024919/job/164123818872"
       },
       {
@@ -354,15 +518,15 @@
         "criterion": "R02",
         "title": "Production release lock",
         "state": "review",
-        "detail": "Exact candidate 583e0ace: aggregate release eligibility correctly failed despite green application, focused and fidelity jobs. Owner approved v2 contract distinguishing engineering acceptance from paid launch, and platform release safeguards. Native promotion hold remains unverified.",
+        "detail": "Separate maintenance check passed, staged deployment held custom domains until manual promotion. Auto-assignment disable requested again. Native required-check fail-closed policy and branch protection remain unverified; commercial release gate remains red.",
         "link": "https://github.com/drbellschool/Anthos/actions/runs/53006020975/job/164124027207"
       },
       {
         "criterion": "R03",
         "title": "Permanent tracker and canonical 5.x scope",
         "state": "observed",
-        "detail": "Permanent tracker verified in desktop and 390px browser fixtures; exact latest review build preview READY. Owner review and approval pending; no production merge or deploy.",
-        "link": "https://threefold-preview-4hjpgf2mc-the-mind-s-eye.vercel.app/admin/"
+        "detail": "Tracker is live on anthos.love/admin, with HTTP 200 and actual desktop/390px fixture verified. Owner-authenticated acceptance outstanding.",
+        "link": "https://anthos.love/admin/"
       }
     ],
     "ownerDecision": {
@@ -371,6 +535,56 @@
       "contract": "2027-v2",
       "status": "approved-contract-distinction-and-platform-configuration",
       "detail": "Engineering foundation and paid-release certification distinguished. Applying release safeguards authorized; no criterion marked verified by this decision."
+    },
+    "deployment": "Live internal admin maintenance; no paid-launch approval."
+  },
+  "baselineHistory": [
+    {
+      "environment": "production",
+      "sha": "52ccca5f98817a73efdc00706248d3724d00679a",
+      "branch": "feature/anthos-5-fidelity",
+      "mainSha": "3f434ba2f2ba0c567c8fd9fed6064ac5d320a3af",
+      "mainBehind": 490,
+      "mainAhead": 0,
+      "deployment": "dpl_9LMyuiLGdzLUkwryr9YbkqQnZzxY",
+      "deploymentUrl": "https://threefold-preview-qqifb3tzk-the-mind-s-eye.vercel.app/",
+      "reviewBranch": "release/anthos-phase-0",
+      "note": "Pinned deployed baseline only; this registry does not assert that a staged review build is deployed or accepted.",
+      "previousRollback": {
+        "sha": "5cea21983022901574a71f655e22526cb9d77665",
+        "tree": "3d53a27bc376fc0577e4acc47e27e9adace10b98",
+        "deployment": "dpl_7zWV7JkVK8o8uk5ALNXU6Lao8htU",
+        "state": "READY",
+        "rollbackCandidate": true,
+        "verification": "Observed Vercel metadata; no traffic mutation."
+      },
+      "tree": "1c548322987dcbd64552f18423a4cf853ad942c1"
     }
+  ],
+  "activeFocus": 1,
+  "phase1Review": {
+    "status": "in-progress",
+    "detail": "R04–R09 started with isolated account foundation. No customer account created or enabled; Phase 0 and paid-launch gates stay open.",
+    "source": "docs/launch-readiness/PHASE-1-CUSTOMER-FOUNDATION.md",
+    "items": [
+      {
+        "criterion": "R04",
+        "title": "Independent account and mutual spouse linking",
+        "detail": "New private QA-only account screen and disabled-by-default server route; atomic SQL invitation contract. Quality Lab timed out.",
+        "link": "https://github.com/drbellschool/Anthos/issues/99"
+      },
+      {
+        "criterion": "R05–R06",
+        "title": "Identity, invitation and lifecycle boundaries",
+        "detail": "Fixture and real provider negative matrices separated. No direct end-user grants, profile/role impersonation, data deletion or pilot mutation.",
+        "link": "https://github.com/drbellschool/Anthos/issues/100"
+      },
+      {
+        "criterion": "R07–R09",
+        "title": "Today and genuine activity evidence",
+        "detail": "Signed-in Today shell is unassigned until durable state exists. Prior journey/cord demos remain labeled; no pretend progress.",
+        "link": "https://github.com/drbellschool/Anthos/issues/104"
+      }
+    ]
   }
 }

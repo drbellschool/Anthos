@@ -1,0 +1,49 @@
+name: Anthos Phase 1 foundation
+on:
+  pull_request:
+  push:
+    branches: ['release/anthos-phase-1', 'feature/anthos-5-fidelity']
+jobs:
+  phase1-account-sql:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: disposable-ci-only
+          POSTGRES_DB: account_fixture
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Run fixture role, invitation and session negative matrix
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          pg(){ docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d account_fixture "$@"; }
+          pg < docs/launch-readiness/phase1/account-fixture.sql
+          pg < docs/launch-readiness/phase1/account-foundation.sql
+          pg < docs/launch-readiness/phase1/account-negative-matrix.sql
+  phase1-account-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test tests/customer-account-phase1.test.mjs
+      - run: node scripts/verify-phase1-account-browser.mjs
