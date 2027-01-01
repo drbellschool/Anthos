@@ -3,24 +3,24 @@
   "asOf": "2027-01-01",
   "baseline": {
     "environment": "production",
-    "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+    "sha": "2c584be9adbcc04b669c293e4cb371270c7839e9",
     "branch": "feature/anthos-5-fidelity",
     "mainSha": "3f434ba2f2ba0c567c8fd9fed6064ac5d320a3af",
-    "mainBehind": 496,
+    "mainBehind": 497,
     "mainAhead": 0,
-    "deployment": "dpl_Ga6bHhbq6Qwh45iYLKjYT9Cyg47S",
+    "deployment": "dpl_EHQqQtZv2NepxZoYhBaVk8awbfQY",
     "deploymentUrl": "https://anthos.love/admin/",
-    "reviewBranch": "release/anthos-mobile-foundation",
-    "note": "Pinned pre-mobile development deployment. Owner directed implementation on live Anthos with phone and SMS links, not separate email QA. Candidate work and subsequent verification are recorded separately; paid release remains uncleared.",
+    "reviewBranch": "release/anthos-monthly-journey",
+    "note": "Pinned verified mobile production release. Both live spouses redeemed independent SMS links and mutually connected. Monthly continuation is a separate candidate; paid launch remains uncleared.",
     "previousRollback": {
-      "sha": "52ccca5f98817a73efdc00706248d3724d00679a",
-      "tree": "1c548322987dcbd64552f18423a4cf853ad942c1",
-      "deployment": "dpl_9LMyuiLGdzLUkwryr9YbkqQnZzxY",
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "tree": "0bfe9bc16565496dd7181dc9bb2e0497330eb81d",
+      "deployment": "dpl_Ga6bHhbq6Qwh45iYLKjYT9Cyg47S",
       "state": "READY",
       "rollbackCandidate": true,
-      "verification": "Observed after Phase 0 internal admin promotion; no actual rollback performed."
+      "verification": "Prior production deployment retained; rollback not exercised."
     },
-    "tree": "0bfe9bc16565496dd7181dc9bb2e0497330eb81d"
+    "tree": "dfad0bd3af143776ddf5f0950e3f90ae4dfa9d9d"
   },
   "events": [
     {
@@ -560,6 +560,150 @@
       "link": "https://github.com/drbellschool/Anthos/issues/4",
       "blocker": "Full criterion and actual customer acceptance not verified.",
       "nextAction": "Verify current published build and record exact test evidence; resolve remaining acceptance criteria."
+    },
+    {
+      "id": "R01",
+      "contract": "2027-v1",
+      "criterion": "Pin release candidate SHA; compare main and production branch; reconcile PR/base, no destructive merge, preserve old pilots and rollback target.",
+      "sha": "2c584be9adbcc04b669c293e4cb371270c7839e9",
+      "environment": "production review / monthly continuation candidate",
+      "timestamp": "2027-01-01T14:09:38.623977+00:00",
+      "verifier": "Exact live source, operator and database evidence, engineering candidate review",
+      "approval": null,
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Actual production SHA and rollback deployment pinned; fast-forward source preserved.",
+      "link": "https://github.com/drbellschool/Anthos/issues/4",
+      "blocker": "Main reconciliation and rollback rehearsal remain open.",
+      "nextAction": "Reconcile canonical integration branch and exercise safe rollback."
+    },
+    {
+      "id": "R02",
+      "contract": "2027-v2",
+      "criterion": "Diagnose general app, Discovery/Paraclete and Atlas gate failures; pass engineering checks on the exact pinned candidate with no unjustified critical skips; demonstrate fail-closed native production promotion for missing or failed required checks. Atlas G1\u2013G8, 5.x software/content certification, 2027 P0 and operational evidence, and owner acceptance remain mandatory before paid launch.",
+      "sha": "2c584be9adbcc04b669c293e4cb371270c7839e9",
+      "environment": "production review / monthly continuation candidate",
+      "timestamp": "2027-01-01T14:09:38.623977+00:00",
+      "verifier": "Exact live source, operator and database evidence, engineering candidate review",
+      "approval": null,
+      "status": "blocked",
+      "stage": 2,
+      "result": "889 passed, zero failed, 11 registered skips, mobile SQL/API and all fidelity jobs passed; paid eligibility remains red.",
+      "link": "https://github.com/drbellschool/Anthos/issues/4",
+      "blocker": "Paid readiness checks and platform enforcement not satisfied.",
+      "nextAction": "Keep paid launch blocked; resolve actual gates."
+    },
+    {
+      "id": "R03",
+      "contract": "2027-v1",
+      "criterion": "Update canonical roadmap scope to 5.x; map superseded legacy gates to equivalent current behavior, preserve research history; replace stale admin progress with evidence-based registry of criteria.",
+      "sha": "2c584be9adbcc04b669c293e4cb371270c7839e9",
+      "environment": "production review / monthly continuation candidate",
+      "timestamp": "2027-01-01T14:09:38.623977+00:00",
+      "verifier": "Exact live source, operator and database evidence, engineering candidate review",
+      "approval": null,
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Permanent tracker remains mounted and links to canonical #4; owner clarified mobile-only live development scope.",
+      "link": "https://github.com/drbellschool/Anthos/issues/4",
+      "blocker": "Owner review of full criteria and supersession remain open.",
+      "nextAction": "Reconcile tracker against each exact published release."
+    },
+    {
+      "id": "R04",
+      "contract": "2027-v1",
+      "criterion": "Independent account login, email/phone recovery if offered, invitation expiration and revocation, exactly one membership per verified spouse, no impersonation in acceptance.",
+      "sha": "2c584be9adbcc04b669c293e4cb371270c7839e9",
+      "environment": "production review / monthly continuation candidate",
+      "timestamp": "2027-01-01T14:09:38.623977+00:00",
+      "verifier": "Exact live source, operator and database evidence, engineering candidate review",
+      "approval": null,
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Two live eligible phones received and redeemed independent SMS links; two matching active device sessions; CI denied replay and revoked sessions.",
+      "link": "https://github.com/drbellschool/Anthos/issues/4",
+      "blocker": "Full recovery/revocation and security acceptance remain open.",
+      "nextAction": "Verify remaining account lifecycle and release criteria."
+    },
+    {
+      "id": "R05",
+      "contract": "2027-v1",
+      "criterion": "Negative authorization matrix: unauthenticated, partner, unrelated couple, retired token and admin; verify private Solo/AI drafts, assets and export.",
+      "sha": "2c584be9adbcc04b669c293e4cb371270c7839e9",
+      "environment": "production review / monthly continuation candidate",
+      "timestamp": "2027-01-01T14:09:38.623977+00:00",
+      "verifier": "Exact live source, operator and database evidence, engineering candidate review",
+      "approval": null,
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Service-only RPC and private RLS; PostgreSQL negative matrix denied unauthorized actor and wrong pair.",
+      "link": "https://github.com/drbellschool/Anthos/issues/4",
+      "blocker": "All product routes, private Solo, storage and export checks remain open.",
+      "nextAction": "Extend actual authorization matrix to integrated routes."
+    },
+    {
+      "id": "R06",
+      "contract": "2027-v1",
+      "criterion": "Explicit share/withdraw and safe link policies; leave/unlink and deletion/export flow; inspect actual data retention, keys, storage and service endpoints.",
+      "sha": "2c584be9adbcc04b669c293e4cb371270c7839e9",
+      "environment": "production review / monthly continuation candidate",
+      "timestamp": "2027-01-01T14:09:38.623977+00:00",
+      "verifier": "Exact live source, operator and database evidence, engineering candidate review",
+      "approval": null,
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Live reciprocal pair has both independent consents; CI withdrawal and revocation proved; no existing content changed.",
+      "link": "https://github.com/drbellschool/Anthos/issues/4",
+      "blocker": "Retention, leave/export/delete and legacy link checks remain open.",
+      "nextAction": "Verify full data lifecycle and sharing boundaries."
+    },
+    {
+      "id": "R07",
+      "contract": "2027-v1",
+      "criterion": "Signed-in Today entry: start/resume next activity with partner pending/paused states; mobile 360/390/430px, keyboard navigation, no dead-end links.",
+      "sha": "2c584be9adbcc04b669c293e4cb371270c7839e9",
+      "environment": "production review / monthly continuation candidate",
+      "timestamp": "2027-01-01T14:09:38.623977+00:00",
+      "verifier": "Exact live source, operator and database evidence, engineering candidate review",
+      "approval": null,
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Live signed-in Today uses current source flags; one exact-scope activity handoff observed. Monthly view is now a candidate.",
+      "link": "https://github.com/drbellschool/Anthos/issues/4",
+      "blocker": "Second-device resume/reload and real mobile interactions remain open.",
+      "nextAction": "Verify both devices on the published month and activity routes."
+    },
+    {
+      "id": "R08",
+      "contract": "2027-v1",
+      "criterion": "One durable couple/month state model; idempotent events and week transitions; both devices resume correctly after reload, expiry, offline retry, timezone changes.",
+      "sha": "2c584be9adbcc04b669c293e4cb371270c7839e9",
+      "environment": "production review / monthly continuation candidate",
+      "timestamp": "2027-01-01T14:09:38.623977+00:00",
+      "verifier": "Exact live source, operator and database evidence, engineering candidate review",
+      "approval": null,
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Candidate month model pins exact pair, timezone, month and existing active pilot sources; source revision evidence and idempotent dashboard controls.",
+      "link": "https://github.com/drbellschool/Anthos/issues/4",
+      "blocker": "Production deployment and both-device verification pending; Deep Dive and adventure adapters and month transition acceptance incomplete.",
+      "nextAction": "Publish and verify January continuation, then wire source-connected monthly assignments."
+    },
+    {
+      "id": "R09",
+      "contract": "2027-v1",
+      "criterion": "Reconcile yearly progress denominator with seven-page editions and approved monthly milestones. Remove preview sliders/fake counts from signed-in UI; keep design demo labeled separately.",
+      "sha": "2c584be9adbcc04b669c293e4cb371270c7839e9",
+      "environment": "production review / monthly continuation candidate",
+      "timestamp": "2027-01-01T14:09:38.623977+00:00",
+      "verifier": "Exact live source, operator and database evidence, engineering candidate review",
+      "approval": null,
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Candidate shows only actual assigned Discovery and Paraclete milestones, never an invented comic or yearly count.",
+      "link": "https://github.com/drbellschool/Anthos/issues/4",
+      "blocker": "No active comic pilot for this pair; seven-page and yearly denominator wiring remains open.",
+      "nextAction": "Connect assigned certified editions and actual page evidence before displaying yearly progress."
     }
   ],
   "operations": {
@@ -708,9 +852,9 @@
     "note": "Audit snapshot, not live counters. Stored paths are not visual acceptance; launch assortment requires owner approval."
   },
   "ci": {
-    "general": "https://github.com/drbellschool/Anthos/actions/runs/53015002697",
-    "fidelity": "https://github.com/drbellschool/Anthos/actions/runs/53015002751",
-    "passed": 885,
+    "general": "https://github.com/drbellschool/Anthos/actions/runs/53147456443",
+    "fidelity": "https://github.com/drbellschool/Anthos/actions/runs/53147456473",
+    "passed": 889,
     "failed": 0,
     "skipped": 11,
     "legacyGate": "Blocked: Atlas certification and aggregate paid release remain red",
@@ -860,6 +1004,26 @@
       "blocker": "Paid release and maintenance-only gates correctly remain red. Quality Lab/real Auth, direct legacy handoff, actual source-connected comic/Solo/Adventure, actual approved plan assignments, and owner acceptance outstanding.",
       "approval": null,
       "preview": "https://threefold-preview-f2d2x8529-the-mind-s-eye.vercel.app/account/"
+    },
+    {
+      "sha": "2c584be9adbcc04b669c293e4cb371270c7839e9",
+      "environment": "Live mobile production",
+      "timestamp": "2027-01-01",
+      "verifier": "CI, production deploy metadata and two-phone acceptance",
+      "criteria": [
+        "R04",
+        "R05",
+        "R06",
+        "R07"
+      ],
+      "general": "https://github.com/drbellschool/Anthos/actions/runs/53147456443",
+      "fidelity": "https://github.com/drbellschool/Anthos/actions/runs/53147456473",
+      "passed": 889,
+      "failed": 0,
+      "skipped": 11,
+      "result": "Published actual mobile account. Four API and PostgreSQL checks passed; two distinct live phone link redemptions and reciprocal pair consent; one scoped activity handoff.",
+      "blocker": "Full security, retention, second-device activity and paid-release acceptance remain open.",
+      "approval": null
     }
   ],
   "phase0Review": {
@@ -935,30 +1099,51 @@
         "verification": "Observed Vercel metadata; no traffic mutation."
       },
       "tree": "1c548322987dcbd64552f18423a4cf853ad942c1"
+    },
+    {
+      "environment": "production",
+      "sha": "aa5f14a909f0d72bd339abd4476352df64b9e0dc",
+      "branch": "feature/anthos-5-fidelity",
+      "mainSha": "3f434ba2f2ba0c567c8fd9fed6064ac5d320a3af",
+      "mainBehind": 496,
+      "mainAhead": 0,
+      "deployment": "dpl_Ga6bHhbq6Qwh45iYLKjYT9Cyg47S",
+      "deploymentUrl": "https://anthos.love/admin/",
+      "reviewBranch": "release/anthos-mobile-foundation",
+      "note": "Pinned pre-mobile development deployment. Owner directed implementation on live Anthos with phone and SMS links, not separate email QA. Candidate work and subsequent verification are recorded separately; paid release remains uncleared.",
+      "previousRollback": {
+        "sha": "52ccca5f98817a73efdc00706248d3724d00679a",
+        "tree": "1c548322987dcbd64552f18423a4cf853ad942c1",
+        "deployment": "dpl_9LMyuiLGdzLUkwryr9YbkqQnZzxY",
+        "state": "READY",
+        "rollbackCandidate": true,
+        "verification": "Observed after Phase 0 internal admin promotion; no actual rollback performed."
+      },
+      "tree": "0bfe9bc16565496dd7181dc9bb2e0497330eb81d"
     }
   ],
   "activeFocus": 1,
   "phase1Review": {
     "status": "in-progress",
-    "source": "docs/launch-readiness/MOBILE-CUSTOMER-FOUNDATION.md",
-    "detail": "Owner-directed mobile-first implementation uses existing verified customer identities, SMS transport and live activities. Earlier email/QA design is superseded and retained as historical evidence, not production acceptance. Paid launch remains blocked.",
+    "source": "docs/launch-readiness/MOBILE-MONTHLY-JOURNEY.md",
+    "detail": "Mobile production confirmed by both phones and actual DB session/consent evidence. New January continuation candidate uses existing Discovery and Paraclete sources, no fabricated comic or yearly denominator.",
     "items": [
       {
         "criterion": "R04\u2013R06",
-        "title": "Phone login and mutual connection",
-        "detail": "Implemented a one-use text link, independent sign-in, secure device session, mutual spouse consent, withdraw/disconnect and verified pilot handoff. Four local API tests passed; connected phone delivery and two-device acceptance pending.",
+        "title": "Actual two-phone sign-in and mutual connection",
+        "detail": "Two live eligible phones received and redeemed independent SMS links; two matching active device sessions; CI denied replay and revoked sessions. Live reciprocal pair has both independent consents; CI withdrawal and revocation proved; no existing content changed.",
         "link": "https://github.com/drbellschool/Anthos/issues/4"
       },
       {
-        "criterion": "R07",
-        "title": "Signed-in Today and genuine activity",
-        "detail": "Today is sourced from existing Discovery/Paraclete records, without moving or inventing progress. A real mobile-browser and two-device check remains necessary.",
+        "criterion": "R07\u2013R08",
+        "title": "One persistent monthly journey",
+        "detail": "Candidate month model pins exact pair, timezone, month and existing active pilot sources; source revision evidence and idempotent dashboard controls. Production deployment and both-device verification pending; Deep Dive and adventure adapters and month transition acceptance incomplete.",
         "link": "https://github.com/drbellschool/Anthos/issues/4"
       },
       {
-        "criterion": "R08\u2013R09",
-        "title": "Durable month and true denominator",
-        "detail": "Not yet implemented for the chosen mobile account architecture. Reuse existing source records; migrate only after actual scope review.",
+        "criterion": "R09",
+        "title": "Honest progress denominator",
+        "detail": "Candidate shows only actual assigned Discovery and Paraclete milestones, never an invented comic or yearly count. No active comic pilot for this pair; seven-page and yearly denominator wiring remains open.",
         "link": "https://github.com/drbellschool/Anthos/issues/4"
       }
     ]

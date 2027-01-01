@@ -2,6 +2,7 @@
 // No email login, no Auth user duplication, no raw identity supplied by browser.
 import {createHash,randomBytes} from "node:crypto";
 const BASE="https://kstluxwgrrgdbjyloscb.supabase.co/rest/v1/rpc/anthos_mobile_account_action";
+const JOURNEY="https://kstluxwgrrgdbjyloscb.supabase.co/rest/v1/rpc/anthos_mobile_journey_action";
 const CANONICAL="https://anthos.love",COOKIE="__Host-anthos-mobile",AGE=7*86400;
 const phonePattern=/^\+[1-9]\d{7,14}$/,tokenPattern=/^[A-Za-z0-9_-]{43}$/;
 const hash=t=>createHash("sha256").update(t).digest("hex");
@@ -26,7 +27,7 @@ function readCookie(req){
  return m.length===1&&tokenPattern.test(m[0].slice(COOKIE.length+1))?m[0].slice(COOKIE.length+1):null;
 }
 async function rpc(c,action,payload,fetcher){
- const res=await fetcher(BASE,{method:"POST",headers:{apikey:c.key,"Content-Type":"application/json",Accept:"application/json",...(!c.key.startsWith("sb_secret_")?{Authorization:"Bearer "+c.key}:{})},body:JSON.stringify({p_action:action,p_payload:payload}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(10000)});
+ const res=await fetcher(action.startsWith("journey-")?JOURNEY:BASE,{method:"POST",headers:{apikey:c.key,"Content-Type":"application/json",Accept:"application/json",...(!c.key.startsWith("sb_secret_")?{Authorization:"Bearer "+c.key}:{})},body:JSON.stringify({p_action:action,p_payload:payload}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(10000)});
  const b=await res.json().catch(()=>null);
  if(res.ok&&b?.ok===true)return b;
  const status=b?.code==="42501"||res.status===401||res.status===403?401:b?.code==="22023"||b?.code==="23505"?409:503;
@@ -67,7 +68,7 @@ export function createMobileAccountHandler(env=process.env,fetcher=fetch){
     if(token){try{await rpc(c,"signout",{sessionHash:hash(token)},fetcher)}catch(e){if(e.status!==401)return json({error:"Signed out here; server revocation was not confirmed."},503,{"Set-Cookie":expire})}}
     return json({ok:true},200,{"Set-Cookie":expire});
    }
-   if(!["status","pair-approve","pair-withdraw","resume"].includes(action))return json({error:"Unknown account action."},400);
+   if(!["status","pair-approve","pair-withdraw","resume","journey-status","journey-start","journey-pause","journey-unpause","journey-open"].includes(action))return json({error:"Unknown account action."},400);
    if(!token)return json({error:"Sign in to Anthos."},401);
    const payload={sessionHash:hash(token)};
    if(action==="pair-approve"||action==="pair-withdraw"){payload.confirm=body.confirm===true;payload.expectedRevision=Number.isSafeInteger(body.expectedRevision)&&body.expectedRevision>=0?body.expectedRevision:null}
@@ -75,6 +76,30 @@ export function createMobileAccountHandler(env=process.env,fetcher=fetch){
     if(!["discovery","paraclete"].includes(body.kind))return json({error:"Invalid activity."},400);
     const ticket=newToken();await rpc(c,action,{...payload,kind:body.kind,handoffHash:hash(ticket)},fetcher);
     return json({ok:true,path:"/discovery-pilot/#"+ticket});
+   }
+   if(action.startsWith("journey-")){
+    const month=/^\d{4}-(?:0[1-9]|1[0-2])-01$/;
+    if(action==="journey-start"){if(body.confirm!==true||typeof body.zone!=="string"||body.zone.length>80)return json({error:"Confirm your journey and time zone."},400);payload.confirm=true;payload.zone=body.zone}
+    if(["journey-pause","journey-unpause","journey-open"].includes(action)){
+     if(typeof body.monthKey!=="string"||!month.test(body.monthKey))return json({error:"Refresh your journey."},400);
+     payload.monthKey=body.monthKey;
+    }
+    if(action==="journey-pause"||action==="journey-unpause"){
+     if(typeof body.commandId!=="string"||!(/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i).test(body.commandId)||!Number.isSafeInteger(body.expectedRevision)||body.expectedRevision<0)return json({error:"Refresh your journey."},400);
+     payload.commandId=body.commandId;payload.expectedRevision=body.expectedRevision;
+    }
+    if(action==="journey-open"){
+     if(!["discovery","paraclete"].includes(body.kind))return json({error:"Invalid activity."},400);
+     const ticket=newToken();await rpc(c,action,{...payload,kind:body.kind,handoffHash:hash(ticket)},fetcher);
+     return json({ok:true,path:"/discovery-pilot/#"+ticket});
+    }
+    const v=await rpc(c,action,payload,fetcher);
+    if(v.monthState==="not-assigned")return json({ok:true,monthState:"not-assigned",activities:[]});
+    if(!["assigned","paused"].includes(v.monthState)||typeof v.monthKey!=="string"||!month.test(v.monthKey)||typeof v.zone!=="string"||!Number.isSafeInteger(v.revision)||v.revision<0)return json({error:"Journey service unavailable."},503);
+    const activities=Array.isArray(v.activities)?v.activities.filter(x=>["discovery","paraclete"].includes(x.kind)&&[1,3].includes(x.week)&&["complete","continue","awaiting-partner","unavailable"].includes(x.state)).map(x=>({kind:x.kind,week:x.week,state:x.state,available:x.available===true})):[];
+    return json({ok:true,monthState:v.monthState,monthKey:v.monthKey,zone:v.zone,revision:v.revision,planVersion:"continuation-v1",
+     shared:{done:activities.filter(x=>x.state==="complete").length,total:activities.length},comicAssigned:false,
+     nextKind:activities.some(x=>x.kind===v.nextKind&&x.available&&x.state!=="complete")?v.nextKind:null,activities});
    }
    const out=await rpc(c,action,payload,fetcher);
    // Defensive fixed response projection. Identity, hashes, contacts and raw

@@ -20,7 +20,22 @@
 <section id="today" class="card" hidden>
  <div class="eyebrow">Today</div><h1 id="greeting"></h1><p id="pairStatus"></p>
  <div id="pairConsent" hidden><label class="check"><input id="agree" type="checkbox"><span>I agree to connect my Anthos account with my registered spouse. We each sign in separately; activities retain their existing sharing choices.</span></label><button id="approve" type="button" disabled>Connect our accounts</button></div>
- <section id="journey" hidden><h2>Our journey</h2><p id="empty" hidden>No active activities have been assigned yet.</p><div id="activities"></div></section>
+ <section id="journey" hidden>
+  <div class="month-head"><div><div class="eyebrow">Our monthly journey</div><h2 id="monthTitle">Our journey</h2></div><span id="monthState" class="month-state"></span></div>
+  <div id="monthLoading"><p>Checking your saved month…</p></div>
+  <div id="monthStart" hidden><p>Start this month with your eligible existing activities. Your spouse will see the same assignments; current answers and invitations stay unchanged.</p><p class="small">Calendar time zone: <strong id="zoneLabel"></strong></p><button id="startMonth" type="button">Start our month</button></div>
+  <div id="monthAssigned" hidden>
+   <p id="monthDescription" class="small"></p>
+   <div class="progress-line"><strong id="progressLabel"></strong><span id="progressPercent"></span></div>
+   <progress id="progressBar" max="1" value="0" aria-label="Assigned shared milestones completed"></progress>
+   <div id="nextUp" class="next-up" hidden></div>
+   <ol id="monthRail" class="month-rail" aria-label="Four-week marriage journey"></ol>
+   <p class="small">Only activities assigned to this month count above. Comic pages and private reflections are not yet assigned; no invented yearly progress.</p>
+   <button id="togglePause" type="button" class="secondary">Pause our dashboard</button>
+   <p class="small">Pausing changes this dashboard only. Existing messages, invitations and answers are unchanged.</p>
+  </div>
+  <details id="existingActivities"><summary>Existing invitations</summary><p id="empty" hidden>No current active invitations.</p><div id="activities"></div></details>
+ </section>
  <button id="refresh" type="button" class="secondary">Refresh status</button>
  <div id="withdraw" hidden><button id="disconnect" class="secondary" type="button">Disconnect accounts</button><div id="confirm" class="confirm" hidden><p>This stops the dashboard connection for both spouses. Existing activities and records are not deleted.</p><button id="confirmDisconnect" type="button">Confirm disconnect</button><button id="cancelDisconnect" class="secondary" type="button">Cancel</button></div></div>
  <button id="signout" type="button" class="secondary">Sign out of this device</button>

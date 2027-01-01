@@ -2,7 +2,7 @@ name: Anthos mobile foundation
 on:
   pull_request:
   push:
-    branches: ['release/anthos-mobile-foundation', 'feature/anthos-5-fidelity']
+    branches: ['release/anthos-mobile-foundation', 'release/anthos-monthly-journey', 'feature/anthos-5-fidelity']
 jobs:
   mobile-account-verification:
     runs-on: ubuntu-latest
@@ -27,11 +27,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: node --test tests/mobile-account.test.mjs
+      - run: node --test tests/mobile-account.test.mjs tests/mobile-journey.test.mjs
       - name: PostgreSQL fixture role and existing pilot matrix
         env:
           PG_CONTAINER: ${{ job.services.postgres.id }}
         run: |
           set -euo pipefail
           pg(){ docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d mobile_fixture "$@"; }
-          cat docs/launch-readiness/mobile/mobile-fixture.sql docs/launch-readiness/mobile/mobile-foundation.sql docs/launch-readiness/mobile/mobile-matrix.sql | pg
+          cat docs/launch-readiness/mobile/mobile-fixture.sql docs/launch-readiness/mobile/mobile-foundation.sql docs/launch-readiness/mobile/mobile-matrix.sql docs/launch-readiness/mobile/monthly-journey-fixture.sql docs/launch-readiness/mobile/monthly-journey.sql docs/launch-readiness/mobile/monthly-journey-matrix.sql | pg
+      - name: Real mobile and desktop browser layout and state fixture
+        run: node scripts/verify-mobile-journey-browser.mjs
