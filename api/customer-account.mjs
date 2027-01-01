@@ -3,13 +3,15 @@
 import {createHash,randomBytes} from "node:crypto";
 const BASE="https://kstluxwgrrgdbjyloscb.supabase.co/rest/v1/rpc/anthos_mobile_account_action";
 const JOURNEY="https://kstluxwgrrgdbjyloscb.supabase.co/rest/v1/rpc/anthos_mobile_journey_action";
-const CANONICAL="https://anthos.love",COOKIE="__Host-anthos-mobile",AGE=7*86400;
+const CANONICAL="https://anthos.love",COOKIE="__Host-anthos-mobile",AGE=90*86400;
 const phonePattern=/^\+[1-9]\d{7,14}$/,tokenPattern=/^[A-Za-z0-9_-]{43}$/;
 const hash=t=>createHash("sha256").update(t).digest("hex");
 const newToken=()=>randomBytes(32).toString("base64url");
 const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"private, no-store","Referrer-Policy":"no-referrer","X-Content-Type-Options":"nosniff","X-Robots-Tag":"noindex, nofollow"};
 const json=(data,status=200,extra={})=>new Response(JSON.stringify(data),{status,headers:{...headers,...extra}});
-const expire=COOKIE+"=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0";
+// Keep the cookie host-only and HttpOnly; same-origin POST + Origin validation still guards mutations.
+const deviceCookie=(token,seconds)=>({"Set-Cookie":COOKIE+"="+token+"; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age="+Math.max(0,Math.min(AGE,Number.isSafeInteger(seconds)?seconds:7*86400))});
+const expire=COOKIE+"=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0";
 const generic={ok:true,message:"If that mobile number is registered and eligible, Anthos will text you a private sign-in link. Check your messages."};
 export function normalizeMobile(value){
  if(typeof value!=="string"||value.length>32)return null;
@@ -30,7 +32,10 @@ async function rpc(c,action,payload,fetcher){
  const res=await fetcher(action.startsWith("journey-")?JOURNEY:BASE,{method:"POST",headers:{apikey:c.key,"Content-Type":"application/json",Accept:"application/json",...(!c.key.startsWith("sb_secret_")?{Authorization:"Bearer "+c.key}:{})},body:JSON.stringify({p_action:action,p_payload:payload}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(10000)});
  const b=await res.json().catch(()=>null);
  if(res.ok&&b?.ok===true)return b;
- const status=b?.code==="42501"||res.status===401||res.status===403?401:b?.code==="22023"||b?.code==="23505"?409:503;
+ // Do not erase a valid browser cookie for an upstream credential/transport outage.
+ const denied=b?.code==="42501"&&["Sign in required","Link unavailable"].includes(b.message);
+ const conflict=b?.code==="22023"||b?.code==="23505"||b?.code==="42501"&&["Both spouses must connect first","Invitation unavailable"].includes(b.message);
+ const status=denied?401:conflict?409:503;
  throw Object.assign(Error("Account request unavailable"),{status});
 }
 async function sendLink(c,phone,token,fetcher){
@@ -60,8 +65,8 @@ export function createMobileAccountHandler(env=process.env,fetcher=fetch){
    }
    if(action==="redeem"){
     if(typeof body.token!=="string"||!tokenPattern.test(body.token))return json({error:"Invalid or expired sign-in link."},401);
-    const token=newToken();await rpc(c,"redeem",{linkHash:hash(body.token),sessionHash:hash(token)},fetcher);
-    return json({ok:true},200,{"Set-Cookie":COOKIE+"="+token+"; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age="+AGE});
+    const token=newToken(),out=await rpc(c,"redeem",{linkHash:hash(body.token),sessionHash:hash(token)},fetcher);
+    return json({ok:true},200,deviceCookie(token,out.sessionMaxAge));
    }
    const token=readCookie(req);
    if(action==="signout"){
@@ -105,7 +110,7 @@ export function createMobileAccountHandler(env=process.env,fetcher=fetch){
    // Defensive fixed response projection. Identity, hashes, contacts and raw
    // answers are never returned even if a future RPC accidentally includes them.
    return json({ok:true,name:out.name,pairState:out.pairState,partnerName:out.partnerName,pairRevision:out.pairRevision,
-    activities:Array.isArray(out.activities)?out.activities.filter(x=>["discovery","paraclete"].includes(x.kind)&&["complete","continue","awaiting-partner"].includes(x.state)).map(x=>({kind:x.kind,state:x.state})):[]});
+    activities:Array.isArray(out.activities)?out.activities.filter(x=>["discovery","paraclete"].includes(x.kind)&&["complete","continue","awaiting-partner"].includes(x.state)).map(x=>({kind:x.kind,state:x.state})):[]},200,action==="status"&&Number.isSafeInteger(out.sessionMaxAge)?deviceCookie(token,out.sessionMaxAge):{});
   }catch(e){
    const status=[401,409,503].includes(e?.status)?e.status:503;
    return json({error:status===401?(action==="redeem"?"Invalid or expired sign-in link. Request another one.":"Sign in to Anthos."):status===409?"Refresh your account and try again.":"Account service is temporarily unavailable."},status,status===401&&action!=="redeem"?{"Set-Cookie":expire}:{});

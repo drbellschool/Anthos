@@ -13,9 +13,9 @@ test('request delivers only the generated one-use link and identical generic res
  let count=0;const no=createMobileAccountHandler(env,async()=>{count++;return res({ok:true,send:false})});assert.deepEqual(await (await no(make({action:'request',phone:'5550100002'}))).json(),data);assert.equal(count,1);
 });
 test('redemption issues secure cookie; actor selected server side; no raw responses',async()=>{
- let latest;const handler=createMobileAccountHandler(env,async(_u,o)=>{latest=JSON.parse(o.body);return res({ok:true,name:'Fixture',pairState:'linked',partnerName:'Spouse',pairRevision:2,activities:[{kind:'discovery',state:'continue',raw:'private'}],private:'do not expose'})});
- let r=await handler(make({action:'redeem',token}));assert.equal(r.status,200);let cookie=r.headers.get('set-cookie');assert.match(cookie,/HttpOnly; Secure; SameSite=Strict; Max-Age=604800/);const raw=cookie.match(/=([A-Za-z0-9_-]{43});/)[1];assert.equal(latest.p_payload.linkHash,hash(token));assert.equal(latest.p_payload.sessionHash,hash(raw));
- r=await handler(make({action:'status',customerId:'wrong'}, {cookie:cookie.split(';')[0]}));assert.deepEqual(latest.p_payload,{sessionHash:hash(raw)});const data=await r.json();assert.deepEqual(data.activities,[{kind:'discovery',state:'continue'}]);assert.equal(data.private,undefined);
+ let latest;const handler=createMobileAccountHandler(env,async(_u,o)=>{latest=JSON.parse(o.body);return res({ok:true,sessionMaxAge:7775999,name:'Fixture',pairState:'linked',partnerName:'Spouse',pairRevision:2,activities:[{kind:'discovery',state:'continue',raw:'private'}],private:'do not expose'})});
+ let r=await handler(make({action:'redeem',token}));assert.equal(r.status,200);let cookie=r.headers.get('set-cookie');assert.match(cookie,/HttpOnly; Secure; SameSite=Lax; Max-Age=7775999/);const raw=cookie.match(/=([A-Za-z0-9_-]{43});/)[1];assert.equal(latest.p_payload.linkHash,hash(token));assert.equal(latest.p_payload.sessionHash,hash(raw));
+ r=await handler(make({action:'status',customerId:'wrong'}, {cookie:cookie.split(';')[0]}));assert.deepEqual(latest.p_payload,{sessionHash:hash(raw)});const data=await r.json();assert.deepEqual(data.activities,[{kind:'discovery',state:'continue'}]);assert.equal(data.private,undefined);assert.equal(data.sessionMaxAge,undefined);assert.match(r.headers.get('set-cookie'),/SameSite=Lax; Max-Age=7775999/);
  r=await handler(make({action:'resume',kind:'discovery',customerId:'wrong'},{cookie:cookie.split(';')[0]}));const path=(await r.json()).path;assert.equal(latest.p_payload.handoffHash,hash(path.split('#')[1]));assert.equal(latest.p_payload.customerId,undefined);
  r=await handler(make({action:'signout'},{cookie:cookie.split(';')[0]}));assert.match(r.headers.get('set-cookie'),/Max-Age=0/);assert.equal(latest.p_action,'signout');
 });
@@ -26,4 +26,19 @@ test('deny cross-origin, disabled, missing cookie, malformed, and internal RPC a
  assert.equal((await fn(make({action:'redeem',token:'broken'}))).status,401);
  assert.equal((await fn(make({action:'resolve-handoff',handoffHash:'a'.repeat(64)}))).status,400);
  assert.equal((await createMobileAccountHandler({...env,VERCEL_ENV:'preview'},fake)(make({action:'status'}))).status,503);assert.equal(calls,0);
+});
+
+test('upstream authorization outage preserves existing browser session; actual invalid session clears it',async()=>{
+ const cookie='__Host-anthos-mobile='+token;
+ const provider=createMobileAccountHandler(env,async()=>res({code:'PGRST301',message:'Invalid upstream credentials'},401));
+ let r=await provider(make({action:'status'},{cookie}));assert.equal(r.status,503);assert.equal(r.headers.get('set-cookie'),null);
+ const revoked=createMobileAccountHandler(env,async()=>res({code:'42501',message:'Sign in required'},403));
+ r=await revoked(make({action:'status'},{cookie}));assert.equal(r.status,401);assert.match(r.headers.get('set-cookie'),/Max-Age=0/);
+ const disconnected=createMobileAccountHandler(env,async()=>res({code:'42501',message:'Both spouses must connect first'},403));
+ r=await disconnected(make({action:'resume',kind:'discovery'},{cookie}));assert.equal(r.status,409);assert.equal(r.headers.get('set-cookie'),null);
+});
+test('absolute device limit never extends cookie past the server-provided remainder',async()=>{
+ const fn=createMobileAccountHandler(env,async()=>res({ok:true,sessionMaxAge:3600,name:'Fixture',pairState:'linked',activities:[]}));
+ const r=await fn(make({action:'status'},{cookie:'__Host-anthos-mobile='+token}));
+ assert.match(r.headers.get('set-cookie'),/Max-Age=3600/);
 });

@@ -64,7 +64,7 @@ q("togglePause").addEventListener("click",()=>act(async()=>{
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&account&&!busy)act(async()=>{await refresh();note("")})});
 window.addEventListener("pageshow",e=>{if(e.persisted&&account&&!busy)act(async()=>{await refresh();note("")})});
 q("loginForm").addEventListener("submit",e=>{e.preventDefault();act(async()=>{const r=await call("request",{phone:q("mobile").value});note(r.message)})});
-q("continue").addEventListener("click",()=>act(async()=>{const token=rawLink;rawLink=null;if(!token)throw Error("Request another sign-in link.");await call("redeem",{token});await refresh();note("Signed in.")}));
+q("continue").addEventListener("click",()=>act(async()=>{const token=rawLink;rawLink=null;if(!token)throw Error("Request another sign-in link.");await call("redeem",{token});await refresh();note("Signed in on this device.")}));
 q("different").addEventListener("click",()=>{rawLink=null;show("login");note("")});
 q("agree").addEventListener("change",()=>q("approve").disabled=!q("agree").checked||busy);
 q("approve").addEventListener("click",()=>act(async()=>{if(!q("agree").checked||!account)return;render(await call("pair-approve",{confirm:true,expectedRevision:account.pairRevision}));await refreshMonth();note("Your choice is saved.")}));
@@ -73,4 +73,11 @@ q("disconnect").addEventListener("click",()=>q("confirm").hidden=false);
 q("cancelDisconnect").addEventListener("click",()=>q("confirm").hidden=true);
 q("confirmDisconnect").addEventListener("click",()=>act(async()=>{render(await call("pair-withdraw",{confirm:true,expectedRevision:account.pairRevision}));note("Connection withdrawn.")}));
 q("signout").addEventListener("click",()=>act(async()=>{try{await call("signout");note("Signed out.")}finally{clear();show("login")}}));
-if(rawLink){show("redeem");note("")}else act(async()=>{try{await refresh();note("")}catch(e){if(e.status===401){clear();show("login");note("");return}throw e}});
+// When an already-signed-in user opens an old text link, reuse their valid
+// existing browser session instead of forcing them through redemption again.
+async function openAccount(){
+ try{await refresh();if(rawLink){rawLink=null;note("Already signed in on this device.")}else note("")}
+ catch(e){if(e.status===401){if(rawLink){show("redeem");note("");return}clear();show("login");note("");return}show("unavailable");note(e.message,true)}
+}
+q("retryAccount").addEventListener("click",()=>act(openAccount));
+act(openAccount);

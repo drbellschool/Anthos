@@ -4,7 +4,7 @@ import {createServer} from "node:http";
 import {spawn} from "node:child_process";
 import assert from "node:assert/strict";
 const script=String.raw`
-let state="not-assigned",rev=0,signed=true;
+let state="not-assigned",rev=0,signed=true;const alreadyLinked=!!location.hash;
 const q=id=>document.getElementById(id),vis=id=>!q(id).hidden;
 const ok=b=>Response.json(b),fail=()=>Response.json({error:"Sign in"},{status:401});
 const account=()=>({ok:true,name:"Fixture A",pairState:"linked",partnerName:"Fixture B",pairRevision:2,activities:[{kind:"discovery",state:"awaiting-partner"},{kind:"paraclete",state:"continue"}]});
@@ -13,7 +13,7 @@ window.fetch=async(url,opts)=>{const b=JSON.parse(opts.body);if(!signed)return f
 const wait=async(fn,msg)=>{for(let i=0;i<160;i++){if(fn())return;await new Promise(r=>setTimeout(r,25))}throw Error(msg)};
 const check=(x,m)=>{if(!x)throw Error(m)};
 document.addEventListener("DOMContentLoaded",async()=>{try{
- await wait(()=>vis("monthStart"),"initial unassigned display");check(q("existingActivities").open,"existing invitations hidden");q("startMonth").click();
+ await wait(()=>vis("monthStart"),"initial unassigned display");if(alreadyLinked)check(!location.hash&&q("notice").textContent.includes("Already signed in"),"old SMS link interrupted valid browser session");check(q("existingActivities").open,"existing invitations hidden");q("startMonth").click();
  await wait(()=>vis("monthAssigned")&&q("monthTitle").textContent==="January 2027","saved month");
  check(q("progressLabel").textContent==="1 of 2 assigned milestones complete","wrong denominator");
  check(q("monthRail").children.length===4&&q("monthRail").textContent.includes("Not assigned yet"),"unassigned weeks missing");
@@ -30,7 +30,7 @@ document.addEventListener("DOMContentLoaded",async()=>{try{
  }catch(e){parent.postMessage({kind:"mobile",width:innerWidth,result:"FAIL "+e.message},"*")}});
 `;
 const html=(await readFile("account/index.html","utf8")).replace("</body>","<script>"+script+"</script></body>");
-const parent='<html><body><pre id="result">WAIT</pre><script>const r=[];addEventListener("message",e=>{if(e.data?.kind!=="mobile")return;r.push(e.data);if(r.length===4)document.querySelector("#result").textContent=r.every(x=>x.result==="PASS")?"MOBILE_JOURNEY_BROWSER_PASS":JSON.stringify(r)})</script>'+[360,390,430,1120].map(w=>'<iframe width="'+w+'" height="850" src="/fixture"></iframe>').join("")+'</body></html>';
+const parent='<html><body><pre id="result">WAIT</pre><script>const r=[];addEventListener("message",e=>{if(e.data?.kind!=="mobile")return;r.push(e.data);if(r.length===4)document.querySelector("#result").textContent=r.every(x=>x.result==="PASS")?"MOBILE_JOURNEY_BROWSER_PASS":JSON.stringify(r)})</script>'+[360,390,430,1120].map(w=>'<iframe width="'+w+'" height="850" src="/fixture'+(w===360||w===390?'#s='+'a'.repeat(43):'')+'"></iframe>').join("")+'</body></html>';
 const server=createServer(async(req,res)=>{try{const path=new URL(req.url,"http://localhost").pathname;if(path==="/"){res.setHeader("Content-Type","text/html");res.end(parent)}else if(path==="/fixture"){res.setHeader("Content-Type","text/html");res.end(html)}else if(path==="/account/account.css"||path==="/account/account.mjs"){res.setHeader("Content-Type",path.endsWith("css")?"text/css":"text/javascript");res.end(await readFile("."+path))}else{res.writeHead(404);res.end()}}catch{res.writeHead(500);res.end()}});
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
 try{const child=spawn(process.env.CHROME_BIN||"google-chrome",["--headless","--no-sandbox","--disable-dev-shm-usage","--disable-gpu","--window-size=1600,1000","--virtual-time-budget=20000","--dump-dom","http://127.0.0.1:"+server.address().port]);let out="",err="";child.stdout.on("data",b=>out+=b);child.stderr.on("data",b=>err+=b);const timer=setTimeout(()=>child.kill(),40000);const code=await new Promise((r,j)=>{child.on("error",j);child.on("exit",r)});clearTimeout(timer);assert.equal(code,0,err.slice(-1000));const result=out.match(/<pre id="result">([^<]*)<\/pre>/)?.[1];assert.equal(result,"MOBILE_JOURNEY_BROWSER_PASS",result);console.log(result)}finally{server.close()}
