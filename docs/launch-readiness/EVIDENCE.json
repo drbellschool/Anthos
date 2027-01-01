@@ -294,6 +294,86 @@
       "blocker": "Fixture data only; durable monthly routing and pause/resume missing, independent device acceptance not yet run.",
       "nextAction": "Complete actual account pilot and connect R08 durable state; verify 360/390/430px and keyboard.",
       "approval": null
+    },
+    {
+      "id": "R04",
+      "contract": "2027-v1",
+      "criterion": "Independent account login, email/phone recovery if offered, invitation expiration and revocation, exactly one membership per verified spouse, no impersonation in acceptance.",
+      "status": "in-progress",
+      "stage": 2,
+      "sha": "f8a341b1ad8e4ec52dfa69b89db7fbad33ecec2d",
+      "environment": "Production read-only pair audit / disposable CI PostgreSQL and simulated provider",
+      "timestamp": "2027-01-01T05:40:50Z",
+      "verifier": "Code-driven couple integration verification (not milestone acceptance)",
+      "result": "Actual account HTTP handler to PostgreSQL integration passed with independent simulated sessions and exact two-member link; duplicate existing directory records are not auto-associated; read-only real pilot pair eligibility matches exact verified directory IDs.",
+      "link": "https://github.com/drbellschool/Anthos/actions/runs/53095804514/job/164417395510",
+      "blocker": "Real provider OTP/JWT and explicit authorized legacy association still pending.",
+      "nextAction": "Proceed with code-level durable journey/legacy association implementation; separately verify provider sessions before enabling account access.",
+      "approval": null
+    },
+    {
+      "id": "R05",
+      "contract": "2027-v1",
+      "criterion": "Negative authorization matrix: unauthenticated, partner, unrelated couple, retired token and admin; verify private Solo/AI drafts, assets and export.",
+      "status": "in-progress",
+      "stage": 2,
+      "sha": "f8a341b1ad8e4ec52dfa69b89db7fbad33ecec2d",
+      "environment": "Production read-only pair audit / disposable CI PostgreSQL and simulated provider",
+      "timestamp": "2027-01-01T05:40:50Z",
+      "verifier": "Code-driven couple integration verification (not milestone acceptance)",
+      "result": "Account API + actual SQL rejected outsider review/accept and replay; verified only own/linked status; no private pilot response exposure or direct table access.",
+      "link": "https://github.com/drbellschool/Anthos/actions/runs/53095804514/job/164417395510",
+      "blocker": "Whole-product actual identity/asset/authorization matrix still outstanding.",
+      "nextAction": "Continue endpoint and private-content authorization audit; keep provider testing as acceptance gate.",
+      "approval": null
+    },
+    {
+      "id": "R06",
+      "contract": "2027-v1",
+      "criterion": "Explicit share/withdraw and safe link policies; leave/unlink and deletion/export flow; inspect actual data retention, keys, storage and service endpoints.",
+      "status": "in-progress",
+      "stage": 2,
+      "sha": "f8a341b1ad8e4ec52dfa69b89db7fbad33ecec2d",
+      "environment": "Production read-only pair audit / disposable CI PostgreSQL and simulated provider",
+      "timestamp": "2027-01-01T05:40:50Z",
+      "verifier": "Code-driven couple integration verification (not milestone acceptance)",
+      "result": "Actual account API + SQL confirmed sign-out revokes only one fixture session, disconnect withdraws both memberships, duplicate legacy registrations and active pilot records unchanged.",
+      "link": "https://github.com/drbellschool/Anthos/actions/runs/53095804514/job/164417395510",
+      "blocker": "Real provider revocation, export/deletion, share withdrawal and queue propagation remain outstanding.",
+      "nextAction": "Continue retention/consent design and validate revocation against provider when available.",
+      "approval": null
+    },
+    {
+      "id": "R07",
+      "contract": "2027-v1",
+      "criterion": "Signed-in Today entry: start/resume next activity with partner pending/paused states; mobile 360/390/430px, keyboard navigation, no dead-end links.",
+      "status": "in-progress",
+      "stage": 2,
+      "sha": "f8a341b1ad8e4ec52dfa69b89db7fbad33ecec2d",
+      "environment": "Production read-only pair audit / disposable CI PostgreSQL and simulated provider",
+      "timestamp": "2027-01-01T05:40:50Z",
+      "verifier": "Code-driven couple integration verification (not milestone acceptance)",
+      "result": "Both fixture devices independently obtain consistent linked status through actual account API and SQL; returns not-assigned, not invented pilot progress.",
+      "link": "https://github.com/drbellschool/Anthos/actions/runs/53095804514/job/164417395510",
+      "blocker": "Real customer entry still cannot resume active existing pilots; pause/resume and live device acceptance pending.",
+      "nextAction": "Connect verified existing-pilot association to durable current-month state, with safe next actions.",
+      "approval": null
+    },
+    {
+      "id": "R08",
+      "contract": "2027-v1",
+      "criterion": "One durable couple/month state model; idempotent events and week transitions; both devices resume correctly after reload, expiry, offline retry, timezone changes.",
+      "status": "in-progress",
+      "stage": 1,
+      "sha": "f8a341b1ad8e4ec52dfa69b89db7fbad33ecec2d",
+      "environment": "Production read-only pair audit / disposable CI PostgreSQL and simulated provider",
+      "timestamp": "2027-01-01T05:40:50Z",
+      "verifier": "Code-driven couple integration verification (not milestone acceptance)",
+      "result": "Reviewed active legacy pilots against exact phone-verified customer IDs and existing pairValid code; distinct historical registration group excluded. Existing pilot data lives under directory group IDs, not account couple IDs. API + SQL fixture proves no unintended legacy mutations.",
+      "link": "https://github.com/drbellschool/Anthos/actions/runs/53095804514/job/164417395510",
+      "blocker": "No validated account-to-legacy mapping or durable monthly event state implemented.",
+      "nextAction": "Implement explicit verified-pair association and persistent couple-month events without sending messages or resetting existing pilots.",
+      "approval": null
     }
   ],
   "operations": {
@@ -651,9 +731,15 @@
   "activeFocus": 1,
   "phase1Review": {
     "status": "in-progress",
-    "detail": "First isolated account foundation passes dedicated SQL and browser fixtures and complete app regression. No customer account enabled, no live DB changes. Quality Lab hibernated; real Auth verification blocked.",
+    "detail": "Code-driven couple integration passed against actual account API and SQL, plus original browser and role matrix. Existing active pilots were checked read-only; no account activation, private data copied to CI, or live writes. Real Auth acceptance remains pending; durable journey work may proceed in isolated fixtures.",
     "source": "docs/launch-readiness/PHASE-1-CUSTOMER-FOUNDATION.md",
     "items": [
+      {
+        "criterion": "R04–R08",
+        "title": "Existing-couple integration regression",
+        "detail": "Exact candidate f8a341b: separate simulated sessions, both-sided consent, outsider/replay rejection, single-device sign-out, disconnect and unchanged duplicate CRM/active pilot history; actual legacy pair eligibility checked read-only. No automatic history binding.",
+        "link": "https://github.com/drbellschool/Anthos/actions/runs/53095804514/job/164417395510"
+      },
       {
         "criterion": "R04",
         "title": "Independent account and mutual spouse linking",
