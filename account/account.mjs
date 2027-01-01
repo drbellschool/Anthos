@@ -1,13 +1,15 @@
 const q=id=>document.getElementById(id),panes=["login","redeem","today","unavailable"];
-let busy=false,account=null,rawLink=null,month=null,pendingCommand=null,selectedWeek=null;
+let busy=false,account=null,rawLink=null,month=null,pendingCommand=null,selectedWeek=null,refreshQueued=false,stale=false;
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";
 const fragment=location.hash.match(/^#s=([A-Za-z0-9_-]{43})$/);
 if(fragment){rawLink=fragment[1];history.replaceState(null,"",location.pathname)}
 function show(id){for(const p of panes)q(p).hidden=p!==id;if(id!=="today"){q("headerPair").hidden=true;q("headerLabel").hidden=false}}
 function note(m,error=false){q("notice").textContent=m;q("notice").classList.toggle("error",error)}
-function clear(){account=null;rawLink=null;clearMonth();q("ownAvatar").textContent="";q("partnerAvatar").textContent="";q("ownAvatar").removeAttribute("aria-label");q("partnerAvatar").removeAttribute("aria-label");q("headerPair").hidden=true;q("headerLabel").hidden=false;q("accountSettings").open=false;q("mobile").value="";q("agree").checked=false;q("approve").disabled=true;q("greeting").textContent="";q("pairStatus").textContent="";q("activities").replaceChildren();q("confirm").hidden=true;q("journey").hidden=true}
+function freshness(message=""){stale=!!message;q("syncStatus").textContent=message;q("syncStatus").hidden=!message}
+function clear(){freshness();refreshQueued=false;account=null;rawLink=null;clearMonth();q("ownAvatar").textContent="";q("partnerAvatar").textContent="";q("ownAvatar").removeAttribute("aria-label");q("partnerAvatar").removeAttribute("aria-label");q("headerPair").hidden=true;q("headerLabel").hidden=false;q("accountSettings").open=false;q("mobile").value="";q("agree").checked=false;q("approve").disabled=true;q("greeting").textContent="";q("pairStatus").textContent="";q("activities").replaceChildren();q("confirm").hidden=true;q("journey").hidden=true}
 async function call(action,p={}){const r=await fetch("/api/customer-account",{method:"POST",credentials:"same-origin",cache:"no-store",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,...p})});const b=await r.json().catch(()=>({error:"Account service unavailable."}));if(!r.ok)throw Object.assign(Error(b.error||"Try again."),{status:r.status,available:b.available});return b}
-async function act(fn){if(busy)return;busy=true;const buttons=[...document.querySelectorAll("button")];const was=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);note("Working…");try{await fn()}catch(e){if(e.available===false){clear();show("unavailable")}else if(e.status===401){clear();show("login")}note(e.message,true)}finally{busy=false;buttons.forEach((b,i)=>b.disabled=was[i]);q("approve").disabled=!q("agree").checked}}
+async function act(fn,{quiet=false}={}){if(busy)return;busy=true;const buttons=[...document.querySelectorAll("button")].filter(b=>!quiet||!b.matches(".pc-journey-step"));const was=buttons.map(b=>b.disabled);buttons.forEach(b=>b.disabled=true);if(!quiet)note("Working…");try{await fn()}catch(e){if(e.available===false){clear();show("unavailable")}else if(e.status===401){clear();show("login")}else if(account&&(e.status===503||e instanceof TypeError))freshness("Not synced · showing last saved status. Reconnect or refresh to check for updates.");if(!quiet||!account)note(e.message,true)}finally{busy=false;buttons.forEach((b,i)=>b.disabled=was[i]);q("approve").disabled=!q("agree").checked;if(refreshQueued){refreshQueued=false;queueMicrotask(syncWhenVisible)}}}
 function render(a){account=a;show("today");q("greeting").textContent="Hello, "+a.name+".";
  const initials=name=>String(name||"").trim().split(/\s+/).slice(0,2).map(s=>Array.from(s)[0]||"").join("").toUpperCase();
  q("headerPair").hidden=false;q("headerLabel").hidden=true;
@@ -26,8 +28,10 @@ function clearMonth(){
  month=null;pendingCommand=null;selectedWeek=null;q("monthDetail").replaceChildren();q("journeySettings").open=false;q("monthTitle").textContent="Our journey";q("monthState").textContent="";q("monthLoading").hidden=false;q("monthLoading").replaceChildren(document.createTextNode("Checking your saved month…"));q("monthStart").hidden=true;q("monthAssigned").hidden=true;q("monthRail").replaceChildren();q("nextUp").textContent="";q("nextUp").hidden=true;q("progressLabel").textContent="";q("progressPercent").textContent="";q("progressBar").value=0;q("existingActivities").open=false;
 }
 function renderMonth(v){
+ const focusedWeek=document.activeElement?.dataset?.week;const detailFocused=q("monthDetail").contains(document.activeElement);const previousState=month?.monthState;
  if(month?.monthKey!==v.monthKey)selectedWeek=null;month=v;q("monthLoading").hidden=true;q("monthStart").hidden=v.monthState!=="not-assigned";q("monthAssigned").hidden=v.monthState==="not-assigned";
  if(v.monthState==="not-assigned"){q("monthTitle").textContent="Our journey";q("monthState").textContent="Not started";q("zoneLabel").textContent=zone;q("existingActivities").open=true;return}
+ if(previousState==="not-assigned"||previousState==null)q("existingActivities").open=false;
  const paused=v.monthState==="paused",label=new Intl.DateTimeFormat("en-US",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(v.monthKey+"T12:00:00Z"));
  q("monthTitle").textContent=label;q("monthState").textContent=paused?"Paused":"Active";
  q("monthDescription").textContent="Calendar · "+v.zone.replaceAll("_"," ");
@@ -36,7 +40,6 @@ function renderMonth(v){
  q("progressBar").max=Math.max(1,total);q("progressBar").value=done;
  q("nextUp").hidden=paused||!v.nextKind;q("nextUp").textContent=v.nextKind?"Next up · "+kindName(v.nextKind):"";
  q("togglePause").textContent=paused?"Resume our dashboard":"Pause our dashboard";
- q("existingActivities").open=false;
  const weeks=[{week:1,title:"Discovery",label:"Discovery",kind:"discovery"},{week:2,title:"Shared Deep Dive",label:"Shared Deep Dive"},{week:3,title:"Solo Deep Dive & planning",label:"Solo & planning",kind:"paraclete"},{week:4,title:"Shared adventure",label:"Adventure"}];
  if(selectedWeek===null)selectedWeek=weeks.find(w=>w.kind&&w.kind===v.nextKind)?.week??weeks.find(w=>v.activities.some(a=>a.kind===w.kind))?.week??1;
  const rail=q("monthRail");rail.replaceChildren();
@@ -58,7 +61,7 @@ function renderMonth(v){
  }
  for(const w of weeks){
   const activity=activityFor(w),row=document.createElement("li"),b=document.createElement("button");
-  b.type="button";b.className="btn pc-journey-step"+(activity?.state==="complete"?" done":"");b.setAttribute("aria-label","Week "+w.week+", "+w.title+", "+statusText(activity));b.setAttribute("aria-controls","monthDetail");
+  b.type="button";b.dataset.week=String(w.week);b.className="btn pc-journey-step"+(activity?.state==="complete"?" done":"");b.setAttribute("aria-label","Week "+w.week+", "+w.title+", "+statusText(activity));b.setAttribute("aria-controls","monthDetail");
   if(!paused&&activity?.kind===v.nextKind)b.setAttribute("aria-current","step");
   const dot=document.createElement("span");dot.className="pc-journey-dot";dot.textContent=activity?.state==="complete"?"✓":String(w.week);
   const label=document.createElement("span");label.className="pc-journey-label";label.textContent=w.label;
@@ -66,29 +69,47 @@ function renderMonth(v){
   b.append(dot,label,status);row.append(b);rail.append(row);controls.push({w,button:b});b.addEventListener("click",()=>showWeek(w));
  }
  showWeek(weeks.find(w=>w.week===selectedWeek)??weeks[0]);
+ if(focusedWeek)rail.querySelector('button[data-week="'+focusedWeek+'"]')?.focus({preventScroll:true});
+ else if(detailFocused)(q("monthDetail").querySelector("button")||rail.querySelector('button[data-week="'+selectedWeek+'"]'))?.focus({preventScroll:true});
 }
 async function refreshMonth(){
- if(account?.pairState!=="linked"){clearMonth();return}
- try{renderMonth(await call("journey-status"))}
- catch(e){if(e.status===401)throw e;clearMonth();q("monthLoading").textContent="Monthly journey is temporarily unavailable. Your existing invitations still work below.";q("existingActivities").open=true}
+ if(account?.pairState!=="linked"){clearMonth();return true}
+ try{const v=await call("journey-status");if(!same(month,v))renderMonth(v);return true}
+ catch(e){if(e.status===401||e.available===false)throw e;
+  if(!month){q("monthLoading").textContent="Monthly journey is temporarily unavailable. Your existing invitations still work below.";q("existingActivities").open=true}
+  // Keep the last confirmed snapshot, including the pending idempotency key.
+  // Do not claim a new status or completion from a failed fetch.
+  freshness("Not synced · showing last saved status. Reconnect or refresh to check for updates.");return false}
 }
-async function refresh(){render(await call("status"));await refreshMonth()}
+async function refresh(){const a=await call("status");if(!same(account,a))render(a);if(await refreshMonth())freshness()}
+function syncWhenVisible(){
+ if(!account||document.hidden)return;
+ if(navigator.onLine===false){freshness("Offline · showing last saved status. Reconnect to check for updates.");return}
+ if(busy){refreshQueued=true;return}
+ return act(refresh,{quiet:true})
+}
 q("startMonth").addEventListener("click",()=>act(async()=>{renderMonth(await call("journey-start",{confirm:true,zone}));note(month.monthState==="not-assigned"?"No new activities are ready to assign yet.":"Your shared month is saved.")}));
 q("togglePause").addEventListener("click",()=>act(async()=>{
  if(!month||month.monthState==="not-assigned")return;
+ if(navigator.onLine===false)throw Error("You are offline. Reconnect before changing the shared dashboard.");
+ if(stale&&!pendingCommand){await refresh();if(stale)throw Error("Refresh your shared dashboard before changing it.");return note("Status refreshed. Choose pause or resume again.")}
  const action=month.monthState==="paused"?"journey-unpause":"journey-pause";
  if(!pendingCommand||pendingCommand.action!==action||pendingCommand.monthKey!==month.monthKey||pendingCommand.expectedRevision!==month.revision)pendingCommand={action,monthKey:month.monthKey,expectedRevision:month.revision,commandId:crypto.randomUUID()};
- try{const v=await call(action,{monthKey:pendingCommand.monthKey,expectedRevision:pendingCommand.expectedRevision,commandId:pendingCommand.commandId});pendingCommand=null;renderMonth(v);note(v.monthState==="paused"?"Dashboard paused for both spouses.":"Dashboard resumed for both spouses.")}
+ try{const v=await call(action,{monthKey:pendingCommand.monthKey,expectedRevision:pendingCommand.expectedRevision,commandId:pendingCommand.commandId});pendingCommand=null;renderMonth(v);freshness();note(v.monthState==="paused"?"Dashboard paused for both spouses.":"Dashboard resumed for both spouses.")}
  catch(e){if(e.status===409){pendingCommand=null;await refreshMonth()}throw e}
 }));
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&account&&!busy)act(async()=>{await refresh();note("")})});
-window.addEventListener("pageshow",e=>{if(e.persisted&&account&&!busy)act(async()=>{await refresh();note("")})});
+document.addEventListener("visibilitychange",syncWhenVisible);
+window.addEventListener("pageshow",e=>{if(e.persisted)syncWhenVisible()});
+window.addEventListener("online",syncWhenVisible);
+window.addEventListener("offline",()=>{if(account)freshness("Offline · showing last saved status. Reconnect to check for updates.")});
+// Only visible signed-in pages poll. This does not send a text or mutate the journey.
+setInterval(syncWhenVisible,60000);
 q("loginForm").addEventListener("submit",e=>{e.preventDefault();act(async()=>{const r=await call("request",{phone:q("mobile").value});note(r.message)})});
 q("continue").addEventListener("click",()=>act(async()=>{const token=rawLink;rawLink=null;if(!token)throw Error("Request another sign-in link.");await call("redeem",{token});await refresh();note("Signed in on this device.")}));
 q("different").addEventListener("click",()=>{rawLink=null;show("login");note("")});
 q("agree").addEventListener("change",()=>q("approve").disabled=!q("agree").checked||busy);
 q("approve").addEventListener("click",()=>act(async()=>{if(!q("agree").checked||!account)return;render(await call("pair-approve",{confirm:true,expectedRevision:account.pairRevision}));await refreshMonth();note("Your choice is saved.")}));
-q("refresh").addEventListener("click",()=>act(async()=>{await refresh();note("Status refreshed.")}));
+q("refresh").addEventListener("click",()=>act(async()=>{await refresh();note(stale?"Unable to refresh the shared month.":"Status refreshed.",stale)}));
 q("disconnect").addEventListener("click",()=>q("confirm").hidden=false);
 q("cancelDisconnect").addEventListener("click",()=>q("confirm").hidden=true);
 q("confirmDisconnect").addEventListener("click",()=>act(async()=>{render(await call("pair-withdraw",{confirm:true,expectedRevision:account.pairRevision}));note("Connection withdrawn.")}));

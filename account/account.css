@@ -61,3 +61,5 @@
 .anthos-account #login,.anthos-account #redeem,.anthos-account #unavailable{margin-top:4px}
 @media(max-width:370px){.anthos-account main{padding:13px 14px 20px}.anthos-account .account-detail{padding:14px}.anthos-account .account-month-rail .pc-journey-rail .btn.pc-journey-step{font-size:.64rem}.anthos-account .rail-status{font-size:.6rem}}
 @media(prefers-reduced-motion:reduce){.anthos-account .pc-journey-step.active .pc-journey-dot{animation:none}}
+
+.anthos-account #syncStatus{padding:9px 12px;border:1px solid #a69065;border-radius:10px;background:#263b28;color:var(--gold);font-size:.8rem;margin:0 0 10px}

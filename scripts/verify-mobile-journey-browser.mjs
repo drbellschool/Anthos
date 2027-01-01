@@ -4,12 +4,12 @@ import {createServer} from "node:http";
 import {spawn} from "node:child_process";
 import assert from "node:assert/strict";
 const script=String.raw`
-let state="not-assigned",rev=0,signed=true;const alreadyLinked=!!location.hash;
+let state="not-assigned",rev=0,signed=true,offline=false,loseResponse=false,lastCommand=null,mutations=0,replays=0;const alreadyLinked=!!location.hash;
 const q=id=>document.getElementById(id),vis=id=>!q(id).hidden;
 const ok=b=>Response.json(b),fail=()=>Response.json({error:"Sign in"},{status:401});
 const account=()=>({ok:true,name:"Fixture A",pairState:"linked",partnerName:"Fixture B",pairRevision:2,activities:[{kind:"discovery",state:"awaiting-partner"},{kind:"paraclete",state:"continue"}]});
 const journey=()=>state==="not-assigned"?{ok:true,monthState:state,activities:[]}:{ok:true,monthState:state,monthKey:"2027-01-01",zone:"America/Chicago",revision:rev,shared:{done:1,total:2},comicAssigned:false,nextKind:state==="paused"?null:"paraclete",activities:[{kind:"discovery",week:1,state:"complete",available:true},{kind:"paraclete",week:3,state:"continue",available:true}]};
-window.fetch=async(url,opts)=>{const b=JSON.parse(opts.body);if(!signed)return fail();if(b.action==="status")return ok(account());if(b.action==="journey-status")return ok(journey());if(b.action==="journey-start"){if(!b.confirm||!b.zone)throw Error("invalid start");state="assigned";return ok(journey())}if(["journey-pause","journey-unpause"].includes(b.action)){if(b.expectedRevision!==rev||!b.commandId||b.monthKey!=="2027-01-01")throw Error("invalid command");state=b.action==="journey-pause"?"paused":"assigned";rev++;return ok(journey())}if(b.action==="signout"){signed=false;return ok({ok:true})}return fail()};
+window.fetch=async(url,opts)=>{const b=JSON.parse(opts.body);if(offline)throw new TypeError("Network unavailable");if(!signed)return fail();if(b.action==="status")return ok(account());if(b.action==="journey-status")return ok(journey());if(b.action==="journey-start"){if(!b.confirm||!b.zone)throw Error("invalid start");state="assigned";return ok(journey())}if(["journey-pause","journey-unpause"].includes(b.action)){if(lastCommand?.id===b.commandId){check(lastCommand.action===b.action&&lastCommand.revision===b.expectedRevision,"replay changed command");replays++;return ok(journey())}if(b.expectedRevision!==rev||!b.commandId||b.monthKey!=="2027-01-01")throw Error("invalid command");lastCommand={id:b.commandId,action:b.action,revision:b.expectedRevision};state=b.action==="journey-pause"?"paused":"assigned";rev++;mutations++;if(loseResponse){loseResponse=false;throw new TypeError("Response lost")}return ok(journey())}if(b.action==="signout"){signed=false;return ok({ok:true})}return fail()};
 const wait=async(fn,msg)=>{for(let i=0;i<160;i++){if(fn())return;await new Promise(r=>setTimeout(r,25))}throw Error(msg)};
 const check=(x,m)=>{if(!x)throw Error(m)};
 document.addEventListener("DOMContentLoaded",async()=>{try{
@@ -32,8 +32,27 @@ document.addEventListener("DOMContentLoaded",async()=>{try{
  q("journeySettings").open=true;q("togglePause").click();await wait(()=>q("monthState").textContent==="Paused","pause");
  check(q("nextUp").hidden,"paused next item");
  q("togglePause").click();await wait(()=>q("monthState").textContent==="Active","resume");
- state="paused";rev++;q("refresh").click();await wait(()=>q("monthState").textContent==="Paused","other device change");
- q("accountSettings").open=true;q("signout").click();await wait(()=>vis("login"),"signout");
+ // A command can reach the server even when its response is lost. Retry
+ // the identical key, not a second mutation or an opposite command.
+ loseResponse=true;q("togglePause").click();await wait(()=>vis("syncStatus")&&!q("togglePause").disabled,"lost response marked stale");
+ check(q("monthState").textContent==="Active"&&state==="paused"&&mutations===3,"unconfirmed command claimed complete");
+ q("togglePause").click();await wait(()=>q("monthState").textContent==="Paused"&&!vis("syncStatus"),"idempotent retry");
+ check(mutations===3&&replays===1,"duplicate command");
+ // A spouse can change the same month while this browser is offline.
+ const currentStep=q("monthRail").querySelector('button[data-week="3"]');currentStep.click();currentStep.focus();
+ offline=true;window.dispatchEvent(new Event("offline"));state="assigned";rev++;
+ await wait(()=>vis("syncStatus"),"offline indicator");
+ check(q("monthState").textContent==="Paused"&&q("progressLabel").textContent==="1 of 2 assigned milestones complete","offline lost last confirmed status");
+ q("refresh").click();await wait(()=>!q("refresh").disabled,"failed refresh settled");
+ check(vis("syncStatus")&&q("monthState").textContent==="Paused","failed request fabricated status");
+ currentStep.focus();offline=false;window.dispatchEvent(new Event("online"));
+ await wait(()=>q("monthState").textContent==="Active"&&!vis("syncStatus"),"reconnect sync");
+ check(q("monthDetail").textContent.includes("Solo Deep Dive & planning")&&q("monthRail").querySelector('button[data-week="3"]').getAttribute("aria-pressed")==="true","selection lost on sync");
+ check(document.activeElement?.dataset?.week==="3","keyboard rail focus lost on sync");
+ check(q("journeySettings").open,"settings collapsed on sync");
+ // Revocation on refresh must clear the signed-in DOM just like signout.
+ if(innerWidth===430){signed=false;window.dispatchEvent(new Event("online"));await wait(()=>vis("login"),"revoked session")}
+ else{q("accountSettings").open=true;q("signout").click();await wait(()=>vis("login"),"signout")}
  check(!q("monthRail").textContent&&!q("progressLabel").textContent&&!q("greeting").textContent&&!q("monthDetail").textContent&&!q("ownAvatar").textContent&&q("headerPair").hidden,"private state remains");
  parent.postMessage({kind:"mobile",width:innerWidth,result:"PASS"},"*");
  }catch(e){parent.postMessage({kind:"mobile",width:innerWidth,result:"FAIL "+e.message},"*")}});

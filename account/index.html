@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/discovery-pilot/pilot.css?v=7">
 <link rel="stylesheet" href="/paraclete-pilot/experience.css?v=8">
 <link rel="stylesheet" href="/paraclete-pilot/journey.css?v=6">
-<link rel="stylesheet" href="/account/account.css?v=2"><script type="module" src="/account/account.mjs?v=2"></script>
+<link rel="stylesheet" href="/account/account.css?v=3"><script type="module" src="/account/account.mjs?v=3"></script>
 </head>
 <body class="paraclete-premium anthos-account no-nav">
 <div class="shell">
@@ -25,6 +25,7 @@
 </section>
 <section id="redeem" class="card" hidden><div class="pc-eyebrow">Your private sign-in link</div><h1>Welcome to Anthos.</h1><p>Continue to your own account. This link works once.</p><button class="btn" id="continue" type="button">Continue to Anthos</button><button id="different" class="btn secondary" type="button">Use another number</button></section>
 <section id="today" hidden>
+ <p id="syncStatus" role="status" aria-live="polite" hidden></p>
  <div class="account-greeting"><div class="pc-eyebrow">Today</div><h1 id="greeting"></h1><p id="pairStatus"></p></div>
  <div id="pairConsent" class="card" hidden><label class="check"><input id="agree" type="checkbox"><span>I agree to connect my Anthos account with my registered spouse. We each sign in separately; activities retain their existing sharing choices.</span></label><button class="btn" id="approve" type="button" disabled>Connect our accounts</button></div>
  <section id="journey" hidden>
