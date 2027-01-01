@@ -74,9 +74,21 @@ test("bad/expired RPC authorization clears local cookie; sign-out revokes only t
 });
 test("browser avoids non-HttpOnly token persistence; existing customer and pilot routes are unchanged",()=>{
  const html=readFileSync(new URL("../account/index.html",import.meta.url),"utf8"),src=readFileSync(new URL("../account/account.mjs",import.meta.url),"utf8");
- assert.match(html,/Each spouse signs in separately/);assert.match(html,/No monthly experience has been assigned yet/);
+ assert.match(html,/Each spouse signs in separately/);assert.match(src,/No monthly experience has been assigned yet/);
  assert.match(html,/id="inviteConsent"/);assert.match(html,/id="agreeLink"/);
  assert.doesNotMatch(src,/localStorage|sessionStorage|document\.cookie|access_token|refresh_token|api\/signup|\/api\/phone-verification/);
  const config=JSON.parse(readFileSync(new URL("../vercel.json",import.meta.url),"utf8"));
  const rule=config.headers.find(r=>r.source==="/account/(.*)");assert.ok(rule.headers.some(h=>h.key==="Content-Security-Policy"&&h.value.includes("connect-src 'self'")));
+});
+
+test("journey requests use separate authenticated RPC; no client completion, actor, source, couple or month override",async()=>{
+ let call;const h=createAccountHandler(env,async(url,opts)=>{call={url,body:JSON.parse(opts.body)};return json({ok:true})});
+ assert.equal((await h(request("journey-status"))).status,401);
+ assert.equal((await h(request("journey-status",{coupleId:"other",monthKey:"2027-01-01",actor:"other"},{cookie}))).status,200);
+ assert.ok(call.url.endsWith("/rest/v1/rpc/anthos_customer_journey_action"));assert.deepEqual(call.body,{p_action:"journey-status",p_payload:{}});
+ await h(request("journey-pause",{monthKey:"2027-01-01",expectedRevision:2,commandId:"11111111-1111-4111-8111-000000000001",completed:true,sourceId:"forged"},{cookie}));
+ assert.deepEqual(call.body.p_payload,{monthKey:"2027-01-01",expectedRevision:2,commandId:"11111111-1111-4111-8111-000000000001"});
+ await h(request("journey-approve-history",{confirm:true,expectedHistoryRevision:4,customerId:"chosen-by-client"},{cookie}));
+ assert.deepEqual(call.body.p_payload,{confirm:true,expectedHistoryRevision:4});
+ assert.equal((await h(request("journey-complete",{activity:"fake"},{cookie}))).status,400);
 });

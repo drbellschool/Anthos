@@ -40,6 +40,15 @@ jobs:
         env:
           PG_CONTAINER: ${{ job.services.postgres.id }}
         run: node scripts/verify-phase1-couple-account.mjs
+      - name: Execute durable month, consent, source evidence and progress matrix
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          pg(){ docker exec -i "$PG_CONTAINER" psql -X -v ON_ERROR_STOP=1 -U postgres -d account_fixture "$@"; }
+          pg < docs/launch-readiness/phase1/journey-fixture.sql
+          pg < docs/launch-readiness/phase1/journey-foundation.sql
+          pg < docs/launch-readiness/phase1/journey-matrix.sql
   phase1-account-browser:
     runs-on: ubuntu-latest
     timeout-minutes: 5

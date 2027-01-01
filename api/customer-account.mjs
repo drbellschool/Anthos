@@ -4,6 +4,7 @@ const LAB="https://ktkjyrgooylksyhfajyj.supabase.co";
 const COOKIE="__Host-anthos-account";
 const VERSION="phase1-private-pilot-v1";
 const ACTIONS=new Set(["status","profile","create-invite","review-invite","accept-invite","reject-invite","revoke-invite","unlink"]);
+const JOURNEY_ACTIONS=new Set(["journey-status","journey-pause","journey-resume","journey-approve-history","journey-withdraw-history"]);
 const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","X-Robots-Tag":"noindex, nofollow"};
 const response=(body,status=200,extra={})=>new Response(JSON.stringify(body),{status,headers:{...headers,...extra}});
 const emailOf=value=>typeof value==="string"?value.trim().toLowerCase():"";
@@ -33,7 +34,7 @@ async function provider(config,path,body,token,fetcher){
   ...(token?{Authorization:"Bearer "+token}:{})},body:JSON.stringify(body),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(9000)});
 }
 async function rpc(config,action,payload,token,fetcher){
- const r=await provider(config,"/rest/v1/rpc/anthos_customer_account_action",{p_action:action,p_payload:payload},token,fetcher);
+ const r=await provider(config,JOURNEY_ACTIONS.has(action)?"/rest/v1/rpc/anthos_customer_journey_action":"/rest/v1/rpc/anthos_customer_account_action",{p_action:action,p_payload:payload},token,fetcher);
  const b=await r.json().catch(()=>null);
  if(r.ok&&b?.ok===true)return {body:b,status:200};
  if(r.status===401||r.status===403||b?.code==="42501")return {body:{error:"Sign in with your approved account."},status:401};
@@ -46,6 +47,8 @@ function payloadFor(action,body){
  if(action==="create-invite")return {email:emailOf(str("email",254)),confirm:body.confirm===true};
  if(["review-invite","accept-invite","reject-invite"].includes(action))return {token:str("token",64),confirm:body.confirm===true};
  if(action==="unlink")return {confirm:body.confirm===true};
+ if(action==="journey-pause"||action==="journey-resume")return {monthKey:str("monthKey",10),commandId:str("commandId",36),expectedRevision:Number.isSafeInteger(body.expectedRevision)&&body.expectedRevision>=0?body.expectedRevision:null};
+ if(action==="journey-approve-history"||action==="journey-withdraw-history")return {confirm:body.confirm===true,expectedHistoryRevision:Number.isSafeInteger(body.expectedHistoryRevision)&&body.expectedHistoryRevision>=0?body.expectedHistoryRevision:null};
  return {};
 }
 export function createAccountHandler(env=process.env,fetcher=fetch){
@@ -90,7 +93,7 @@ export function createAccountHandler(env=process.env,fetcher=fetch){
     }
     return response({ok:true},200,{"Set-Cookie":deleteCookie});
    }
-   if(!ACTIONS.has(action))return response({error:"Unknown account action."},400);
+   if(!ACTIONS.has(action)&&!JOURNEY_ACTIONS.has(action))return response({error:"Unknown account action."},400);
    if(!token)return response({error:"Sign in with your approved account."},401);
    const result=await rpc(config,action,payloadFor(action,body),token,fetcher);
    return response(result.body,result.status,result.status===401?{"Set-Cookie":deleteCookie}:{});
