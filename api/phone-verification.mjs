@@ -62,7 +62,7 @@ export async function verifyPhoneCode(token,code){
   {p_token_hash:SHA(token),p_code_hash:digest(token,code)});
  if(!result?.verified)return {ok:false,verified:false,error:result?.error||"That code is not valid."};
  // This verifies a phone, not an authenticated login or a live customer account.
- return {ok:true,verified:true,message:"Phone verified. Your profile is saved, but account login is not active yet."};
+ return {ok:true,verified:true,message:"Phone verified. Your profile is saved. Sign in using your verified mobile number."};
 }
 export async function phoneVerificationStatus(token){
  token=checkToken(token);
@@ -75,3 +75,4 @@ export async function phoneVerificationStatus(token){
     Date.now()-Date.parse(row.last_sent_at)>=60000,
   expiresInMinutes:10};
 }
+

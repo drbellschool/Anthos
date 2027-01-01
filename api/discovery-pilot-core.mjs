@@ -42,7 +42,18 @@ async function pairValid(r,viewer=null){
  const registeredZip=viewer!==null&&!ready(r)?homeZip:za===zb?za:za&&!zb?za:zb&&!za?zb:null;
  return {registeredZip,homeZip};
 }
-async function auth(token){if(typeof token!=="string"||!/^[A-Za-z0-9_-]{43}$/.test(token))fail("Invalid or expired invitation.",401);const h=hash(token),[r]=await db(TABLE,{or:"(token_a_hash.eq."+h+",token_b_hash.eq."+h+")",limit:1});if(!current(r))fail("Invalid or expired invitation.",401);const i=r.token_a_hash===h?0:1,{registeredZip,homeZip}=await pairValid(r,i);return {r,i,registeredZip,homeZip}}
+async function auth(token){
+ if(typeof token!=="string"||!/^[A-Za-z0-9_-]{43}$/.test(token))fail("Invalid or expired invitation.",401);
+ const h=hash(token);let [r]=await db(TABLE,{or:"(token_a_hash.eq."+h+",token_b_hash.eq."+h+")",limit:1}),i;
+ if(r){i=r.token_a_hash===h?0:1}
+ else if(process.env.VERCEL_ENV==="production"&&process.env.ANTHOS_MOBILE_SIGNIN_ENABLED==="true"){
+  let grant;try{grant=await db("rpc/anthos_mobile_account_action",{},"POST",{p_action:"resolve-handoff",p_payload:{handoffHash:h}})}catch{fail("Invalid or expired invitation.",401)}
+  if(!grant?.ok||typeof grant.pilotId!=="string"||typeof grant.customerId!=="string")fail("Invalid or expired invitation.",401);
+  [r]=await db(TABLE,{id:"eq."+grant.pilotId,limit:1});i=r?.customer_ids?.indexOf(grant.customerId);
+ }
+ if(!current(r)||![0,1].includes(i))fail("Invalid or expired invitation.",401);
+ const {registeredZip,homeZip}=await pairValid(r,i);return {r,i,registeredZip,homeZip};
+}
 const answerOK=(v,n)=>v===null||Number.isInteger(v)&&v>=0&&v<n;
 const clean=(v,n)=>{if(typeof v!=="string"||v.length>n)fail("Invalid response text.");return v.trim()};
 export function validate(d,x){
@@ -382,5 +393,6 @@ export async function tickDiscoveryNotices({
  }
  return result;
 }
+
 
 
