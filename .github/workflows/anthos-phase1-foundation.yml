@@ -24,6 +24,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Run fixture role, invitation and session negative matrix
         env:
           PG_CONTAINER: ${{ job.services.postgres.id }}
@@ -33,6 +36,10 @@ jobs:
           pg < docs/launch-readiness/phase1/account-fixture.sql
           pg < docs/launch-readiness/phase1/account-foundation.sql
           pg < docs/launch-readiness/phase1/account-negative-matrix.sql
+      - name: Run actual account handler against PostgreSQL with duplicate legacy registrations and existing pilots
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: node scripts/verify-phase1-couple-account.mjs
   phase1-account-browser:
     runs-on: ubuntu-latest
     timeout-minutes: 5
