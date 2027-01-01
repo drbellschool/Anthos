@@ -1,9 +1,10 @@
 // Production mobile-first account. Reuses Anthos's verified CRM phones and Telnyx.
 // No email login, no Auth user duplication, no raw identity supplied by browser.
 import {createHash,randomBytes} from "node:crypto";
+import {MOBILE_COOKIE as COOKIE,readMobileCookie} from "../lib/mobile-session-cookie.mjs";
 const BASE="https://kstluxwgrrgdbjyloscb.supabase.co/rest/v1/rpc/anthos_mobile_account_action";
 const JOURNEY="https://kstluxwgrrgdbjyloscb.supabase.co/rest/v1/rpc/anthos_mobile_journey_action";
-const CANONICAL="https://anthos.love",COOKIE="__Host-anthos-mobile",AGE=90*86400;
+const CANONICAL="https://anthos.love",AGE=90*86400;
 const phonePattern=/^\+[1-9]\d{7,14}$/,tokenPattern=/^[A-Za-z0-9_-]{43}$/;
 const hash=t=>createHash("sha256").update(t).digest("hex");
 const newToken=()=>randomBytes(32).toString("base64url");
@@ -23,10 +24,6 @@ function config(env){
  const key=env.SUPABASE_SECRET_KEY?.trim()||env.SUPABASE_SERVICE_ROLE_KEY?.trim();
  return env.VERCEL_ENV==="production"&&env.ANTHOS_MOBILE_SIGNIN_ENABLED==="true"&&key
  ?{key,telnyx:env.TELNYX_API_KEY,from:env.TELNYX_FROM_NUMBER,sms:env.TELNYX_REGISTRATION_ENABLED==="true"}:null;
-}
-function readCookie(req){
- const m=(req.headers.get("cookie")||"").split(";").map(t=>t.trim()).filter(t=>t.startsWith(COOKIE+"="));
- return m.length===1&&tokenPattern.test(m[0].slice(COOKIE.length+1))?m[0].slice(COOKIE.length+1):null;
 }
 async function rpc(c,action,payload,fetcher){
  const res=await fetcher(action.startsWith("journey-")?JOURNEY:BASE,{method:"POST",headers:{apikey:c.key,"Content-Type":"application/json",Accept:"application/json",...(!c.key.startsWith("sb_secret_")?{Authorization:"Bearer "+c.key}:{})},body:JSON.stringify({p_action:action,p_payload:payload}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(10000)});
@@ -68,7 +65,7 @@ export function createMobileAccountHandler(env=process.env,fetcher=fetch){
     const token=newToken(),out=await rpc(c,"redeem",{linkHash:hash(body.token),sessionHash:hash(token)},fetcher);
     return json({ok:true},200,deviceCookie(token,out.sessionMaxAge));
    }
-   const token=readCookie(req);
+   const token=readMobileCookie(req);
    if(action==="signout"){
     if(token){try{await rpc(c,"signout",{sessionHash:hash(token)},fetcher)}catch(e){if(e.status!==401)return json({error:"Signed out here; server revocation was not confirmed."},503,{"Set-Cookie":expire})}}
     return json({ok:true},200,{"Set-Cookie":expire});

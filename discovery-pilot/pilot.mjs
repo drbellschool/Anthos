@@ -50,7 +50,7 @@ function header(){
 }
 async function request(action,body={}){
  if(samplePreview)return (await previewModule).demoRequest(action,body);
- const res=await fetch("/api/discovery-pilot",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},cache:"no-store",body:JSON.stringify({action,...body})});
+ const res=await fetch("/api/discovery-pilot",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},cache:"no-store",body:JSON.stringify({action,...body})});
  let data;try{data=await res.json()}catch{throw Error("Anthos is temporarily unavailable. Please try again.")}
  if(!res.ok||!data.ok){const e=Error(data.error||"Could not open your journey.");e.status=res.status;throw e}return data
 }
@@ -58,7 +58,7 @@ function setBusy(on){
  busy=on;app.setAttribute("aria-busy",String(on));
  for(const b of document.querySelectorAll("button"))if(on&&!b.disabled){b.dataset.busy="1";b.disabled=true}else if(!on&&b.dataset.busy==="1"){delete b.dataset.busy;b.disabled=false}
 }
-function fatal(message){view=null;draft=null;screen=root=entryKind==="paraclete"?"plans":"today";setAlert("");header();app.replaceChildren();const c=card("waiting-card");add(c,"div","✳","waiting-icon");add(c,"h1",entryKind==="paraclete"?"Your private adventure":"Open your private journey");add(c,"p",message);button(c,"Try again",()=>location.reload());}
+function fatal(message){view=null;draft=null;screen=root=entryKind==="paraclete"?"plans":"today";setAlert("");header();app.replaceChildren();const c=card("waiting-card");add(c,"div","✳","waiting-icon");add(c,"h1",entryKind==="paraclete"?"Your private adventure":"Open your private journey");add(c,"p",message);button(c,"Try again",()=>location.reload());if(!samplePreview)button(c,"Return to my Anthos dashboard",()=>location.assign("/account/"),"secondary");}
 async function mutate(action,body={},after=()=>{},message=""){
  if(busy)return;setBusy(true);setAlert("");const ticket=++epoch;
  try{const data=await request(action,body);if(ticket!==epoch)return;const advance=isParaclete()&&journeyProgress(view).frontier!==journeyProgress(data).frontier;view=data;acceptConciergeLive(data);setBusy(false);after();render(advance||!action.startsWith("concierge-")&&action!=="discovery-local-research"&&action!=="plan-local-research");if(message)setAlert(message,"success")}

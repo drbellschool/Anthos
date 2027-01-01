@@ -3,23 +3,24 @@
   "asOf": "2027-01-01",
   "baseline": {
     "environment": "production — last independently audited deployment before next development increment",
-    "sha": "e6ebb93c0ec1bbae86f03d58e0b0b6479425eba9",
+    "sha": "0d90ccb367b97543a58a8fb94ee166f20f298601",
     "branch": "feature/anthos-5-fidelity",
     "mainSha": "3f434ba2f2ba0c567c8fd9fed6064ac5d320a3af",
-    "mainBehind": 500,
+    "mainBehind": 502,
     "mainAhead": 0,
-    "deployment": "dpl_BFXCbAbqdStysCv2V3c3PCpJZQKp",
-    "deploymentUrl": "https://threefold-preview-o8i5cd5i9-the-mind-s-eye.vercel.app/account/",
-    "reviewBranch": "release/anthos-journey-recovery",
-    "note": "Pinned actual forest-green mobile month release, confirmed READY at anthos.love; subsequent development increments and exact CI/deploy evidence recorded in canonical issue #4. No paid-launch approval.",
+    "deployment": "dpl_DwS3CyXSfGKBdaVVcsXemBoqXiew",
+    "deploymentUrl": "https://threefold-preview-rgqjg3pfv-the-mind-s-eye.vercel.app/account/",
+    "reviewBranch": "release/anthos-device-bound-handoffs",
+    "note": "Pinned actual reconnect/recovery release, confirmed READY at anthos.love; subsequent exact CI and deployment evidence in canonical issue #4. Paid release remains blocked.",
     "previousRollback": {
-      "sha": "65b53cf6ffa72be876addac609700e10f36b707d",
-      "deployment": "dpl_DFo3rjivL83QG71EmSSf3M9ypnJ6",
+      "sha": "e6ebb93c0ec1bbae86f03d58e0b0b6479425eba9",
+      "tree": "e21a9591593057447f459b956cdb8b3453fd5331",
+      "deployment": "dpl_BFXCbAbqdStysCv2V3c3PCpJZQKp",
       "state": "READY",
       "rollbackCandidate": true,
-      "verification": "Metadata independently checked; traffic rollback not exercised."
+      "verification": "Preceding production deployment retained; actual rollback not exercised."
     },
-    "tree": "e21a9591593057447f459b956cdb8b3453fd5331"
+    "tree": "9cbd313d4a3c8b79171d9312f515c8ba19ec0f8c"
   },
   "events": [
     {
@@ -847,6 +848,150 @@
       "blocker": "Seven-page and yearly denominator wiring remains open, no certified edition source yet assigned.",
       "nextAction": "Connect certified editions and actual page evidence before showing yearly progress.",
       "link": "https://github.com/drbellschool/Anthos/issues/4"
+    },
+    {
+      "id": "R01",
+      "contract": "2027-v1",
+      "criterion": "Pin release candidate SHA; compare main and production branch; reconcile PR/base, no destructive merge, preserve old pilots and rollback target.",
+      "sha": "0d90ccb367b97543a58a8fb94ee166f20f298601",
+      "environment": "Actual deployed reconnect release and read-only route audit",
+      "timestamp": "2027-01-01T16:07:36Z",
+      "verifier": "Exact CI, Vercel deployment, source/catalog authorization audit",
+      "approval": null,
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Current production SHA pinned, main ancestor 502 commits behind, no independent commits; previous deploy retained.",
+      "blocker": "Main integration and actual rollback exercise remain open.",
+      "nextAction": "Reconcile integration branch; exercise authorized rollback.",
+      "link": "https://github.com/drbellschool/Anthos/issues/4"
+    },
+    {
+      "id": "R02",
+      "contract": "2027-v2",
+      "criterion": "Diagnose general app, Discovery/Paraclete and Atlas gate failures; pass engineering checks on the exact pinned candidate with no unjustified critical skips; demonstrate fail-closed native production promotion for missing or failed required checks. Atlas G1–G8, 5.x software/content certification, 2027 P0 and operational evidence, and owner acceptance remain mandatory before paid launch.",
+      "sha": "0d90ccb367b97543a58a8fb94ee166f20f298601",
+      "environment": "Actual deployed reconnect release and read-only route audit",
+      "timestamp": "2027-01-01T16:07:36Z",
+      "verifier": "Exact CI, Vercel deployment, source/catalog authorization audit",
+      "approval": null,
+      "status": "blocked",
+      "stage": 2,
+      "result": "895 application passes, 0 failed, 11 registered skips; mobile/API/SQL/browser and fidelity pass; paid gate remains red.",
+      "blocker": "Native promotion enforcement and paid milestones not verified.",
+      "nextAction": "Resolve actual release gates without waiver.",
+      "link": "https://github.com/drbellschool/Anthos/actions/runs/53153886552"
+    },
+    {
+      "id": "R03",
+      "contract": "2027-v1",
+      "criterion": "Update canonical roadmap scope to 5.x; map superseded legacy gates to equivalent current behavior, preserve research history; replace stale admin progress with evidence-based registry of criteria.",
+      "sha": "0d90ccb367b97543a58a8fb94ee166f20f298601",
+      "environment": "Actual deployed reconnect release and read-only route audit",
+      "timestamp": "2027-01-01T16:07:36Z",
+      "verifier": "Exact CI, Vercel deployment, source/catalog authorization audit",
+      "approval": null,
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Permanent registry and previous exact production audit reconciled, 36 criteria and historic work preserved.",
+      "blocker": "Owner full tracker acceptance and supersession evidence pending.",
+      "nextAction": "Review current Admin Progress and evidence.",
+      "link": "https://github.com/drbellschool/Anthos/issues/4"
+    },
+    {
+      "id": "R04",
+      "contract": "2027-v1",
+      "criterion": "Independent account login, email/phone recovery if offered, invitation expiration and revocation, exactly one membership per verified spouse, no impersonation in acceptance.",
+      "sha": "0d90ccb367b97543a58a8fb94ee166f20f298601",
+      "environment": "Actual deployed reconnect release and read-only route audit",
+      "timestamp": "2027-01-01T16:07:36Z",
+      "verifier": "Exact CI, Vercel deployment, source/catalog authorization audit",
+      "approval": null,
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Live independent phone verification previously observed; persistent account session verified by SQL and browser checks; current reconnect release clears private DOM on revocation.",
+      "blocker": "Broader recovery, lifecycle and device acceptance open.",
+      "nextAction": "Verify owner-controlled real devices and session revocation.",
+      "link": "https://github.com/drbellschool/Anthos/actions/runs/53153886580"
+    },
+    {
+      "id": "R05",
+      "contract": "2027-v1",
+      "criterion": "Negative authorization matrix: unauthenticated, partner, unrelated couple, retired token and admin; verify private Solo/AI drafts, assets and export.",
+      "sha": "0d90ccb367b97543a58a8fb94ee166f20f298601",
+      "environment": "Actual deployed reconnect release and read-only route audit",
+      "timestamp": "2027-01-01T16:07:36Z",
+      "verifier": "Exact CI, Vercel deployment, source/catalog authorization audit",
+      "approval": null,
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Mobile role and browser negative checks pass. Source and catalog review confirmed dashboard handoff resolver used issuing session but did not require requester browser cookie; candidate correction in progress.",
+      "blocker": "Device-bound integrated handoff fix, all product private routes/assets/export remain open.",
+      "nextAction": "Verify exact browser handoff and cross-couple/private route matrix.",
+      "link": "https://github.com/drbellschool/Anthos/issues/4"
+    },
+    {
+      "id": "R06",
+      "contract": "2027-v1",
+      "criterion": "Explicit share/withdraw and safe link policies; leave/unlink and deletion/export flow; inspect actual data retention, keys, storage and service endpoints.",
+      "sha": "0d90ccb367b97543a58a8fb94ee166f20f298601",
+      "environment": "Actual deployed reconnect release and read-only route audit",
+      "timestamp": "2027-01-01T16:07:36Z",
+      "verifier": "Exact CI, Vercel deployment, source/catalog authorization audit",
+      "approval": null,
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Prior bilateral live consent confirmed. Withdrawal blocks current handoffs while unlinked; source review found renewed consent could revive an earlier unexpired handoff.",
+      "blocker": "Reconsent invalidation, legacy invitation scope, export/deletion and retention incomplete.",
+      "nextAction": "Enforce current consent epoch for account handoffs; verify lifecycle.",
+      "link": "https://github.com/drbellschool/Anthos/issues/4"
+    },
+    {
+      "id": "R07",
+      "contract": "2027-v1",
+      "criterion": "Signed-in Today entry: start/resume next activity with partner pending/paused states; mobile 360/390/430px, keyboard navigation, no dead-end links.",
+      "sha": "0d90ccb367b97543a58a8fb94ee166f20f298601",
+      "environment": "Actual deployed reconnect release and read-only route audit",
+      "timestamp": "2027-01-01T16:07:36Z",
+      "verifier": "Exact CI, Vercel deployment, source/catalog authorization audit",
+      "approval": null,
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Green account dashboard and four-stage rail deployed. 360/390/430/1120px real browser fixture verified selection, keyboard focus and revocation.",
+      "blocker": "Authenticated founder device review and full activity handoff acceptance pending.",
+      "nextAction": "Verify actual resume using each spouse's phone.",
+      "link": "https://github.com/drbellschool/Anthos/actions/runs/53153886580"
+    },
+    {
+      "id": "R08",
+      "contract": "2027-v1",
+      "criterion": "One durable couple/month state model; idempotent events and week transitions; both devices resume correctly after reload, expiry, offline retry, timezone changes.",
+      "sha": "0d90ccb367b97543a58a8fb94ee166f20f298601",
+      "environment": "Actual deployed reconnect release and read-only route audit",
+      "timestamp": "2027-01-01T16:07:36Z",
+      "verifier": "Exact CI, Vercel deployment, source/catalog authorization audit",
+      "approval": null,
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Durable January continuation deployed; visible refresh/reconnect and explicit idempotent response-loss retry tested on browser/SQL. Last confirmed status remains labeled when stale.",
+      "blocker": "Actual two-device acceptance, other owning-source adapters and month transitions remain open.",
+      "nextAction": "Connect certified activities, confirm live both-device resume and timezone transitions.",
+      "link": "https://github.com/drbellschool/Anthos/actions/runs/53153886580"
+    },
+    {
+      "id": "R09",
+      "contract": "2027-v1",
+      "criterion": "Reconcile yearly progress denominator with seven-page editions and approved monthly milestones. Remove preview sliders/fake counts from signed-in UI; keep design demo labeled separately.",
+      "sha": "0d90ccb367b97543a58a8fb94ee166f20f298601",
+      "environment": "Actual deployed reconnect release and read-only route audit",
+      "timestamp": "2027-01-01T16:07:36Z",
+      "verifier": "Exact CI, Vercel deployment, source/catalog authorization audit",
+      "approval": null,
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Only actual assigned activities count. No invented comic/Solo/adventure or yearly denominator.",
+      "blocker": "Certified seven-page editions and yearly aggregation not wired.",
+      "nextAction": "Connect assigned certified editions and actual page evidence.",
+      "link": "https://github.com/drbellschool/Anthos/issues/4"
     }
   ],
   "operations": {
@@ -995,8 +1140,8 @@
     "note": "Audit snapshot, not live counters. Stored paths are not visual acceptance; launch assortment requires owner approval."
   },
   "ci": {
-    "general": "https://github.com/drbellschool/Anthos/actions/runs/53152499225",
-    "fidelity": "https://github.com/drbellschool/Anthos/actions/runs/53152499201",
+    "general": "https://github.com/drbellschool/Anthos/actions/runs/53153886552",
+    "fidelity": "https://github.com/drbellschool/Anthos/actions/runs/53153886489",
     "passed": 895,
     "failed": 0,
     "skipped": 11,
@@ -1189,6 +1334,24 @@
       "result": "Published production source reuses Paraclete theme with truthful four-stage rail; mobile SQL, 10 API tests and browser matrix passed. Prior independent live phone verification retained.",
       "blocker": "Real authenticated founder visual/device confirmation, all remaining Phase 1 and paid-release gates open.",
       "approval": null
+    },
+    {
+      "sha": "0d90ccb367b97543a58a8fb94ee166f20f298601",
+      "environment": "Live journey recovery release",
+      "timestamp": "2027-01-01T16:07:36Z",
+      "verifier": "Exact CI and deployed domain smoke",
+      "criteria": [
+        "R07",
+        "R08"
+      ],
+      "general": "https://github.com/drbellschool/Anthos/actions/runs/53153886552",
+      "fidelity": "https://github.com/drbellschool/Anthos/actions/runs/53153886489",
+      "passed": 895,
+      "failed": 0,
+      "skipped": 11,
+      "result": "Verified lost response retry, reconnect, remote change, keyboard rail focus, revoked session clear, no automatic replay of writes.",
+      "blocker": "Real independent two-device acceptance, full security and paid release remain open.",
+      "approval": null
     }
   ],
   "phase0Review": {
@@ -1306,6 +1469,26 @@
         "verification": "Prior production deployment retained; rollback not exercised."
       },
       "tree": "dfad0bd3af143776ddf5f0950e3f90ae4dfa9d9d"
+    },
+    {
+      "environment": "production — last independently audited deployment before next development increment",
+      "sha": "e6ebb93c0ec1bbae86f03d58e0b0b6479425eba9",
+      "branch": "feature/anthos-5-fidelity",
+      "mainSha": "3f434ba2f2ba0c567c8fd9fed6064ac5d320a3af",
+      "mainBehind": 500,
+      "mainAhead": 0,
+      "deployment": "dpl_BFXCbAbqdStysCv2V3c3PCpJZQKp",
+      "deploymentUrl": "https://threefold-preview-o8i5cd5i9-the-mind-s-eye.vercel.app/account/",
+      "reviewBranch": "release/anthos-journey-recovery",
+      "note": "Pinned actual forest-green mobile month release, confirmed READY at anthos.love; subsequent development increments and exact CI/deploy evidence recorded in canonical issue #4. No paid-launch approval.",
+      "previousRollback": {
+        "sha": "65b53cf6ffa72be876addac609700e10f36b707d",
+        "deployment": "dpl_DFo3rjivL83QG71EmSSf3M9ypnJ6",
+        "state": "READY",
+        "rollbackCandidate": true,
+        "verification": "Metadata independently checked; traffic rollback not exercised."
+      },
+      "tree": "e21a9591593057447f459b956cdb8b3453fd5331"
     }
   ],
   "activeFocus": 1,

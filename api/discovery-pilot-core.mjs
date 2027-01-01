@@ -42,12 +42,15 @@ async function pairValid(r,viewer=null){
  const registeredZip=viewer!==null&&!ready(r)?homeZip:za===zb?za:za&&!zb?za:zb&&!za?zb:null;
  return {registeredZip,homeZip};
 }
-async function auth(token){
+async function auth(token,sessionHash=null){
  if(typeof token!=="string"||!/^[A-Za-z0-9_-]{43}$/.test(token))fail("Invalid or expired invitation.",401);
  const h=hash(token);let [r]=await db(TABLE,{or:"(token_a_hash.eq."+h+",token_b_hash.eq."+h+")",limit:1}),i;
  if(r){i=r.token_a_hash===h?0:1}
  else if(process.env.VERCEL_ENV==="production"&&process.env.ANTHOS_MOBILE_SIGNIN_ENABLED==="true"){
-  let grant;try{grant=await db("rpc/anthos_mobile_account_action",{},"POST",{p_action:"resolve-handoff",p_payload:{handoffHash:h}})}catch{fail("Invalid or expired invitation.",401)}
+  // Account-issued handoffs are not legacy SMS invitations: require the same
+  // verified host-only browser cookie, independently checked by the RPC.
+  if(typeof sessionHash!=="string"||!/^[a-f0-9]{64}$/.test(sessionHash))fail("Invalid or expired invitation.",401);
+  let grant;try{grant=await db("rpc/anthos_mobile_account_action",{},"POST",{p_action:"resolve-handoff",p_payload:{handoffHash:h,sessionHash}})}catch{fail("Invalid or expired invitation.",401)}
   if(!grant?.ok||typeof grant.pilotId!=="string"||typeof grant.customerId!=="string")fail("Invalid or expired invitation.",401);
   [r]=await db(TABLE,{id:"eq."+grant.pilotId,limit:1});i=r?.customer_ids?.indexOf(grant.customerId);
  }
@@ -154,14 +157,14 @@ export function publicView(r,i,registeredZip=null){
  if(isAdventure(r)){const plan=personalPlan(r,i),s=initial(r);const submittedPreferences=r.responses.flatMap((x,j)=>x?.consent===true&&(unlocked||j===i||x.sharedOnSubmit===true)?[preferenceSummary(r,s,j,registeredZip)]:[]);return {ok:true,pilotKind:"paraclete",submittedPreferences,name:r.names[i],partnerName:r.names[1-i],survey:adventureSurvey,stateVersion:r.revision,own,partnerSubmitted:partner?.consent===true,partnerConsented:unlocked,stage:0,progress:r.progress[i],partnerProgress:null,reveal:null,shared:null,solo:null,registeredZip,personalPlan:plan,personalPlanDraft:r.drafts?.[i]?.paraclete??null,planBasicsReady:basicsReady(plan,r.survey),localDiscoveryReady:googleEnabled(),concierge:unlocked?viewConcierge(r,i,registeredZip):null,planning:unlocked?r.planning:null,planChoices:unlocked?{own:(r.plan_choices||emptyChoices())[i],partner:(r.plan_choices||emptyChoices())[1-i]}:null,expiresAt:r.expires_at}};
  return {ok:true,pilotKind:"discovery",name:r.names[i],partnerName:r.names[1-i],survey:r.survey,revision:r.survey_revision,stateVersion:r.revision,own,draft:unlocked?null:r.drafts?.[i]||null,partnerSubmitted:!!partner,partnerConsented:unlocked,stage:unlocked?r.stage:0,reveal:reveal(r,i),progress:r.progress[i],partnerProgress:unlocked?r.progress[1-i]:null,shared:unlocked&&r.stage>=1?r.assignment?.shared:null,solo:unlocked&&r.stage>=2?r.assignment?.solo?.[i]:null,registeredZip,personalPlan:own?personalPlan(r,i):null,planBasicsReady:!!own&&basicsReady(personalPlan(r,i),r.survey),localDiscoveryReady:googleEnabled(),concierge:unlocked?viewConcierge(r,i,registeredZip):null,planning:unlocked?r.planning:null,planChoices:unlocked?{own:(r.plan_choices||emptyChoices())[i],partner:(r.plan_choices||emptyChoices())[1-i]}:null,expiresAt:r.expires_at};
 }
-export async function readPilot(token){const {r,i,registeredZip,homeZip}=await auth(token);return {...publicView(r,i,registeredZip),homeZip}}
-export async function statusPilot(token){const {r}=await auth(token);return {ok:true,stateVersion:r.revision}}
-export async function updatePilot(token,b){
- let {r,i,registeredZip,homeZip}=await auth(token);
+export async function readPilot(token,sessionHash=null){const {r,i,registeredZip,homeZip}=await auth(token,sessionHash);return {...publicView(r,i,registeredZip),homeZip}}
+export async function statusPilot(token,sessionHash=null){const {r}=await auth(token,sessionHash);return {ok:true,stateVersion:r.revision}}
+export async function updatePilot(token,b,sessionHash=null){
+ let {r,i,registeredZip,homeZip}=await auth(token,sessionHash);
  if(isAdventure(r)&&!["plan-intake","plan-intake-draft","plan-date","withdraw"].includes(b.action)&&!(typeof b.action==="string"&&b.action.startsWith("concierge-")))fail("This action is not available in the Paraclete pilot.",400);
- if(b.action==="plan-local-research")return updatePersonalResearch(token,{r,i,registeredZip});
- if(b.action==="discovery-local-research")return updateDiscoveryCuisine(token,b,{r,i,registeredZip});
- if(typeof b.action==="string"&&b.action.startsWith("concierge-"))return {...await updateConcierge(token,b,{r,i,registeredZip}),homeZip};
+ if(b.action==="plan-local-research")return updatePersonalResearch(token,{r,i,registeredZip},sessionHash);
+ if(b.action==="discovery-local-research")return updateDiscoveryCuisine(token,b,{r,i,registeredZip},sessionHash);
+ if(typeof b.action==="string"&&b.action.startsWith("concierge-"))return {...await updateConcierge(token,b,{r,i,registeredZip},sessionHash),homeZip};
  for(let retry=0;retry<3;retry++){
   const responses=structuredClone(r.responses),progress=structuredClone(r.progress);let stage=r.stage,assignment=r.assignment,brief=r.planning;
   const drafts=structuredClone(r.drafts||noDrafts()),notices=structuredClone(r.reveal_notice||emptyNotices());let choices=structuredClone(r.plan_choices||emptyChoices());let paraclete=r.paraclete;
@@ -210,11 +213,11 @@ export async function updatePilot(token,b){
    if(progress.every(p=>p.solo===7))stage=3;
   }else fail("Unknown action.");
   try{return {...publicView(await patch(r,{responses,progress,stage,assignment,planning:brief,drafts,reveal_notice:notices,plan_choices:choices,...(paraclete===undefined?{}:{paraclete})}),i,registeredZip),homeZip}}
-  catch(e){if(e.status!==409||retry===2)throw e;const fresh=await auth(token);r=fresh.r;i=fresh.i;registeredZip=fresh.registeredZip;homeZip=fresh.homeZip}
+  catch(e){if(e.status!==409||retry===2)throw e;const fresh=await auth(token,sessionHash);r=fresh.r;i=fresh.i;registeredZip=fresh.registeredZip;homeZip=fresh.homeZip}
  }
 }
 // Individual Paraclete research is independent of the interest survey and consent reveal.
-async function updatePersonalResearch(token,{r,i,registeredZip}){
+async function updatePersonalResearch(token,{r,i,registeredZip},sessionHash){
  if(!r.responses[i])fail("Submit your Discovery interests first.",409);
  const plan=personalPlan(r,i);
  if(!basicsReady(plan,r.survey)||!plan.local||!(plan.local.city||plan.local.zip||registeredZip))fail("Save your budget and travel preferences first.",409);
@@ -225,12 +228,12 @@ async function updatePersonalResearch(token,{r,i,registeredZip}){
  reserve(s,2);s.discoveryLookups[i]++;
  r=await patch(r,{paraclete:s});
  const discoveryLocal=await discoveryCuisineResearch(plan,registeredZip);
- const fresh=await auth(token);if(fresh.r.revision!==r.revision)fail("Your plans changed. Refresh and try again.",409);
+ const fresh=await auth(token,sessionHash);if(fresh.r.revision!==r.revision)fail("Your plans changed. Refresh and try again.",409);
  return {...publicView(fresh.r,i,registeredZip),discoveryLocal};
 }
 // Private, authenticated Week 1 location lookup. Charge against the same permanent
 // couple request budget, with an additional per-spouse limit, before calling Google.
-async function updateDiscoveryCuisine(token,b,{r,i,registeredZip}){
+async function updateDiscoveryCuisine(token,b,{r,i,registeredZip},sessionHash){
  if(ready(r))fail("Discovery is already shared. Find local options in Plans.",409);
  const step=r.survey.questions.length+2,draft=validateDraft(r.survey,b.response,step);
  if(!draft.response.local||draft.response.budget===null||!(draft.response.local.city||draft.response.local.zip||registeredZip))fail("Choose your location, radius and adventure budget first.");
@@ -242,17 +245,17 @@ async function updateDiscoveryCuisine(token,b,{r,i,registeredZip}){
  const drafts=structuredClone(r.drafts||noDrafts());drafts[i]=draft;
  r=await patch(r,{drafts,paraclete:s});
  const discoveryLocal=await discoveryCuisineResearch(draft.response,registeredZip);
- const fresh=await auth(token);if(fresh.r.revision!==r.revision||ready(fresh.r))fail("Discovery changed. Refresh and try again.",409);
+ const fresh=await auth(token,sessionHash);if(fresh.r.revision!==r.revision||ready(fresh.r))fail("Discovery changed. Refresh and try again.",409);
  return {...publicView(fresh.r,i,registeredZip),discoveryLocal};
 }
 // CAS guards all writes; reserve paid calls before contacting Google. No automatic
 // retries on a charged operation. Results are discarded if another spouse changed the row.
-async function updateConcierge(token,b,session){
+async function updateConcierge(token,b,session,sessionHash){
  let {r,i,registeredZip}=session;
  if(!ready(r)||!r.planning)fail(isAdventure(r)?"Both spouses need to submit their adventure preferences first.":"Both spouses need to approve Discovery first.",403);
  if(r.planning.intakeReady===false)fail("Both spouses need to save their planning preferences first.",409);
  if(isAdventure(r)&&!initial(r).finalized&&[0,1].some(j=>personalPlan(r,j).budgetBasis!=="whole-adventure"))fail("Both spouses need to confirm the total budget for the whole adventure first.",409);
- if(b.action==="concierge-photo-upload"||b.action==="concierge-photo-read")return memoryPhoto(token,b,session);
+ if(b.action==="concierge-photo-upload"||b.action==="concierge-photo-read")return memoryPhoto(token,b,session,sessionHash);
  const external=["concierge-plan-options","concierge-discover","concierge-research","concierge-options","concierge-venues","concierge-verify"].includes(b.action);
  if(external){
   let s=initial(r),c=context(r,s,registeredZip);
@@ -271,10 +274,10 @@ async function updateConcierge(token,b,session){
   catch(e){
    // Live suggestions are optional. Do not clear saved favorites or falsely verify venues.
    if(!optionalSearch||![422,502,503].includes(e.status))throw e;
-   const fresh=await auth(token);if(!ready(fresh.r))fail("Refresh your shared plan.",409);
+   const fresh=await auth(token,sessionHash);if(!ready(fresh.r))fail("Refresh your shared plan.",409);
    return {...publicView(fresh.r,i,fresh.registeredZip),conciergeLive:{researchUnavailable:true}};
   }
-  const fresh=await auth(token);if(fresh.r.revision!==r.revision||!ready(fresh.r))fail("Your partner changed the plan. Refresh before continuing.",409);
+  const fresh=await auth(token,sessionHash);if(fresh.r.revision!==r.revision||!ready(fresh.r))fail("Your partner changed the plan. Refresh before continuing.",409);
   return {...publicView(await patch(fresh.r,{paraclete:result.state}),i,registeredZip),conciergeLive:result.live};
  }
  for(let retry=0;retry<3;retry++){
@@ -283,7 +286,7 @@ async function updateConcierge(token,b,session){
  if(isAdventure(r)&&!initial(r).finalized&&[0,1].some(j=>personalPlan(r,j).budgetBasis!=="whole-adventure"))fail("Both spouses need to confirm the total budget for the whole adventure first.",409);
   const s=applyAction(r,i,b,registeredZip);
   try{return publicView(await patch(r,{paraclete:s}),i,registeredZip)}
-  catch(e){if(e.status!==409||retry===2)throw e;({r,i,registeredZip}=await auth(token))}
+  catch(e){if(e.status!==409||retry===2)throw e;({r,i,registeredZip}=await auth(token,sessionHash))}
  }
 }
 const MEMORY_BUCKET="anthos-adventure-memories";
@@ -292,17 +295,19 @@ function memoryStorage(path){
  if(!key||!/^([0-9a-f-]{36})\/[01]-[0-9a-f-]{36}\.jpg$/i.test(path))fail("Invalid memory photo.",400);
  return {url:new URL(storySupabaseBase()).origin+"/storage/v1/object/"+MEMORY_BUCKET+"/"+path,headers:storySupabaseHeaders(key)};
 }
-async function memoryPhoto(token,b,{r,i,registeredZip}){
+async function memoryPhoto(token,b,{r,i,registeredZip},sessionHash){
  const s=initial(r);
  if(!s.finalized||(s.finalized.trip?.returnDate??s.finalized.date)>new Date().toISOString().slice(0,10))fail("Memories unlock on your adventure date.",409);
  if(b.action==="concierge-photo-read"){
   const who=b.who==="partner"?1-i:i,entry=s.memory[who];
   if(!entry?.photoPath)fail("No photo has been saved.",404);
+  if(typeof entry.photoPath!=="string"||!entry.photoPath.startsWith(r.id+"/"+who+"-"))fail("Memory photo unavailable.",404);
   const {url,headers}=memoryStorage(entry.photoPath);
   const response=await fetch(url.replace("/object/","/object/authenticated/"),{headers,signal:AbortSignal.timeout(12000)});
   if(!response.ok)fail("Your memory photo could not be opened.",502);
   const bytes=Buffer.from(await response.arrayBuffer());if(bytes.length>220000||bytes[0]!==255||bytes[1]!==216)fail("Invalid memory photo.",502);
-  return {...publicView(r,i,registeredZip),memoryPhoto:{who:b.who==="partner"?"partner":"own",jpeg:bytes.toString("base64")}};
+  const fresh=await auth(token,sessionHash);if(fresh.r.revision!==r.revision||!ready(fresh.r))fail("Your plan changed. Refresh before opening the photo.",409);
+  return {...publicView(fresh.r,i,fresh.registeredZip),memoryPhoto:{who:b.who==="partner"?"partner":"own",jpeg:bytes.toString("base64")}};
  }
  if(typeof b.jpeg!=="string"||b.jpeg.length>300000||!/^[A-Za-z0-9+/]+={0,2}$/.test(b.jpeg))fail("Choose a JPEG photo under 220 KB.");
  const bytes=Buffer.from(b.jpeg,"base64");if(bytes.length<4||bytes.length>220000||bytes[0]!==255||bytes[1]!==216||bytes.at(-2)!==255||bytes.at(-1)!==217)fail("Invalid JPEG photo.");
@@ -312,7 +317,7 @@ async function memoryPhoto(token,b,{r,i,registeredZip}){
  if(!res.ok)fail("The photo could not be saved. Please try again.",502);
  // Don't associate a photo with a withdrawn or different planning revision.
  try{
-  const fresh=await auth(token);if(fresh.r.revision!==r.revision||!ready(fresh.r))fail("Your plan changed. Please try saving the photo again.",409);
+  const fresh=await auth(token,sessionHash);if(fresh.r.revision!==r.revision||!ready(fresh.r))fail("Your plan changed. Please try saving the photo again.",409);
   s.memory[i]={...(s.memory[i]??{reflection:"",at:now()}),photoPath:path};
   return publicView(await patch(fresh.r,{paraclete:s}),i,registeredZip);
  }catch(e){
