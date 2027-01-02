@@ -1,4 +1,5 @@
 import {pilotSmsReady,receivePilotSms} from "./jj41-sms-core.mjs";
+import {receiveComicPilotSms} from "./comic-pilot-core.mjs";
 export const config={maxDuration:60};
 const HEAD={"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",
  "X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer"};
@@ -11,7 +12,8 @@ export default {async fetch(request){
  let event;
  try{event=JSON.parse(raw)}catch{return response(400,{error:"Malformed event."})}
  try{
-  const result=await receivePilotSms({event,raw,headers:request.headers});
+  const args={event,raw,headers:request.headers};
+  const result=await receiveComicPilotSms(args)||await receivePilotSms(args);
   return response(200,result);
  }catch(err){
   // Do not return private coaching text or provider secrets in webhook errors.

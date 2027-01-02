@@ -1,0 +1,571 @@
+{
+  "title": "Anthos Launch Readiness Plan 2027",
+  "schemaVersion": 1,
+  "scopeIssue": 4,
+  "operationsIssue": 97,
+  "phases": [
+    {
+      "id": 0,
+      "title": "Release & scope reset"
+    },
+    {
+      "id": 1,
+      "title": "Customer foundation"
+    },
+    {
+      "id": 2,
+      "title": "Connection experience"
+    },
+    {
+      "id": 3,
+      "title": "Adventure experience"
+    },
+    {
+      "id": 4,
+      "title": "Productization"
+    },
+    {
+      "id": 5,
+      "title": "Limited launch pilot"
+    }
+  ],
+  "criteria": [
+    {
+      "id": "R01",
+      "phase": 0,
+      "priority": "P0",
+      "acceptance": "Pin release candidate SHA; compare main and production branch; reconcile PR/base, no destructive merge, preserve old pilots and rollback target.",
+      "reference": "#4, #98",
+      "issues": [
+        4,
+        98
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R02",
+      "phase": 0,
+      "priority": "P0",
+      "acceptance": "Diagnose general app, Discovery/Paraclete and Atlas gate failures; pass engineering checks on the exact pinned candidate with no unjustified critical skips; demonstrate fail-closed native production promotion for missing or failed required checks. Atlas G1–G8, 5.x software/content certification, 2027 P0 and operational evidence, and owner acceptance remain mandatory before paid launch.",
+      "reference": "#98, #110",
+      "issues": [
+        98,
+        110
+      ],
+      "contract": "2027-v2"
+    },
+    {
+      "id": "R03",
+      "phase": 0,
+      "priority": "P0",
+      "acceptance": "Update canonical roadmap scope to 5.x; map superseded legacy gates to equivalent current behavior, preserve research history; replace stale admin progress with evidence-based registry of criteria.",
+      "reference": "#4, #97, 5.x governance",
+      "issues": [
+        4,
+        97
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R04",
+      "phase": 1,
+      "priority": "P0",
+      "acceptance": "Independent account login, email/phone recovery if offered, invitation expiration and revocation, exactly one membership per verified spouse, no impersonation in acceptance.",
+      "reference": "#47, #99",
+      "issues": [
+        47,
+        99
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R05",
+      "phase": 1,
+      "priority": "P0",
+      "acceptance": "Negative authorization matrix: unauthenticated, partner, unrelated couple, retired token and admin; verify private Solo/AI drafts, assets and export.",
+      "reference": "#100",
+      "issues": [
+        100
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R06",
+      "phase": 1,
+      "priority": "P0",
+      "acceptance": "Explicit share/withdraw and safe link policies; leave/unlink and deletion/export flow; inspect actual data retention, keys, storage and service endpoints.",
+      "reference": "#100, #106",
+      "issues": [
+        100,
+        106
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R07",
+      "phase": 1,
+      "priority": "P0",
+      "acceptance": "Signed-in Today entry: start/resume next activity with partner pending/paused states; mobile 360/390/430px, keyboard navigation, no dead-end links.",
+      "reference": "#44",
+      "issues": [
+        44
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R08",
+      "phase": 1,
+      "priority": "P0",
+      "acceptance": "One durable couple/month state model; idempotent events and week transitions; both devices resume correctly after reload, expiry, offline retry, timezone changes.",
+      "reference": "#44, #104",
+      "issues": [
+        44,
+        104
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R09",
+      "phase": 1,
+      "priority": "P1",
+      "acceptance": "Reconcile yearly progress denominator with seven-page editions and approved monthly milestones. Remove preview sliders/fake counts from signed-in UI; keep design demo labeled separately.",
+      "reference": "#4, #9",
+      "issues": [
+        4,
+        9
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R10",
+      "phase": 2,
+      "priority": "P0",
+      "acceptance": "Discovery template for each launch theme: answers + optional partner prediction, independent autosave, explicit shared reveal, no duplicates; one spouse may defer.",
+      "reference": "#28/#29",
+      "issues": [
+        28,
+        29
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R11",
+      "phase": 2,
+      "priority": "P0",
+      "acceptance": "Approved shared Discovery inputs become exact scope/interest cues; conflict or no agreement handled; no private text copied into planning.",
+      "reference": "#46, #100",
+      "issues": [
+        46,
+        100
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R12",
+      "phase": 2,
+      "priority": "P0",
+      "acceptance": "Seven story chapters per episode, coherent who/what/where/when/why and object/location ledger, clear speaker ordering, natural dialogue, age-appropriate and consent-respecting; no broken plot.",
+      "reference": "#43, 5.x",
+      "issues": [
+        43
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R13",
+      "phase": 2,
+      "priority": "P0",
+      "acceptance": "Render 3 contrasting episode benchmarks with 7 visually accepted comic pages each; inspect every panel, spelling and imagery; preserve assets, require exact digest match.",
+      "reference": "5.x fidelity",
+      "issues": [],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R14",
+      "phase": 2,
+      "priority": "P0",
+      "acceptance": "Episode activities: meaningful observable skill targets, sparse 1–2 optional prompts as appropriate, free response option, approved Saturday/Sunday closure per edition.",
+      "reference": "5.x fidelity",
+      "issues": [],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R15",
+      "phase": 2,
+      "priority": "P0",
+      "acceptance": "Reader resumes after interruption, captures both independent answers and consented shared reflections, records completion once, no on-read art generation.",
+      "reference": "5.x fidelity",
+      "issues": [],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R16",
+      "phase": 2,
+      "priority": "P0",
+      "acceptance": "Certify and compile at least 3 distinct benchmarks using existing 5.x rules, test reader against immutable approved version; no manual data repair.",
+      "reference": "5.x release checklist",
+      "issues": [],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R17",
+      "phase": 2,
+      "priority": "P0",
+      "acceptance": "Separate private Solo experience: seven-day edition/appropriate approved variant; private by default; each spouse retains control, no shared reveal.",
+      "reference": "#45",
+      "issues": [
+        45
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R18",
+      "phase": 2,
+      "priority": "P0",
+      "acceptance": "Whispers: realistic and optional romantic invitations, separate opt-in per spouse, scheduled count, quiet hours, skip and unsubscribe tested.",
+      "reference": "#45, #105",
+      "issues": [
+        45,
+        105
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R19",
+      "phase": 2,
+      "priority": "P0",
+      "acceptance": "Sophia's contextual handoff: knows the current theme, approved content and consented context; proposes a specific existing activity, opens it and records user choice.",
+      "reference": "#136, #44",
+      "issues": [
+        136,
+        44
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R20",
+      "phase": 2,
+      "priority": "P0",
+      "acceptance": "Sophia accepts free text within stated coaching boundaries; clarify need, avoid pressure or diagnosis, route unsafe situations appropriately, respect privacy, no invented claim.",
+      "reference": "#107",
+      "issues": [
+        107
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R21",
+      "phase": 2,
+      "priority": "P1",
+      "acceptance": "Atlas: approved skill evidence linked to genuine completion events; user can inspect/delete or reject inferred insight; no numeric marriage grades; separate research-source approval.",
+      "reference": "#135/#136",
+      "issues": [
+        135,
+        136
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R22",
+      "phase": 3,
+      "priority": "P0",
+      "acceptance": "Paraclete preference agreement: both devices, manual alternative at every stage, same-day/overnight scope, ZIP/radius, dates, budget, transport/childcare; edit invalidates only dependent selections.",
+      "reference": "#46",
+      "issues": [
+        46
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R23",
+      "phase": 3,
+      "priority": "P0",
+      "acceptance": "Explore/regenerate returns viable options; restore nearby exploration after preference change, working stay-home mode, no-data/provider-off/manual fallback.",
+      "reference": "#46",
+      "issues": [
+        46
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R24",
+      "phase": 3,
+      "priority": "P0",
+      "acceptance": "Curated shortlist includes estimated date/time, realistic total couple cost, constraints and verified vs unknown labels; never claim reservation.",
+      "reference": "#46",
+      "issues": [
+        46
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R25",
+      "phase": 3,
+      "priority": "P0",
+      "acceptance": "Both spouses approve a versioned plan and any shared spending; reminder/confirmation completion persists; changes invalidate affected approvals, no accidental spending.",
+      "reference": "#46, #104",
+      "issues": [
+        46,
+        104
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R26",
+      "phase": 3,
+      "priority": "P1",
+      "acceptance": "Provider enrichment: test approved Google Places/Ticketmaster/Viator authentication, quotas, no-results/429 fallback, booking and affiliate disclosure; optional, no dependency for core.",
+      "reference": "Paraclete docs",
+      "issues": [],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R27",
+      "phase": 3,
+      "priority": "P1",
+      "acceptance": "Post-adventure moment saved privately with both spouses' approved photos/words; shows on actual dashboard, deletion and sharing permissions tested.",
+      "reference": "#10",
+      "issues": [
+        10
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R28",
+      "phase": 4,
+      "priority": "P0",
+      "acceptance": "Studio's four production workspaces lead to approved edition; readiness blockers clickable, stale revision reload, digest invalidation and safe rollback.",
+      "reference": "5.5 checklist",
+      "issues": [],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R29",
+      "phase": 4,
+      "priority": "P0",
+      "acceptance": "Launch content assortment: three complete sequential month packs (shared and Solo edition(s), survey, prompts, adventures; final quantity owner-approved); test human editorial quality.",
+      "reference": "#4, 5.x",
+      "issues": [
+        4
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R30",
+      "phase": 4,
+      "priority": "P0",
+      "acceptance": "Provider-approved messaging or clearly web-only release: consent, delivery, idempotent send, failure, replay, STOP/HELP and quiet hours on opted-in test accounts.",
+      "reference": "#105",
+      "issues": [
+        105
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R31",
+      "phase": 4,
+      "priority": "P0",
+      "acceptance": "Owner-approved billing sandbox: checkout, renewal, cancel, pause, refunds as promised, failed payment, duplicate/out-of-order signed webhook, independently enforced couple-level entitlements.",
+      "reference": "#101",
+      "issues": [
+        101
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R32",
+      "phase": 4,
+      "priority": "P0",
+      "acceptance": "Per-couple AI/SMS/provider costs, quotas, queue retries and incident logs, no duplicate sends/charges/scene commits, recoverable errors and budget limits.",
+      "reference": "#102, #103",
+      "issues": [
+        102,
+        103
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R33",
+      "phase": 4,
+      "priority": "P0",
+      "acceptance": "Customer support and operational privacy: actionable status/support channel, recovery/export/delete, timed backup restore, alerting, rollback and incident runbook.",
+      "reference": "#106, #109, #110",
+      "issues": [
+        106,
+        109,
+        110
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R34",
+      "phase": 5,
+      "priority": "P0",
+      "acceptance": "Staff-free two-device accelerated full month, then 5–10 independent beta couples and ≥3 real complete couple-months; collect activation and utility metrics, fix P0/P1s, rerun pinned build.",
+      "reference": "#104, #111",
+      "issues": [
+        104,
+        111
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R35",
+      "phase": 5,
+      "priority": "P0",
+      "acceptance": "Accurate public offer, adult age gate, transparent price/renewal/cancellation, clear AI/support limits, reviews or testimonials only with consent and evidence; legally reviewed disclosures before payments.",
+      "reference": "#97",
+      "issues": [
+        97
+      ],
+      "contract": "2027-v1"
+    },
+    {
+      "id": "R36",
+      "phase": 5,
+      "priority": "P1",
+      "acceptance": "Controlled 100-couple capacity rehearsal and measured margins; 1,000-couple capacity and full 120-episode library are later scale gates; restrict marketing/entitlements to verified capacity and actual content.",
+      "reference": "#111",
+      "issues": [
+        111
+      ],
+      "contract": "2027-v1"
+    }
+  ],
+  "workstreams": [
+    {
+      "name": "Brand/site/offer",
+      "provisionalStage": 2,
+      "criteria": [
+        "R07",
+        "R35"
+      ]
+    },
+    {
+      "name": "Secure accounts & couple linking",
+      "provisionalStage": 2,
+      "criteria": [
+        "R04",
+        "R05",
+        "R06"
+      ]
+    },
+    {
+      "name": "Dashboard/monthly orchestration",
+      "provisionalStage": 2,
+      "criteria": [
+        "R07",
+        "R08",
+        "R09"
+      ]
+    },
+    {
+      "name": "Discovery/survey studio",
+      "provisionalStage": 2,
+      "criteria": [
+        "R10",
+        "R11"
+      ]
+    },
+    {
+      "name": "Shared comics/reader",
+      "provisionalStage": 2,
+      "criteria": [
+        "R12",
+        "R13",
+        "R14",
+        "R15",
+        "R16"
+      ]
+    },
+    {
+      "name": "Solo & Whispers",
+      "provisionalStage": 1,
+      "criteria": [
+        "R17",
+        "R18"
+      ]
+    },
+    {
+      "name": "Sophia & Insight Atlas",
+      "provisionalStage": 2,
+      "criteria": [
+        "R19",
+        "R20",
+        "R21"
+      ]
+    },
+    {
+      "name": "Paraclete/adventures",
+      "provisionalStage": 2,
+      "criteria": [
+        "R22",
+        "R23",
+        "R24",
+        "R25",
+        "R26"
+      ]
+    },
+    {
+      "name": "Memories/Yearly Cord",
+      "provisionalStage": 2,
+      "criteria": [
+        "R09",
+        "R27"
+      ]
+    },
+    {
+      "name": "Studio/admin/customer operations",
+      "provisionalStage": 2,
+      "criteria": [
+        "R03",
+        "R28",
+        "R29",
+        "R33"
+      ]
+    },
+    {
+      "name": "Messaging/reliability",
+      "provisionalStage": 2,
+      "criteria": [
+        "R01",
+        "R02",
+        "R30",
+        "R32"
+      ]
+    },
+    {
+      "name": "Billing/commercial/service readiness",
+      "provisionalStage": 0,
+      "criteria": [
+        "R31",
+        "R32",
+        "R33",
+        "R34",
+        "R35",
+        "R36"
+      ]
+    }
+  ],
+  "contractRevisions": [
+    {
+      "criterion": "R02",
+      "previous": {
+        "id": "R02",
+        "phase": 0,
+        "priority": "P0",
+        "acceptance": "Diagnose current general app, discovery/Paraclete and Atlas gate failures; green full CI on pinned candidate with no unjustified critical skips; build deploy requires test pass.",
+        "reference": "#98, #110",
+        "issues": [
+          98,
+          110
+        ],
+        "contract": "2027-v1"
+      },
+      "approvedBy": "Adam Bell, product owner",
+      "approvedAt": "2026-12-31",
+      "decision": "Phase 0 engineering foundation acceptance is distinct from paid-release certification. No certification waiver, no production bypass, no criterion marked verified by approval alone.",
+      "reference": "https://github.com/drbellschool/Anthos/issues/4"
+    }
+  ]
+}

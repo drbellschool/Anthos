@@ -1,0 +1,319 @@
+/* Account layout only: the existing Paraclete styles provide the palette,
+   typography, controls and rail appearance. */
+[hidden]{display:none!important}
+.anthos-account .brand{text-decoration:none}
+.anthos-account .account-header-label{color:var(--muted);font-size:.78rem;text-align:right}
+.anthos-account main{padding:16px 18px 22px;min-height:0;flex:1}
+.anthos-account .shell{min-height:100dvh;display:flex;flex-direction:column}
+.anthos-account footer{padding:16px 18px calc(18px + env(safe-area-inset-bottom));color:var(--muted);font-size:.77rem;text-align:center}
+.anthos-account footer a,.anthos-account .card a{color:var(--gold)}
+.anthos-account #notice{font-size:.81rem;color:var(--muted);overflow-wrap:anywhere;margin:0 0 10px}
+.anthos-account #notice:empty{display:none}
+.anthos-account #notice.error{padding:9px 12px;border:1px solid #ad7965;border-radius:12px;color:#f7dfd1;background:#532f27}
+.anthos-account h1,.anthos-account h2,.anthos-account h3{margin:0 0 8px}
+.anthos-account p{color:var(--muted);margin:0 0 13px;overflow-wrap:anywhere}
+.anthos-account p.small{font-size:.78rem;line-height:1.45}
+.anthos-account .pc-eyebrow{margin:0 0 6px}
+.anthos-account .account-greeting{padding:2px 2px 8px}
+.anthos-account .account-greeting h1{font-size:clamp(1.75rem,6vw,2.15rem);margin-bottom:5px}
+.anthos-account #pairStatus{font-size:.88rem;margin:0 0 7px}
+.anthos-account form{display:grid;gap:7px;margin:16px 0}
+.anthos-account input[type=tel]{font:inherit;width:100%;min-width:0;min-height:48px;padding:11px 12px;border:1px solid #9eab90;border-radius:9px;background:#f7f0df;color:#192e23;color-scheme:light}
+.anthos-account form .btn{margin-top:2px}
+.anthos-account .check{display:flex;align-items:flex-start;gap:10px;font-size:.88rem;color:var(--ink)}
+.anthos-account .check input{width:21px;height:21px;flex:none;accent-color:var(--gold)}
+.anthos-account .month-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:8px 1px 12px}
+.anthos-account .month-head h2{font-size:1.75rem;margin:0;color:var(--ink)}
+.anthos-account .month-head .pc-eyebrow{margin-bottom:4px}
+.anthos-account .account-month-rail{margin:0 0 13px;padding:6px 1px 10px}
+.anthos-account .account-month-rail .pc-journey-status{margin-bottom:10px}
+.anthos-account #nextUp{margin-bottom:0;min-width:0;overflow-wrap:anywhere}
+.anthos-account .account-month-rail .pc-journey-rail{grid-template-columns:repeat(4,minmax(0,1fr));list-style:none;margin:0;padding:0}
+.anthos-account .account-month-rail .pc-journey-rail::before{left:12.5%;right:12.5%}
+.anthos-account .account-month-rail .pc-journey-rail li{min-width:0;margin:0;padding:0}
+.anthos-account .account-month-rail .pc-journey-rail .btn.pc-journey-step{font-size:clamp(.64rem,2.45vw,.75rem);min-height:67px;gap:4px;padding:0 2px}
+.anthos-account .account-month-rail .pc-journey-step::after{display:none}
+.anthos-account .account-month-rail .pc-journey-label{overflow-wrap:anywhere;text-align:center}
+.anthos-account .rail-status{font-size:.64rem;line-height:1.1;font-weight:500;color:var(--muted)}
+.anthos-account .pc-journey-step.active .rail-status,.anthos-account .pc-journey-step.done .rail-status{color:var(--gold)}
+.anthos-account #progressBar{display:block;width:100%;height:3px;appearance:none;-webkit-appearance:none;border:0;border-radius:6px;overflow:hidden;accent-color:var(--gold);background:#54705b40;margin:10px 0 5px}
+.anthos-account #progressBar::-webkit-progress-bar{background:#54705b40}
+.anthos-account #progressBar::-webkit-progress-value{background:linear-gradient(90deg,#a88a55,#eed29b)}
+.anthos-account #progressBar::-moz-progress-bar{background:linear-gradient(90deg,#a88a55,#eed29b)}
+.anthos-account .progress-caption{font-size:.77rem;margin:0;color:var(--muted)}
+.anthos-account .account-detail{margin-top:0;margin-bottom:12px;padding:17px 16px 16px;border-color:#a69065}
+.anthos-account .account-detail h2{font-size:1.65rem;margin:3px 0 7px;text-wrap:balance}
+.anthos-account .account-detail p{margin:4px 0 9px;color:#cdd5c6;font-size:.9rem}
+.anthos-account .account-detail .btn{margin-top:13px}
+.anthos-account .account-detail .detail-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.anthos-account .account-detail .detail-header .pc-eyebrow{margin:0}
+.anthos-account #monthDescription{margin:0 2px 13px;font-size:.75rem;color:var(--muted)}
+.anthos-account .account-options,.anthos-account #existingActivities{border:1px solid var(--line);border-radius:12px;margin:10px 0 0;padding:6px 12px;background:#18362a}
+.anthos-account .account-options[open],.anthos-account #existingActivities[open]{padding-bottom:12px}
+.anthos-account .account-options summary,.anthos-account #existingActivities summary{padding:9px 0;min-height:40px}
+.anthos-account .account-options .small{margin:7px 0;font-size:.77rem}
+.anthos-account .activity{display:grid;gap:4px;border:1px solid var(--line);padding:13px;border-radius:12px;margin:8px 0;background:var(--paper)}
+.anthos-account .activity strong{font-size:1rem;color:var(--ink)}
+.anthos-account .activity p{margin:0;font-size:.83rem}
+.anthos-account .activity .btn{margin-top:4px}
+.anthos-account .confirm{margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:12px}
+.anthos-account #refresh{font-size:.86rem;min-height:44px;margin-top:12px}
+.anthos-account #login,.anthos-account #redeem,.anthos-account #unavailable{margin-top:4px}
+@media(max-width:370px){.anthos-account main{padding:13px 14px 20px}.anthos-account .account-detail{padding:14px}.anthos-account .account-month-rail .pc-journey-rail .btn.pc-journey-step{font-size:.64rem}.anthos-account .rail-status{font-size:.6rem}}
+@media(prefers-reduced-motion:reduce){.anthos-account .pc-journey-step.active .pc-journey-dot{animation:none}}
+
+.anthos-account #syncStatus{padding:9px 12px;border:1px solid #a69065;border-radius:10px;background:#263b28;color:var(--gold);font-size:.8rem;margin:0 0 10px}
+
+/* Live yearly cord uses the original braid on desktop and scales naturally on phones. */
+.anthos-account .monthly-column,.anthos-account .yearly-customer{min-width:0}
+.anthos-account .yearly-customer{padding:16px;border:1px solid #a69065;border-radius:19px;background:radial-gradient(ellipse at 50% 43%,#274737,#162f25 70%);margin:16px 0 0}
+.anthos-account .cord-heading{text-align:center}
+.anthos-account .cord-heading h2{font-size:clamp(1.8rem,5vw,3rem);color:#f5e5c9}
+.anthos-account .cord-heading p{margin:0;color:var(--muted)}
+.anthos-account .cord-mode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px auto 0;max-width:360px}
+.anthos-account .cord-mode .btn{min-height:44px;font-size:.78rem;padding:7px;margin:0}
+.anthos-account .cord-mode .btn[aria-pressed=true]{background:#e7c68d;color:#10281f;border-color:#e7c68d}
+.anthos-account .live-cord{width:100%;max-width:620px;margin:0 auto;aspect-ratio:1;display:grid;place-items:center}
+.anthos-account .live-cord svg{width:100%;height:auto;display:block;filter:drop-shadow(0 10px 14px #0003)}
+.anthos-account #cordExplanation{text-align:center;max-width:36rem;margin:-4px auto 13px;line-height:1.5}
+.anthos-account .year-summary,.anthos-account .chapter-stats{display:grid;gap:6px;border:1px solid var(--line);border-radius:12px;padding:12px;background:#18362a}
+.anthos-account .year-summary>div,.anthos-account .chapter-stats>div,.anthos-account .year-month-row>div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.8rem;color:var(--muted)}
+.anthos-account .year-summary strong,.anthos-account .chapter-stats strong,.anthos-account .year-month-row strong{color:#e7c68d;font-weight:700;text-align:right;white-space:nowrap}
+.anthos-account .year-month-row{border-top:1px solid var(--line);padding:9px 0;display:grid;gap:4px}
+.anthos-account .chapter-stats{margin-bottom:13px}
+@media(min-width:850px){
+ .anthos-account.paraclete-premium .shell{max-width:1440px;width:100%}
+ .anthos-account main{padding:28px clamp(22px,3vw,48px)}
+ .anthos-account #journey:not([hidden]){display:grid;grid-template-columns:minmax(330px,.85fr) minmax(0,1.35fr);align-items:start;gap:34px}
+ .anthos-account .yearly-customer{margin:0;padding:25px}
+ .anthos-account .account-greeting{padding-bottom:21px}
+ .anthos-account #login,.anthos-account #redeem,.anthos-account #unavailable{max-width:560px;margin:24px auto}
+ .anthos-account #refresh,.anthos-account #accountSettings{max-width:460px}
+ .anthos-account .live-cord{max-width:580px}
+}
+@media(max-width:849px){.anthos-account .live-cord{max-width:420px}.anthos-account .yearly-customer{padding:12px}}
+
+.anthos-account .year-sample-toggle{display:block;width:auto;max-width:100%;margin:12px auto 0;min-height:44px;font-size:.8rem;padding:8px 16px}
+.anthos-account .sample-notice{margin:12px 0 0;padding:10px 12px;border:1px solid #bda16b;border-radius:10px;background:#38432b;color:#f5e5c9;font-size:.8rem;line-height:1.5}
+
+/* Authenticated counterpart of the original experience/yearly-cord layout.
+   Desktop: meaning/customization | authentic rope | math/milestones.
+   Phone: the cord and continuation action lead, detail panels collapse. */
+.anthos-account.paraclete-premium .shell{width:100%;max-width:1600px}
+.anthos-account #journey:not([hidden]){display:block}
+.anthos-account .yearly-customer{padding:0;margin:0 0 28px;border:0;background:none;min-width:0}
+.anthos-account .account-nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:0 0 18px;padding:5px 0 12px;border-bottom:1px solid var(--line)}
+.anthos-account .account-nav button{font:inherit;font-size:.8rem;font-weight:700;min-height:40px;padding:8px 13px;border:1px solid transparent;border-radius:40px;color:var(--muted);background:transparent;cursor:pointer}
+.anthos-account .account-nav button:hover,.anthos-account .account-nav button[aria-current]{color:var(--gold);background:#294739;border-color:#4d6651}
+.anthos-account .cord-heading h2{font-size:clamp(2.3rem,5.2vw,4.7rem);font-weight:400;letter-spacing:-.045em;line-height:1.04;margin:5px 0 9px}
+.anthos-account .year-kicker{font-size:.68rem;letter-spacing:.15em;font-weight:800;color:#e7c68d;line-height:1.6;margin:0 0 12px!important}
+.anthos-account .yearly-layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"center" "left" "right";gap:14px;align-items:start;margin-top:16px}
+.anthos-account .yearly-aside{display:grid;gap:12px;min-width:0}
+.anthos-account .yearly-left{grid-area:left}.anthos-account .yearly-right{grid-area:right}
+.anthos-account .yearly-center{grid-area:center;min-width:0;background:radial-gradient(ellipse at 50% 42%,#2c4c39 0%,#18372b 65%,#153125);border:1px solid #9c8962;border-radius:20px;padding:15px 10px 18px;text-align:center;overflow:hidden}
+.anthos-account .yearly-ring-caption{color:#e7c68d;font-size:.68rem;letter-spacing:.16em;font-weight:800;margin:5px 0;line-height:1.4}
+.anthos-account .yearly-panel{display:block;border:1px solid #6e775b;background:#18382c;border-radius:14px;overflow:hidden;margin:0;color:#f5e5c9;min-width:0}
+.anthos-account .yearly-panel summary{font:400 1.19rem Georgia,serif;padding:12px 14px;background:#294b3b;color:#f5e5c9;cursor:pointer;min-height:44px;line-height:1.25}
+.anthos-account .yearly-panel-body{padding:13px 14px;font-size:.83rem;line-height:1.45}
+.anthos-account .yearly-panel-body p{margin:0 0 9px;color:#cdd5c6}
+.anthos-account .yearly-panel-body p:last-child{margin-bottom:0}
+.anthos-account .yearly-scripture{font-style:italic;color:#e2c58d!important}
+.anthos-account .yearly-strand{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.anthos-account .yearly-strand:first-child{border-top:0;padding-top:0}.anthos-account .yearly-strand:last-child{padding-bottom:0}
+.anthos-account .yearly-strand strong{display:block;color:#f3dfb9;font:700 .98rem Georgia,serif}
+.anthos-account .yearly-strand small{display:block;font-size:.75rem;color:#c8d4c7;line-height:1.35;margin-top:3px}
+.anthos-account .strand-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;flex:none;color:white;font-size:1rem;border:1px solid #ffffff70}
+.anthos-account .strand-heart{background:#b95456}.anthos-account .strand-growth{background:#477a9f}.anthos-account .strand-discover{background:#488b65}
+.anthos-account .yearly-color-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-bottom:12px}
+.anthos-account .yearly-color-row label{display:grid;gap:4px;min-width:0;font-size:.7rem;color:#dedacb}
+.anthos-account .yearly-color-row input{width:100%;min-width:0;height:38px;border:1px solid #b9ad87;border-radius:7px;padding:3px;background:#f4e7cc;cursor:pointer}
+.anthos-account .yearly-palettes{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.anthos-account .yearly-palettes button{border:1px solid #8c9069;border-radius:18px;background:#203e30;color:#ead1a1;padding:7px 9px;min-height:34px;font-size:.72rem;font-weight:700;cursor:pointer}
+.anthos-account .yearly-palettes button[aria-pressed=true]{background:#e7c68d;color:#10281f;border-color:#e7c68d}
+.anthos-account .yearly-math>div{display:flex;align-items:baseline;justify-content:space-between;gap:9px;border-bottom:1px solid var(--line);padding:9px 0;color:#cdd5c6;font-size:.78rem}
+.anthos-account .yearly-math>div:first-child{padding-top:0}.anthos-account .yearly-math>div:last-child{border-bottom:0;padding-bottom:0}
+.anthos-account .yearly-math strong{color:#e7c68d;white-space:nowrap;font-family:Georgia,serif;font-size:.97rem}
+.anthos-account .yearly-mini-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;text-align:center;margin:0 0 9px}
+.anthos-account .yearly-mini-gallery svg{display:block;width:100%;height:auto;aspect-ratio:1}
+.anthos-account .yearly-mini-gallery strong{display:block;color:#ead1a1;font:700 1.1rem Georgia,serif}
+.anthos-account .yearly-mini-gallery small{display:block;font-size:.62rem;color:#bfcabe}
+.anthos-account .yearly-milestones>div{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);color:#a8b6a8;font-size:.78rem}
+.anthos-account .yearly-milestones>div:last-child{border-bottom:0}.anthos-account .yearly-milestones>div.achieved{color:#e8d4a5}
+.anthos-account .yearly-milestones>div span:first-child{font-size:1.05rem;line-height:1;flex:none}
+.anthos-account .yearly-milestones .achieved span:first-child{color:#87cf9b}
+.anthos-account .live-cord{max-width:650px;width:100%;margin:2px auto 0}
+.anthos-account .live-cord svg{width:100%;height:auto;filter:none}
+.anthos-account .cord-mode{margin:8px auto 0;max-width:320px}
+.anthos-account .cord-mode .btn{font-size:.75rem}
+.anthos-account .yearly-status{color:#e7c68d;font-size:.8rem;font-weight:700;letter-spacing:.035em;margin:-2px 0 7px}
+.anthos-account #cordExplanation{margin:0 auto 14px;font-size:.78rem;max-width:38rem;padding:0 9px}
+.anthos-account .yearly-continue{max-width:320px;margin:4px auto 0;min-height:44px;font-size:.83rem}
+.anthos-account .yearly-month-rail{margin:17px 0 0;border-top:1px solid var(--line);padding-top:14px}
+.anthos-account .yearly-month-rail h3{font:400 1.18rem Georgia,serif;color:#f5e5c9;margin:0 0 9px}
+.anthos-account #yearMonthRail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.anthos-account .year-month-tile{display:grid;text-align:center;place-content:center;gap:4px;min-width:0;min-height:46px;padding:5px;color:#aebdb1;background:#18382b;border:1px solid #496650;border-radius:8px;font:inherit}
+.anthos-account button.year-month-tile{cursor:pointer}
+.anthos-account .year-month-tile strong{font-size:.75rem}.anthos-account .year-month-tile small{font-size:.66rem}
+.anthos-account .year-month-tile.complete{background:#d6b77e;color:#16362b;border-color:#d6b77e}
+.anthos-account .year-month-tile.partial{border-color:#d6b77e;color:#e5c992}
+.anthos-account .yearly-records{display:grid;gap:12px;margin:14px 0 0}
+.anthos-account .yearly-records #yearHistory{margin:0}
+.anthos-account .whisper-info{padding:14px;margin-top:12px}.anthos-account .whisper-info p{margin:0}
+.anthos-account .monthly-column{border-top:1px solid #a69065;padding-top:22px;scroll-margin-top:18px;max-width:860px;margin:0 auto}
+.anthos-account .sample-notice{max-width:720px;margin:10px auto 0;text-align:center}
+.anthos-account .year-sample-toggle{margin:9px auto 0}
+@media(min-width:680px){
+ .anthos-account .yearly-layout{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"center center" "left right"}
+ .anthos-account #yearMonthRail{grid-template-columns:repeat(12,minmax(0,1fr))}
+ .anthos-account .yearly-records{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+}
+@media(min-width:1050px){
+ .anthos-account main{padding:20px clamp(18px,2.4vw,38px) 32px}
+ .anthos-account .yearly-layout{grid-template-columns:minmax(200px,1fr) minmax(410px,2.1fr) minmax(200px,1fr);grid-template-areas:"left center right";gap:14px}
+ .anthos-account .yearly-center{padding:18px 10px 20px}
+ .anthos-account .live-cord{max-width:610px}
+ .anthos-account .account-greeting{display:flex;align-items:baseline;gap:12px;padding:0 0 8px}
+ .anthos-account .account-greeting .pc-eyebrow{display:none}
+}
+@media(max-width:679px){
+ .anthos-account .account-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;margin-bottom:13px}
+ .anthos-account .account-nav button{font-size:.62rem;line-height:1.2;border-radius:9px;padding:6px 2px;min-height:48px}
+ .anthos-account .yearly-center{padding:12px 6px 15px}
+ .anthos-account .year-kicker{font-size:.6rem;letter-spacing:.08em}
+ .anthos-account .yearly-aside{gap:7px}
+ .anthos-account .yearly-panel summary{font-size:1.03rem;padding:11px 13px}
+ .anthos-account .yearly-layout{gap:10px}
+}
+/* Keep the central art visible in the first desktop viewport, just as in the
+   original experience. Sample controls are a compact status strip. */
+.anthos-account .year-sample-controls{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin:8px auto 0}
+.anthos-account .year-sample-controls:has(> [hidden]):not(:has(> :not([hidden]))){display:none}
+.anthos-account .year-sample-controls .sample-notice{margin:0;padding:8px 11px;font-size:.77rem;max-width:none}
+.anthos-account .year-sample-controls .year-sample-toggle{margin:0;min-height:36px;padding:7px 12px}
+.anthos-account .yearly-center .cord-mode{margin:10px auto 8px}
+@media(min-width:1050px){
+ .anthos-account #today{position:relative}
+ .anthos-account .account-greeting{padding:0 0 12px;max-width:40%;display:block}
+ .anthos-account .account-greeting h1{font-size:1.55rem;margin-bottom:3px}
+ .anthos-account #pairStatus{font-size:.75rem;line-height:1.2;margin:0}
+ .anthos-account #yearlyCord .account-nav{position:absolute;top:0;right:0;width:61%;justify-content:flex-end;border-bottom:0;padding:0;margin:0;gap:4px}
+ .anthos-account .account-nav button{padding:6px 9px;font-size:.73rem;min-height:38px}
+ .anthos-account .cord-heading{border-top:1px solid var(--line);padding-top:13px}
+ .anthos-account .cord-heading h2{font-size:clamp(2.8rem,4.4vw,3.95rem);margin:4px 0 5px}
+ .anthos-account .year-kicker{margin-bottom:5px!important}
+ .anthos-account .yearly-layout{margin-top:12px}
+ .anthos-account .yearly-center{padding-top:13px}
+ .anthos-account .live-cord{max-width:560px}
+}
+@media(max-width:679px){
+ .anthos-account .account-greeting{padding-bottom:2px}
+ .anthos-account .account-greeting .pc-eyebrow{display:none}
+ .anthos-account .account-greeting h1{font-size:1.55rem}
+ .anthos-account .account-nav{margin-bottom:10px;padding-bottom:8px}
+ .anthos-account .cord-heading h2{font-size:2.28rem;margin:4px 0 6px}
+ .anthos-account .year-kicker{margin-bottom:4px!important}
+ .anthos-account .year-sample-controls{gap:5px}
+ .anthos-account .year-sample-controls .sample-notice{font-size:.72rem;padding:7px 9px}
+ .anthos-account .year-sample-controls .year-sample-toggle{min-height:38px;font-size:.72rem}
+ .anthos-account .yearly-layout{margin-top:10px}
+}
+@media(min-width:1050px){
+ .anthos-account #today:has(#syncStatus:not([hidden])) #yearlyCord .account-nav{position:static;width:100%;justify-content:center;margin-bottom:8px}
+}
+
+/* Customer home: the original cord is the hero; next real activity sits
+   alongside it on desktop. Explanation and research stay accessible. */
+.anthos-account #monthHome:empty,.anthos-account #monthSlot:empty{display:none}
+.anthos-account .yearly-layout{grid-template-areas:"center" "right" "left"}
+.anthos-account #monthSlot{min-width:0}
+.anthos-account #monthSlot .monthly-column{width:100%;max-width:none;min-width:0;margin:0;padding:14px;border:1px solid #728166;border-radius:14px;background:#17362b;scroll-margin-top:20px}
+.anthos-account #monthSlot .month-head{margin:0 0 12px}
+.anthos-account #monthSlot .month-head h2{font-size:clamp(1.4rem,2vw,1.75rem)}
+.anthos-account #monthSlot .account-month-rail{margin-bottom:10px}
+.anthos-account #monthSlot .account-detail{padding:12px;margin-bottom:10px}
+.anthos-account #monthSlot .account-detail h2{font-size:clamp(1.3rem,1.6vw,1.6rem)}
+.anthos-account #monthSlot .account-detail p{font-size:.84rem}
+.anthos-account #monthSlot .account-detail .btn{margin-top:9px;min-height:44px;padding:10px 8px;font-size:.82rem}
+.anthos-account #monthSlot .chapter-stats{padding:10px;margin-top:10px}
+.anthos-account #monthSlot .chapter-stats>div{font-size:.75rem}
+.anthos-account #monthSlot .account-options,.anthos-account #monthSlot #existingActivities{margin-top:8px}
+.anthos-account #monthSlot .account-options summary,.anthos-account #monthSlot #existingActivities summary{font-size:.79rem;min-height:38px}
+.anthos-account #monthSlot .actual-month-note{color:#e7c68d;background:#304634;border:1px solid #6c7555;border-radius:8px;font-size:.69rem;line-height:1.4;font-weight:650;padding:7px 8px;margin:0 0 12px}
+.anthos-account .covenant-swatch{width:25px;height:25px;box-shadow:inset 0 0 0 2px #ffffff25}
+.anthos-account .yearly-left .yearly-strand:last-of-type{margin-bottom:11px}
+.anthos-account .cord-guide-subhead{font:500 .98rem Georgia,serif;color:#ead1a1;margin:13px 0 6px}
+.anthos-account .mobile-covenant{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin:-2px 0 13px;color:#dcd9c8;font-size:.71rem}
+.anthos-account .mobile-covenant span{display:flex;align-items:center;gap:5px}
+.anthos-account .mobile-covenant i{display:block;width:10px;height:10px;border-radius:50%;border:1px solid #ffffff55}
+.anthos-account .research-context{padding:3px 0 8px}
+.anthos-account .research-context .yearly-strand{padding:8px 0}
+@media(min-width:680px){
+ .anthos-account .yearly-layout{grid-template-areas:"center center" "right left"}
+}
+@media(min-width:1050px){
+ .anthos-account .yearly-layout{grid-template-columns:minmax(190px,.77fr) minmax(410px,1.76fr) minmax(295px,1.12fr);grid-template-areas:"left center right"}
+ .anthos-account .mobile-covenant{display:none}
+ .anthos-account #monthSlot .monthly-column{padding:14px 12px}
+ .anthos-account #monthSlot .pc-journey-step{font-size:.68rem}
+ .anthos-account #monthSlot .rail-status{font-size:.59rem}
+}
+
+/* Living story: celebrations above the technical record. */
+.anthos-account .life-together{margin:20px 0 0;padding:18px;border:1px solid #718166;border-radius:16px;background:#17362b}
+.anthos-account .life-together h3,.anthos-account .memory-head h3,.anthos-account .whisper-info h3{font:400 1.65rem Georgia,serif;color:#f5e5c9;margin:0 0 12px}
+.anthos-account .life-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.anthos-account .life-stat{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:14px;background:#224538;border:1px solid #52705a;border-radius:12px;min-width:0}
+.anthos-account .life-stat strong{font:400 clamp(1.12rem,2vw,1.65rem) Georgia,serif;color:#f2d29b;overflow-wrap:anywhere}
+.anthos-account .life-stat small{font-size:.77rem;color:#d5dfd1;line-height:1.25}
+.anthos-account .life-moments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.anthos-account .life-moments:empty{display:none}
+.anthos-account .story-adventure,.anthos-account .story-quote{padding:13px;border:1px solid #526e59;border-radius:12px;background:#1e4031;min-width:0;overflow-wrap:anywhere}
+.anthos-account .story-adventure h4{font:400 1.25rem Georgia,serif;color:#f5e5c9;margin:0 0 8px}
+.anthos-account .story-adventure p,.anthos-account .story-quote p{font-size:.84rem;color:#d1ddce;margin:0 0 8px}
+.anthos-account .story-adventure .btn,.anthos-account .story-quote .btn,.anthos-account .month-memory .btn,.anthos-account .waiting-help .btn{min-height:42px;font-size:.78rem;padding:9px 12px;width:auto;max-width:100%;margin:5px 0 0;white-space:normal}
+.anthos-account .story-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.anthos-account .story-photos img{width:100%;max-height:280px;object-fit:contain;border-radius:9px;display:block}
+.anthos-account .story-quote blockquote,.anthos-account .story-adventure blockquote{margin:9px 0;font:italic 1.08rem/1.5 Georgia,serif;color:#f5e5c9;overflow-wrap:anywhere}
+.anthos-account .month-memory{margin-top:12px;scroll-margin-top:16px}
+.anthos-account .memory-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.anthos-account .memory-head h3{margin:4px 0 10px}
+.anthos-account #memoryAdventures,.anthos-account #memoryQuotes{display:grid;gap:9px;margin-top:9px}
+.anthos-account #memoryAdventures:empty,.anthos-account #memoryQuotes:empty{display:none}
+.anthos-account #memoryLabel{letter-spacing:.06em}
+.anthos-account button.year-month-tile{min-height:58px;line-height:1.15;overflow-wrap:anywhere}
+.anthos-account button.year-month-tile:hover,.anthos-account button.year-month-tile:focus-visible{outline:2px solid #e7c68d;outline-offset:2px}
+.anthos-account #liveCord [data-cord-month]{cursor:pointer}
+.anthos-account #liveCord [data-cord-month]:focus-visible circle,.anthos-account #liveCord [data-cord-month]:hover circle{stroke:#f9deaa;stroke-width:3}
+.anthos-account .yearly-records{display:block;margin-top:14px}
+.anthos-account .yearly-records[open] .year-summary{margin-top:10px}
+.anthos-account .waiting-help{border:1px solid #718166;background:#264938;border-radius:10px;padding:12px;font-size:.8rem;color:#dce6d8;margin:10px 0}
+.anthos-account .waiting-help p{margin:5px 0;line-height:1.4}
+.anthos-account #whisperForm{display:grid;gap:10px;max-width:600px;margin-top:12px}
+.anthos-account #whisperForm select,.anthos-account #whisperForm textarea{width:100%;min-width:0;border:1px solid #718166;background:#122d23;color:#f5e5c9;border-radius:8px;padding:12px;font:inherit}
+.anthos-account #whisperForm label{font-size:.83rem;color:#f5e5c9}
+.anthos-account .mobile-covenant [data-strand-name]{display:inline;overflow-wrap:anywhere}
+@media(max-width:600px){
+ .anthos-account .life-together{padding:13px;margin-top:14px}
+ .anthos-account .life-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .anthos-account .life-stat{padding:10px}
+ .anthos-account .life-moments{grid-template-columns:minmax(0,1fr)}
+ .anthos-account #yearMonthRail{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .anthos-account .yearly-color-row label{overflow-wrap:anywhere;min-width:0}
+ .anthos-account .memory-head h3{font-size:1.3rem}
+}
+
+/* Keep the celebrations ahead of optional dashboard controls on a phone. */
+.anthos-account .life-together{grid-area:life;margin:0}
+.anthos-account .yearly-layout{grid-template-areas:"center" "right" "life" "left"}
+.anthos-account .yearly-color-row label{grid-template-rows:1fr auto}
+@media(min-width:680px){
+ .anthos-account .yearly-layout{grid-template-areas:"center center" "right left" "life life"}
+}
+@media(min-width:1050px){
+ .anthos-account .yearly-layout{grid-template-areas:"left center right" "life life life"}
+}
+/* R09 exact prior-month continuity, no artificial progress controls. */
+.catch-up-item{border-top:1px solid #496354;padding:.75rem 0;display:grid;gap:.35rem}
+.catch-up-item p{margin:0}
+.catch-up-item .btn{width:100%}
+#cordGuide a{color:#e7c68d;text-decoration:underline}

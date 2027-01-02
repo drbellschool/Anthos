@@ -163,7 +163,7 @@
       ?options.colors.slice():DEFAULT.slice();
     const checkpoints=clamp(options.checkpoints);
     let item=nodes.get(host);
-    if(!item){
+    if(!item||!byId(host,"reveal")){
       const uid="anthos-cord-mask-"+(++serial);
       host.innerHTML=svgMarkup(uid,Boolean(options.compact));
       item={colors:[],revision:0};
@@ -186,5 +186,34 @@
       host.setAttribute("aria-label","Threefold cord image unavailable; progress data is still displayed.");
     });
   }
-  window.AnthosCord={mount};
+  // Live annual mode: twelve fixed month sectors with evidence-based assigned
+  // page denominators. The old 96-checkpoint demonstration remains unchanged.
+  function mountLive(host,{months=[],year,mode="approved",sample=false,colors=["#1d8f9f","#cba777","#7fa28b"]}={}){
+    mount(host,{colors,checkpoints:0,compact:false});
+    const reveal=byId(host,"reveal"), mask=reveal?.closest("mask");
+    if(!mask)return;
+    mask.querySelectorAll("[data-live-arc]").forEach(x=>x.remove());
+    const metric=mode==="preview"?"sharedPreview":"approvedSharedPages";
+    const byMonth=new Map(months.map(m=>[Number(m.monthKey?.slice(5,7)),m[metric]]));
+    const count=months.reduce((sum,m)=>({done:sum.done+(m[metric]?.done||0),total:sum.total+(m[metric]?.total||0)}),{done:0,total:0});
+    const point=a=>[280+R*Math.cos(a),280+R*Math.sin(a)];
+    for(let i=0;i<12;i++){
+      const m=byMonth.get(i+1),fraction=m?.total?Math.max(0,Math.min(1,m.done/m.total)):0;
+      if(fraction>0){
+        const start=-Math.PI/2+i*Math.PI/6,end=start+Math.PI/6*fraction;
+        const [x,y]=point(start),[xx,yy]=point(end);
+        const path=document.createElementNS(NS,"path");path.dataset.liveArc="true";path.setAttribute("d","M"+x+" "+y+" A192 192 0 0 1 "+xx+" "+yy);path.setAttribute("fill","none");path.setAttribute("stroke","white");path.setAttribute("stroke-width","76");mask.append(path);
+      }
+      const markers=byId(host,"markers"),circle=markers?.querySelectorAll("circle")[i],label=markers?.querySelectorAll("text")[i];
+      if(circle){circle.setAttribute("r","19");circle.setAttribute("fill",m?.total&&m.done===m.total?"#c8a86e":"#244438");circle.setAttribute("stroke",m?.total?"#d2b780":"#637b6d")}
+      if(label){label.setAttribute("font-size","13");label.setAttribute("fill",m?.total&&m.done===m.total?"#10281f":"#e4d9bd")}
+    }
+    const pct=byId(host,"percent"),caption=byId(host,"count");
+    if(pct){pct.textContent=count.total?Math.round(count.done/count.total*100)+"%":"—";pct.setAttribute("fill","#f5e5c9");pct.setAttribute("font-size","72")}
+    if(caption){caption.textContent=count.total?count.done+" OF "+count.total+" ASSIGNED "+(mode==="preview"?"PREVIEW CHAPTERS":"PAGES"):"NO "+(mode==="preview"?"PREVIEW CHAPTERS":"APPROVED PAGES")+" ASSIGNED";caption.setAttribute("fill","#d6c6a8");caption.setAttribute("font-size","15")}
+    const text=host.querySelectorAll("g[pointer-events='none'] text");if(text[0]){text[0].textContent=sample?(mode==="preview"?"SAMPLE PILOT CHAPTERS":"SAMPLE YEARLY CORD"):mode==="preview"?"SHARED PREVIEW":"THE YEARLY CORD";text[0].setAttribute("fill","#d6b77e");text[0].setAttribute("font-size","14")}
+    if(text[3]){text[3].textContent=String(year||"");text[3].setAttribute("fill","#cdd5c6");text[3].setAttribute("font-size","19")}
+    host.setAttribute("aria-label",(sample?"Sample ":"")+String(year)+" "+(mode==="preview"?"shared preview chapters":"approved shared pages")+": "+(count.total?count.done+" of "+count.total+" assigned completed":"none assigned"));
+  }
+  window.AnthosCord={mount,mountLive};
 })();

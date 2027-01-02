@@ -64,7 +64,7 @@ footer{text-align:center;color:#758378;margin:18px 0;font-size:10px}
 </section>
 <section id="complete" class="card" hidden>
  <div class="kicker">Phone verified</div><h1>Your story starts together.</h1>
- <p id="successText">Your Anthos profile is saved.</p>
+ <p id="successText">Your Anthos profile is saved.</p><p><a href="/account/">Open Anthos with your mobile number →</a></p>
  <div id="partnerInvite" hidden>
   <h2>Invite your spouse</h2><p>Send this link yourself. Your spouse will complete their own details and consent before Anthos contacts them.</p>
   <div class="invite-pill" id="partnerLinkText"></div>
@@ -160,7 +160,7 @@ footer{text-align:center;color:#758378;margin:18px 0;font-size:10px}
  function showComplete(){
    $("verifyPanel").hidden=true;$("signupForm").hidden=true;$("status").hidden=true;
    $("complete").hidden=false;
-   $("successText").textContent="Your phone is verified and your registration is saved. Secure login and member access will be activated separately.";
+   $("successText").textContent="Your phone is verified and your registration is saved. You can now use your verified mobile number to sign in.";
    if(partnerLink){$("partnerInvite").hidden=false;$("partnerLinkText").textContent=partnerLink;}
    history.replaceState(null,"",location.pathname);
  }

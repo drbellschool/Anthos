@@ -1,0 +1,17 @@
+(()=>{"use strict";
+const host=document.getElementById("anthos5Fidelity");if(!host)return;
+const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e};
+async function render(){try{
+const base="/docs/anthos-5.0/";const [road,evidence,snapshot]=await Promise.all(["IMPLEMENTATION-ROADMAP.json","ACCEPTANCE-EVIDENCE.json","CURRENT-PROGRESS.json"].map(async n=>{const r=await fetch(base+n,{cache:"no-store",credentials:"same-origin"});if(!r.ok)throw Error("unavailable");return r.json()}));
+if(road.version!=="5.0"||road.baseline!==evidence.baseline||road.phases.length!==8)throw Error("version mismatch");
+const entries=road.phases.flatMap(p=>p.milestones);if(entries.length!==32||entries.some(m=>!evidence.milestones[m.id]))throw Error("incomplete register");
+const levels=["Not started","Specified","Implemented","Technically verified","Operationally verified","Human accepted"];
+const level=m=>{const e=evidence.milestones[m.id];let n=0;for(const r of e.records){if(r.level!==n+1||r.level>5)break;n++}return e.blockers.length&&n===5?4:n};
+const accepted=entries.filter(m=>level(m)===5).length,maturity=Math.round(entries.reduce((s,m)=>s+level(m),0)/160*1000)/10;
+host.replaceChildren(node("h3","Anthos 5.0 — Implementation fidelity"),node("p",accepted+"/32 human-accepted milestones · "+maturity+"% evidence-stage maturity · "+evidence.curriculum.benchmarks.length+"/3 benchmarks · "+evidence.curriculum.certified.length+"/120 certified comics"),node("p","Evidence register dated "+evidence.asOf+". Maturity is not product completion or a release decision.","hint"));
+const overview=node("section",undefined,"feature-detail");overview.append(node("h4","Current release · "+snapshot.version),node("p","Evidence-stage maturity: "+snapshot.previousMaturity+"% → "+maturity+"%"),node("p","Curriculum: "+snapshot.scenarios+"/120 scenarios · "+snapshot.petals+" petals · "+snapshot.skills+" skills"),node("p","First benchmark: "+snapshot.benchmark.chapters+"/7 chapters · "+snapshot.benchmark.pages+"/7 comic pages · "+snapshot.benchmark.visualPass+"/7 visual passes · "+snapshot.benchmark.auditPass+"/7 passing audits · "+snapshot.benchmark.compiled+" compiled"),node("p","Private pilot: "+snapshot.pilot.completed+"/"+snapshot.pilot.participants+" participants completed · two-spouse acceptance pending"),node("h4","Next priorities"));const next=node("ol");for(const s of snapshot.next)next.append(node("li",s));overview.append(next,node("p","Dated aggregate snapshot, not a live customer dashboard. No public publication or human certification claimed.","hint"));host.append(overview);
+for(const p of road.phases){const d=node("details",undefined,"feature-row");const summary=node("summary",p.id+" · "+p.name+" — "+Math.round(p.milestones.reduce((s,m)=>s+level(m),0)/20*100)+"% maturity · "+p.milestones.filter(m=>level(m)===5).length+"/4 accepted","feature-row-head");d.append(summary);const content=node("div",undefined,"feature-detail");
+for(const m of p.milestones){const e=evidence.milestones[m.id];content.append(node("h4",m.id+" "+m.title+" — "+levels[level(m)]),node("p",m.acceptance));for(const r of e.records)content.append(node("p",r.kind+": "+r.note+" ["+r.ref+"]","hint"));for(const b of e.blockers)content.append(node("p","Blocker: "+b,"hint"))}d.append(content);host.append(d)}
+}catch{host.replaceChildren(node("h3","Anthos 5.0 — Implementation fidelity"),node("p","Evidence register unavailable; no progress inferred.","hint"))}}
+render();
+})();

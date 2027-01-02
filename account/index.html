@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#10281f"><title>Anthos · Today</title>
+<link rel="stylesheet" href="/discovery-pilot/pilot.css?v=7">
+<link rel="stylesheet" href="/paraclete-pilot/experience.css?v=8">
+<link rel="stylesheet" href="/paraclete-pilot/journey.css?v=6">
+<link rel="stylesheet" href="/account/account.css?v=10"><script type="module" src="/account/account.mjs?v=10"></script>
+</head>
+<body class="paraclete-premium anthos-account no-nav">
+<div class="shell">
+<header class="topbar"><a href="/" class="brand">Anthos<span class="brand-flower" aria-hidden="true">✧</span></a>
+ <span id="headerLabel" class="account-header-label">Your marriage journey</span>
+ <div id="headerPair" class="pair" hidden><span id="ownAvatar" class="avatar"></span><span id="partnerAvatar" class="avatar partner"></span></div>
+</header>
+<main>
+<p id="notice" role="status" aria-live="polite">Opening Anthos…</p>
+<section id="login" class="card" hidden>
+ <div class="pc-eyebrow">Welcome back</div><h1>Your story continues.</h1>
+ <p>Enter your registered mobile number. We'll text a private sign-in link to your phone.</p>
+ <form id="loginForm"><label for="mobile" class="field-label">Mobile number</label><input id="mobile" type="tel" inputmode="tel" autocomplete="tel" maxlength="32" placeholder="(555) 123-4567" required><button class="btn" type="submit">Text my sign-in link</button></form>
+ <p class="small">Each spouse signs in with their own verified number. This browser stays logged in on this device. Open Anthos in the same browser when you return.</p>
+</section>
+<section id="redeem" class="card" hidden><div class="pc-eyebrow">Your private sign-in link</div><h1>Welcome to Anthos.</h1><p>Continue to your own account. This link works once.</p><button class="btn" id="continue" type="button">Continue to Anthos</button><button id="different" class="btn secondary" type="button">Use another number</button></section>
+<section id="today" hidden>
+ <p id="syncStatus" role="status" aria-live="polite" hidden></p>
+ <div class="account-greeting"><div class="pc-eyebrow">Today</div><h1 id="greeting"></h1><p id="pairStatus"></p></div>
+ <div id="pairConsent" class="card" hidden><label class="check"><input id="agree" type="checkbox"><span>I agree to connect my Anthos account with my registered spouse. We each sign in separately; activities retain their existing sharing choices.</span></label><button class="btn" id="approve" type="button" disabled>Connect our accounts</button></div>
+ <section id="journey" hidden>
+ <section id="yearlyCord" class="yearly-customer" hidden aria-label="Yearly Cord">
+  <nav class="account-nav" aria-label="Your Anthos experience">
+   <button type="button" data-account-nav="year" aria-current="page">⌂ Our beginning</button>
+   <button type="button" data-account-nav="whispers">✧ Love Whispers</button>
+   <button type="button" data-account-nav="dates">↗ Date Adventures</button>
+   <button type="button" data-account-nav="dives">≋ Deep Dives</button>
+   <button type="button" data-account-nav="story">◌ Our story grows</button>
+  </nav>
+  <div class="cord-heading"><div class="pc-eyebrow" id="yearLabel"></div><h2>The Yearly Cord</h2><p class="year-kicker">A THREEFOLD JOURNEY · 12 DEEP DIVES · 96 CHECKPOINTS</p></div>
+  <div class="yearly-layout">
+   <aside class="yearly-aside yearly-left">
+    <details class="yearly-panel" data-adaptive-panel><summary>Our Threefold Covenant</summary><div class="yearly-panel-body">
+     <p>Our lives woven together through love, commitment, and faith.</p>
+     <div class="yearly-strand"><span class="strand-icon covenant-swatch" data-strand-swatch="0" aria-hidden="true"></span><div><strong data-strand-name="0">One of us</strong><small>The love and commitment I bring to our marriage.</small></div></div>
+     <div class="yearly-strand"><span class="strand-icon covenant-swatch" data-strand-swatch="2" aria-hidden="true"></span><div><strong data-strand-name="2">One of us</strong><small>The love and commitment I bring to our marriage.</small></div></div>
+     <div class="yearly-strand"><span class="strand-icon covenant-swatch" data-strand-swatch="1" aria-hidden="true"></span><div><strong>God</strong><small>The foundation of our covenant and the center of our journey.</small></div></div>
+     <p class="yearly-scripture">“A cord of three strands is not quickly broken.” — Ecclesiastes 4:12</p>
+    </div></details>
+    <details class="yearly-panel" data-adaptive-panel><summary>Customize Your Cord</summary><div class="yearly-panel-body">
+     <div class="yearly-color-row"><label><span data-strand-name="0">One of us</span><input type="color" data-strand="0" value="#1d8f9f" aria-label="Choose first spouse’s strand color"></label><label><span data-strand-name="2">One of us</span><input type="color" data-strand="2" value="#7fa28b" aria-label="Choose second spouse’s strand color"></label><label>God<input type="color" data-strand="1" value="#cba777" aria-label="Choose God strand color"></label></div>
+     <div class="yearly-palettes" role="group" aria-label="Cord color presets"><button type="button" data-cord-palette="original">Original</button><button type="button" data-cord-palette="heirloom">Heirloom</button><button type="button" data-cord-palette="evergreen">Evergreen</button><button type="button" data-cord-palette="coastal" aria-pressed="true">Coastal</button><button type="button" data-cord-palette="evening">Evening</button></div>
+     <p class="small">Colors are saved on this device only.</p>
+    </div></details>
+    <details class="yearly-panel" id="cordGuide"><summary>How the Cord Works</summary><div class="yearly-panel-body"><p>Seven-day learning experiences and a concluding checkpoint make up the planned annual cord. It tracks participation, not the quality of your marriage or faith.</p><div class="yearly-math">
+     <div><span>Deep Dives per Year</span><strong>12</strong></div><div><span>Checkpoints per Deep Dive</span><strong>8</strong></div><div><span>Braid Units (12 × 8)</span><strong>96</strong></div><div><span>Each Deep Dive</span><strong>8.33%</strong></div><div><span>Each Checkpoint</span><strong>3.75°</strong></div><div><span>Circle Completion</span><strong>360°</strong></div><div><span>Yearly goal progress</span><strong id="yearCheckpointCount">—</strong></div>
+    </div><p class="small">Only completed, approved learning counts toward the cord. <a href="/experience/" target="_blank" rel="noopener">View the separate design demonstration.</a></p></div></details>
+   </aside>
+   <div class="yearly-center">
+    <div class="yearly-ring-caption">A JOURNEY WOVEN ONE CHOICE AT A TIME</div>
+    <div id="liveCord" class="live-cord" role="img"></div>
+    <div class="mobile-covenant" aria-label="The three strands"><span><i data-strand-swatch="0"></i> <span data-strand-name="0">One of us</span></span><span><i data-strand-swatch="2"></i> <span data-strand-name="2">One of us</span></span><span><i data-strand-swatch="1"></i> God</span></div>
+    <div class="yearly-status" id="yearDiveStatus"></div>
+    <p id="cordExplanation" class="small"></p>
+    <button class="btn yearly-continue" type="button" data-account-nav="month">Continue our monthly journey</button>
+   </div>
+   <aside class="yearly-aside yearly-right">
+    <div id="monthSlot"></div>
+    <details class="yearly-panel"><summary id="yearMilestoneTitle">Key Milestones</summary><div class="yearly-panel-body yearly-milestones" id="yearMilestones"></div></details>
+   </aside>
+  <section id="lifeTogether" class="life-together" aria-label="Our life together">
+   <h3>Our Life Together</h3><p id="lifeNotice" class="small" role="status">Loading our saved memories…</p>
+   <div id="lifeStats" class="life-stats"></div><div class="life-moments" id="lifeMoments"></div>
+  </section>
+  </div>
+  <div class="yearly-month-rail" id="storyTimeline"><h3>Our Story Grows</h3><div id="yearMonthRail" aria-label="Explore our months"></div>
+   <section id="monthMemory" class="yearly-panel month-memory" hidden tabindex="-1" aria-label="Selected month"><div class="yearly-panel-body">
+    <div class="memory-head"><div><div class="pc-eyebrow" id="memoryLabel"></div><h3 id="memoryTitle"></h3></div><button id="closeMemory" class="btn secondary" type="button">Close</button></div>
+    <div id="memoryDetails"></div><div id="memoryAdventures"></div><div id="memoryQuotes"></div>
+   </div></section>
+  </div>
+  <details id="yearHistory" class="account-options yearly-records"><summary>Detailed progress record</summary><div class="year-summary" id="yearSummary"></div><div id="yearMonths"></div></details>
+  <section id="whisperInfo" class="yearly-panel whisper-info" hidden tabindex="-1"><div class="yearly-panel-body"><h3>Words worth remembering</h3><p>Save your own Love Whisper to our shared story. Private text messages are not imported.</p>
+   <form id="whisperForm"><label for="whisperMonth">Month</label><select id="whisperMonth" required></select><label for="whisperText">Your words (up to 400 characters)</label><textarea id="whisperText" maxlength="400" rows="3" required></textarea>
+   <label class="check"><input type="checkbox" id="whisperConsent" required><span>I wrote these words and want to share them with my spouse.</span></label>
+   <button class="btn" type="submit">Save to our story</button></form>
+  </div></section>
+ </section>
+ <div id="monthHome"><section class="monthly-column" id="monthlyJourney" tabindex="-1" aria-label="Our current monthly journey">
+  <div class="month-head"><div><div class="pc-eyebrow">Our monthly journey</div><h2 id="monthTitle">Our journey</h2></div><span id="monthState" class="pill neutral"></span></div>
+  <div id="monthLoading"><p>Checking your saved month…</p></div>
+  <div id="monthStart" hidden><p>Start this month with your eligible existing activities. Your spouse will see the same assignments; current answers and invitations stay unchanged.</p><p class="small">Calendar time zone: <strong id="zoneLabel"></strong></p><button class="btn" id="startMonth" type="button">Start our month</button></div>
+  <div id="catchUp" class="waiting-help" hidden></div>
+  <div id="monthAssigned" hidden>
+   <div class="pc-journey account-month-rail">
+    <div class="pc-journey-status"><span id="nextUp" class="pc-eyebrow" hidden></span><strong id="progressPercent"></strong></div>
+    <ol id="monthRail" class="pc-journey-rail" aria-label="Four-week marriage journey"></ol>
+    <progress id="progressBar" max="1" value="0" aria-label="Assigned shared milestones completed"></progress>
+    <p id="progressLabel" class="progress-caption"></p>
+   </div>
+   <div id="monthDetail" class="pc-invitation account-detail" aria-live="polite"></div><div id="waitingHelp" class="waiting-help" hidden></div>
+   <details id="researchInfo" class="account-options" hidden><summary>Research behind Anthos</summary><div class="research-context">
+    <p class="small">Anthos draws on several research traditions. The specific skill and source for an approved Deep Dive will appear in its experience.</p>
+    <div class="yearly-strand"><span class="strand-icon strand-heart" aria-hidden="true">♥</span><div><strong>Gottman — Connection</strong><small>Turn toward, recognize bids, and learn repair.</small></div></div>
+    <div class="yearly-strand"><span class="strand-icon strand-growth" aria-hidden="true">△</span><div><strong>Schnarch — Growth</strong><small>Remain grounded in yourself while staying connected.</small></div></div>
+    <div class="yearly-strand"><span class="strand-icon strand-discover" aria-hidden="true">✦</span><div><strong>Aron — Discovery</strong><small>Stay curious through fresh, shared experiences.</small></div></div>
+   </div></details>
+   <div id="monthChapterStats" class="chapter-stats" hidden></div><p id="monthDescription" class="small"></p>
+   <details id="journeySettings" class="account-options"><summary>Journey settings</summary>
+    <p class="small">Only assigned activities count toward your progress.</p>
+    <button id="togglePause" type="button" class="btn secondary">Pause our dashboard</button>
+    <p class="small">Pausing changes this dashboard only. Existing messages, invitations and answers are unchanged.</p>
+   </details>
+  </div>
+  <details id="existingActivities"><summary>Existing invitations</summary><p id="empty" hidden>No current active invitations.</p><div id="activities"></div></details>
+ </section></div>
+
+ </section>
+ <button id="refresh" type="button" class="btn secondary">Refresh status</button>
+ <details id="accountSettings" class="account-options"><summary>Account settings</summary><div id="withdraw" hidden><button id="disconnect" class="btn secondary" type="button">Disconnect accounts</button><div id="confirm" class="confirm" hidden><p>This stops the dashboard connection for both spouses. Existing activities and records are not deleted.</p><button class="btn" id="confirmDisconnect" type="button">Confirm disconnect</button><button id="cancelDisconnect" class="btn secondary" type="button">Cancel</button></div></div>
+ <button id="signout" type="button" class="btn secondary">Sign out of this device</button></details>
+</section>
+<section id="unavailable" class="card" hidden><h1>We'll be right back.</h1><p>Existing private Anthos invitations still work. Account access is temporarily unavailable. You do not need to request another sign-in link just because of a temporary outage.</p><button class="btn" id="retryAccount" type="button">Try again</button><a href="/">Return to Anthos</a></section>
+</main>
+<footer><a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a> · <a href="/">Anthos</a></footer>
+</div>
+</body></html>
+

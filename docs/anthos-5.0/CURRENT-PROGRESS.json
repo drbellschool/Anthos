@@ -1,0 +1,36 @@
+{
+  "asOf": "2026-12-07",
+  "version": "5.2.3",
+  "revision": "0577df31f4dc2e3e714d8dc2af66d8ca86e98238",
+  "maturity": 58.8,
+  "previousMaturity": 37.5,
+  "scenarios": 120,
+  "shared": 60,
+  "individual": 60,
+  "petals": 12,
+  "skills": 27,
+  "benchmark": {
+    "drafts": 1,
+    "chapters": 7,
+    "panels": 42,
+    "pages": 7,
+    "visualPass": 5,
+    "audits": 1,
+    "auditPass": 0,
+    "compiled": 0,
+    "certified": 0
+  },
+  "pilot": {
+    "active": 1,
+    "participants": 2,
+    "completed": 1
+  },
+  "next": [
+    "Resolve two visual review discrepancies and reconcile sparse prompts with certification",
+    "Complete full two-spouse pilot and verify shared responses and reminder delivery",
+    "Certify and compile first benchmark",
+    "Connect Paraclete, Insight Atlas and Threefold progress",
+    "Test two more benchmark scenarios; build rate-limit-aware production queue"
+  ],
+  "source": "docs/anthos-5.0/PROGRESS-2026-12-07-523.md"
+}
