@@ -23,7 +23,7 @@ const layer=(name,attrs="")=>'<image href="/experience/cord-texture/'+name+'.png
 const matrix=hex=>[1,3,5].map(i=>((parseInt(hex.slice(i,i+2),16)/255)*1.43).toFixed(6)+" 1 0 0 0").join(" ")+" 0 0 0 1 0";
 const attrs=(el,obj)=>{for(const [k,v] of Object.entries(obj))el.setAttribute(k,String(v));return el};
 function svgEl(tag,obj){return attrs(document.createElementNS(NS,tag),obj)}
-export function drawCord(host,{year,rows,done,total=96,colors=palettes.coastal,sample=false,pilot=false,mini=false}){
+export function drawCord(host,{year,rows,done,total=96,colors=palettes.coastal,sample=false,pilot=false,mini=false,onMonth=null}){
  if(!host)return;
  const uid="auth-cord-"+(++serial),label=mini?"Illustrative cord":sample?(pilot?"SAMPLE PILOT CHAPTERS":"SAMPLE YEARLY CORD"):(pilot?"SHARED PILOT CHAPTERS":"THE YEARLY CORD"),safeColors=colors.every(isColor)?colors:palettes.coastal;
  const pct=total?Math.round(done/total*100):0,count=pilot?(total?done+" OF "+total+" ASSIGNED CHAPTERS":"NO PILOT CHAPTERS ASSIGNED"):done+" OF 96 CHECKPOINTS";
@@ -44,8 +44,11 @@ export function drawCord(host,{year,rows,done,total=96,colors=palettes.coastal,s
   }
   if(mini)continue;
   const x=280+236*Math.cos(start),y=280+236*Math.sin(start),circle=svgEl("circle",{cx:x,cy:y,r:18,fill:fraction===1?"#d9bd82":"#294b3c",stroke:fraction>0?"#e7c68d":"#728c7b","stroke-width":1.2}),text=svgEl("text",{x,y:y+4,"text-anchor":"middle",fill:fraction===1?"#16362b":"#dfdfd0","font-family":"system-ui,sans-serif","font-size":11,"font-weight":700});
-  text.textContent=months[i];markers.append(circle,text);
+  text.textContent=months[i];
+  if(onMonth){const group=svgEl("g",{tabindex:0,role:"button","aria-label":months[i]+", "+(rows[i]?.status||"View month"),"data-cord-month":i+1});const title=svgEl("title",{});title.textContent=months[i]+" · "+(rows[i]?.status||"View month");group.append(title,circle,text);group.addEventListener("click",()=>onMonth(i));group.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onMonth(i)}});markers.append(group)}
+  else markers.append(circle,text);
  }
+ if(onMonth){host.setAttribute("role","group");host.querySelector("svg").setAttribute("role","group")}
  host.setAttribute("aria-label",label+" · "+count+(total?" · "+pct+" percent":""));
 }
 export function exampleRows(checkpoints){return Array.from({length:12},(_,i)=>({checkpoints:Math.max(0,Math.min(8,checkpoints-8*i))}))}

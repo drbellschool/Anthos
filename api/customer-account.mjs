@@ -4,6 +4,7 @@ import {createHash,randomBytes} from "node:crypto";
 import {MOBILE_COOKIE as COOKIE,readMobileCookie} from "../lib/mobile-session-cookie.mjs";
 const BASE="https://kstluxwgrrgdbjyloscb.supabase.co/rest/v1/rpc/anthos_mobile_account_action";
 const JOURNEY="https://kstluxwgrrgdbjyloscb.supabase.co/rest/v1/rpc/anthos_mobile_journey_action";
+const STORY=BASE.replace("anthos_mobile_account_action","anthos_mobile_story_action");
 const CANONICAL="https://anthos.love",AGE=90*86400;
 const phonePattern=/^\+[1-9]\d{7,14}$/,tokenPattern=/^[A-Za-z0-9_-]{43}$/;
 const hash=t=>createHash("sha256").update(t).digest("hex");
@@ -26,7 +27,7 @@ function config(env){
  ?{key,telnyx:env.TELNYX_API_KEY,from:env.TELNYX_FROM_NUMBER,sms:env.TELNYX_REGISTRATION_ENABLED==="true"}:null;
 }
 async function rpc(c,action,payload,fetcher){
- const res=await fetcher(action.startsWith("journey-")?JOURNEY:BASE,{method:"POST",headers:{apikey:c.key,"Content-Type":"application/json",Accept:"application/json",...(!c.key.startsWith("sb_secret_")?{Authorization:"Bearer "+c.key}:{})},body:JSON.stringify({p_action:action,p_payload:payload}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(10000)});
+ const res=await fetcher(action.startsWith("journey-")?JOURNEY:action.startsWith("story-")?STORY:BASE,{method:"POST",headers:{apikey:c.key,"Content-Type":"application/json",Accept:"application/json",...(!c.key.startsWith("sb_secret_")?{Authorization:"Bearer "+c.key}:{})},body:JSON.stringify({p_action:action,p_payload:payload}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(10000)});
  const b=await res.json().catch(()=>null);
  if(res.ok&&b?.ok===true)return b;
  // Do not erase a valid browser cookie for an upstream credential/transport outage.
@@ -55,6 +56,14 @@ function yearProjection(v){
  months.sort((a,b)=>a.monthKey.localeCompare(b.monthKey));
  const sum=key=>months.reduce((acc,m)=>({done:acc.done+m[key].done,total:acc.total+m[key].total}),{done:0,total:0});
  return {year:v.year,months,assignedMonths:months.length,milestones:sum("milestones"),sharedPreview:sum("sharedPreview"),soloPreview:sum("soloPreview"),approvedSharedPages:sum("approvedSharedPages")};
+}
+const dateValue=x=>typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&Number.isFinite(Date.parse(x))&&new Date(x).toISOString().slice(0,10)===x;
+const uuidValue=x=>typeof x==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
+function storyProjection(v){
+ if(!dateValue(v.today)||!Array.isArray(v.names)||v.names.length!==2||!v.names.every(x=>typeof x==="string"&&x.trim()&&x.length<=120))return null;
+ const adventures=Array.isArray(v.adventures)?v.adventures.filter(x=>uuidValue(x?.id)&&dateValue(x.date)&&x.date<=v.today&&Array.isArray(x.photos)).slice(0,60).map(x=>({id:x.id,date:x.date,photos:[...new Set(x.photos.filter(i=>i===0||i===1))]})):[];
+ const whispers=Array.isArray(v.whispers)?v.whispers.filter(x=>dateValue(x?.monthKey)&&x.monthKey.endsWith("-01")&&x.monthKey<=v.today&&typeof x.quote==="string"&&x.quote.trim()&&x.quote.length<=400&&v.names.includes(x.name)&&typeof x.mine==="boolean").slice(0,24).map(x=>({monthKey:x.monthKey,quote:x.quote,name:x.name,mine:x.mine})):[];
+ return {ok:true,names:v.names,today:v.today,weddingDate:dateValue(v.weddingDate)&&v.weddingDate<=v.today?v.weddingDate:null,dateState:["saved","conflict","missing"].includes(v.dateState)?v.dateState:"missing",adventureCount:Number.isSafeInteger(v.adventureCount)&&v.adventureCount>=adventures.length?v.adventureCount:adventures.length,adventures,whispers};
 }
 export function createMobileAccountHandler(env=process.env,fetcher=fetch){
  return async req=>{
@@ -85,7 +94,7 @@ export function createMobileAccountHandler(env=process.env,fetcher=fetch){
     if(token){try{await rpc(c,"signout",{sessionHash:hash(token)},fetcher)}catch(e){if(e.status!==401)return json({error:"Signed out here; server revocation was not confirmed."},503,{"Set-Cookie":expire})}}
     return json({ok:true},200,{"Set-Cookie":expire});
    }
-   if(!["status","pair-approve","pair-withdraw","resume","journey-status","journey-start","journey-pause","journey-unpause","journey-open"].includes(action))return json({error:"Unknown account action."},400);
+   if(!["status","pair-approve","pair-withdraw","resume","journey-status","journey-start","journey-pause","journey-unpause","journey-open","story-status","story-photo","story-share","story-remove"].includes(action))return json({error:"Unknown account action."},400);
    if(!token)return json({error:"Sign in to Anthos."},401);
    const payload={sessionHash:hash(token)};
    if(action==="pair-approve"||action==="pair-withdraw"){payload.confirm=body.confirm===true;payload.expectedRevision=Number.isSafeInteger(body.expectedRevision)&&body.expectedRevision>=0?body.expectedRevision:null}
@@ -93,6 +102,30 @@ export function createMobileAccountHandler(env=process.env,fetcher=fetch){
     if(!["discovery","paraclete"].includes(body.kind))return json({error:"Invalid activity."},400);
     const ticket=newToken();await rpc(c,action,{...payload,kind:body.kind,handoffHash:hash(ticket)},fetcher);
     return json({ok:true,path:"/discovery-pilot/#"+ticket});
+   }
+   if(action.startsWith("story-")){
+    if(action==="story-share"||action==="story-remove"){
+     if(!dateValue(body.monthKey)||!body.monthKey.endsWith("-01"))return json({error:"Choose a month."},400);
+     payload.monthKey=body.monthKey;
+     if(action==="story-share"){
+      if(body.confirm!==true||typeof body.quote!=="string"||!body.quote.trim()||body.quote.length>400)return json({error:"Confirm the words you want to share."},400);
+      payload.quote=body.quote.trim();payload.confirm=true;
+     }
+    }
+    if(action==="story-photo"){
+     if(!uuidValue(body.adventureId)||![0,1].includes(body.index))return json({error:"Memory unavailable."},400);
+     payload.adventureId=body.adventureId;payload.index=body.index;
+     const grant=await rpc(c,action,payload,fetcher),path=grant.photoPath;
+     if(typeof path!=="string"||!path.startsWith(body.adventureId+"/"+body.index+"-")||!/^[0-9a-f-]{36}\/[01]-[0-9a-f-]{36}\.jpg$/i.test(path))return json({error:"Memory unavailable."},409);
+     const url=new URL(BASE).origin+"/storage/v1/object/authenticated/anthos-adventure-memories/"+path;
+     const res=await fetcher(url,{headers:{apikey:c.key,...(!c.key.startsWith("sb_secret_")?{Authorization:"Bearer "+c.key}:{})},cache:"no-store",redirect:"error",signal:AbortSignal.timeout(12000)});
+     if(!res.ok)return json({error:"Photo unavailable."},503);
+     const bytes=Buffer.from(await res.arrayBuffer());
+     if(bytes.length<4||bytes.length>220000||bytes[0]!==255||bytes[1]!==216||bytes.at(-2)!==255||bytes.at(-1)!==217)return json({error:"Photo unavailable."},503);
+     const fresh=await rpc(c,action,payload,fetcher);if(fresh.photoPath!==path)return json({error:"Memory changed. Refresh."},409);
+     return json({ok:true,jpeg:bytes.toString("base64")});
+    }
+    const v=storyProjection(await rpc(c,action,payload,fetcher));return v?json(v):json({error:"Story unavailable."},503);
    }
    if(action.startsWith("journey-")){
     const month=/^\d{4}-(?:0[1-9]|1[0-2])-01$/;

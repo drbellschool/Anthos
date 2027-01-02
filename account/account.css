@@ -257,3 +257,47 @@
  .anthos-account #monthSlot .pc-journey-step{font-size:.68rem}
  .anthos-account #monthSlot .rail-status{font-size:.59rem}
 }
+
+/* Living story: celebrations above the technical record. */
+.anthos-account .life-together{margin:20px 0 0;padding:18px;border:1px solid #718166;border-radius:16px;background:#17362b}
+.anthos-account .life-together h3,.anthos-account .memory-head h3,.anthos-account .whisper-info h3{font:400 1.65rem Georgia,serif;color:#f5e5c9;margin:0 0 12px}
+.anthos-account .life-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.anthos-account .life-stat{display:flex;flex-direction:column;justify-content:center;gap:5px;padding:14px;background:#224538;border:1px solid #52705a;border-radius:12px;min-width:0}
+.anthos-account .life-stat strong{font:400 clamp(1.12rem,2vw,1.65rem) Georgia,serif;color:#f2d29b;overflow-wrap:anywhere}
+.anthos-account .life-stat small{font-size:.77rem;color:#d5dfd1;line-height:1.25}
+.anthos-account .life-moments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.anthos-account .life-moments:empty{display:none}
+.anthos-account .story-adventure,.anthos-account .story-quote{padding:13px;border:1px solid #526e59;border-radius:12px;background:#1e4031;min-width:0;overflow-wrap:anywhere}
+.anthos-account .story-adventure h4{font:400 1.25rem Georgia,serif;color:#f5e5c9;margin:0 0 8px}
+.anthos-account .story-adventure p,.anthos-account .story-quote p{font-size:.84rem;color:#d1ddce;margin:0 0 8px}
+.anthos-account .story-adventure .btn,.anthos-account .story-quote .btn,.anthos-account .month-memory .btn,.anthos-account .waiting-help .btn{min-height:42px;font-size:.78rem;padding:9px 12px;width:auto;max-width:100%;margin:5px 0 0;white-space:normal}
+.anthos-account .story-photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.anthos-account .story-photos img{width:100%;max-height:280px;object-fit:contain;border-radius:9px;display:block}
+.anthos-account .story-quote blockquote,.anthos-account .story-adventure blockquote{margin:9px 0;font:italic 1.08rem/1.5 Georgia,serif;color:#f5e5c9;overflow-wrap:anywhere}
+.anthos-account .month-memory{margin-top:12px;scroll-margin-top:16px}
+.anthos-account .memory-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.anthos-account .memory-head h3{margin:4px 0 10px}
+.anthos-account #memoryAdventures,.anthos-account #memoryQuotes{display:grid;gap:9px;margin-top:9px}
+.anthos-account #memoryAdventures:empty,.anthos-account #memoryQuotes:empty{display:none}
+.anthos-account #memoryLabel{letter-spacing:.06em}
+.anthos-account button.year-month-tile{min-height:58px;line-height:1.15;overflow-wrap:anywhere}
+.anthos-account button.year-month-tile:hover,.anthos-account button.year-month-tile:focus-visible{outline:2px solid #e7c68d;outline-offset:2px}
+.anthos-account #liveCord [data-cord-month]{cursor:pointer}
+.anthos-account #liveCord [data-cord-month]:focus-visible circle,.anthos-account #liveCord [data-cord-month]:hover circle{stroke:#f9deaa;stroke-width:3}
+.anthos-account .yearly-records{display:block;margin-top:14px}
+.anthos-account .yearly-records[open] .year-summary{margin-top:10px}
+.anthos-account .waiting-help{border:1px solid #718166;background:#264938;border-radius:10px;padding:12px;font-size:.8rem;color:#dce6d8;margin:10px 0}
+.anthos-account .waiting-help p{margin:5px 0;line-height:1.4}
+.anthos-account #whisperForm{display:grid;gap:10px;max-width:600px;margin-top:12px}
+.anthos-account #whisperForm select,.anthos-account #whisperForm textarea{width:100%;min-width:0;border:1px solid #718166;background:#122d23;color:#f5e5c9;border-radius:8px;padding:12px;font:inherit}
+.anthos-account #whisperForm label{font-size:.83rem;color:#f5e5c9}
+.anthos-account .mobile-covenant [data-strand-name]{display:inline;overflow-wrap:anywhere}
+@media(max-width:600px){
+ .anthos-account .life-together{padding:13px;margin-top:14px}
+ .anthos-account .life-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .anthos-account .life-stat{padding:10px}
+ .anthos-account .life-moments{grid-template-columns:minmax(0,1fr)}
+ .anthos-account #yearMonthRail{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .anthos-account .yearly-color-row label{overflow-wrap:anywhere;min-width:0}
+ .anthos-account .memory-head h3{font-size:1.3rem}
+}
