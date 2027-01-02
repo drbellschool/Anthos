@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/discovery-pilot/pilot.css?v=7">
 <link rel="stylesheet" href="/paraclete-pilot/experience.css?v=8">
 <link rel="stylesheet" href="/paraclete-pilot/journey.css?v=6">
-<link rel="stylesheet" href="/account/account.css?v=6"><script type="module" src="/account/account.mjs?v=7"></script>
+<link rel="stylesheet" href="/account/account.css?v=7"><script type="module" src="/account/account.mjs?v=7"></script>
 </head>
 <body class="paraclete-premium anthos-account no-nav">
 <div class="shell">
@@ -38,8 +38,10 @@
    <button type="button" data-account-nav="story">◌ Our story grows</button>
   </nav>
   <div class="cord-heading"><div class="pc-eyebrow" id="yearLabel"></div><h2>The Yearly Cord</h2><p class="year-kicker">A THREEFOLD JOURNEY · 12 DEEP DIVES · 96 CHECKPOINTS</p></div>
-  <div id="yearSampleNotice" class="sample-notice" hidden><strong>Sample view · January &amp; February.</strong> Fictional progress for illustration only. Your real monthly journey stays unchanged.</div>
-  <button id="toggleYearSample" class="btn secondary year-sample-toggle" type="button" hidden>See two sample months</button>
+  <div class="year-sample-controls">
+   <div id="yearSampleNotice" class="sample-notice" hidden><strong>Sample · January &amp; February.</strong> Illustrative only; your saved progress is unchanged.</div>
+   <button id="toggleYearSample" class="btn secondary year-sample-toggle" type="button" hidden>See two sample months</button>
+  </div>
   <div class="yearly-layout">
    <aside class="yearly-aside yearly-left">
     <details class="yearly-panel" data-adaptive-panel><summary>The Meaning</summary><div class="yearly-panel-body"><p>A visual journey of your shared commitment, one intentional learning experience at a time.</p><p class="yearly-scripture">“A cord of three strands is not quickly broken.” — Ecclesiastes 4:12</p></div></details>
@@ -56,10 +58,10 @@
    </aside>
    <div class="yearly-center">
     <div class="yearly-ring-caption">A JOURNEY WOVEN ONE CHOICE AT A TIME</div>
-    <div class="cord-mode" role="group" aria-label="Choose progress view"><button id="approvedCord" class="btn secondary" type="button" aria-pressed="true">Yearly checkpoints</button><button id="previewCord" class="btn secondary" type="button" aria-pressed="false">Pilot chapters</button></div>
     <div id="liveCord" class="live-cord" role="img"></div>
     <div class="yearly-status" id="yearDiveStatus"></div>
     <p id="cordExplanation" class="small"></p>
+    <div class="cord-mode" role="group" aria-label="Choose progress view"><button id="approvedCord" class="btn secondary" type="button" aria-pressed="true">Yearly checkpoints</button><button id="previewCord" class="btn secondary" type="button" aria-pressed="false">Pilot chapters</button></div>
     <button class="btn yearly-continue" type="button" data-account-nav="month">Continue our monthly journey</button>
    </div>
    <aside class="yearly-aside yearly-right">

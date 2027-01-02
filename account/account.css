@@ -184,3 +184,39 @@
  .anthos-account .yearly-panel summary{font-size:1.03rem;padding:11px 13px}
  .anthos-account .yearly-layout{gap:10px}
 }
+/* Keep the central art visible in the first desktop viewport, just as in the
+   original experience. Sample controls are a compact status strip. */
+.anthos-account .year-sample-controls{display:flex;justify-content:center;align-items:center;gap:9px;flex-wrap:wrap;margin:8px auto 0}
+.anthos-account .year-sample-controls:has(> [hidden]):not(:has(> :not([hidden]))){display:none}
+.anthos-account .year-sample-controls .sample-notice{margin:0;padding:8px 11px;font-size:.77rem;max-width:none}
+.anthos-account .year-sample-controls .year-sample-toggle{margin:0;min-height:36px;padding:7px 12px}
+.anthos-account .yearly-center .cord-mode{margin:10px auto 8px}
+@media(min-width:1050px){
+ .anthos-account #today{position:relative}
+ .anthos-account .account-greeting{padding:0 0 12px;max-width:40%;display:block}
+ .anthos-account .account-greeting h1{font-size:1.55rem;margin-bottom:3px}
+ .anthos-account #pairStatus{font-size:.75rem;line-height:1.2;margin:0}
+ .anthos-account #yearlyCord .account-nav{position:absolute;top:0;right:0;width:61%;justify-content:flex-end;border-bottom:0;padding:0;margin:0;gap:4px}
+ .anthos-account .account-nav button{padding:6px 9px;font-size:.73rem;min-height:38px}
+ .anthos-account .cord-heading{border-top:1px solid var(--line);padding-top:13px}
+ .anthos-account .cord-heading h2{font-size:clamp(2.8rem,4.4vw,3.95rem);margin:4px 0 5px}
+ .anthos-account .year-kicker{margin-bottom:5px!important}
+ .anthos-account .yearly-layout{margin-top:12px}
+ .anthos-account .yearly-center{padding-top:13px}
+ .anthos-account .live-cord{max-width:560px}
+}
+@media(max-width:679px){
+ .anthos-account .account-greeting{padding-bottom:2px}
+ .anthos-account .account-greeting .pc-eyebrow{display:none}
+ .anthos-account .account-greeting h1{font-size:1.55rem}
+ .anthos-account .account-nav{margin-bottom:10px;padding-bottom:8px}
+ .anthos-account .cord-heading h2{font-size:2.28rem;margin:4px 0 6px}
+ .anthos-account .year-kicker{margin-bottom:4px!important}
+ .anthos-account .year-sample-controls{gap:5px}
+ .anthos-account .year-sample-controls .sample-notice{font-size:.72rem;padding:7px 9px}
+ .anthos-account .year-sample-controls .year-sample-toggle{min-height:38px;font-size:.72rem}
+ .anthos-account .yearly-layout{margin-top:10px}
+}
+@media(min-width:1050px){
+ .anthos-account #today:has(#syncStatus:not([hidden])) #yearlyCord .account-nav{position:static;width:100%;justify-content:center;margin-bottom:8px}
+}
