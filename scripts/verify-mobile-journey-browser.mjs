@@ -4,11 +4,11 @@ import {createServer} from "node:http";
 import {spawn} from "node:child_process";
 import assert from "node:assert/strict";
 const script=String.raw`
-let dives=[],state="not-assigned",rev=0,signed=true,offline=false,loseResponse=false,lastCommand=null,mutations=0,replays=0;const alreadyLinked=!!location.hash;
+let yearly=null,dives=[],state="not-assigned",rev=0,signed=true,offline=false,loseResponse=false,lastCommand=null,mutations=0,replays=0;const alreadyLinked=!!location.hash;
 const q=id=>document.getElementById(id),vis=id=>!q(id).hidden;
 const ok=b=>Response.json(b),fail=()=>Response.json({error:"Sign in"},{status:401});
 const account=()=>({ok:true,name:"Fixture A",pairState:"linked",partnerName:"Fixture B",pairRevision:2,activities:[{kind:"discovery",state:"awaiting-partner"},{kind:"paraclete",state:"continue"}]});
-const journey=()=>state==="not-assigned"?{ok:true,monthState:state,activities:[]}:{ok:true,monthState:state,monthKey:"2027-01-01",zone:"America/Chicago",revision:rev,shared:{done:1,total:2},comicAssigned:false,deepDives:dives,nextKind:state==="paused"?null:"paraclete",activities:[{kind:"discovery",week:1,state:"complete",available:true},{kind:"paraclete",week:3,state:"continue",available:true}]};
+const journey=()=>state==="not-assigned"?{ok:true,monthState:state,activities:[]}:{ok:true,monthState:state,monthKey:"2027-01-01",zone:"America/Chicago",revision:rev,shared:{done:1,total:2},comicAssigned:false,...(yearly?{year:yearly}:{}),deepDives:dives,nextKind:state==="paused"?null:"paraclete",activities:[{kind:"discovery",week:1,state:"complete",available:true},{kind:"paraclete",week:3,state:"continue",available:true}]};
 window.fetch=async(url,opts)=>{const b=JSON.parse(opts.body);if(offline)throw new TypeError("Network unavailable");if(!signed)return fail();if(b.action==="status")return ok(account());if(b.action==="journey-status")return ok(journey());if(b.action==="journey-start"){if(!b.confirm||!b.zone)throw Error("invalid start");state="assigned";return ok(journey())}if(["journey-pause","journey-unpause"].includes(b.action)){if(lastCommand?.id===b.commandId){check(lastCommand.action===b.action&&lastCommand.revision===b.expectedRevision,"replay changed command");replays++;return ok(journey())}if(b.expectedRevision!==rev||!b.commandId||b.monthKey!=="2027-01-01")throw Error("invalid command");lastCommand={id:b.commandId,action:b.action,revision:b.expectedRevision};state=b.action==="journey-pause"?"paused":"assigned";rev++;mutations++;if(loseResponse){loseResponse=false;throw new TypeError("Response lost")}return ok(journey())}if(b.action==="signout"){signed=false;return ok({ok:true})}return fail()};
 const wait=async(fn,msg)=>{for(let i=0;i<160;i++){if(fn())return;await new Promise(r=>setTimeout(r,25))}throw Error(msg)};
 const check=(x,m)=>{if(!x)throw Error(m)};
@@ -58,10 +58,23 @@ document.addEventListener("DOMContentLoaded",async()=>{try{
  q("monthRail").querySelector('button[data-week="3"]').click();
  check(q("monthDetail").textContent.includes("Finish the Shared Deep Dive together first")&&!q("monthDetail").textContent.includes("Continue Solo Deep Dive preview"),"solo lock");
  check(q("progressLabel").textContent==="1 of 2 assigned milestones complete","draft advanced certified progress");
+ // The original textured Cord is now backed by the actual year projection.
+ yearly={year:2027,assignedMonths:1,milestones:{done:1,total:2},sharedPreview:{done:2,total:7},soloPreview:{done:1,total:7},approvedSharedPages:{done:0,total:0},months:[{monthKey:"2027-01-01",milestones:{done:1,total:2},sharedPreview:{done:2,total:7,mine:3},soloPreview:{done:1,total:7},approvedSharedPages:{done:0,total:0}}]};
+ q("refresh").click();await wait(()=>vis("yearlyCord")&&q("liveCord").querySelector("svg"),"real Yearly Cord");
+ await wait(()=>q("liveCord").classList.contains("cord-loaded"),"original rope texture loaded");
+ check(q("liveCord").textContent.includes("NO APPROVED PAGES ASSIGNED")&&!q("liveCord").textContent.includes("96 CHECKPOINTS"),"fictional denominator");
+ check(q("yearSummary").textContent.includes("1 / 2")&&q("monthChapterStats").textContent.includes("3 / 7"),"actual year and own monthly counts");
+ const cordWidth=q("liveCord").getBoundingClientRect().width,columns=getComputedStyle(q("journey")).gridTemplateColumns;
+ check(cordWidth>220&&cordWidth<=innerWidth,"responsive ring size "+cordWidth);
+ if(innerWidth>=850)check(cordWidth>400&&columns.trim().split(/\s+/).length===2,"desktop cord lacks expanded side-by-side layout");
+ else check(cordWidth<innerWidth&&getComputedStyle(q("journey")).display!=="grid","phone cord not compact");
+ q("previewCord").click();check(q("liveCord").textContent.includes("2 OF 7 ASSIGNED PREVIEW CHAPTERS")&&q("liveCord").querySelectorAll("[data-live-arc]").length===1,"actual pilot section missing");
+ check(document.documentElement.scrollWidth<=innerWidth,"yearly cord overflow");
+ q("approvedCord").click();check(q("liveCord").querySelectorAll("[data-live-arc]").length===0,"pilot completion leaked into approved cord");
  // Revocation on refresh must clear the signed-in DOM just like signout.
  if(innerWidth===430){signed=false;window.dispatchEvent(new Event("online"));await wait(()=>vis("login"),"revoked session")}
  else{q("accountSettings").open=true;q("signout").click();await wait(()=>vis("login"),"signout")}
- check(!q("monthRail").textContent&&!q("progressLabel").textContent&&!q("greeting").textContent&&!q("monthDetail").textContent&&!q("ownAvatar").textContent&&q("headerPair").hidden,"private state remains");
+ check(!q("monthRail").textContent&&!q("progressLabel").textContent&&!q("greeting").textContent&&!q("monthDetail").textContent&&!q("ownAvatar").textContent&&q("headerPair").hidden&&q("yearlyCord").hidden&&!q("liveCord").textContent,"private state remains");
  parent.postMessage({kind:"mobile",width:innerWidth,result:"PASS"},"*");
  }catch(e){parent.postMessage({kind:"mobile",width:innerWidth,result:"FAIL "+e.message},"*")}});
 `;
@@ -69,6 +82,6 @@ const html=(await readFile("account/index.html","utf8")).replace("</body>","<scr
 // Keyboard focus is document-wide; concurrent frames steal it from each
 // other. Exercise the full interaction in one active browser frame at a time.
 const parent='<html><body><pre id="result">WAIT</pre><script>const r=[],widths=[360,390,430,1120];let current;function next(){if(current)current.remove();if(r.length===widths.length){document.querySelector("#result").textContent=r.every(x=>x.result==="PASS")?"MOBILE_JOURNEY_BROWSER_PASS":JSON.stringify(r);return}const w=widths[r.length];current=document.createElement("iframe");current.width=w;current.height=850;current.src="/fixture"+(w===360||w===390?"#s="+"a".repeat(43):"");document.body.append(current)}addEventListener("message",e=>{if(e.data?.kind!=="mobile"||e.source!==current?.contentWindow)return;r.push(e.data);next()});next()</script></body></html>';
-const server=createServer(async(req,res)=>{try{const path=new URL(req.url,"http://localhost").pathname;if(path==="/"){res.setHeader("Content-Type","text/html");res.end(parent)}else if(path==="/fixture"){res.setHeader("Content-Type","text/html");res.end(html)}else if(["/account/account.css","/account/account.mjs","/discovery-pilot/pilot.css","/paraclete-pilot/experience.css","/paraclete-pilot/journey.css"].includes(path)){res.setHeader("Content-Type",path.endsWith("css")?"text/css":"text/javascript");res.end(await readFile("."+path))}else{res.writeHead(404);res.end()}}catch{res.writeHead(500);res.end()}});
+const server=createServer(async(req,res)=>{try{const path=new URL(req.url,"http://localhost").pathname;if(path==="/"){res.setHeader("Content-Type","text/html");res.end(parent)}else if(path==="/fixture"){res.setHeader("Content-Type","text/html");res.end(html)}else if(["/account/account.css","/account/account.mjs","/discovery-pilot/pilot.css","/paraclete-pilot/experience.css","/paraclete-pilot/journey.css","/experience/yearly-cord.js","/experience/rope-original-960.png"].includes(path)){res.setHeader("Content-Type",path.endsWith("css")?"text/css":path.endsWith("png")?"image/png":"text/javascript");res.end(await readFile("."+path))}else{res.writeHead(404);res.end()}}catch{res.writeHead(500);res.end()}});
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
 try{const child=spawn(process.env.CHROME_BIN||"google-chrome",["--headless","--no-sandbox","--disable-dev-shm-usage","--disable-gpu","--window-size=1600,1000","--virtual-time-budget=20000","--dump-dom","http://127.0.0.1:"+server.address().port]);let out="",err="";child.stdout.on("data",b=>out+=b);child.stderr.on("data",b=>err+=b);const timer=setTimeout(()=>child.kill(),40000);const code=await new Promise((r,j)=>{child.on("error",j);child.on("exit",r)});clearTimeout(timer);assert.equal(code,0,err.slice(-1000));const result=out.match(/<pre id="result">([^<]*)<\/pre>/)?.[1];assert.equal(result,"MOBILE_JOURNEY_BROWSER_PASS",result);console.log(result)}finally{server.close()}

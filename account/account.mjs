@@ -1,5 +1,5 @@
 const q=id=>document.getElementById(id),panes=["login","redeem","today","unavailable"];
-let busy=false,account=null,rawLink=null,month=null,pendingCommand=null,selectedWeek=null,refreshQueued=false,stale=false;
+let busy=false,account=null,rawLink=null,month=null,pendingCommand=null,selectedWeek=null,refreshQueued=false,stale=false,yearView=null,cordMode="approved";
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";
 const fragment=location.hash.match(/^#s=([A-Za-z0-9_-]{43})$/);
@@ -25,11 +25,37 @@ function render(a){account=a;show("today");q("greeting").textContent="Hello, "+a
 }
 const kindName=k=>({discovery:"Discovery",paraclete:"Paraclete planning","shared-preview":"Shared Deep Dive preview","solo-preview":"Solo Deep Dive preview"}[k]||"Activity");
 function clearMonth(){
- month=null;pendingCommand=null;selectedWeek=null;q("monthDetail").replaceChildren();q("journeySettings").open=false;q("monthTitle").textContent="Our journey";q("monthState").textContent="";q("monthLoading").hidden=false;q("monthLoading").replaceChildren(document.createTextNode("Checking your saved month…"));q("monthStart").hidden=true;q("monthAssigned").hidden=true;q("monthRail").replaceChildren();q("nextUp").textContent="";q("nextUp").hidden=true;q("progressLabel").textContent="";q("progressPercent").textContent="";q("progressBar").value=0;q("existingActivities").open=false;
+ month=null;pendingCommand=null;selectedWeek=null;clearYear();q("monthDetail").replaceChildren();q("journeySettings").open=false;q("monthTitle").textContent="Our journey";q("monthState").textContent="";q("monthLoading").hidden=false;q("monthLoading").replaceChildren(document.createTextNode("Checking your saved month…"));q("monthStart").hidden=true;q("monthAssigned").hidden=true;q("monthRail").replaceChildren();q("nextUp").textContent="";q("nextUp").hidden=true;q("progressLabel").textContent="";q("progressPercent").textContent="";q("progressBar").value=0;q("existingActivities").open=false;
 }
+function summaryRow(parent,label,metric){
+ const row=document.createElement("div"),name=document.createElement("span"),value=document.createElement("strong");name.textContent=label;value.textContent=metric.total?metric.done+" / "+metric.total:"Not assigned";row.append(name,value);parent.append(row);
+}
+function clearYear(){yearView=null;cordMode="approved";q("yearlyCord").hidden=true;q("yearSummary").replaceChildren();q("yearMonths").replaceChildren();q("liveCord").replaceChildren();q("monthChapterStats").replaceChildren();q("monthChapterStats").hidden=true;q("yearHistory").open=false}
+function renderYear(year,monthKey){
+ if(!year){clearYear();return}
+ yearView=year;q("yearlyCord").hidden=false;q("yearLabel").textContent=year.year+" · "+year.assignedMonths+" assigned "+(year.assignedMonths===1?"month":"months");
+ q("approvedCord").setAttribute("aria-pressed",String(cordMode==="approved"));q("previewCord").setAttribute("aria-pressed",String(cordMode==="preview"));
+ const metric=cordMode==="approved"?year.approvedSharedPages:year.sharedPreview;
+ q("cordExplanation").textContent=cordMode==="approved"?(metric.total?"Only assigned approved shared pages completed by both spouses color the cord.":"No finished comic editions are assigned yet. The approved cord will grow when genuine approved pages are completed."):"Actual script-preview chapters finished by both spouses. This is pilot progress, not approved comic completion.";
+ // Rendering is supplementary; progress stays readable if the texture fails.
+ if(window.AnthosCord?.mountLive)window.AnthosCord.mountLive(q("liveCord"),{months:year.months,year:year.year,mode:cordMode});else q("liveCord").textContent=metric.total?metric.done+" / "+metric.total:"Not assigned";
+ const summary=q("yearSummary");summary.replaceChildren();
+ summaryRow(summary,"Assigned milestones together",year.milestones);
+ summaryRow(summary,"Shared pilot chapters together",year.sharedPreview);
+ summaryRow(summary,"My Solo pilot chapters",year.soloPreview);
+ const history=q("yearMonths");history.replaceChildren();
+ for(const m of year.months){
+  const row=document.createElement("div");row.className="year-month-row";const name=document.createElement("strong");name.textContent=new Intl.DateTimeFormat("en-US",{month:"long",timeZone:"UTC"}).format(new Date(m.monthKey+"T12:00:00Z"));row.append(name);summaryRow(row,"Milestones",m.milestones);summaryRow(row,"Shared pilot chapters",m.sharedPreview);summaryRow(row,"My Solo pilot chapters",m.soloPreview);history.append(row);
+ }
+ if(!year.months.length){const p=document.createElement("p");p.textContent="No months assigned yet.";history.append(p)}
+ const monthStats=q("monthChapterStats");monthStats.replaceChildren();const m=year.months.find(x=>x.monthKey===monthKey);monthStats.hidden=!m;
+ if(m){summaryRow(monthStats,"Shared pilot chapters together",m.sharedPreview);summaryRow(monthStats,"My shared pilot chapters",{done:m.sharedPreview.mine,total:m.sharedPreview.total});summaryRow(monthStats,"My Solo pilot chapters",m.soloPreview)}
+}
+q("approvedCord").addEventListener("click",()=>{cordMode="approved";if(yearView)renderYear(yearView,month?.monthKey)});
+q("previewCord").addEventListener("click",()=>{cordMode="preview";if(yearView)renderYear(yearView,month?.monthKey)});
 function renderMonth(v){
  const focusedWeek=document.activeElement?.dataset?.week;const detailFocused=q("monthDetail").contains(document.activeElement);const previousState=month?.monthState;
- if(month?.monthKey!==v.monthKey)selectedWeek=null;month=v;q("monthLoading").hidden=true;q("monthStart").hidden=v.monthState!=="not-assigned";q("monthAssigned").hidden=v.monthState==="not-assigned";
+ if(month?.monthKey!==v.monthKey)selectedWeek=null;month=v;renderYear(v.year,v.monthKey);q("monthLoading").hidden=true;q("monthStart").hidden=v.monthState!=="not-assigned";q("monthAssigned").hidden=v.monthState==="not-assigned";
  if(v.monthState==="not-assigned"){q("monthTitle").textContent="Our journey";q("monthState").textContent="Not started";q("zoneLabel").textContent=zone;q("existingActivities").open=true;return}
  if(previousState==="not-assigned"||previousState==null)q("existingActivities").open=false;
  const paused=v.monthState==="paused",label=new Intl.DateTimeFormat("en-US",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(v.monthKey+"T12:00:00Z"));

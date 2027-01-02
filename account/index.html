@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/discovery-pilot/pilot.css?v=7">
 <link rel="stylesheet" href="/paraclete-pilot/experience.css?v=8">
 <link rel="stylesheet" href="/paraclete-pilot/journey.css?v=6">
-<link rel="stylesheet" href="/account/account.css?v=3"><script type="module" src="/account/account.mjs?v=4"></script>
+<script src="/experience/yearly-cord.js?v=2" defer></script><link rel="stylesheet" href="/account/account.css?v=4"><script type="module" src="/account/account.mjs?v=5"></script>
 </head>
 <body class="paraclete-premium anthos-account no-nav">
 <div class="shell">
@@ -28,7 +28,7 @@
  <p id="syncStatus" role="status" aria-live="polite" hidden></p>
  <div class="account-greeting"><div class="pc-eyebrow">Today</div><h1 id="greeting"></h1><p id="pairStatus"></p></div>
  <div id="pairConsent" class="card" hidden><label class="check"><input id="agree" type="checkbox"><span>I agree to connect my Anthos account with my registered spouse. We each sign in separately; activities retain their existing sharing choices.</span></label><button class="btn" id="approve" type="button" disabled>Connect our accounts</button></div>
- <section id="journey" hidden>
+ <section id="journey" hidden><div class="monthly-column">
   <div class="month-head"><div><div class="pc-eyebrow">Our monthly journey</div><h2 id="monthTitle">Our journey</h2></div><span id="monthState" class="pill neutral"></span></div>
   <div id="monthLoading"><p>Checking your saved month…</p></div>
   <div id="monthStart" hidden><p>Start this month with your eligible existing activities. Your spouse will see the same assignments; current answers and invitations stay unchanged.</p><p class="small">Calendar time zone: <strong id="zoneLabel"></strong></p><button class="btn" id="startMonth" type="button">Start our month</button></div>
@@ -40,7 +40,7 @@
     <p id="progressLabel" class="progress-caption"></p>
    </div>
    <div id="monthDetail" class="pc-invitation account-detail" aria-live="polite"></div>
-   <p id="monthDescription" class="small"></p>
+   <div id="monthChapterStats" class="chapter-stats" hidden></div><p id="monthDescription" class="small"></p>
    <details id="journeySettings" class="account-options"><summary>Journey settings</summary>
     <p class="small">Only assigned activities count toward your progress.</p>
     <button id="togglePause" type="button" class="btn secondary">Pause our dashboard</button>
@@ -48,6 +48,15 @@
    </details>
   </div>
   <details id="existingActivities"><summary>Existing invitations</summary><p id="empty" hidden>No current active invitations.</p><div id="activities"></div></details>
+ </div>
+ <section id="yearlyCord" class="yearly-customer" hidden aria-label="Yearly Cord">
+  <div class="cord-heading"><div class="pc-eyebrow" id="yearLabel"></div><h2>The Yearly Cord</h2><p class="small">A cord of three strands is not quickly broken. · Ecclesiastes 4:12</p></div>
+  <div class="cord-mode" role="group" aria-label="Choose progress view"><button id="approvedCord" class="btn secondary" type="button" aria-pressed="true">Approved pages</button><button id="previewCord" class="btn secondary" type="button" aria-pressed="false">Pilot chapters</button></div>
+  <div id="liveCord" class="live-cord" role="img"></div>
+  <p id="cordExplanation" class="small"></p>
+  <div class="year-summary" id="yearSummary"></div>
+  <details id="yearHistory" class="account-options"><summary>Monthly record</summary><div id="yearMonths"></div></details>
+ </section>
  </section>
  <button id="refresh" type="button" class="btn secondary">Refresh status</button>
  <details id="accountSettings" class="account-options"><summary>Account settings</summary><div id="withdraw" hidden><button id="disconnect" class="btn secondary" type="button">Disconnect accounts</button><div id="confirm" class="confirm" hidden><p>This stops the dashboard connection for both spouses. Existing activities and records are not deleted.</p><button class="btn" id="confirmDisconnect" type="button">Confirm disconnect</button><button id="cancelDisconnect" class="btn secondary" type="button">Cancel</button></div></div>

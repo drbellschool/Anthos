@@ -213,7 +213,7 @@ function episode(){
  const note=add(app,"section",undefined,"sophia"),r=add(note,"div",undefined,"sophia-label");add(r,"span","✳");add(r,"strong","What to notice");add(note,"p",e.objective);
  const label=chapter===7?(view.progress[kind]===7?"Return to journey":"Finish this story"):(view.progress[kind]>=chapter?"Next chapter":"Mark complete & continue");
  button(app,label,()=>{if(view.progress[kind]>=chapter){if(chapter<7){chapter++;render(true)}else go("journey");return}mutate("complete",{kind,day:chapter},()=>{if(chapter<7)chapter++;else{screen="journey";root="journey"}})});
- if(chapter>1)button(app,"Previous chapter",()=>{chapter--;render(true)},"secondary");button(app,"Back to journey",()=>go("journey"),"ghost");
+ if(chapter>1)button(app,"Previous chapter",()=>{chapter--;render(true)},"secondary");button(app,"Back to journey",()=>go("journey"),"ghost");if(!samplePreview)button(app,"Return to my monthly journey",()=>location.assign("/account/"),"secondary");
 }
 function taskState(own,partner){if(own==="done"&&partner==="done")return ["Completed by both",""];if(own==="done")return ["You finished",""];if(partner==="done")return ["Partner finished",""];if(own==="accepted"&&partner==="accepted")return ["Agreed together",""];if(own==="accepted")return ["You approved","neutral"];if(partner==="accepted")return ["Partner approved","neutral"];return ["Proposed","neutral"]}
 let intakeStep=0,intakeDraft=null;

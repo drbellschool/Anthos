@@ -207,7 +207,9 @@ export async function updatePilot(token,b,sessionHash=null){
   }else if(b.action==="complete"){
    if(!ready(r))fail("Both spouses must approve sharing first.",403);
    const kind=b.kind,day=b.day;
-   if(!["shared","solo"].includes(kind)||kind==="solo"&&stage<2||!Number.isInteger(day)||day<1||day>7||day>progress[i][kind]+1)fail("Complete chapters in order.");
+   if(!["shared","solo"].includes(kind)||stage<1||kind==="solo"&&stage<2||!Number.isInteger(day)||day<1||day>7||!Number.isInteger(progress[i][kind])||day>progress[i][kind]+1)fail("Complete chapters in order.");
+   const ep=kind==="shared"?assignment?.shared:assignment?.solo?.[i],ch=ep?.chapters?.[day-1];
+   if(!ep||ep.scriptPreview!==true||ep.chapters?.length!==7||ch?.day!==day||ch.panels?.length!==6)fail("The assigned chapter is unavailable.",409);
    progress[i][kind]=Math.max(progress[i][kind],day);
    if(progress.every(p=>p.shared===7))stage=Math.max(stage,2);
    if(progress.every(p=>p.solo===7))stage=3;

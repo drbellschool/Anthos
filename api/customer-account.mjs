@@ -41,6 +41,21 @@ async function sendLink(c,phone,token,fetcher){
  // Never log phone, raw link or provider response. No automatic retries.
  return res.ok;
 }
+function yearProjection(v){
+ if(!v||!Number.isInteger(v.year)||v.year<2000||v.year>2200||!Array.isArray(v.months)||v.months.length>12)return null;
+ const months=[],seen=new Set(),pair=(x,max)=>x&&Number.isInteger(x.done)&&Number.isInteger(x.total)&&x.done>=0&&x.done<=x.total&&x.total<=max?{done:x.done,total:x.total}:null;
+ for(const m of v.months){
+  if(!m||typeof m.monthKey!=="string"||!new RegExp("^"+v.year+"-(?:0[1-9]|1[0-2])-01$").test(m.monthKey)||seen.has(m.monthKey))return null;
+  const milestones=pair(m.milestones,2),sharedPreview=pair(m.sharedPreview,7),soloPreview=pair(m.soloPreview,7);
+  if(!milestones||!sharedPreview||!soloPreview||![0,7].includes(sharedPreview.total)||![0,7].includes(soloPreview.total)||!Number.isInteger(m.sharedPreview.mine)||m.sharedPreview.mine<sharedPreview.done||m.sharedPreview.mine>sharedPreview.total)return null;
+  // Certified edition assignment/reader is not live yet. Never count a script
+  // preview or an unsupported RPC value as an approved page.
+  months.push({monthKey:m.monthKey,milestones,sharedPreview:{...sharedPreview,mine:m.sharedPreview.mine},soloPreview,approvedSharedPages:{done:0,total:0}});seen.add(m.monthKey);
+ }
+ months.sort((a,b)=>a.monthKey.localeCompare(b.monthKey));
+ const sum=key=>months.reduce((acc,m)=>({done:acc.done+m[key].done,total:acc.total+m[key].total}),{done:0,total:0});
+ return {year:v.year,months,assignedMonths:months.length,milestones:sum("milestones"),sharedPreview:sum("sharedPreview"),soloPreview:sum("soloPreview"),approvedSharedPages:sum("approvedSharedPages")};
+}
 export function createMobileAccountHandler(env=process.env,fetcher=fetch){
  return async req=>{
   if(req.method!=="POST")return json({error:"Use the secure account form."},405);
@@ -96,7 +111,8 @@ export function createMobileAccountHandler(env=process.env,fetcher=fetch){
      return json({ok:true,path:"/discovery-pilot/"+(body.kind.endsWith("-preview")?"?activity="+body.kind.slice(0,-8):"")+"#"+ticket});
     }
     const v=await rpc(c,action,payload,fetcher);
-    if(v.monthState==="not-assigned")return json({ok:true,monthState:"not-assigned",activities:[]});
+    const year=yearProjection(v.year);
+    if(v.monthState==="not-assigned")return json({ok:true,monthState:"not-assigned",activities:[],...(year?{year}:{})});
     if(!["assigned","paused"].includes(v.monthState)||typeof v.monthKey!=="string"||!month.test(v.monthKey)||typeof v.zone!=="string"||!Number.isSafeInteger(v.revision)||v.revision<0)return json({error:"Journey service unavailable."},503);
     const activities=Array.isArray(v.activities)?v.activities.filter(x=>["discovery","paraclete"].includes(x.kind)&&[1,3].includes(x.week)&&["complete","continue","awaiting-partner","unavailable"].includes(x.state)).map(x=>({kind:x.kind,week:x.week,state:x.state,available:x.available===true})):[];
     const deepDives=["shared-preview","solo-preview"].flatMap(kind=>{
@@ -107,7 +123,7 @@ export function createMobileAccountHandler(env=process.env,fetcher=fetch){
     });
     return json({ok:true,monthState:v.monthState,monthKey:v.monthKey,zone:v.zone,revision:v.revision,planVersion:"continuation-v1",
      shared:{done:activities.filter(x=>x.state==="complete").length,total:activities.length},comicAssigned:false,
-     nextKind:[...activities,...deepDives].some(x=>x.kind===v.nextKind&&x.available&&x.state!=="complete")?v.nextKind:null,activities,deepDives});
+     nextKind:[...activities,...deepDives].some(x=>x.kind===v.nextKind&&x.available&&x.state!=="complete")?v.nextKind:null,activities,deepDives,...(year?{year}:{})});
    }
    const out=await rpc(c,action,payload,fetcher);
    // Defensive fixed response projection. Identity, hashes, contacts and raw
