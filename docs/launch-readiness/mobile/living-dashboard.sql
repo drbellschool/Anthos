@@ -61,7 +61,7 @@ begin
  for rec in
   select x.id,x.paraclete,coalesce(x.paraclete#>>'{finalized,trip,returnDate}',x.paraclete#>>'{finalized,date}') as end_date,
    x.paraclete#>>'{finalized,date}' as event_date
-  from public.anthos_discovery_pilots x where x.group_id=l.group_id and x.pilot_kind='paraclete'
+  from public.anthos_discovery_pilots x where x.group_id=l.group_id and x.pilot_kind in ('paraclete','discovery')
    and cardinality(x.customer_ids)=2 and x.customer_ids @> array[l.customer_a,l.customer_b]
    and x.retired_at is null and x.responses#>>'{0,consent}'='true' and x.responses#>>'{1,consent}'='true'
    and x.paraclete#>>'{finalized,date}' ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}$'

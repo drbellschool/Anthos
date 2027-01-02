@@ -170,7 +170,7 @@ document.querySelectorAll("[data-account-nav]").forEach(b=>b.addEventListener("c
  const target=b.dataset.accountNav;
  if(target==="year"){q("yearlyCord").scrollIntoView({block:"start"});return}
  if(target==="whispers"){openWhisper();return}
- if(target==="story"){q("storyTimeline").scrollIntoView({block:"start"});return}
+ if(target==="story"){q("lifeTogether").scrollIntoView({block:"start"});return}
  if(target==="dives"||target==="dates"){const step=q("monthRail").querySelector('button[data-week="'+(target==="dives"?2:3)+'"]');if(step)step.click()}
  if(target==="month"){q("monthRail").querySelector('button[aria-current="step"]')?.click()}
  jump(q("monthlyJourney"));

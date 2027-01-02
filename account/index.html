@@ -71,13 +71,13 @@
    </div>
    <aside class="yearly-aside yearly-right">
     <div id="monthSlot"></div>
-    <details class="yearly-panel" data-adaptive-panel><summary id="yearMilestoneTitle">Key Milestones</summary><div class="yearly-panel-body yearly-milestones" id="yearMilestones"></div></details>
+    <details class="yearly-panel"><summary id="yearMilestoneTitle">Key Milestones</summary><div class="yearly-panel-body yearly-milestones" id="yearMilestones"></div></details>
    </aside>
-  </div>
   <section id="lifeTogether" class="life-together" aria-label="Our life together">
    <h3>Our Life Together</h3><p id="lifeNotice" class="small" role="status">Loading our saved memories…</p>
    <div id="lifeStats" class="life-stats"></div><div class="life-moments" id="lifeMoments"></div>
   </section>
+  </div>
   <div class="yearly-month-rail" id="storyTimeline"><h3>Our Story Grows</h3><div id="yearMonthRail" aria-label="Explore our months"></div>
    <section id="monthMemory" class="yearly-panel month-memory" hidden tabindex="-1" aria-label="Selected month"><div class="yearly-panel-body">
     <div class="memory-head"><div><div class="pc-eyebrow" id="memoryLabel"></div><h3 id="memoryTitle"></h3></div><button id="closeMemory" class="btn secondary" type="button">Close</button></div>
@@ -85,7 +85,7 @@
    </div></section>
   </div>
   <details id="yearHistory" class="account-options yearly-records"><summary>Detailed progress record</summary><div class="year-summary" id="yearSummary"></div><div id="yearMonths"></div></details>
-  <section id="whisperInfo" class="yearly-panel whisper-info" hidden tabindex="-1"><div class="yearly-panel-body"><h3>Words worth remembering</h3><p>Save your own Love Whisper to our shared story. Private text messages are not imported.</p>
+  <section id="whisperInfo" class="yearly-panel whisper-info" hidden tabindex="-1"><div class="yearly-panel-body"><h3>Words worth remembering</h3><p>Save your own Love Whisper to our shared story. Private text messages are not imported. Saving here always updates our real shared story, even while viewing sample progress.</p>
    <form id="whisperForm"><label for="whisperMonth">Month</label><select id="whisperMonth" required></select><label for="whisperText">Your words (up to 400 characters)</label><textarea id="whisperText" maxlength="400" rows="3" required></textarea>
    <label class="check"><input type="checkbox" id="whisperConsent" required><span>I wrote these words and want to share them with my spouse.</span></label>
    <button class="btn" type="submit">Save to our story</button></form>

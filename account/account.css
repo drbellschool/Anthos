@@ -301,3 +301,14 @@
  .anthos-account .yearly-color-row label{overflow-wrap:anywhere;min-width:0}
  .anthos-account .memory-head h3{font-size:1.3rem}
 }
+
+/* Keep the celebrations ahead of optional dashboard controls on a phone. */
+.anthos-account .life-together{grid-area:life;margin:0}
+.anthos-account .yearly-layout{grid-template-areas:"center" "right" "life" "left"}
+.anthos-account .yearly-color-row label{grid-template-rows:1fr auto}
+@media(min-width:680px){
+ .anthos-account .yearly-layout{grid-template-areas:"center center" "right left" "life life"}
+}
+@media(min-width:1050px){
+ .anthos-account .yearly-layout{grid-template-areas:"left center right" "life life life"}
+}
