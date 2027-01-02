@@ -1,5 +1,5 @@
 // Real Chromium layout and interaction fixture; no external providers or customer data.
-import {readFile} from "node:fs/promises";
+import {readFile,mkdir} from "node:fs/promises";
 import {createServer} from "node:http";
 import {spawn} from "node:child_process";
 import assert from "node:assert/strict";
@@ -61,23 +61,30 @@ document.addEventListener("DOMContentLoaded",async()=>{try{
  // The original textured Cord is now backed by the actual year projection.
  yearly={year:2027,assignedMonths:1,milestones:{done:1,total:2},sharedPreview:{done:2,total:7},soloPreview:{done:1,total:7},approvedSharedPages:{done:0,total:0},months:[{monthKey:"2027-01-01",milestones:{done:1,total:2},sharedPreview:{done:2,total:7,mine:3},soloPreview:{done:1,total:7},approvedSharedPages:{done:0,total:0}}]};
  q("refresh").click();await wait(()=>vis("yearlyCord")&&q("liveCord").querySelector("svg"),"real Yearly Cord");
- await wait(()=>q("liveCord").classList.contains("cord-loaded"),"original rope texture loaded");
+ const layers=[...q("liveCord").querySelectorAll("[data-rope-layer]")];check(layers.length===4,"authentic rope layers absent");
+ await Promise.all(layers.map(el=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>img.naturalWidth===960&&img.naturalHeight===960?resolve():reject(Error("wrong rope dimensions"));img.onerror=()=>reject(Error("rope layer missing"));img.src=el.getAttribute("href")})));
+ check(q("yearMonthRail").children.length===12&&document.querySelectorAll("[data-cord-mini] svg").length===3,"full yearly layout missing");
  if(innerWidth!==390){check(vis("yearSampleNotice")&&q("liveCord").textContent.includes("SAMPLE YEARLY CORD"),"sample deep link not honored");q("toggleYearSample").click()}else check(!vis("toggleYearSample")&&!vis("yearSampleNotice"),"sample leaked into normal account");
- check(q("liveCord").textContent.includes("NO APPROVED PAGES ASSIGNED")&&!q("liveCord").textContent.includes("96 CHECKPOINTS"),"fictional denominator");
+ check(q("liveCord").textContent.includes("0 OF 96 CHECKPOINTS")&&q("yearCheckpointCount").textContent==="0 / 96","fictional denominator");
  check(q("yearSummary").textContent.includes("1 / 2")&&q("monthChapterStats").textContent.includes("3 / 7"),"actual year and own monthly counts");
  const cordWidth=q("liveCord").getBoundingClientRect().width,columns=getComputedStyle(q("journey")).gridTemplateColumns;
  check(cordWidth>220&&cordWidth<=innerWidth,"responsive ring size "+cordWidth);
- if(innerWidth>=850)check(cordWidth>400&&columns.trim().split(/\s+/).length===2,"desktop cord lacks expanded side-by-side layout");
- else check(cordWidth<innerWidth&&getComputedStyle(q("journey")).display!=="grid","phone cord not compact");
- q("previewCord").click();check(q("liveCord").textContent.includes("2 OF 7 ASSIGNED PREVIEW CHAPTERS")&&q("liveCord").querySelectorAll("[data-live-arc]").length===1,"actual pilot section missing");
+ if(innerWidth>=1050)check(cordWidth>400&&getComputedStyle(document.querySelector(".yearly-layout")).gridTemplateColumns.trim().split(/\s+/).length===3,"desktop cord lacks expanded three-column layout");
+ else check(cordWidth<innerWidth&&!document.querySelector("[data-adaptive-panel]").open,"phone cord not compact");
+ q("previewCord").click();check(q("liveCord").textContent.includes("2 OF 7 ASSIGNED CHAPTERS")&&q("liveCord").querySelectorAll("[data-live-arc]").length===1,"actual pilot section missing");
  check(document.documentElement.scrollWidth<=innerWidth,"yearly cord overflow");
  q("approvedCord").click();check(q("liveCord").querySelectorAll("[data-live-arc]").length===0,"pilot completion leaked into approved cord");
  if(innerWidth!==390){
  const beforeSample=mutations,actualMonth=q("monthChapterStats").textContent;
  q("toggleYearSample").click();
- check(vis("yearSampleNotice")&&q("liveCord").textContent.includes("SAMPLE YEARLY CORD")&&q("liveCord").textContent.includes("11 OF 14 ASSIGNED PAGES")&&q("liveCord").textContent.includes("79%"),"two-month sample values");
+ check(vis("yearSampleNotice")&&q("liveCord").textContent.includes("SAMPLE YEARLY CORD")&&q("liveCord").textContent.includes("16 OF 96 CHECKPOINTS")&&q("liveCord").textContent.includes("17%"),"two-month sample values");
  check(q("liveCord").querySelectorAll("[data-live-arc]").length===2&&q("yearHistory").open&&q("yearMonths").textContent.includes("January")&&q("yearMonths").textContent.includes("February"),"sample calendar sectors and history");
- check(q("yearSummary").textContent.includes("3 / 4")&&q("monthChapterStats").textContent===actualMonth&&q("progressLabel").textContent==="1 of 2 assigned milestones complete"&&mutations===beforeSample,"sample mutated real progress");
+ check(q("yearCheckpointCount").textContent==="16 / 96"&&q("yearSummary").textContent.includes("3 / 4")&&q("monthChapterStats").textContent===actualMonth&&q("progressLabel").textContent==="1 of 2 assigned milestones complete"&&mutations===beforeSample,"sample mutated real progress");
+ const beforeFilter=q("liveCord").querySelector("feColorMatrix").getAttribute("values");document.querySelector("[data-cord-palette=original]").click();check(q("liveCord").querySelector("feColorMatrix").getAttribute("values")!==beforeFilter,"color palette did not tint rope");
+ document.querySelector("[data-cord-palette=coastal]").click();
+ document.querySelector("[data-account-nav=dives]").click();check(q("monthDetail").textContent.includes("Shared Deep Dive"),"Deep Dives navigation");
+ document.querySelector("[data-account-nav=dates]").click();check(q("monthDetail").textContent.includes("Solo Deep Dive & planning"),"Date Adventures navigation");
+ document.querySelector("[data-account-nav=story]").click();check(q("yearHistory").open,"story navigation");
  check(new URLSearchParams(location.search).get("view")==="sample"&&document.documentElement.scrollWidth<=innerWidth,"sample URL or overflow");
  q("toggleYearSample").click();
  check(!vis("yearSampleNotice")&&!new URLSearchParams(location.search).has("view")&&q("yearSummary").textContent.includes("1 / 2")&&q("liveCord").querySelectorAll("[data-live-arc]").length===0,"real progress not restored");
@@ -93,6 +100,22 @@ const html=(await readFile("account/index.html","utf8")).replace("</body>","<scr
 // Keyboard focus is document-wide; concurrent frames steal it from each
 // other. Exercise the full interaction in one active browser frame at a time.
 const parent='<html><body><pre id="result">WAIT</pre><script>const r=[],widths=[360,390,430,1120];let current;function next(){if(current)current.remove();if(r.length===widths.length){document.querySelector("#result").textContent=r.every(x=>x.result==="PASS")?"MOBILE_JOURNEY_BROWSER_PASS":JSON.stringify(r);return}const w=widths[r.length];current=document.createElement("iframe");current.width=w;current.height=850;current.src="/fixture"+(w!==390?"?view=sample":"")+(w===360||w===390?"#s="+"a".repeat(43):"");document.body.append(current)}addEventListener("message",e=>{if(e.data?.kind!=="mobile"||e.source!==current?.contentWindow)return;r.push(e.data);next()});next()</script></body></html>';
-const server=createServer(async(req,res)=>{try{const path=new URL(req.url,"http://localhost").pathname;if(path==="/"){res.setHeader("Content-Type","text/html");res.end(parent)}else if(path==="/fixture"){res.setHeader("Content-Type","text/html");res.end(html)}else if(["/account/account.css","/account/account.mjs","/discovery-pilot/pilot.css","/paraclete-pilot/experience.css","/paraclete-pilot/journey.css","/experience/yearly-cord.js","/experience/rope-original-960.png"].includes(path)){res.setHeader("Content-Type",path.endsWith("css")?"text/css":path.endsWith("png")?"image/png":"text/javascript");res.end(await readFile("."+path))}else{res.writeHead(404);res.end()}}catch{res.writeHead(500);res.end()}});
+const visualScript=String.raw`
+const realFetch=window.fetch.bind(window);
+window.fetch=async(url,opts)=>{
+ if(url!=="/api/customer-account")return realFetch(url,opts);
+ const {action}=JSON.parse(opts.body);if(action==="status")return Response.json({ok:true,name:"Sample Partner",partnerName:"Sample Spouse",pairState:"linked",pairRevision:2,activities:[]});
+ if(action==="journey-status")return Response.json({ok:true,monthState:"assigned",monthKey:"2027-01-01",zone:"America/Chicago",revision:1,shared:{done:1,total:2},activities:[{kind:"discovery",week:1,state:"complete",available:true},{kind:"paraclete",week:3,state:"continue",available:true}],deepDives:[],nextKind:"paraclete",year:{year:2027,assignedMonths:1,milestones:{done:1,total:2},sharedPreview:{done:2,total:7},soloPreview:{done:1,total:7},approvedSharedPages:{done:0,total:0},months:[{monthKey:"2027-01-01",milestones:{done:1,total:2},sharedPreview:{done:2,total:7,mine:3},soloPreview:{done:1,total:7},approvedSharedPages:{done:0,total:0}}]}});
+ return Response.json({error:"Read-only fixture"},{status:401});
+};
+`;
+const visualHtml=(await readFile("account/index.html","utf8")).replace("</body>","<script>"+visualScript+"</script></body>");
+const server=createServer(async(req,res)=>{try{const path=new URL(req.url,"http://localhost").pathname;if(path==="/"){res.setHeader("Content-Type","text/html");res.end(parent)}else if(path==="/visual"){res.setHeader("Content-Type","text/html");res.end(visualHtml)}else if(path==="/fixture"){res.setHeader("Content-Type","text/html");res.end(html)}else if(["/account/account.css","/account/account.mjs","/discovery-pilot/pilot.css","/paraclete-pilot/experience.css","/paraclete-pilot/journey.css","/account/annual-cord.mjs","/experience/cord-texture/unwoven.png","/experience/cord-texture/strand-1.png","/experience/cord-texture/strand-2.png","/experience/cord-texture/strand-3.png"].includes(path)){res.setHeader("Content-Type",path.endsWith("css")?"text/css":path.endsWith("png")?"image/png":"text/javascript");res.end(await readFile("."+path))}else{res.writeHead(404);res.end()}}catch{res.writeHead(500);res.end()}});
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
-try{const child=spawn(process.env.CHROME_BIN||"google-chrome",["--headless","--no-sandbox","--disable-dev-shm-usage","--disable-gpu","--window-size=1600,1000","--virtual-time-budget=20000","--dump-dom","http://127.0.0.1:"+server.address().port]);let out="",err="";child.stdout.on("data",b=>out+=b);child.stderr.on("data",b=>err+=b);const timer=setTimeout(()=>child.kill(),40000);const code=await new Promise((r,j)=>{child.on("error",j);child.on("exit",r)});clearTimeout(timer);assert.equal(code,0,err.slice(-1000));const result=out.match(/<pre id="result">([^<]*)<\/pre>/)?.[1];assert.equal(result,"MOBILE_JOURNEY_BROWSER_PASS",result);console.log(result)}finally{server.close()}
+try{const child=spawn(process.env.CHROME_BIN||"google-chrome",["--headless","--no-sandbox","--disable-dev-shm-usage","--disable-gpu","--window-size=1600,1000","--virtual-time-budget=20000","--dump-dom","http://127.0.0.1:"+server.address().port]);let out="",err="";child.stdout.on("data",b=>out+=b);child.stderr.on("data",b=>err+=b);const timer=setTimeout(()=>child.kill(),40000);const code=await new Promise((r,j)=>{child.on("error",j);child.on("exit",r)});clearTimeout(timer);assert.equal(code,0,err.slice(-1000));const result=out.match(/<pre id="result">([^<]*)<\/pre>/)?.[1];assert.equal(result,"MOBILE_JOURNEY_BROWSER_PASS",result);console.log(result);
+ await mkdir("artifacts/cord-visual",{recursive:true});
+ for(const [label,size] of [["desktop","1536,1000"],["phone","390,900"]]){
+  const capture=spawn(process.env.CHROME_BIN||"google-chrome",["--headless","--no-sandbox","--disable-dev-shm-usage","--disable-gpu","--hide-scrollbars","--window-size="+size,"--force-device-scale-factor=1","--virtual-time-budget=5000","--screenshot=artifacts/cord-visual/"+label+".png","http://127.0.0.1:"+server.address().port+"/visual?view=sample"]);
+  let feedback="";capture.stderr.on("data",d=>feedback+=d);const timer=setTimeout(()=>capture.kill(),30000);const exit=await new Promise((r,j)=>{capture.on("error",j);capture.on("exit",r)});clearTimeout(timer);assert.equal(exit,0,feedback.slice(-1000));const file=await readFile("artifacts/cord-visual/"+label+".png");assert.ok(file.length>20000,"visual capture too small");
+ }
+}finally{server.close()}

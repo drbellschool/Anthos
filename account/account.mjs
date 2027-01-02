@@ -1,3 +1,4 @@
+import {annualProjection,drawCord,exampleRows,palettes,isColor} from "./annual-cord.mjs?v=1";
 const q=id=>document.getElementById(id),panes=["login","redeem","today","unavailable"];
 let busy=false,account=null,rawLink=null,month=null,pendingCommand=null,selectedWeek=null,refreshQueued=false,stale=false,yearView=null,cordMode="approved",sampleMode=new URLSearchParams(location.search).get("view")==="sample";
 const sampleAccess=sampleMode;
@@ -31,33 +32,69 @@ function clearMonth(){
 function summaryRow(parent,label,metric){
  const row=document.createElement("div"),name=document.createElement("span"),value=document.createElement("strong");name.textContent=label;value.textContent=metric.total?metric.done+" / "+metric.total:"Not assigned";row.append(name,value);parent.append(row);
 }
-function clearYear(){yearView=null;cordMode="approved";q("yearlyCord").hidden=true;q("yearSummary").replaceChildren();q("yearMonths").replaceChildren();q("liveCord").replaceChildren();q("monthChapterStats").replaceChildren();q("monthChapterStats").hidden=true;q("yearHistory").open=false}
-// Fictional display-only examples. Never posted to the account API or stored as completions.
+const paletteKey="anthos.customer.cord.colors.v1";
+let colors=palettes.coastal.slice();
+try{const saved=JSON.parse(localStorage.getItem(paletteKey));if(Array.isArray(saved)&&saved.length===3&&saved.every(isColor))colors=saved}catch{}
+const adaptive=matchMedia("(min-width: 1050px)");
+function adaptPanels(){document.querySelectorAll("[data-adaptive-panel]").forEach(panel=>panel.open=adaptive.matches)}
+adaptPanels();adaptive.addEventListener("change",adaptPanels);
+function clearYear(){yearView=null;cordMode="approved";q("yearlyCord").hidden=true;q("yearSummary").replaceChildren();q("yearMonths").replaceChildren();q("yearMonthRail").replaceChildren();q("yearMilestones").replaceChildren();q("liveCord").replaceChildren();q("yearDiveStatus").textContent="";q("yearCheckpointCount").textContent="0 / 96";q("monthChapterStats").replaceChildren();q("monthChapterStats").hidden=true;q("yearHistory").open=false;q("whisperInfo").hidden=true;document.querySelectorAll("[data-cord-mini]").forEach(el=>el.replaceChildren())}
+// Fictional display-only examples. Never submitted to the API.
 function makeYearSample(year){
  const metric=(done,total)=>({done,total});
- const monthExample=(n,done,shared,solo)=>({monthKey:year+"-"+String(n).padStart(2,"0")+"-01",milestones:metric(done,2),sharedPreview:{...metric(shared,7),mine:shared},soloPreview:metric(solo,7),approvedSharedPages:metric(shared,7)});
- return {year,assignedMonths:2,milestones:metric(3,4),sharedPreview:metric(11,14),soloPreview:metric(9,14),approvedSharedPages:metric(11,14),months:[monthExample(1,2,7,7),monthExample(2,1,4,2)]};
+ const monthExample=(n,done,solo)=>({monthKey:year+"-"+String(n).padStart(2,"0")+"-01",milestones:metric(done,2),sharedPreview:{...metric(7,7),mine:7},soloPreview:metric(solo,7),approvedSharedPages:metric(7,7),verifiedCheckpoints:8});
+ return {year,assignedMonths:2,milestones:metric(3,4),sharedPreview:metric(14,14),soloPreview:metric(9,14),approvedSharedPages:metric(14,14),months:[monthExample(1,2,7),monthExample(2,1,2)]};
 }
+function updateColors(){
+ document.querySelectorAll("[data-strand]").forEach(el=>el.value=colors[Number(el.dataset.strand)]);
+ document.querySelectorAll("[data-cord-palette]").forEach(el=>el.setAttribute("aria-pressed",String(palettes[el.dataset.cordPalette].every((v,i)=>v.toLowerCase()===colors[i].toLowerCase()))));
+}
+function applyColors(value){colors=value.slice();try{localStorage.setItem(paletteKey,JSON.stringify(colors))}catch{}updateColors();if(yearView)renderYear(yearView,month?.monthKey)}
+document.querySelectorAll("[data-cord-palette]").forEach(b=>b.addEventListener("click",()=>applyColors(palettes[b.dataset.cordPalette])));
+document.querySelectorAll("[data-strand]").forEach(input=>input.addEventListener("change",()=>{const next=colors.slice();next[Number(input.dataset.strand)]=input.value;if(next.every(isColor))applyColors(next)}));
+function jump(el){el.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});el.focus({preventScroll:true})}
+document.querySelectorAll("[data-account-nav]").forEach(b=>b.addEventListener("click",()=>{
+ const target=b.dataset.accountNav;
+ if(target==="year"){q("yearlyCord").scrollIntoView({block:"start"});return}
+ if(target==="whispers"){q("whisperInfo").hidden=false;q("whisperInfo").scrollIntoView({block:"center"});return}
+ if(target==="story"){q("yearHistory").open=true;q("yearHistory").scrollIntoView({block:"start"});return}
+ if(target==="dives"||target==="dates"){const step=q("monthRail").querySelector('button[data-week="'+(target==="dives"?2:3)+'"]');if(step)step.click()}
+ jump(q("monthlyJourney"));
+}));
 function renderYear(year,monthKey){
  if(!year){clearYear();return}
  yearView=year;const liveYear=year;year=sampleMode?makeYearSample(year.year):year;
- q("yearlyCord").hidden=false;q("yearLabel").textContent=year.year+" · "+year.assignedMonths+(sampleMode?" sample months":" assigned "+(year.assignedMonths===1?"month":"months"));
+ const annual=annualProjection(year),pilot=cordMode==="preview",display=pilot?year.sharedPreview:annual;
+ q("yearlyCord").hidden=false;q("yearLabel").textContent=year.year+" · "+(sampleMode?"2 SAMPLE MONTHS":year.assignedMonths+" ASSIGNED "+(year.assignedMonths===1?"MONTH":"MONTHS"));
  q("toggleYearSample").hidden=!sampleAccess;q("yearSampleNotice").hidden=!sampleMode;q("toggleYearSample").textContent=sampleMode?"Return to real progress":"See two sample months";
  q("yearHistory").querySelector("summary").textContent=sampleMode?"Sample monthly record":"Monthly record";
  if(sampleMode)q("yearHistory").open=true;
- q("approvedCord").setAttribute("aria-pressed",String(cordMode==="approved"));q("previewCord").setAttribute("aria-pressed",String(cordMode==="preview"));
- const metric=cordMode==="approved"?year.approvedSharedPages:year.sharedPreview;
- q("cordExplanation").textContent=sampleMode?"Fictional example: the percentage measures the 14 sample assigned pages, not the entire year. Colored braid follows the individual calendar months.":cordMode==="approved"?(metric.total?"Only assigned approved shared pages completed by both spouses color the cord.":"No finished comic editions are assigned yet. The approved cord will grow when genuine approved pages are completed."):"Actual script-preview chapters finished by both spouses. This is pilot progress, not approved comic completion.";
- // Rendering is supplementary; progress stays readable if the texture fails.
- if(window.AnthosCord?.mountLive)window.AnthosCord.mountLive(q("liveCord"),{months:year.months,year:year.year,mode:cordMode,sample:sampleMode});else q("liveCord").textContent=metric.total?metric.done+" / "+metric.total:"Not assigned";
+ q("approvedCord").setAttribute("aria-pressed",String(!pilot));q("previewCord").setAttribute("aria-pressed",String(pilot));
+ q("yearCheckpointCount").textContent=annual.done+" / 96";
+ q("yearDiveStatus").textContent=annual.complete+" of 12 Deep Dives complete"+(sampleMode?" · illustrative":"");
+ q("cordExplanation").textContent=pilot?"Pilot chapters finished by both spouses. These are not certified annual checkpoints.":sampleMode?"Two complete sample Deep Dives weave 16 of 96 checkpoints (17% of the full year).":"The full year contains 96 checkpoints. No final approved comic edition or eighth checkpoint verification is connected yet; pilot progress is separate.";
+ drawCord(q("liveCord"),{year:year.year,rows:annual.rows,done:display.done,total:display.total,colors,sample:sampleMode,pilot});
+ updateColors();
+ document.querySelectorAll("[data-cord-mini]").forEach(el=>{const done=Number(el.dataset.cordMini);drawCord(el,{rows:exampleRows(done),done,colors,mini:true})});
+ const marks=q("yearMilestones");marks.replaceChildren();
+ const discovery=sampleMode||month?.activities?.some(x=>x.kind==="discovery"&&x.state==="complete");
+ for(const [label,complete] of [["Discovery this month",discovery],["First Deep Dive",annual.complete>=1],["Three Deep Dives",annual.complete>=3],["Six Deep Dives",annual.complete>=6],["Nine Deep Dives",annual.complete>=9],["Yearly Cord complete",annual.complete===12]]){
+  const row=document.createElement("div"),icon=document.createElement("span"),name=document.createElement("span");row.className=complete?"achieved":"";icon.textContent=complete?"✓":"○";icon.setAttribute("aria-label",complete?"Complete":"Not complete");name.textContent=label;row.append(icon,name);marks.append(row)
+ }
+ const rail=q("yearMonthRail");rail.replaceChildren();
+ for(const m of annual.rows){
+  const el=document.createElement(m.month?"button":"div"),label=document.createElement("strong"),status=document.createElement("small");if(m.month){el.type="button";el.addEventListener("click",()=>{q("yearHistory").open=true;const row=q("yearMonths").querySelector('[data-month-key="'+m.month.monthKey+'"]');row?.scrollIntoView({block:"center"});row?.focus({preventScroll:true})})}
+  el.className="year-month-tile"+(m.checkpoints===8?" complete":m.checkpoints>0?" partial":"");label.textContent=m.name;status.textContent=m.month?m.checkpoints+"/8":"—";el.append(label,status);rail.append(el)
+ }
  const summary=q("yearSummary");summary.replaceChildren();
- if(sampleMode)summaryRow(summary,"Sample illustrated pages together",year.approvedSharedPages);
+ summaryRow(summary,sampleMode?"Sample annual checkpoints":"Verified annual checkpoints",annual);
  summaryRow(summary,"Assigned milestones together",year.milestones);
  summaryRow(summary,"Shared pilot chapters together",year.sharedPreview);
  summaryRow(summary,"My Solo pilot chapters",year.soloPreview);
  const history=q("yearMonths");history.replaceChildren();
  for(const m of year.months){
-  const row=document.createElement("div");row.className="year-month-row";const name=document.createElement("strong");name.textContent=new Intl.DateTimeFormat("en-US",{month:"long",timeZone:"UTC"}).format(new Date(m.monthKey+"T12:00:00Z"));row.append(name);if(sampleMode)summaryRow(row,"Sample illustrated pages",m.approvedSharedPages);summaryRow(row,"Milestones",m.milestones);summaryRow(row,"Shared pilot chapters",m.sharedPreview);summaryRow(row,"My Solo pilot chapters",m.soloPreview);history.append(row);
+  const row=document.createElement("div");row.className="year-month-row";row.dataset.monthKey=m.monthKey;row.tabIndex=-1;const name=document.createElement("strong");name.textContent=new Intl.DateTimeFormat("en-US",{month:"long",timeZone:"UTC"}).format(new Date(m.monthKey+"T12:00:00Z"));row.append(name);
+  summaryRow(row,"Annual checkpoints",{done:annual.rows.find(r=>r.month===m)?.checkpoints||0,total:8});summaryRow(row,"Milestones",m.milestones);summaryRow(row,"Shared pilot chapters",m.sharedPreview);summaryRow(row,"My Solo pilot chapters",m.soloPreview);history.append(row);
  }
  if(!year.months.length){const p=document.createElement("p");p.textContent="No months assigned yet.";history.append(p)}
  const monthStats=q("monthChapterStats");monthStats.replaceChildren();const m=liveYear.months.find(x=>x.monthKey===monthKey);monthStats.hidden=!m;

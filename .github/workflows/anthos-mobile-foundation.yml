@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: node --test tests/mobile-account.test.mjs tests/mobile-journey.test.mjs tests/mobile-handoff-privacy.test.mjs
+      - run: node --test tests/mobile-account.test.mjs tests/mobile-journey.test.mjs tests/mobile-handoff-privacy.test.mjs tests/yearly-cord-visual.test.mjs
       - name: PostgreSQL fixture role and existing pilot matrix
         env:
           PG_CONTAINER: ${{ job.services.postgres.id }}
@@ -37,3 +37,9 @@ jobs:
           cat docs/launch-readiness/mobile/mobile-fixture.sql docs/launch-readiness/mobile/mobile-foundation.sql docs/launch-readiness/mobile/mobile-matrix.sql docs/launch-readiness/mobile/monthly-journey-fixture.sql docs/launch-readiness/mobile/monthly-journey.sql docs/launch-readiness/mobile/monthly-journey-matrix.sql docs/launch-readiness/mobile/persistent-device-session.sql docs/launch-readiness/mobile/persistent-device-session-matrix.sql docs/launch-readiness/mobile/device-bound-handoffs.sql docs/launch-readiness/mobile/device-bound-handoffs-matrix.sql docs/launch-readiness/mobile/connected-deep-dives-fixture.sql docs/launch-readiness/mobile/connected-deep-dives.sql docs/launch-readiness/mobile/connected-deep-dives-matrix.sql docs/launch-readiness/mobile/yearly-cord-progress.sql docs/launch-readiness/mobile/yearly-cord-progress-matrix.sql | pg
       - name: Real mobile and desktop browser layout and state fixture
         run: node scripts/verify-mobile-journey-browser.mjs
+      - name: Upload synthetic visual verification screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: yearly-cord-visual
+          path: artifacts/cord-visual/*.png
+          retention-days: 5

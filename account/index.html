@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/discovery-pilot/pilot.css?v=7">
 <link rel="stylesheet" href="/paraclete-pilot/experience.css?v=8">
 <link rel="stylesheet" href="/paraclete-pilot/journey.css?v=6">
-<script src="/experience/yearly-cord.js?v=3" defer></script><link rel="stylesheet" href="/account/account.css?v=5"><script type="module" src="/account/account.mjs?v=6"></script>
+<link rel="stylesheet" href="/account/account.css?v=6"><script type="module" src="/account/account.mjs?v=7"></script>
 </head>
 <body class="paraclete-premium anthos-account no-nav">
 <div class="shell">
@@ -28,7 +28,53 @@
  <p id="syncStatus" role="status" aria-live="polite" hidden></p>
  <div class="account-greeting"><div class="pc-eyebrow">Today</div><h1 id="greeting"></h1><p id="pairStatus"></p></div>
  <div id="pairConsent" class="card" hidden><label class="check"><input id="agree" type="checkbox"><span>I agree to connect my Anthos account with my registered spouse. We each sign in separately; activities retain their existing sharing choices.</span></label><button class="btn" id="approve" type="button" disabled>Connect our accounts</button></div>
- <section id="journey" hidden><div class="monthly-column">
+ <section id="journey" hidden>
+ <section id="yearlyCord" class="yearly-customer" hidden aria-label="Yearly Cord">
+  <nav class="account-nav" aria-label="Your Anthos experience">
+   <button type="button" data-account-nav="year" aria-current="page">⌂ Our beginning</button>
+   <button type="button" data-account-nav="whispers">✧ Love Whispers</button>
+   <button type="button" data-account-nav="dates">↗ Date Adventures</button>
+   <button type="button" data-account-nav="dives">≋ Deep Dives</button>
+   <button type="button" data-account-nav="story">◌ Our story grows</button>
+  </nav>
+  <div class="cord-heading"><div class="pc-eyebrow" id="yearLabel"></div><h2>The Yearly Cord</h2><p class="year-kicker">A THREEFOLD JOURNEY · 12 DEEP DIVES · 96 CHECKPOINTS</p></div>
+  <div id="yearSampleNotice" class="sample-notice" hidden><strong>Sample view · January &amp; February.</strong> Fictional progress for illustration only. Your real monthly journey stays unchanged.</div>
+  <button id="toggleYearSample" class="btn secondary year-sample-toggle" type="button" hidden>See two sample months</button>
+  <div class="yearly-layout">
+   <aside class="yearly-aside yearly-left">
+    <details class="yearly-panel" data-adaptive-panel><summary>The Meaning</summary><div class="yearly-panel-body"><p>A visual journey of your shared commitment, one intentional learning experience at a time.</p><p class="yearly-scripture">“A cord of three strands is not quickly broken.” — Ecclesiastes 4:12</p></div></details>
+    <details class="yearly-panel" data-adaptive-panel><summary>The Three Strands</summary><div class="yearly-panel-body">
+     <div class="yearly-strand"><span class="strand-icon strand-heart">♥</span><div><strong>Gottman — Connection</strong><small>Turn toward, recognize bids, and learn repair.</small></div></div>
+     <div class="yearly-strand"><span class="strand-icon strand-growth">△</span><div><strong>Schnarch — Growth</strong><small>Remain grounded in yourself while staying connected.</small></div></div>
+     <div class="yearly-strand"><span class="strand-icon strand-discover">✦</span><div><strong>Aron — Discovery</strong><small>Stay curious through fresh, shared experiences.</small></div></div>
+    </div></details>
+    <details class="yearly-panel" data-adaptive-panel><summary>Customize Your Cord</summary><div class="yearly-panel-body">
+     <div class="yearly-color-row"><label>Strand 1<input type="color" data-strand="0" value="#1d8f9f" aria-label="Choose first cord color"></label><label>Strand 2<input type="color" data-strand="1" value="#cba777" aria-label="Choose second cord color"></label><label>Strand 3<input type="color" data-strand="2" value="#7fa28b" aria-label="Choose third cord color"></label></div>
+     <div class="yearly-palettes" role="group" aria-label="Cord color presets"><button type="button" data-cord-palette="original">Original</button><button type="button" data-cord-palette="heirloom">Heirloom</button><button type="button" data-cord-palette="evergreen">Evergreen</button><button type="button" data-cord-palette="coastal" aria-pressed="true">Coastal</button><button type="button" data-cord-palette="evening">Evening</button></div>
+     <p class="small">Colors are saved on this device only.</p>
+    </div></details>
+   </aside>
+   <div class="yearly-center">
+    <div class="yearly-ring-caption">A JOURNEY WOVEN ONE CHOICE AT A TIME</div>
+    <div class="cord-mode" role="group" aria-label="Choose progress view"><button id="approvedCord" class="btn secondary" type="button" aria-pressed="true">Yearly checkpoints</button><button id="previewCord" class="btn secondary" type="button" aria-pressed="false">Pilot chapters</button></div>
+    <div id="liveCord" class="live-cord" role="img"></div>
+    <div class="yearly-status" id="yearDiveStatus"></div>
+    <p id="cordExplanation" class="small"></p>
+    <button class="btn yearly-continue" type="button" data-account-nav="month">Continue our monthly journey</button>
+   </div>
+   <aside class="yearly-aside yearly-right">
+    <details class="yearly-panel" data-adaptive-panel><summary>The Mathematics</summary><div class="yearly-panel-body yearly-math">
+     <div><span>Deep Dives per Year</span><strong>12</strong></div><div><span>Checkpoints per Deep Dive</span><strong>8</strong></div><div><span>Braid Units (12 × 8)</span><strong>96</strong></div><div><span>Each Deep Dive</span><strong>8.33%</strong></div><div><span>Each Checkpoint</span><strong>3.75°</strong></div><div><span>Circle Completion</span><strong>360°</strong></div><div><span>Current Progress</span><strong id="yearCheckpointCount">0 / 96</strong></div>
+    </div></details>
+    <details class="yearly-panel" data-adaptive-panel><summary>Progress at a Glance</summary><div class="yearly-panel-body"><div class="yearly-mini-gallery"><div><div data-cord-mini="24"></div><strong>25%</strong><small>24 braid units</small></div><div><div data-cord-mini="48"></div><strong>50%</strong><small>48 braid units</small></div><div><div data-cord-mini="96"></div><strong>100%</strong><small>96 braid units</small></div></div><p class="small">Examples of how your yearly braid grows.</p></div></details>
+    <details class="yearly-panel" data-adaptive-panel><summary>Key Milestones</summary><div class="yearly-panel-body yearly-milestones" id="yearMilestones"></div></details>
+   </aside>
+  </div>
+  <div class="yearly-month-rail"><h3>Deep Dive Progress</h3><div id="yearMonthRail" aria-label="Monthly checkpoint progress"></div></div>
+  <div class="yearly-records"><div class="year-summary" id="yearSummary"></div><details id="yearHistory" class="account-options"><summary>Monthly record</summary><div id="yearMonths"></div></details></div>
+  <section id="whisperInfo" class="yearly-panel whisper-info" hidden><h3>Love Whispers</h3><p>Love Whispers arrive through your Anthos text conversation when assigned. A web journal is not connected yet.</p></section>
+ </section>
+ <div class="monthly-column" id="monthlyJourney" tabindex="-1">
   <div class="month-head"><div><div class="pc-eyebrow">Our monthly journey</div><h2 id="monthTitle">Our journey</h2></div><span id="monthState" class="pill neutral"></span></div>
   <div id="monthLoading"><p>Checking your saved month…</p></div>
   <div id="monthStart" hidden><p>Start this month with your eligible existing activities. Your spouse will see the same assignments; current answers and invitations stay unchanged.</p><p class="small">Calendar time zone: <strong id="zoneLabel"></strong></p><button class="btn" id="startMonth" type="button">Start our month</button></div>
@@ -49,16 +95,7 @@
   </div>
   <details id="existingActivities"><summary>Existing invitations</summary><p id="empty" hidden>No current active invitations.</p><div id="activities"></div></details>
  </div>
- <section id="yearlyCord" class="yearly-customer" hidden aria-label="Yearly Cord">
-  <div class="cord-heading"><div class="pc-eyebrow" id="yearLabel"></div><h2>The Yearly Cord</h2><p class="small">A cord of three strands is not quickly broken. · Ecclesiastes 4:12</p></div>
-  <button id="toggleYearSample" class="btn secondary year-sample-toggle" type="button" hidden>See two sample months</button>
-  <p id="yearSampleNotice" class="sample-notice" hidden><strong>Sample view · January &amp; February.</strong> Fictional progress for illustration only. Your real monthly journey and saved records are unchanged.</p>
-  <div class="cord-mode" role="group" aria-label="Choose progress view"><button id="approvedCord" class="btn secondary" type="button" aria-pressed="true">Approved pages</button><button id="previewCord" class="btn secondary" type="button" aria-pressed="false">Pilot chapters</button></div>
-  <div id="liveCord" class="live-cord" role="img"></div>
-  <p id="cordExplanation" class="small"></p>
-  <div class="year-summary" id="yearSummary"></div>
-  <details id="yearHistory" class="account-options"><summary>Monthly record</summary><div id="yearMonths"></div></details>
- </section>
+
  </section>
  <button id="refresh" type="button" class="btn secondary">Refresh status</button>
  <details id="accountSettings" class="account-options"><summary>Account settings</summary><div id="withdraw" hidden><button id="disconnect" class="btn secondary" type="button">Disconnect accounts</button><div id="confirm" class="confirm" hidden><p>This stops the dashboard connection for both spouses. Existing activities and records are not deleted.</p><button class="btn" id="confirmDisconnect" type="button">Confirm disconnect</button><button id="cancelDisconnect" class="btn secondary" type="button">Cancel</button></div></div>
