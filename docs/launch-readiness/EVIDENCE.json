@@ -3,24 +3,24 @@
   "asOf": "2027-01-01",
   "baseline": {
     "environment": "production — last independently audited deployment before next development increment",
-    "sha": "0d90ccb367b97543a58a8fb94ee166f20f298601",
+    "sha": "2eb4fab9a4830b0f9d54f2c839d11a2b68ea2fc9",
     "branch": "feature/anthos-5-fidelity",
     "mainSha": "3f434ba2f2ba0c567c8fd9fed6064ac5d320a3af",
-    "mainBehind": 502,
+    "mainBehind": 503,
     "mainAhead": 0,
-    "deployment": "dpl_DwS3CyXSfGKBdaVVcsXemBoqXiew",
-    "deploymentUrl": "https://threefold-preview-rgqjg3pfv-the-mind-s-eye.vercel.app/account/",
-    "reviewBranch": "release/anthos-device-bound-handoffs",
-    "note": "Pinned actual reconnect/recovery release, confirmed READY at anthos.love; subsequent exact CI and deployment evidence in canonical issue #4. Paid release remains blocked.",
+    "deployment": "dpl_9793fHaEp7Bq8prKKNTPuSFCrZX3",
+    "deploymentUrl": "https://anthos.love/account/",
+    "reviewBranch": "release/anthos-connected-deep-dives",
+    "note": "Pinned independently checked device-bound handoff production baseline. Connected Deep Dive preview candidate is not certified or approved; exact candidate CI and deployment evidence recorded in issue #4.",
     "previousRollback": {
-      "sha": "e6ebb93c0ec1bbae86f03d58e0b0b6479425eba9",
-      "tree": "e21a9591593057447f459b956cdb8b3453fd5331",
-      "deployment": "dpl_BFXCbAbqdStysCv2V3c3PCpJZQKp",
+      "sha": "0d90ccb367b97543a58a8fb94ee166f20f298601",
+      "tree": "9cbd313d4a3c8b79171d9312f515c8ba19ec0f8c",
+      "deployment": "dpl_DwS3CyXSfGKBdaVVcsXemBoqXiew",
       "state": "READY",
       "rollbackCandidate": true,
-      "verification": "Preceding production deployment retained; actual rollback not exercised."
+      "verification": "Preceding release retained; rollback not exercised."
     },
-    "tree": "9cbd313d4a3c8b79171d9312f515c8ba19ec0f8c"
+    "tree": "7e4cc9e5a4aa17b7ed6a29d824377099f1defc09"
   },
   "events": [
     {
@@ -992,6 +992,86 @@
       "blocker": "Certified seven-page editions and yearly aggregation not wired.",
       "nextAction": "Connect assigned certified editions and actual page evidence.",
       "link": "https://github.com/drbellschool/Anthos/issues/4"
+    },
+    {
+      "id": "R05",
+      "contract": "2027-v1",
+      "criterion": "Negative authorization matrix: unauthenticated, partner, unrelated couple, retired token and admin; verify private Solo/AI drafts, assets and export.",
+      "sha": "2eb4fab9a4830b0f9d54f2c839d11a2b68ea2fc9",
+      "environment": "Production baseline audit; pending candidate tracked separately",
+      "timestamp": "2027-01-02T03:43:00Z",
+      "verifier": "Device-bound release CI and production catalog read-only audit",
+      "approval": null,
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Device-bound mobile handoff negative matrix passed; no customer ID can be selected by the browser.",
+      "blocker": "Device-bound integrated handoff fix, all product private routes/assets/export remain open.",
+      "nextAction": "Verify exact browser handoff and cross-couple/private route matrix.",
+      "link": "https://github.com/drbellschool/Anthos/issues/4"
+    },
+    {
+      "id": "R06",
+      "contract": "2027-v1",
+      "criterion": "Explicit share/withdraw and safe link policies; leave/unlink and deletion/export flow; inspect actual data retention, keys, storage and service endpoints.",
+      "sha": "2eb4fab9a4830b0f9d54f2c839d11a2b68ea2fc9",
+      "environment": "Production baseline audit; pending candidate tracked separately",
+      "timestamp": "2027-01-02T03:43:00Z",
+      "verifier": "Device-bound release CI and production catalog read-only audit",
+      "approval": null,
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Consent withdrawal and fresh reconsent invalidate earlier account handoffs, verified in SQL; full retention/deletion still pending.",
+      "blocker": "Reconsent invalidation, legacy invitation scope, export/deletion and retention incomplete.",
+      "nextAction": "Enforce current consent epoch for account handoffs; verify lifecycle.",
+      "link": "https://github.com/drbellschool/Anthos/issues/4"
+    },
+    {
+      "id": "R07",
+      "contract": "2027-v1",
+      "criterion": "Signed-in Today entry: start/resume next activity with partner pending/paused states; mobile 360/390/430px, keyboard navigation, no dead-end links.",
+      "sha": "2eb4fab9a4830b0f9d54f2c839d11a2b68ea2fc9",
+      "environment": "Production baseline audit; pending candidate tracked separately",
+      "timestamp": "2027-01-02T03:43:00Z",
+      "verifier": "Device-bound release CI and production catalog read-only audit",
+      "approval": null,
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Production device-bound handoff release independently READY; connected Deep Dive preview candidate prepared but not yet verified against deployed accounts.",
+      "blocker": "Authenticated founder device review and full activity handoff acceptance pending.",
+      "nextAction": "Verify actual resume using each spouse's phone.",
+      "link": "https://github.com/drbellschool/Anthos/issues/4"
+    },
+    {
+      "id": "R08",
+      "contract": "2027-v1",
+      "criterion": "One durable couple/month state model; idempotent events and week transitions; both devices resume correctly after reload, expiry, offline retry, timezone changes.",
+      "sha": "2eb4fab9a4830b0f9d54f2c839d11a2b68ea2fc9",
+      "environment": "Production baseline audit; pending candidate tracked separately",
+      "timestamp": "2027-01-02T03:43:00Z",
+      "verifier": "Device-bound release CI and production catalog read-only audit",
+      "approval": null,
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Actual month has two assigned owning sources. Preview progress adapter candidate connects existing Discovery assignments without inventing records.",
+      "blocker": "Actual two-device acceptance, other owning-source adapters and month transitions remain open.",
+      "nextAction": "Connect certified activities, confirm live both-device resume and timezone transitions.",
+      "link": "https://github.com/drbellschool/Anthos/issues/4"
+    },
+    {
+      "id": "R09",
+      "contract": "2027-v1",
+      "criterion": "Reconcile yearly progress denominator with seven-page editions and approved monthly milestones. Remove preview sliders/fake counts from signed-in UI; keep design demo labeled separately.",
+      "sha": "2eb4fab9a4830b0f9d54f2c839d11a2b68ea2fc9",
+      "environment": "Production baseline audit; pending candidate tracked separately",
+      "timestamp": "2027-01-02T03:43:00Z",
+      "verifier": "Device-bound release CI and production catalog read-only audit",
+      "approval": null,
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Production audit shows 120 comic workspaces but zero published immutable editions, zero compilations, and zero active comic pilots. Preview chapters must not be counted as certified milestones.",
+      "blocker": "Certified seven-page editions and yearly aggregation not wired.",
+      "nextAction": "Connect assigned certified editions and actual page evidence.",
+      "link": "https://github.com/drbellschool/Anthos/issues/4"
     }
   ],
   "operations": {
@@ -1140,9 +1220,9 @@
     "note": "Audit snapshot, not live counters. Stored paths are not visual acceptance; launch assortment requires owner approval."
   },
   "ci": {
-    "general": "https://github.com/drbellschool/Anthos/actions/runs/53153886552",
-    "fidelity": "https://github.com/drbellschool/Anthos/actions/runs/53153886489",
-    "passed": 895,
+    "general": "https://github.com/drbellschool/Anthos/actions/runs/53163525865",
+    "fidelity": "https://github.com/drbellschool/Anthos/actions/runs/53163525823",
+    "passed": 897,
     "failed": 0,
     "skipped": 11,
     "legacyGate": "Blocked: Atlas certification and aggregate paid release remain red",
@@ -1489,6 +1569,27 @@
         "verification": "Metadata independently checked; traffic rollback not exercised."
       },
       "tree": "e21a9591593057447f459b956cdb8b3453fd5331"
+    },
+    {
+      "environment": "production — last independently audited deployment before next development increment",
+      "sha": "0d90ccb367b97543a58a8fb94ee166f20f298601",
+      "branch": "feature/anthos-5-fidelity",
+      "mainSha": "3f434ba2f2ba0c567c8fd9fed6064ac5d320a3af",
+      "mainBehind": 502,
+      "mainAhead": 0,
+      "deployment": "dpl_DwS3CyXSfGKBdaVVcsXemBoqXiew",
+      "deploymentUrl": "https://threefold-preview-rgqjg3pfv-the-mind-s-eye.vercel.app/account/",
+      "reviewBranch": "release/anthos-device-bound-handoffs",
+      "note": "Pinned actual reconnect/recovery release, confirmed READY at anthos.love; subsequent exact CI and deployment evidence in canonical issue #4. Paid release remains blocked.",
+      "previousRollback": {
+        "sha": "e6ebb93c0ec1bbae86f03d58e0b0b6479425eba9",
+        "tree": "e21a9591593057447f459b956cdb8b3453fd5331",
+        "deployment": "dpl_BFXCbAbqdStysCv2V3c3PCpJZQKp",
+        "state": "READY",
+        "rollbackCandidate": true,
+        "verification": "Preceding production deployment retained; actual rollback not exercised."
+      },
+      "tree": "9cbd313d4a3c8b79171d9312f515c8ba19ec0f8c"
     }
   ],
   "activeFocus": 1,

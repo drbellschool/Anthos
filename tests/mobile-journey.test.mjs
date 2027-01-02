@@ -27,3 +27,21 @@ test("no browser completion action, no fake unassigned progress, no cross-origin
  assert.equal((await fn(make({action:"journey-complete"}))).status,400);assert.equal((await fn(make({action:"journey-status"},{cookie:""}))).status,401);assert.equal((await fn(make({action:"journey-status"},{origin:"https://other.test"}))).status,403);assert.equal(count,0);
  assert.deepEqual(await (await fn(make({action:"journey-status"}))).json(),{ok:true,monthState:"not-assigned",activities:[]});
 });
+test("Deep Dive previews are projected without raw assignments or spouse solo progress and never inflate certified milestones",async()=>{
+ const fn=createMobileAccountHandler(env,async()=>Response.json({...out,nextKind:"shared-preview",deepDives:[
+  {kind:"shared-preview",state:"continue",available:true,completedChapters:3,totalChapters:7,assignment:"secret"},
+  {kind:"solo-preview",state:"waiting-shared",available:false,completedChapters:7,totalChapters:7,partnerProgress:7},
+  {kind:"foreign",state:"complete",available:true,completedChapters:7,totalChapters:7}
+ ]}));
+ const b=await (await fn(make({action:"journey-status"}))).json();
+ assert.deepEqual(b.deepDives,[{kind:"shared-preview",state:"continue",available:true,completedChapters:3,totalChapters:7},{kind:"solo-preview",state:"waiting-shared",available:false,completedChapters:null,totalChapters:null}]);
+ assert.deepEqual(b.shared,{done:1,total:2});assert.equal(b.comicAssigned,false);assert.equal(b.nextKind,"shared-preview");
+});
+test("Deep Dive handoffs are fixed actor-bound routes with no caller-selected pilot",async()=>{
+ let body;const fn=createMobileAccountHandler(env,async(u,o)=>{body=JSON.parse(o.body);return Response.json({ok:true})});
+ for(const kind of ["shared-preview","solo-preview"]){
+  const b=await (await fn(make({action:"journey-open",monthKey:"2027-01-01",kind,actor:"forged",pilotId:"forged"}))).json();
+  assert.equal(b.path.split("#")[0],"/discovery-pilot/?activity="+kind.slice(0,-8));
+  assert.deepEqual(body.p_payload,{sessionHash:sha(token),monthKey:"2027-01-01",kind,handoffHash:sha(b.path.split("#")[1])});
+ }
+});

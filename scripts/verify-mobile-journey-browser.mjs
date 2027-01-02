@@ -4,11 +4,11 @@ import {createServer} from "node:http";
 import {spawn} from "node:child_process";
 import assert from "node:assert/strict";
 const script=String.raw`
-let state="not-assigned",rev=0,signed=true,offline=false,loseResponse=false,lastCommand=null,mutations=0,replays=0;const alreadyLinked=!!location.hash;
+let dives=[],state="not-assigned",rev=0,signed=true,offline=false,loseResponse=false,lastCommand=null,mutations=0,replays=0;const alreadyLinked=!!location.hash;
 const q=id=>document.getElementById(id),vis=id=>!q(id).hidden;
 const ok=b=>Response.json(b),fail=()=>Response.json({error:"Sign in"},{status:401});
 const account=()=>({ok:true,name:"Fixture A",pairState:"linked",partnerName:"Fixture B",pairRevision:2,activities:[{kind:"discovery",state:"awaiting-partner"},{kind:"paraclete",state:"continue"}]});
-const journey=()=>state==="not-assigned"?{ok:true,monthState:state,activities:[]}:{ok:true,monthState:state,monthKey:"2027-01-01",zone:"America/Chicago",revision:rev,shared:{done:1,total:2},comicAssigned:false,nextKind:state==="paused"?null:"paraclete",activities:[{kind:"discovery",week:1,state:"complete",available:true},{kind:"paraclete",week:3,state:"continue",available:true}]};
+const journey=()=>state==="not-assigned"?{ok:true,monthState:state,activities:[]}:{ok:true,monthState:state,monthKey:"2027-01-01",zone:"America/Chicago",revision:rev,shared:{done:1,total:2},comicAssigned:false,deepDives:dives,nextKind:state==="paused"?null:"paraclete",activities:[{kind:"discovery",week:1,state:"complete",available:true},{kind:"paraclete",week:3,state:"continue",available:true}]};
 window.fetch=async(url,opts)=>{const b=JSON.parse(opts.body);if(offline)throw new TypeError("Network unavailable");if(!signed)return fail();if(b.action==="status")return ok(account());if(b.action==="journey-status")return ok(journey());if(b.action==="journey-start"){if(!b.confirm||!b.zone)throw Error("invalid start");state="assigned";return ok(journey())}if(["journey-pause","journey-unpause"].includes(b.action)){if(lastCommand?.id===b.commandId){check(lastCommand.action===b.action&&lastCommand.revision===b.expectedRevision,"replay changed command");replays++;return ok(journey())}if(b.expectedRevision!==rev||!b.commandId||b.monthKey!=="2027-01-01")throw Error("invalid command");lastCommand={id:b.commandId,action:b.action,revision:b.expectedRevision};state=b.action==="journey-pause"?"paused":"assigned";rev++;mutations++;if(loseResponse){loseResponse=false;throw new TypeError("Response lost")}return ok(journey())}if(b.action==="signout"){signed=false;return ok({ok:true})}return fail()};
 const wait=async(fn,msg)=>{for(let i=0;i<160;i++){if(fn())return;await new Promise(r=>setTimeout(r,25))}throw Error(msg)};
 const check=(x,m)=>{if(!x)throw Error(m)};
@@ -24,7 +24,7 @@ document.addEventListener("DOMContentLoaded",async()=>{try{
  check(!q("headerPair").hidden&&q("ownAvatar").textContent==="FA","spouse header");
  const steps=q("monthRail").querySelectorAll("button");
  steps[1].click();check(q("monthDetail").textContent.includes("Not assigned yet")&&!q("monthDetail").querySelector("button"),"unassigned shared activity invented");
- steps[2].click();check(q("monthDetail").textContent.includes("Solo Deep Dive: not assigned yet")&&q("monthDetail").querySelector("button"),"planning and solo state");
+ steps[2].click();check(q("monthDetail").textContent.includes("Solo Deep Dive · Not assigned yet")&&q("monthDetail").querySelector("button"),"planning and solo state");
  steps[0].click();check(q("monthDetail").textContent.includes("Both submissions complete")&&q("monthDetail").querySelector("button"),"existing completed activity");
  steps[2].click();
  check(q("nextUp").textContent.includes("Paraclete"),"next activity");
@@ -50,6 +50,14 @@ document.addEventListener("DOMContentLoaded",async()=>{try{
  check(q("monthDetail").textContent.includes("Solo Deep Dive & planning")&&q("monthRail").querySelector('button[data-week="3"]').getAttribute("aria-pressed")==="true","selection lost on sync");
  check(document.activeElement?.dataset?.week==="3","keyboard rail focus lost on sync");
  check(q("journeySettings").open,"settings collapsed on sync");
+ // Source-backed preview statuses do not change the certified milestone counter.
+ dives=[{kind:"shared-preview",state:"continue",available:true,completedChapters:3,totalChapters:7},{kind:"solo-preview",state:"waiting-shared",available:false,completedChapters:null,totalChapters:null}];
+ q("refresh").click();await wait(()=>q("monthRail").textContent.includes("Preview"),"preview source refresh");
+ q("monthRail").querySelector('button[data-week="2"]').click();
+ check(q("monthDetail").textContent.includes("3 of 7")&&q("monthDetail").textContent.includes("final comic edition not published")&&q("monthDetail").querySelector("button").textContent.includes("Shared Deep Dive preview"),"shared preview and explicit draft labeling");
+ q("monthRail").querySelector('button[data-week="3"]').click();
+ check(q("monthDetail").textContent.includes("Finish the Shared Deep Dive together first")&&!q("monthDetail").textContent.includes("Continue Solo Deep Dive preview"),"solo lock");
+ check(q("progressLabel").textContent==="1 of 2 assigned milestones complete","draft advanced certified progress");
  // Revocation on refresh must clear the signed-in DOM just like signout.
  if(innerWidth===430){signed=false;window.dispatchEvent(new Event("online"));await wait(()=>vis("login"),"revoked session")}
  else{q("accountSettings").open=true;q("signout").click();await wait(()=>vis("login"),"signout")}

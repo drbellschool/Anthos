@@ -23,7 +23,7 @@ function render(a){account=a;show("today");q("greeting").textContent="Hello, "+a
  const status=document.createElement("p");status.textContent=item.state==="complete"?(item.kind==="discovery"?"Both submissions complete":"Plan finalized"):item.state==="awaiting-partner"?"Waiting for your spouse":"Continue your activity";
  const b=document.createElement("button");b.type="button";b.className="btn secondary";b.textContent=item.state==="complete"?"Open activity":"Resume activity";b.addEventListener("click",()=>act(async()=>{const r=await call("resume",{kind:item.kind});if(!/^\/discovery-pilot\/#[-_A-Za-z0-9]{43}$/.test(r.path))throw Error("Activity unavailable.");location.assign(r.path)}));row.append(title,status,b);list.append(row)}
 }
-const kindName=k=>k==="discovery"?"Discovery":"Paraclete planning";
+const kindName=k=>({discovery:"Discovery",paraclete:"Paraclete planning","shared-preview":"Shared Deep Dive preview","solo-preview":"Solo Deep Dive preview"}[k]||"Activity");
 function clearMonth(){
  month=null;pendingCommand=null;selectedWeek=null;q("monthDetail").replaceChildren();q("journeySettings").open=false;q("monthTitle").textContent="Our journey";q("monthState").textContent="";q("monthLoading").hidden=false;q("monthLoading").replaceChildren(document.createTextNode("Checking your saved month…"));q("monthStart").hidden=true;q("monthAssigned").hidden=true;q("monthRail").replaceChildren();q("nextUp").textContent="";q("nextUp").hidden=true;q("progressLabel").textContent="";q("progressPercent").textContent="";q("progressBar").value=0;q("existingActivities").open=false;
 }
@@ -40,12 +40,14 @@ function renderMonth(v){
  q("progressBar").max=Math.max(1,total);q("progressBar").value=done;
  q("nextUp").hidden=paused||!v.nextKind;q("nextUp").textContent=v.nextKind?"Next up · "+kindName(v.nextKind):"";
  q("togglePause").textContent=paused?"Resume our dashboard":"Pause our dashboard";
- const weeks=[{week:1,title:"Discovery",label:"Discovery",kind:"discovery"},{week:2,title:"Shared Deep Dive",label:"Shared Deep Dive"},{week:3,title:"Solo Deep Dive & planning",label:"Solo & planning",kind:"paraclete"},{week:4,title:"Shared adventure",label:"Adventure"}];
- if(selectedWeek===null)selectedWeek=weeks.find(w=>w.kind&&w.kind===v.nextKind)?.week??weeks.find(w=>v.activities.some(a=>a.kind===w.kind))?.week??1;
+ const weeks=[{week:1,title:"Discovery",label:"Discovery",kind:"discovery"},{week:2,title:"Shared Deep Dive",label:"Shared Deep Dive",kind:"shared-preview"},{week:3,title:"Solo Deep Dive & planning",label:"Solo & planning",kind:"paraclete"},{week:4,title:"Shared adventure",label:"Adventure"}];
+ if(selectedWeek===null)selectedWeek=(v.nextKind==="solo-preview"?3:weeks.find(w=>w.kind&&w.kind===v.nextKind)?.week)??weeks.find(w=>[...v.activities,...(v.deepDives||[])].some(a=>a.kind===w.kind))?.week??1;
  const rail=q("monthRail");rail.replaceChildren();
- const statusText=activity=>!activity?"Not assigned yet":activity.state==="complete"?(activity.kind==="discovery"?"Both submissions complete":"Plan finalized"):activity.state==="awaiting-partner"?"Waiting for your spouse":activity.state==="unavailable"?"Invitation ended · saved record retained":"Ready to continue";
- const shortStatus=activity=>!activity?"Unassigned":activity.state==="complete"?"Complete":activity.state==="awaiting-partner"?"Waiting":activity.state==="unavailable"?"Unavailable":"In progress";
- const activityFor=w=>w.kind?v.activities.find(x=>x.kind===w.kind):null;
+ const previewFor=k=>(v.deepDives||[]).find(x=>x.kind===k);
+ const previewText=x=>!x?"Not assigned yet":({"waiting-discovery":"Finish Discovery together to unlock your story.","waiting-shared":"Finish the Shared Deep Dive together first.","awaiting-content":"Story content is not ready yet.",unavailable:"Story preview unavailable.",continue:"Your chapters: "+x.completedChapters+" of 7",complete:"Preview chapters completed", "awaiting-partner":"You finished the preview; waiting for your spouse."}[x.state]||"Not assigned yet");
+ const statusText=activity=>activity?.kind?.endsWith("-preview")?previewText(activity):!activity?"Not assigned yet":activity.state==="complete"?(activity.kind==="discovery"?"Both submissions complete":"Plan finalized"):activity.state==="awaiting-partner"?"Waiting for your spouse":activity.state==="unavailable"?"Invitation ended · saved record retained":"Ready to continue";
+ const shortStatus=activity=>activity?.kind?.endsWith("-preview")?(activity.available?"Preview":"Locked"):!activity?"Unassigned":activity.state==="complete"?"Complete":activity.state==="awaiting-partner"?"Waiting":activity.state==="unavailable"?"Unavailable":"In progress";
+ const activityFor=w=>w.kind?[...v.activities,...(v.deepDives||[])].find(x=>x.kind===w.kind):null;
  const controls=[];
  function showWeek(w){
   selectedWeek=w.week;
@@ -56,14 +58,20 @@ function renderMonth(v){
   const badge=document.createElement("span");badge.className="pill"+(activity?.state==="complete"?"":" neutral");badge.textContent=shortStatus(activity);head.append(kicker,badge);
   const title=document.createElement("h2");title.textContent=w.title;
   const status=document.createElement("p");status.textContent=(w.kind==="paraclete"?"Planning · ":"")+statusText(activity);panel.append(head,title,status);
-  if(w.week===3){const solo=document.createElement("p");solo.textContent="Solo Deep Dive: not assigned yet";panel.append(solo)}
-  if(activity?.available){const b=document.createElement("button");b.type="button";b.className="btn"+(paused?" secondary":"");b.textContent=activity.state==="complete"?"Open "+kindName(activity.kind):"Continue "+kindName(activity.kind);b.addEventListener("click",()=>act(async()=>{const r=await call("journey-open",{monthKey:v.monthKey,kind:activity.kind});if(!/^\/discovery-pilot\/#[-_A-Za-z0-9]{43}$/.test(r.path))throw Error("Activity unavailable.");location.assign(r.path)}));panel.append(b)}
+  function openActivity(item){
+   if(!item?.available)return;
+   const b=document.createElement("button");b.type="button";b.className="btn"+(paused?" secondary":"");b.textContent=(item.state==="complete"?"Open ":"Continue ")+kindName(item.kind);
+   b.addEventListener("click",()=>act(async()=>{const r=await call("journey-open",{monthKey:v.monthKey,kind:item.kind});const prefix="/discovery-pilot/"+(item.kind.endsWith("-preview")?"?activity="+item.kind.slice(0,-8):"")+"#";if(typeof r.path!=="string"||!r.path.startsWith(prefix)||!/^[-_A-Za-z0-9]{43}$/.test(r.path.slice(prefix.length)))throw Error("Activity unavailable.");location.assign(r.path)}));panel.append(b);
+  }
+  if(w.week===2&&activity?.available){const p=document.createElement("p");p.textContent="Script preview · final comic edition not published. Preview progress is separate from monthly milestones.";panel.append(p)}
+  if(w.week===3){const solo=previewFor("solo-preview"),p=document.createElement("p");p.textContent="Solo Deep Dive · "+previewText(solo);panel.append(p);if(solo?.available){const note=document.createElement("p");note.textContent="Your private script preview · final comic edition not published.";panel.append(note);openActivity(solo)}}
+  openActivity(activity);
  }
  for(const w of weeks){
   const activity=activityFor(w),row=document.createElement("li"),b=document.createElement("button");
-  b.type="button";b.dataset.week=String(w.week);b.className="btn pc-journey-step"+(activity?.state==="complete"?" done":"");b.setAttribute("aria-label","Week "+w.week+", "+w.title+", "+statusText(activity));b.setAttribute("aria-controls","monthDetail");
-  if(!paused&&activity?.kind===v.nextKind)b.setAttribute("aria-current","step");
-  const dot=document.createElement("span");dot.className="pc-journey-dot";dot.textContent=activity?.state==="complete"?"✓":String(w.week);
+  b.type="button";b.dataset.week=String(w.week);b.className="btn pc-journey-step"+(activity?.state==="complete"&&!activity.kind.endsWith("-preview")?" done":"");b.setAttribute("aria-label","Week "+w.week+", "+w.title+", "+statusText(activity));b.setAttribute("aria-controls","monthDetail");
+  if(!paused&&(activity?.kind===v.nextKind||w.week===3&&v.nextKind==="solo-preview"))b.setAttribute("aria-current","step");
+  const dot=document.createElement("span");dot.className="pc-journey-dot";dot.textContent=activity?.state==="complete"&&!activity.kind.endsWith("-preview")?"✓":String(w.week);
   const label=document.createElement("span");label.className="pc-journey-label";label.textContent=w.label;
   const status=document.createElement("span");status.className="rail-status";status.textContent=shortStatus(activity);
   b.append(dot,label,status);row.append(b);rail.append(row);controls.push({w,button:b});b.addEventListener("click",()=>showWeek(w));

@@ -91,17 +91,23 @@ export function createMobileAccountHandler(env=process.env,fetcher=fetch){
      payload.commandId=body.commandId;payload.expectedRevision=body.expectedRevision;
     }
     if(action==="journey-open"){
-     if(!["discovery","paraclete"].includes(body.kind))return json({error:"Invalid activity."},400);
+     if(!["discovery","paraclete","shared-preview","solo-preview"].includes(body.kind))return json({error:"Invalid activity."},400);
      const ticket=newToken();await rpc(c,action,{...payload,kind:body.kind,handoffHash:hash(ticket)},fetcher);
-     return json({ok:true,path:"/discovery-pilot/#"+ticket});
+     return json({ok:true,path:"/discovery-pilot/"+(body.kind.endsWith("-preview")?"?activity="+body.kind.slice(0,-8):"")+"#"+ticket});
     }
     const v=await rpc(c,action,payload,fetcher);
     if(v.monthState==="not-assigned")return json({ok:true,monthState:"not-assigned",activities:[]});
     if(!["assigned","paused"].includes(v.monthState)||typeof v.monthKey!=="string"||!month.test(v.monthKey)||typeof v.zone!=="string"||!Number.isSafeInteger(v.revision)||v.revision<0)return json({error:"Journey service unavailable."},503);
     const activities=Array.isArray(v.activities)?v.activities.filter(x=>["discovery","paraclete"].includes(x.kind)&&[1,3].includes(x.week)&&["complete","continue","awaiting-partner","unavailable"].includes(x.state)).map(x=>({kind:x.kind,week:x.week,state:x.state,available:x.available===true})):[];
+    const deepDives=["shared-preview","solo-preview"].flatMap(kind=>{
+     const x=Array.isArray(v.deepDives)?v.deepDives.find(y=>y?.kind===kind):null;
+     if(!x||!["waiting-discovery","waiting-shared","awaiting-content","unavailable","continue","complete","awaiting-partner"].includes(x.state))return [];
+     const available=x.available===true&&["continue","complete","awaiting-partner"].includes(x.state)&&Number.isInteger(x.completedChapters)&&x.completedChapters>=0&&x.completedChapters<=7&&x.totalChapters===7;
+     return [{kind,state:available||!["continue","complete","awaiting-partner"].includes(x.state)?x.state:"unavailable",available,completedChapters:available?x.completedChapters:null,totalChapters:available?7:null}];
+    });
     return json({ok:true,monthState:v.monthState,monthKey:v.monthKey,zone:v.zone,revision:v.revision,planVersion:"continuation-v1",
      shared:{done:activities.filter(x=>x.state==="complete").length,total:activities.length},comicAssigned:false,
-     nextKind:activities.some(x=>x.kind===v.nextKind&&x.available&&x.state!=="complete")?v.nextKind:null,activities});
+     nextKind:[...activities,...deepDives].some(x=>x.kind===v.nextKind&&x.available&&x.state!=="complete")?v.nextKind:null,activities,deepDives});
    }
    const out=await rpc(c,action,payload,fetcher);
    // Defensive fixed response projection. Identity, hashes, contacts and raw
