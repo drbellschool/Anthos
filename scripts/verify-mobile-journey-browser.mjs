@@ -13,7 +13,7 @@ window.fetch=async(url,opts)=>{const b=JSON.parse(opts.body);if(offline)throw ne
 const wait=async(fn,msg)=>{for(let i=0;i<160;i++){if(fn())return;await new Promise(r=>setTimeout(r,25))}throw Error(msg)};
 const check=(x,m)=>{if(!x)throw Error(m)};
 document.addEventListener("DOMContentLoaded",async()=>{try{
- await wait(()=>vis("monthStart"),"initial unassigned display");if(alreadyLinked)check(!location.hash&&q("notice").textContent.includes("Already signed in"),"old SMS link interrupted valid browser session");check(q("existingActivities").open,"existing invitations hidden");q("startMonth").click();
+ await wait(()=>vis("monthStart"),"initial unassigned display");if(alreadyLinked)check(!location.hash&&q("notice").textContent.includes("Already signed in"),"old SMS link interrupted valid browser session");check(q("existingActivities").open&&q("monthlyJourney").parentElement===q("monthHome"),"monthly fallback or existing invitations hidden");q("startMonth").click();
  await wait(()=>vis("monthAssigned")&&q("monthTitle").textContent==="January 2027","saved month");
  check(q("progressLabel").textContent==="1 of 2 assigned milestones complete","wrong denominator");
  check(q("monthRail").children.length===4&&q("monthRail").textContent.includes("Unassigned"),"unassigned weeks missing");
@@ -23,9 +23,9 @@ document.addEventListener("DOMContentLoaded",async()=>{try{
  check(document.querySelector('meta[name="theme-color"]').content==="#10281f","mobile theme color");
  check(!q("headerPair").hidden&&q("ownAvatar").textContent==="FA","spouse header");
  const steps=q("monthRail").querySelectorAll("button");
- steps[1].click();check(q("monthDetail").textContent.includes("Not assigned yet")&&!q("monthDetail").querySelector("button"),"unassigned shared activity invented");
+ steps[1].click();check(q("monthDetail").textContent.includes("Not assigned yet")&&!q("monthDetail").querySelector("button"),"unassigned shared activity invented");check(vis("researchInfo")&&q("researchInfo").textContent.includes("Gottman")&&q("researchInfo").textContent.includes("Schnarch")&&q("researchInfo").textContent.includes("Aron"),"research not contextualized");
  steps[2].click();check(q("monthDetail").textContent.includes("Solo Deep Dive · Not assigned yet")&&q("monthDetail").querySelector("button"),"planning and solo state");
- steps[0].click();check(q("monthDetail").textContent.includes("Both submissions complete")&&q("monthDetail").querySelector("button"),"existing completed activity");
+ steps[0].click();check(!vis("researchInfo"),"research leaked into Discovery");check(q("monthDetail").textContent.includes("Both submissions complete")&&q("monthDetail").querySelector("button"),"existing completed activity");
  steps[2].click();
  check(q("nextUp").textContent.includes("Paraclete"),"next activity");
  check(document.documentElement.scrollWidth<=innerWidth,"overflow "+innerWidth);
@@ -64,6 +64,12 @@ document.addEventListener("DOMContentLoaded",async()=>{try{
  const layers=[...q("liveCord").querySelectorAll("[data-rope-layer]")];check(layers.length===4,"authentic rope layers absent");
  await Promise.all(layers.map(el=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>img.naturalWidth===960&&img.naturalHeight===960?resolve():reject(Error("wrong rope dimensions"));img.onerror=()=>reject(Error("rope layer missing"));img.src=el.getAttribute("href")})));
  check(q("yearMonthRail").children.length===12&&document.querySelectorAll("[data-cord-mini] svg").length===3,"full yearly layout missing");
+ check(q("monthlyJourney").parentElement===q("monthSlot")&&q("monthHome").children.length===0,"live month not integrated");
+ const covenant=document.querySelector(".yearly-left");
+ check(covenant.textContent.includes("Husband")&&covenant.textContent.includes("Wife")&&covenant.textContent.includes("God")&&!covenant.textContent.includes("Gottman"),"incorrect covenant");
+ check(!q("cordGuide").open&&q("cordGuide").textContent.includes("Braid Units")&&q("cordGuide").textContent.includes("Progress at a Glance"),"math or examples removed or open by default");
+ q("cordGuide").open=true;check(q("cordGuide").open,"guide inaccessible");q("cordGuide").open=false;
+ check(q("actualMonthNotice").hidden===(innerWidth===390),"live month sample distinction missing");
  if(innerWidth!==390){check(vis("yearSampleNotice")&&q("liveCord").textContent.includes("SAMPLE YEARLY CORD"),"sample deep link not honored");q("toggleYearSample").click()}else check(!vis("toggleYearSample")&&!vis("yearSampleNotice"),"sample leaked into normal account");
  check(q("liveCord").textContent.includes("0 OF 96 CHECKPOINTS")&&q("yearCheckpointCount").textContent==="0 / 96","fictional denominator");
  check(q("yearSummary").textContent.includes("1 / 2")&&q("monthChapterStats").textContent.includes("3 / 7"),"actual year and own monthly counts");
@@ -71,6 +77,9 @@ document.addEventListener("DOMContentLoaded",async()=>{try{
  check(cordWidth>220&&cordWidth<=innerWidth,"responsive ring size "+cordWidth);
  if(innerWidth>=1050)check(cordWidth>400&&getComputedStyle(document.querySelector(".yearly-layout")).gridTemplateColumns.trim().split(/\s+/).length===3,"desktop cord lacks expanded three-column layout");
  else check(cordWidth<innerWidth&&!document.querySelector("[data-adaptive-panel]").open,"phone cord not compact");
+ const cordRect=document.querySelector(".yearly-center").getBoundingClientRect(),monthRect=q("monthlyJourney").getBoundingClientRect(),leftRect=document.querySelector(".yearly-left").getBoundingClientRect();
+ if(innerWidth>=1050)check(monthRect.left>cordRect.right&&Math.abs(monthRect.top-cordRect.top)<5,"monthly card not alongside cord");
+ else check(monthRect.top>=cordRect.bottom&&leftRect.top>=monthRect.bottom,"phone monthly card not before supplemental controls");
  q("previewCord").click();check(q("liveCord").textContent.includes("2 OF 7 ASSIGNED CHAPTERS")&&q("liveCord").querySelectorAll("[data-live-arc]").length===1,"actual pilot section missing");
  check(document.documentElement.scrollWidth<=innerWidth,"yearly cord overflow");
  q("approvedCord").click();check(q("liveCord").querySelectorAll("[data-live-arc]").length===0,"pilot completion leaked into approved cord");
@@ -80,7 +89,7 @@ document.addEventListener("DOMContentLoaded",async()=>{try{
  check(vis("yearSampleNotice")&&q("liveCord").textContent.includes("SAMPLE YEARLY CORD")&&q("liveCord").textContent.includes("16 OF 96 CHECKPOINTS")&&q("liveCord").textContent.includes("17%"),"two-month sample values");
  check(q("liveCord").querySelectorAll("[data-live-arc]").length===2&&q("yearHistory").open&&q("yearMonths").textContent.includes("January")&&q("yearMonths").textContent.includes("February"),"sample calendar sectors and history");
  check(q("yearCheckpointCount").textContent==="16 / 96"&&q("yearSummary").textContent.includes("3 / 4")&&q("monthChapterStats").textContent===actualMonth&&q("progressLabel").textContent==="1 of 2 assigned milestones complete"&&mutations===beforeSample,"sample mutated real progress");
- const beforeFilter=q("liveCord").querySelector("feColorMatrix").getAttribute("values");document.querySelector("[data-cord-palette=original]").click();check(q("liveCord").querySelector("feColorMatrix").getAttribute("values")!==beforeFilter,"color palette did not tint rope");
+ const beforeFilter=q("liveCord").querySelector("feColorMatrix").getAttribute("values");document.querySelector("[data-cord-palette=original]").click();check(q("liveCord").querySelector("feColorMatrix").getAttribute("values")!==beforeFilter&&document.querySelector('.covenant-swatch[data-strand-swatch="0"]').style.backgroundColor!=="" ,"color palette did not tint rope");
  document.querySelector("[data-cord-palette=coastal]").click();
  document.querySelector("[data-account-nav=dives]").click();check(q("monthDetail").textContent.includes("Shared Deep Dive"),"Deep Dives navigation");
  document.querySelector("[data-account-nav=dates]").click();check(q("monthDetail").textContent.includes("Solo Deep Dive & planning"),"Date Adventures navigation");
@@ -89,6 +98,10 @@ document.addEventListener("DOMContentLoaded",async()=>{try{
  q("toggleYearSample").click();
  check(!vis("yearSampleNotice")&&!new URLSearchParams(location.search).has("view")&&q("yearSummary").textContent.includes("1 / 2")&&q("liveCord").querySelectorAll("[data-live-arc]").length===0,"real progress not restored");
  }
+ // A malformed or absent annual projection must not hide the live month.
+ const savedYear=yearly;yearly=null;q("refresh").click();await wait(()=>!vis("yearlyCord")&&q("monthlyJourney").parentElement===q("monthHome"),"missing year fallback");
+ check(vis("monthAssigned")&&q("monthRail").querySelectorAll("button").length===4&&q("progressLabel").textContent==="1 of 2 assigned milestones complete","live month lost when year unavailable");
+ yearly=savedYear;q("refresh").click();await wait(()=>vis("yearlyCord")&&q("monthlyJourney").parentElement===q("monthSlot"),"year return did not remount monthly");
  // Revocation on refresh must clear the signed-in DOM just like signout.
  if(innerWidth===430){signed=false;window.dispatchEvent(new Event("online"));await wait(()=>vis("login"),"revoked session")}
  else{q("accountSettings").open=true;q("signout").click();await wait(()=>vis("login"),"signout")}
@@ -108,14 +121,15 @@ window.fetch=async(url,opts)=>{
  if(action==="journey-status")return Response.json({ok:true,monthState:"assigned",monthKey:"2027-01-01",zone:"America/Chicago",revision:1,shared:{done:1,total:2},activities:[{kind:"discovery",week:1,state:"complete",available:true},{kind:"paraclete",week:3,state:"continue",available:true}],deepDives:[],nextKind:"paraclete",year:{year:2027,assignedMonths:1,milestones:{done:1,total:2},sharedPreview:{done:2,total:7},soloPreview:{done:1,total:7},approvedSharedPages:{done:0,total:0},months:[{monthKey:"2027-01-01",milestones:{done:1,total:2},sharedPreview:{done:2,total:7,mine:3},soloPreview:{done:1,total:7},approvedSharedPages:{done:0,total:0}}]}});
  return Response.json({error:"Read-only fixture"},{status:401});
 };
+if(new URLSearchParams(location.search).get("focus")==="month")document.addEventListener("DOMContentLoaded",()=>{const ready=()=>{const month=document.getElementById("monthlyJourney");if(month?.parentElement?.id==="monthSlot"){month.scrollIntoView({block:"start",behavior:"instant"});return}setTimeout(ready,100)};ready()});
 `;
 const visualHtml=(await readFile("account/index.html","utf8")).replace("</body>","<script>"+visualScript+"</script></body>");
 const server=createServer(async(req,res)=>{try{const path=new URL(req.url,"http://localhost").pathname;if(path==="/"){res.setHeader("Content-Type","text/html");res.end(parent)}else if(path==="/visual"){res.setHeader("Content-Type","text/html");res.end(visualHtml)}else if(path==="/fixture"){res.setHeader("Content-Type","text/html");res.end(html)}else if(["/account/account.css","/account/account.mjs","/discovery-pilot/pilot.css","/paraclete-pilot/experience.css","/paraclete-pilot/journey.css","/account/annual-cord.mjs","/experience/cord-texture/unwoven.png","/experience/cord-texture/strand-1.png","/experience/cord-texture/strand-2.png","/experience/cord-texture/strand-3.png"].includes(path)){res.setHeader("Content-Type",path.endsWith("css")?"text/css":path.endsWith("png")?"image/png":"text/javascript");res.end(await readFile("."+path))}else{res.writeHead(404);res.end()}}catch{res.writeHead(500);res.end()}});
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
 try{const child=spawn(process.env.CHROME_BIN||"google-chrome",["--headless","--no-sandbox","--disable-dev-shm-usage","--disable-gpu","--window-size=1600,1000","--virtual-time-budget=20000","--dump-dom","http://127.0.0.1:"+server.address().port]);let out="",err="";child.stdout.on("data",b=>out+=b);child.stderr.on("data",b=>err+=b);const timer=setTimeout(()=>child.kill(),40000);const code=await new Promise((r,j)=>{child.on("error",j);child.on("exit",r)});clearTimeout(timer);assert.equal(code,0,err.slice(-1000));const result=out.match(/<pre id="result">([^<]*)<\/pre>/)?.[1];assert.equal(result,"MOBILE_JOURNEY_BROWSER_PASS",result);console.log(result);
  await mkdir("artifacts/cord-visual",{recursive:true});
- for(const [label,size] of [["desktop","1536,1000"],["phone","390,900"]]){
-  const capture=spawn(process.env.CHROME_BIN||"google-chrome",["--headless","--no-sandbox","--disable-dev-shm-usage","--disable-gpu","--hide-scrollbars","--window-size="+size,"--force-device-scale-factor=1","--virtual-time-budget=5000","--screenshot=artifacts/cord-visual/"+label+".png","http://127.0.0.1:"+server.address().port+"/visual?view=sample"]);
+ for(const [label,size] of [["desktop","1536,1000"],["phone","390,900"],["phone-journey","390,900"]]){
+  const capture=spawn(process.env.CHROME_BIN||"google-chrome",["--headless","--no-sandbox","--disable-dev-shm-usage","--disable-gpu","--hide-scrollbars","--window-size="+size,"--force-device-scale-factor=1","--virtual-time-budget=5000","--screenshot=artifacts/cord-visual/"+label+".png","http://127.0.0.1:"+server.address().port+"/visual?view=sample"+(label==="phone-journey"?"&focus=month":"")]);
   let feedback="";capture.stderr.on("data",d=>feedback+=d);const timer=setTimeout(()=>capture.kill(),30000);const exit=await new Promise((r,j)=>{capture.on("error",j);capture.on("exit",r)});clearTimeout(timer);assert.equal(exit,0,feedback.slice(-1000));const file=await readFile("artifacts/cord-visual/"+label+".png");assert.ok(file.length>20000,"visual capture too small");
  }
 }finally{server.close()}

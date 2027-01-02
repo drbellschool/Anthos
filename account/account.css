@@ -220,3 +220,40 @@
 @media(min-width:1050px){
  .anthos-account #today:has(#syncStatus:not([hidden])) #yearlyCord .account-nav{position:static;width:100%;justify-content:center;margin-bottom:8px}
 }
+
+/* Customer home: the original cord is the hero; next real activity sits
+   alongside it on desktop. Explanation and research stay accessible. */
+.anthos-account #monthHome:empty,.anthos-account #monthSlot:empty{display:none}
+.anthos-account .yearly-layout{grid-template-areas:"center" "right" "left"}
+.anthos-account #monthSlot{min-width:0}
+.anthos-account #monthSlot .monthly-column{width:100%;max-width:none;min-width:0;margin:0;padding:14px;border:1px solid #728166;border-radius:14px;background:#17362b;scroll-margin-top:20px}
+.anthos-account #monthSlot .month-head{margin:0 0 12px}
+.anthos-account #monthSlot .month-head h2{font-size:clamp(1.4rem,2vw,1.75rem)}
+.anthos-account #monthSlot .account-month-rail{margin-bottom:10px}
+.anthos-account #monthSlot .account-detail{padding:12px;margin-bottom:10px}
+.anthos-account #monthSlot .account-detail h2{font-size:clamp(1.3rem,1.6vw,1.6rem)}
+.anthos-account #monthSlot .account-detail p{font-size:.84rem}
+.anthos-account #monthSlot .account-detail .btn{margin-top:9px;min-height:44px;padding:10px 8px;font-size:.82rem}
+.anthos-account #monthSlot .chapter-stats{padding:10px;margin-top:10px}
+.anthos-account #monthSlot .chapter-stats>div{font-size:.75rem}
+.anthos-account #monthSlot .account-options,.anthos-account #monthSlot #existingActivities{margin-top:8px}
+.anthos-account #monthSlot .account-options summary,.anthos-account #monthSlot #existingActivities summary{font-size:.79rem;min-height:38px}
+.anthos-account #monthSlot .actual-month-note{color:#e7c68d;background:#304634;border:1px solid #6c7555;border-radius:8px;font-size:.69rem;line-height:1.4;font-weight:650;padding:7px 8px;margin:0 0 12px}
+.anthos-account .covenant-swatch{width:25px;height:25px;box-shadow:inset 0 0 0 2px #ffffff25}
+.anthos-account .yearly-left .yearly-strand:last-of-type{margin-bottom:11px}
+.anthos-account .cord-guide-subhead{font:500 .98rem Georgia,serif;color:#ead1a1;margin:13px 0 6px}
+.anthos-account .mobile-covenant{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;margin:-2px 0 13px;color:#dcd9c8;font-size:.71rem}
+.anthos-account .mobile-covenant span{display:flex;align-items:center;gap:5px}
+.anthos-account .mobile-covenant i{display:block;width:10px;height:10px;border-radius:50%;border:1px solid #ffffff55}
+.anthos-account .research-context{padding:3px 0 8px}
+.anthos-account .research-context .yearly-strand{padding:8px 0}
+@media(min-width:680px){
+ .anthos-account .yearly-layout{grid-template-areas:"center center" "right left"}
+}
+@media(min-width:1050px){
+ .anthos-account .yearly-layout{grid-template-columns:minmax(190px,.77fr) minmax(410px,1.76fr) minmax(295px,1.12fr);grid-template-areas:"left center right"}
+ .anthos-account .mobile-covenant{display:none}
+ .anthos-account #monthSlot .monthly-column{padding:14px 12px}
+ .anthos-account #monthSlot .pc-journey-step{font-size:.68rem}
+ .anthos-account #monthSlot .rail-status{font-size:.59rem}
+}

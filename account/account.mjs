@@ -27,6 +27,7 @@ function render(a){account=a;show("today");q("greeting").textContent="Hello, "+a
 }
 const kindName=k=>({discovery:"Discovery",paraclete:"Paraclete planning","shared-preview":"Shared Deep Dive preview","solo-preview":"Solo Deep Dive preview"}[k]||"Activity");
 function clearMonth(){
+ q("researchInfo").open=false;q("researchInfo").hidden=true;
  month=null;pendingCommand=null;selectedWeek=null;clearYear();q("monthDetail").replaceChildren();q("journeySettings").open=false;q("monthTitle").textContent="Our journey";q("monthState").textContent="";q("monthLoading").hidden=false;q("monthLoading").replaceChildren(document.createTextNode("Checking your saved month…"));q("monthStart").hidden=true;q("monthAssigned").hidden=true;q("monthRail").replaceChildren();q("nextUp").textContent="";q("nextUp").hidden=true;q("progressLabel").textContent="";q("progressPercent").textContent="";q("progressBar").value=0;q("existingActivities").open=false;
 }
 function summaryRow(parent,label,metric){
@@ -38,7 +39,9 @@ try{const saved=JSON.parse(localStorage.getItem(paletteKey));if(Array.isArray(sa
 const adaptive=matchMedia("(min-width: 1050px)");
 function adaptPanels(){document.querySelectorAll("[data-adaptive-panel]").forEach(panel=>panel.open=adaptive.matches)}
 adaptPanels();adaptive.addEventListener("change",adaptPanels);
-function clearYear(){yearView=null;cordMode="approved";q("yearlyCord").hidden=true;q("yearSummary").replaceChildren();q("yearMonths").replaceChildren();q("yearMonthRail").replaceChildren();q("yearMilestones").replaceChildren();q("liveCord").replaceChildren();q("yearDiveStatus").textContent="";q("yearCheckpointCount").textContent="0 / 96";q("monthChapterStats").replaceChildren();q("monthChapterStats").hidden=true;q("yearHistory").open=false;q("whisperInfo").hidden=true;document.querySelectorAll("[data-cord-mini]").forEach(el=>el.replaceChildren())}
+// The exact same monthly controls stay usable when a year projection is absent.
+function placeMonthly(withYear){const target=q(withYear?"monthSlot":"monthHome"),journey=q("monthlyJourney");if(journey.parentElement!==target)target.append(journey)}
+function clearYear(){placeMonthly(false);q("actualMonthNotice").hidden=true;yearView=null;cordMode="approved";q("yearlyCord").hidden=true;q("yearSummary").replaceChildren();q("yearMonths").replaceChildren();q("yearMonthRail").replaceChildren();q("yearMilestones").replaceChildren();q("liveCord").replaceChildren();q("yearDiveStatus").textContent="";q("yearCheckpointCount").textContent="0 / 96";q("monthChapterStats").replaceChildren();q("monthChapterStats").hidden=true;q("yearHistory").open=false;q("whisperInfo").hidden=true;document.querySelectorAll("[data-cord-mini]").forEach(el=>el.replaceChildren())}
 // Fictional display-only examples. Never submitted to the API.
 function makeYearSample(year){
  const metric=(done,total)=>({done,total});
@@ -47,6 +50,7 @@ function makeYearSample(year){
 }
 function updateColors(){
  document.querySelectorAll("[data-strand]").forEach(el=>el.value=colors[Number(el.dataset.strand)]);
+ document.querySelectorAll("[data-strand-swatch]").forEach(el=>el.style.backgroundColor=colors[Number(el.dataset.strandSwatch)]);
  document.querySelectorAll("[data-cord-palette]").forEach(el=>el.setAttribute("aria-pressed",String(palettes[el.dataset.cordPalette].every((v,i)=>v.toLowerCase()===colors[i].toLowerCase()))));
 }
 function applyColors(value){colors=value.slice();try{localStorage.setItem(paletteKey,JSON.stringify(colors))}catch{}updateColors();if(yearView)renderYear(yearView,month?.monthKey)}
@@ -59,13 +63,14 @@ document.querySelectorAll("[data-account-nav]").forEach(b=>b.addEventListener("c
  if(target==="whispers"){q("whisperInfo").hidden=false;q("whisperInfo").scrollIntoView({block:"center"});return}
  if(target==="story"){q("yearHistory").open=true;q("yearHistory").scrollIntoView({block:"start"});return}
  if(target==="dives"||target==="dates"){const step=q("monthRail").querySelector('button[data-week="'+(target==="dives"?2:3)+'"]');if(step)step.click()}
+ if(target==="month"){q("monthRail").querySelector('button[aria-current="step"]')?.click()}
  jump(q("monthlyJourney"));
 }));
 function renderYear(year,monthKey){
  if(!year){clearYear();return}
  yearView=year;const liveYear=year;year=sampleMode?makeYearSample(year.year):year;
  const annual=annualProjection(year),pilot=cordMode==="preview",display=pilot?year.sharedPreview:annual;
- q("yearlyCord").hidden=false;q("yearLabel").textContent=year.year+" · "+(sampleMode?"2 SAMPLE MONTHS":year.assignedMonths+" ASSIGNED "+(year.assignedMonths===1?"MONTH":"MONTHS"));
+ placeMonthly(true);q("yearlyCord").hidden=false;q("actualMonthNotice").hidden=!sampleMode;q("yearMilestoneTitle").textContent=sampleMode?"Sample Milestones":"Key Milestones";q("yearLabel").textContent=year.year+" · "+(sampleMode?"2 SAMPLE MONTHS":year.assignedMonths+" ASSIGNED "+(year.assignedMonths===1?"MONTH":"MONTHS"));
  q("toggleYearSample").hidden=!sampleAccess;q("yearSampleNotice").hidden=!sampleMode;q("toggleYearSample").textContent=sampleMode?"Return to real progress":"See two sample months";
  q("yearHistory").querySelector("summary").textContent=sampleMode?"Sample monthly record":"Monthly record";
  if(sampleMode)q("yearHistory").open=true;
@@ -112,7 +117,7 @@ q("previewCord").addEventListener("click",()=>{cordMode="preview";if(yearView)re
 function renderMonth(v){
  const focusedWeek=document.activeElement?.dataset?.week;const detailFocused=q("monthDetail").contains(document.activeElement);const previousState=month?.monthState;
  if(month?.monthKey!==v.monthKey)selectedWeek=null;month=v;renderYear(v.year,v.monthKey);q("monthLoading").hidden=true;q("monthStart").hidden=v.monthState!=="not-assigned";q("monthAssigned").hidden=v.monthState==="not-assigned";
- if(v.monthState==="not-assigned"){q("monthTitle").textContent="Our journey";q("monthState").textContent="Not started";q("zoneLabel").textContent=zone;q("existingActivities").open=true;return}
+ if(v.monthState==="not-assigned"){q("researchInfo").hidden=true;q("researchInfo").open=false;q("monthTitle").textContent="Our journey";q("monthState").textContent="Not started";q("zoneLabel").textContent=zone;q("existingActivities").open=true;return}
  if(previousState==="not-assigned"||previousState==null)q("existingActivities").open=false;
  const paused=v.monthState==="paused",label=new Intl.DateTimeFormat("en-US",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(v.monthKey+"T12:00:00Z"));
  q("monthTitle").textContent=label;q("monthState").textContent=paused?"Paused":"Active";
@@ -133,6 +138,7 @@ function renderMonth(v){
  const controls=[];
  function showWeek(w){
   selectedWeek=w.week;
+  const research=q("researchInfo");research.hidden=w.week!==2&&w.week!==3;if(research.hidden)research.open=false;
   for(const entry of controls){const selected=entry.w.week===w.week;entry.button.classList.toggle("active",selected);entry.button.setAttribute("aria-pressed",String(selected))}
   const activity=activityFor(w),panel=q("monthDetail");panel.replaceChildren();
   const head=document.createElement("div");head.className="detail-header";
