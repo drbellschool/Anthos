@@ -61,7 +61,7 @@ const answerOK=(v,n)=>v===null||Number.isInteger(v)&&v>=0&&v<n;
 const clean=(v,n)=>{if(typeof v!=="string"||v.length>n)fail("Invalid response text.");return v.trim()};
 export function validate(d,x){
  if(!x||typeof x!=="object"||!x.answers||typeof x.answers!=="object"||typeof x.consent!=="boolean")fail("Complete the survey and make a sharing choice.");
- const answers={};for(const q of d.questions){const a=x.answers[q.id];if(!a||!answerOK(a.own,q.options.length)||!answerOK(a.pred,q.options.length))fail("Choose an answer or skip each question.");answers[q.id]={own:a.own,pred:a.pred}}
+ const answers={};for(const q of d.questions){const a=x.answers[q.id];if(!a||!answerOK(a.own,q.options.length)||!answerOK(a.pred??null,q.options.length))fail("Choose an answer or skip each question.");answers[q.id]={own:a.own,pred:a.pred??null}}
  if(!Array.isArray(x.tasks)||x.tasks.length>3||x.tasks.some(t=>!d.taskOptions.includes(t)))fail("Choose up to three tasks.");
  if(!d.adventureOptions.includes(x.style)||x.budget!==null&&!d.budgets.includes(x.budget)||x.duration!==null&&!d.durations.includes(x.duration))fail("Choose an adventure interest.");
  if(!Array.isArray(x.dates)||x.dates.length>14||x.dates.some(v=>typeof v!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(v)||!Number.isFinite(Date.parse(v))||new Date(v).toISOString().slice(0,10)!==v))fail("Enter valid potential dates.");
@@ -69,7 +69,7 @@ export function validate(d,x){
  return {answers,tasks:[...new Set(x.tasks)],custom:clean(x.custom,200),style:x.style,budget:x.budget,duration:x.duration,dates:[...new Set(x.dates)].sort(),childcare:x.childcare,notes:clean(x.notes,300),consent:x.consent,...(x.local?{local:validateLocal(x.local)}:{}),submittedAt:now()};
 }
 // Partial draft values never count as submissions or approve sharing.
-export function validateDraft(d,x,step){
+export function validateDraft(d,x,step,phase=null,deferred=false){
  if(!x||typeof x!=="object"||!x.answers||typeof x.answers!=="object"||!Number.isInteger(step)||step<0||step>d.questions.length+3)fail("Invalid saved survey step.");
  const answers={};
  for(const q of d.questions){const a=x.answers[q.id];if(a===undefined)continue;if(!a||typeof a!=="object")fail("Invalid draft answer.");
@@ -79,8 +79,14 @@ export function validateDraft(d,x,step){
  if(x.style!==""&&!d.adventureOptions.includes(x.style)||x.budget!==null&&!d.budgets.includes(x.budget)||x.duration!==null&&!d.durations.includes(x.duration))fail("Invalid draft preference.");
  if(!Array.isArray(x.dates)||x.dates.length>14||x.dates.some(v=>!validDate(v)))fail("Enter valid dates.");
  if(x.childcare!==""&&!["Not needed","Arranged","Needs coordination","Prefer at-home"].includes(x.childcare))fail("Invalid childcare preference.");
- return {step,response:{answers,tasks:[...new Set(x.tasks)],custom:clean(x.custom,200),style:x.style,budget:x.budget,duration:x.duration,dates:[...new Set(x.dates)].sort(),childcare:x.childcare,notes:clean(x.notes,300),consent:false,...(x.local?{local:validateLocal(x.local)}:{})},savedAt:now()};
+ if(phase!==null&&(!["own","pred"].includes(phase)||phase==="pred"&&(step>=d.questions.length||answers[d.questions[step].id]?.own===undefined)))fail("Invalid saved survey position.");
+ return {step,...(phase!==null?{phase}:{}),...(deferred===true?{deferred:true}:{}),response:{answers,tasks:[...new Set(x.tasks)],custom:clean(x.custom,200),style:x.style,budget:x.budget,duration:x.duration,dates:[...new Set(x.dates)].sort(),childcare:x.childcare,notes:clean(x.notes,300),consent:false,...(x.local?{local:validateLocal(x.local)}:{})},savedAt:now()};
 }
+const stable=v=>v===null||typeof v!=="object"?v:Array.isArray(v)?v.map(stable):Object.fromEntries(Object.keys(v).sort().map(k=>[k,stable(v[k])]));
+const digest=v=>hash(JSON.stringify(stable(v)));
+const without=(v,key)=>v?Object.fromEntries(Object.entries(v).filter(([k])=>k!==key)):null;
+const sameContent=(a,b,key)=>digest(without(a,key))===digest(without(b,key));
+export const discoveryVersion=(r,i)=>digest([r.responses[i]??null,r.drafts?.[i]??null]);
 const validDate=v=>typeof v==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v))&&new Date(v).toISOString().slice(0,10)===v;
 const emptyChoices=()=>[{tasks:{},date:null},{tasks:{},date:null}];
 const noDrafts=()=>[null,null];
@@ -155,7 +161,7 @@ async function assign(responses){const slots=selectSlots(responses);const [share
 export function publicView(r,i,registeredZip=null){
  const unlocked=ready(r),own=r.responses[i],partner=r.responses[1-i];
  if(isAdventure(r)){const plan=personalPlan(r,i),s=initial(r);const submittedPreferences=r.responses.flatMap((x,j)=>x?.consent===true&&(unlocked||j===i||x.sharedOnSubmit===true)?[preferenceSummary(r,s,j,registeredZip)]:[]);return {ok:true,pilotKind:"paraclete",submittedPreferences,name:r.names[i],partnerName:r.names[1-i],survey:adventureSurvey,stateVersion:r.revision,own,partnerSubmitted:partner?.consent===true,partnerConsented:unlocked,stage:0,progress:r.progress[i],partnerProgress:null,reveal:null,shared:null,solo:null,registeredZip,personalPlan:plan,personalPlanDraft:r.drafts?.[i]?.paraclete??null,planBasicsReady:basicsReady(plan,r.survey),localDiscoveryReady:googleEnabled(),concierge:unlocked?viewConcierge(r,i,registeredZip):null,planning:unlocked?r.planning:null,planChoices:unlocked?{own:(r.plan_choices||emptyChoices())[i],partner:(r.plan_choices||emptyChoices())[1-i]}:null,expiresAt:r.expires_at}};
- return {ok:true,pilotKind:"discovery",name:r.names[i],partnerName:r.names[1-i],survey:r.survey,revision:r.survey_revision,stateVersion:r.revision,own,draft:unlocked?null:r.drafts?.[i]||null,partnerSubmitted:!!partner,partnerConsented:unlocked,stage:unlocked?r.stage:0,reveal:reveal(r,i),progress:r.progress[i],partnerProgress:unlocked?r.progress[1-i]:null,shared:unlocked&&r.stage>=1?r.assignment?.shared:null,solo:unlocked&&r.stage>=2?r.assignment?.solo?.[i]:null,registeredZip,personalPlan:own?personalPlan(r,i):null,planBasicsReady:!!own&&basicsReady(personalPlan(r,i),r.survey),localDiscoveryReady:googleEnabled(),concierge:unlocked?viewConcierge(r,i,registeredZip):null,planning:unlocked?r.planning:null,planChoices:unlocked?{own:(r.plan_choices||emptyChoices())[i],partner:(r.plan_choices||emptyChoices())[1-i]}:null,expiresAt:r.expires_at};
+ return {ok:true,pilotKind:"discovery",name:r.names[i],partnerName:r.names[1-i],survey:r.survey,revision:r.survey_revision,stateVersion:r.revision,discoveryVersion:discoveryVersion(r,i),own,draft:unlocked?null:r.drafts?.[i]||null,partnerSubmitted:!!partner,partnerConsented:unlocked,stage:unlocked?r.stage:0,reveal:reveal(r,i),progress:r.progress[i],partnerProgress:unlocked?r.progress[1-i]:null,shared:unlocked&&r.stage>=1?(r.assignment?.shared??null):null,solo:unlocked&&r.stage>=2?(r.assignment?.solo?.[i]??null):null,registeredZip,personalPlan:own?personalPlan(r,i):null,planBasicsReady:!!own&&basicsReady(personalPlan(r,i),r.survey),localDiscoveryReady:googleEnabled(),concierge:unlocked?viewConcierge(r,i,registeredZip):null,planning:unlocked?r.planning:null,planChoices:unlocked?{own:(r.plan_choices||emptyChoices())[i],partner:(r.plan_choices||emptyChoices())[1-i]}:null,expiresAt:r.expires_at};
 }
 export async function readPilot(token,sessionHash=null){const {r,i,registeredZip,homeZip}=await auth(token,sessionHash);return {...publicView(r,i,registeredZip),homeZip}}
 export async function statusPilot(token,sessionHash=null){const {r}=await auth(token,sessionHash);return {ok:true,stateVersion:r.revision}}
@@ -170,11 +176,27 @@ export async function updatePilot(token,b,sessionHash=null){
   const drafts=structuredClone(r.drafts||noDrafts()),notices=structuredClone(r.reveal_notice||emptyNotices());let choices=structuredClone(r.plan_choices||emptyChoices());let paraclete=r.paraclete;
   if(b.action==="save-draft"){
    if(ready(r))fail("Shared answers are already unlocked.",409);
-   drafts[i]=validateDraft(r.survey,b.response,b.step);
+   const next=validateDraft(r.survey,b.response,b.step,b.phase??null,b.deferred===true);
+   if(sameContent(drafts[i],next,"savedAt"))return {...publicView(r,i,registeredZip),homeZip};
+   if(b.expectedVersion!==undefined&&b.expectedVersion!==discoveryVersion(r,i))fail("Your survey changed on another device. Reopen your saved survey before editing.",409);
+   drafts[i]=next;
   }else if(b.action==="submit"){
-   if(responses[i]&&r.stage>0)fail("The shared reveal has begun. Withdraw consent instead of editing submitted answers.",409);
-   responses[i]=validate(r.survey,b.response);drafts[i]=null;
-   if(responses.every(x=>x?.consent===true)){assignment=await assign(responses);const s=initial(r);s.cuisines=responses.map((x,j)=>s.cuisines[j]??(s.intake?.[j]?.local?.cuisines?.length?s.intake[j].local.cuisines:x.local?.cuisines?.length?x.local.cuisines:null));paraclete=s;brief=planning({...r,responses,paraclete});stage=1;for(let j=0;j<2;j++)if(notices[j]==="waiting")notices[j]="pending";}
+   const next=validate(r.survey,b.response);
+   // A retry of the same exact submission (including its sharing choice) is a
+   // no-op, even after reveal, rather than a second submission or notice.
+   if(!drafts[i]&&sameContent(responses[i],next,"submittedAt"))return {...publicView(r,i,registeredZip),homeZip};
+   if(b.expectedVersion!==undefined&&b.expectedVersion!==discoveryVersion(r,i))fail("Your survey changed on another device. Reopen your saved survey before submitting.",409);
+   if(responses[i]&&(r.stage>0||ready(r)))fail("The shared reveal has begun. Withdraw consent instead of editing submitted answers.",409);
+   responses[i]=next;drafts[i]=null;
+   if(responses.every(x=>x?.consent===true)){
+    // Discovery is independently complete on mutual approval. Keep the
+    // existing Money pilot assignment if available; never substitute a story
+    // from another theme or make the reveal depend on an unpublished script.
+    assignment=null;
+    if((r.petal_slug??PETAL)===PETAL){try{assignment=await assign(responses)}catch{/* An unavailable or incomplete script cannot block the mutual reveal. */}}
+    const s=initial(r);s.cuisines=responses.map((x,j)=>s.cuisines[j]??(s.intake?.[j]?.local?.cuisines?.length?s.intake[j].local.cuisines:x.local?.cuisines?.length?x.local.cuisines:null));paraclete=s;brief=planning({...r,responses,paraclete});stage=1;
+    for(let j=0;j<2;j++)if(notices[j]==="waiting")notices[j]="pending";
+   }
   }else if(b.action==="plan-intake-draft"){
    if(!isAdventure(r))fail("This draft belongs to the Paraclete pilot.");
    drafts[i]={paraclete:validateParacleteDraft(r.survey,b.draft)};
@@ -328,23 +350,40 @@ async function memoryPhoto(token,b,{r,i,registeredZip},sessionHash){
  }
 }
 async function suppressed(phone){return (await db("anthos_jj41_sms_suppression",{phone_e164:"eq."+phone,select:"phone_e164",limit:1})).length>0}
+// Draft validation for an explicit private trial, not editorial certification.
+export function usableSurvey(d){
+ const words=x=>typeof x==="string"&&x.trim().length>0;
+ const unique=x=>Array.isArray(x)&&x.length>0&&x.every(words)&&new Set(x.map(v=>v.trim().toLowerCase())).size===x.length;
+ return !!d&&words(d.title)&&Array.isArray(d.questions)&&d.questions.length===8&&new Set(d.questions.map(q=>q.id)).size===8&&d.questions.every(q=>/^[a-z0-9-]{3,80}$/.test(q.id)&&words(q.title)&&words(q.prompt)&&words(q.purpose)&&words(q.reflection)&&q.options?.length===4&&unique(q.options))&&unique(d.taskOptions)&&unique(d.adventureOptions)&&Array.isArray(d.budgets)&&Array.isArray(d.durations);
+}
 export async function startDiscoveryPilot(b){
  if(!pilotSmsReady()||new URL(storySupabaseBase()).origin!==PRODUCTION_URL)fail("Production pilot SMS configuration is not enabled.",503);
  if(b.confirmed!==true||!uuid.test(b.husbandCustomerId||""))fail("Select a verified couple and confirm the private pilot.");
  const pair=(await eligiblePairs()).find(x=>x.husbandCustomerId===b.husbandCustomerId);if(!pair)fail("Both spouses need verified SMS consent.",403);
  const people=[pair.husband,pair.wife],kind=kindFor(b),isPlan=kind==="paraclete";
  for(const p of people)if(await suppressed(p.phone_e164))fail("One spouse has opted out of SMS.",409);
- let draft=null;if(!isPlan){[draft]=await db("anthos_discovery_survey_revisions",{petal_slug:"eq."+PETAL,order:"revision.desc",limit:1});if(!draft)fail("Money & Stewardship has no saved survey.",409)}
+ let draft=null,petal=PETAL;
+ if(!isPlan){
+  petal=b.petal??PETAL;
+  if(typeof petal!=="string"||!/^[a-z0-9-]{3,80}$/.test(petal))fail("Choose a valid monthly theme.");
+  if(b.petal!==undefined){
+   const [enabled]=await db("anthos_petals",{slug:"eq."+petal,enabled:"eq.true",select:"slug,name",limit:1});if(!enabled)fail("That monthly theme is not enabled.",409);
+   if(!Number.isInteger(b.surveyRevision)||b.surveyRevision<1)fail("Choose a saved survey revision.",409);
+  }
+  const params={petal_slug:"eq."+petal,order:"revision.desc",limit:1,...(b.surveyRevision!==undefined?{revision:"eq."+b.surveyRevision}:{})};
+  [draft]=await db("anthos_discovery_survey_revisions",params);
+  if(!draft||!usableSurvey(draft.draft))fail("This theme needs a complete saved survey draft.",409);
+ }
  const old=await db(TABLE,{group_id:"eq."+pair.husband.group_id,pilot_kind:"eq."+kind,retired_at:"is.null",limit:1});
  if(old[0]){if(current(old[0]))fail("An active "+(isPlan?"Paraclete":"Discovery")+" pilot exists. Stop it before starting another of this type.",409);await patch(old[0],{retired_at:now()})}
  const tokens=[randomBytes(32).toString("base64url"),randomBytes(32).toString("base64url")];
- let [r]=await db(TABLE,{},"POST",{id:randomUUID(),group_id:pair.husband.group_id,customer_ids:people.map(p=>p.id),names:people.map(p=>name(p.display_name)),pilot_kind:kind,petal_slug:isPlan?"paraclete":PETAL,survey_revision:isPlan?null:draft.revision,survey:isPlan?adventureSurvey:draft.draft,token_a_hash:hash(tokens[0]),token_b_hash:hash(tokens[1]),expires_at:new Date(Date.now()+35*86400000).toISOString()});
+ let [r]=await db(TABLE,{},"POST",{id:randomUUID(),group_id:pair.husband.group_id,customer_ids:people.map(p=>p.id),names:people.map(p=>name(p.display_name)),pilot_kind:kind,petal_slug:isPlan?"paraclete":petal,survey_revision:isPlan?null:draft.revision,survey:isPlan?adventureSurvey:draft.draft,token_a_hash:hash(tokens[0]),token_b_hash:hash(tokens[1]),expires_at:new Date(Date.now()+35*86400000).toISOString()});
  const delivery=["pending","pending"];
  for(let i=0;i<2;i++){
   try{await pairValid(r);if(await suppressed(people[i].phone_e164))delivery[i]="stopped";else{
     const fresh=(await eligiblePairs()).find(x=>x.husbandCustomerId===b.husbandCustomerId);
     if(!fresh||[fresh.husband,fresh.wife][i].phone_e164!==people[i].phone_e164)delivery[i]="stopped";
-    else {await sendSms(people[i].phone_e164,"Anthos: Your "+(isPlan?"Paraclete adventure planning":"Money & Stewardship Discovery")+" is ready. Open your private link: https://anthos.love"+pilotEntryPath(kind)+"#"+tokens[i]+" Reply STOP to opt out. Msg/data rates may apply.");delivery[i]="accepted";}
+    else {await sendSms(people[i].phone_e164,"Anthos: Your "+(isPlan?"Paraclete adventure planning":draft.draft.title+" Discovery")+" is ready. Open your private link: https://anthos.love"+pilotEntryPath(kind)+"#"+tokens[i]+" Reply STOP to opt out. Msg/data rates may apply.");delivery[i]="accepted";}
   }}catch{delivery[i]="unknown"}
  }
  for(let n=0;n<3;n++){try{r=await patch(r,{delivery});break}catch(e){if(e.status!==409||n===2)throw e;r=await get(r.id)}}
@@ -358,8 +397,8 @@ export async function manageDiscoveryPilot(b){
  if(!r)return {ok:true,pilot:null};
  let v=r;
  if(b.action==="discovery-pilot-stop"){if(b.confirmed!==true)fail("Confirm stopping this pilot.");v=await patch(r,{retired_at:now()})}
- if(b.action==="discovery-pilot-next"){if(kind==="paraclete")fail("Paraclete does not have story stages.");if(!current(r)||!ready(r))fail("Both spouses must submit and approve sharing first.",409);v=await patch(r,{stage:Math.min(3,r.stage+1)})}
- return {ok:true,pilot:{id:v.id,kind,active:current(v),stage:v.stage,delivery:v.delivery,revealDelivery:v.reveal_notice||emptyNotices(),draftStarted:kind==="paraclete"?(initial(v).intake??[null,null]).map(Boolean):(v.drafts||noDrafts()).map(Boolean),completed:v.responses.map(x=>!!x),approved:v.responses.map(x=>x?.consent===true),progress:v.progress,names:v.names,finalized:!!initial(v).finalized}};
+ if(b.action==="discovery-pilot-next"){if(kind==="paraclete")fail("Paraclete does not have story stages.");if(!current(r)||!ready(r))fail("Both spouses must submit and approve sharing first.",409);if(!r.assignment?.shared)fail("No Deep Dive is assigned for this theme yet.",409);v=await patch(r,{stage:Math.min(3,r.stage+1)})}
+ return {ok:true,pilot:{id:v.id,kind,petal:v.petal_slug,surveyRevision:v.survey_revision,active:current(v),stage:v.stage,delivery:v.delivery,revealDelivery:v.reveal_notice||emptyNotices(),draftStarted:kind==="paraclete"?(initial(v).intake??[null,null]).map(Boolean):(v.drafts||noDrafts()).map(Boolean),completed:v.responses.map(x=>!!x),approved:v.responses.map(x=>x?.consent===true),progress:v.progress,names:v.names,finalized:!!initial(v).finalized}};
 }
 
 // Called only by the production clock. Claim before sending; ambiguous provider errors
@@ -400,6 +439,7 @@ export async function tickDiscoveryNotices({
  }
  return result;
 }
+
 
 
 

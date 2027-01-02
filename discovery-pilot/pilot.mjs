@@ -42,7 +42,7 @@ function header(){
   const logo=add(topbar,"span",(isParaclete()||!view&&entryKind==="paraclete")?"Paraclete":"anthos","brand");add(logo,"span",isParaclete()?"✧":"✳","brand-flower").setAttribute("aria-hidden","true");
   if(view){const p=add(topbar,"div",undefined,"pair");avatar(p,view.name);avatar(p,view.partnerName,true)}
  }else{
-  const b=add(topbar,"button",undefined,"back-top");b.type="button";add(b,"span","‹");add(b,"span",screen==="reveal"?"All discoveries":"Back to "+(root==="today"?"Today":root==="journey"?"Journey":isParaclete()&&root==="plans"?"Adventure":root));b.onclick=()=>screen==="reveal"?go("reveal-list"):screen==="survey"&&draft?mutate("save-draft",{response:draft,step},()=>{screen=root;draft=null},"Draft saved."):back();
+  const b=add(topbar,"button",undefined,"back-top");b.type="button";add(b,"span","‹");add(b,"span",screen==="reveal"?"All discoveries":"Back to "+(root==="today"?"Today":root==="journey"?"Journey":isParaclete()&&root==="plans"?"Adventure":root));b.onclick=()=>screen==="reveal"?go("reveal-list"):screen==="survey"&&draft?deferSurvey():back();
   add(topbar,"span",screen==="survey"?"Discovery":screen==="intake"?"Date planning":screen==="reveal"||screen==="reveal-list"?"Our discoveries":screen==="shared"?"Shared story":"Solo story","top-label");
  }
  nav.replaceChildren();nav.hidden=!view||!ROOTS.has(screen);nav.className="nav";nav.style.gridTemplateColumns=isParaclete()?"repeat(2,1fr)":"";shell.classList.toggle("no-nav",nav.hidden);
@@ -50,7 +50,7 @@ function header(){
 }
 async function request(action,body={}){
  if(samplePreview)return (await previewModule).demoRequest(action,body);
- const res=await fetch("/api/discovery-pilot",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},cache:"no-store",body:JSON.stringify({action,...body})});
+ const res=await fetch("/api/discovery-pilot",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},cache:"no-store",...(action==="save-draft"?{keepalive:true}:{}),body:JSON.stringify({action,...body})});
  let data;try{data=await res.json()}catch{throw Error("Anthos is temporarily unavailable. Please try again.")}
  if(!res.ok||!data.ok){const e=Error(data.error||"Could not open your journey.");e.status=res.status;throw e}return data
 }
@@ -100,10 +100,10 @@ function tile(parent,{type,kicker,title,desc,status,fn,disabled=false,kind=""}){
  if(!disabled)add(copy,"span","↗","activity-arrow");
  img(b,art(type));b.onclick=fn;return b
 }
-function discoveryTile(parent){return tile(parent,{type:"discovery",kicker:"Week 1 · Discovery",title:view.reveal?"Our discoveries":view.own?"Your survey is saved":"Discover what matters",desc:view.reveal?"Compare answers and predictions.":view.own?"We'll open the answers when you both agree to share.":view.draft?"Pick up where you left off.":"Answer as yourself, then guess your partner's answer.",status:view.reveal?"Both approved":view.own?"Waiting for mutual approval":view.draft?"In progress":"Ready",fn:view.reveal?openReveal:view.own?()=>go("us"):startSurvey})}
+function discoveryTile(parent){return tile(parent,{type:"discovery",kicker:"Week 1 · Discovery",title:view.reveal?"Our discoveries":view.draft?"Resume Discovery":view.own?"Your survey is saved":"Discover what matters",desc:view.reveal?"Compare answers and predictions.":view.draft?.deferred?"Your private progress is saved. Resume whenever you’re ready.":view.own?"We'll open the answers when you both agree to share.":view.draft?"Pick up where you left off.":"Answer as yourself; predicting your partner’s answer is optional.",status:view.reveal?"Both approved":view.draft?.deferred?"Saved for later":view.draft?"In progress":view.own?"Waiting for mutual approval":"Ready",fn:view.reveal?openReveal:view.draft?startSurvey:view.own?()=>go("us"):startSurvey})}
 function episodeTile(parent,kind){
  const shared=kind==="shared",e=view[kind],unlocked=!!e,w=view.progress[kind],name=shared?"Shared Deep Dive":"Solo Deep Dive";
- return tile(parent,{type:kind,kicker:"Week "+(shared?"2":"3")+" · "+name,title:unlocked?e.title:shared?"Your story together":"Your own story",desc:unlocked?("Jack & Jill · "+w+" of 7 chapters completed"):(shared?"Unlocks after you both approve Discovery.":"Unlocks after you both finish the shared story."),status:unlocked?(w===7?"Completed":w?"Continue":"Ready"):"Locked",kind:unlocked?"":"neutral",fn:()=>showEpisode(kind),disabled:!unlocked})
+ return tile(parent,{type:kind,kicker:"Week "+(shared?"2":"3")+" · "+name,title:unlocked?e.title:shared?"Your story together":"Your own story",desc:unlocked?("Jack & Jill · "+w+" of 7 chapters completed"):(shared?(view.reveal?"Your theme’s story is not ready yet. Your Discovery is saved.":"Unlocks after you both approve Discovery."):"Unlocks after you both finish the shared story."),status:unlocked?(w===7?"Completed":w?"Continue":"Ready"):shared&&view.reveal?"Being prepared":"Locked",kind:unlocked?"":"neutral",fn:()=>showEpisode(kind),disabled:!unlocked})
 }
 function adventureTile(parent){const available=!!view.own;return tile(parent,{type:"adventure",kicker:"Paraclete · Shared Adventure",title:"Plan a date together",desc:available?"A separate space to dream, discover and plan your adventure.":"Finish your Discovery interests whenever you're ready.",status:available?(view.planning?.intakeReady?"Planning together":"Start when ready"):"After Discovery",kind:available?"":"neutral",fn:()=>go("plans"),disabled:!available})}
 function today(){
@@ -112,8 +112,8 @@ function today(){
  add(c,"p","This month's petal","kicker");add(c,"h2",view.survey.title);journeyRail(c,true);
  add(c,"p",view.reveal?"Current stage: "+stageLabels[view.stage]+".":"You're beginning with Discovery.");
  if(!view.own)button(c,view.draft?"Resume Discovery":"Begin Discovery",startSurvey,"light");
- else if(!view.reveal)button(c,"Check our status",()=>refresh(true),"light");
- else if(view.stage===1&&view.progress.shared===0)button(c,"Reveal our answers",openReveal,"light");
+ else if(!view.reveal)button(c,view.draft?"Resume Discovery":"Check our status",view.draft?startSurvey:()=>refresh(true),"light");
+ else if(view.stage===1&&(!view.shared||view.progress.shared===0))button(c,"Reveal our answers",openReveal,"light");
  else if(view.stage===1)button(c,view.progress.shared===7?"Revisit shared story":"Continue shared story",()=>showEpisode("shared"),"light");
  else if(view.stage===2)button(c,view.progress.solo===7?"Revisit solo story":"Continue solo story",()=>showEpisode("solo"),"light");
  else button(c,"Open our shared plans",()=>go("plans"),"light");
@@ -132,8 +132,8 @@ function journey(){
 function blank(){return {answers:{},tasks:[],custom:"",style:"",budget:null,duration:null,dates:[],childcare:"",notes:"",consent:false}}
 function startSurvey(){
  if(view.reveal){openReveal();return}
- draft=view.draft?structuredClone(view.draft.response):view.own?structuredClone(view.own):blank();draft.consent=!!view.own?.consent;
- step=Math.min(view.draft?.step??0,view.survey.questions.length+2);const q=view.survey.questions[step];phase=q&&draft.answers[q.id]?.own!==undefined&&draft.answers[q.id]?.pred===undefined?"pred":"own";go("survey")
+ draft=view.draft?structuredClone(view.draft.response):view.own?structuredClone(view.own):blank();draft.consent=false;
+ step=Math.min(view.draft?.step??0,view.survey.questions.length+2);const q=view.survey.questions[step];phase=view.draft?.phase??(q&&draft.answers[q.id]?.own!==undefined&&draft.answers[q.id]?.pred===undefined?"pred":"own");go("survey")
 }
 function choiceGroup(parent,label,options,current,onChange,skip=false){
  const field=add(parent,"fieldset");if(label)add(field,"legend",label);const key="choice-"+Math.random().toString(36).slice(2);
@@ -146,43 +146,82 @@ function heroQuestion(q,label){
  const c=add(app,"section",undefined,"question-hero");img(c,topicArt(q.id));const body=add(c,"div",undefined,"question-copy");add(body,"p",label,"kicker");add(body,"h1",q.prompt);return c
 }
 function formatDate(value){if(!value)return "Not chosen";const date=new Date(value+"T12:00:00");return Number.isNaN(date.getTime())?value:new Intl.DateTimeFormat(undefined,{weekday:"short",month:"short",day:"numeric"}).format(date)}
-function draftSave(nextStep,nextPhase="own"){mutate("save-draft",{response:draft,step:nextStep},()=>{step=nextStep;phase=nextPhase})}
+// Private autosave: serialize writes per viewer so navigation cannot race a
+// slower selection save. Only confirmed server responses are labeled saved.
+let draftTimer=null,draftTail=Promise.resolve(),saveSequence=0,confirmedSequence=0;
+function saveStatus(label){const node=document.querySelector("#discoverySaveStatus");if(node)node.textContent=label}
+function cancelDraftTimer(){if(draftTimer!==null){clearTimeout(draftTimer);draftTimer=null}}
+function enqueueDraft(nextStep=step,nextPhase=phase,deferred=false){
+ const snapshot=structuredClone(draft),sequence=++saveSequence;
+ saveStatus("Saving your private progress…");
+ const work=draftTail.catch(()=>{}).then(async()=>{
+  const data=await request("save-draft",{response:snapshot,step:nextStep,phase:nextPhase,deferred,expectedVersion:view.discoveryVersion});
+  view=data;confirmedSequence=sequence;if(sequence===saveSequence)saveStatus("Saved privately on Anthos");
+  return data;
+ });
+ draftTail=work;
+ work.catch(e=>{if(sequence===saveSequence){saveStatus("Not saved · try again");setAlert(e.message);if([401,403].includes(e.status))fatal(e.message)}});
+ return work;
+}
+function changedSurvey(debounce=false){
+ if(!draft||screen!=="survey"||busy)return;
+ cancelDraftTimer();saveStatus("Saving your private progress…");
+ if(debounce)draftTimer=setTimeout(()=>{draftTimer=null;if(draft&&screen==="survey")enqueueDraft()},250);
+ else enqueueDraft();
+}
+async function surveyTransition(operation,after){
+ if(busy||!draft)return;cancelDraftTimer();setBusy(true);
+ const fields=[...app.querySelectorAll("input,textarea,select")];fields.forEach(x=>x.disabled=true);
+ try{await operation();after();render(true)}
+ catch(e){if([401,403].includes(e.status))fatal(e.message);else{setAlert(e.message);saveStatus("Not saved · try again or reopen your last saved survey")}}
+ finally{setBusy(false);fields.forEach(x=>x.disabled=false)}
+}
+function draftSave(nextStep,nextPhase="own"){return surveyTransition(()=>enqueueDraft(nextStep,nextPhase),()=>{step=nextStep;phase=nextPhase})}
+function deferSurvey(){return surveyTransition(()=>enqueueDraft(step,phase,true),()=>{screen=root;draft=null;setAlert("Your private progress is saved for later.","success")})}
+function submitSurvey(){
+ const snapshot=structuredClone(draft);
+ return surveyTransition(async()=>{await draftTail.catch(()=>{});view=await request("submit",{response:snapshot,expectedVersion:view.discoveryVersion});},()=>{draft=null;screen=root="today";setAlert("Your Discovery was saved.","success")});
+}
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&screen==="survey"&&draft&&draftTimer!==null){cancelDraftTimer();enqueueDraft()}});
+window.addEventListener("beforeunload",e=>{if(screen==="survey"&&draft&&(draftTimer!==null||confirmedSequence<saveSequence)){e.preventDefault();e.returnValue=""}});
+
 function survey(){
  const d=view.survey,n=d.questions.length;const top=add(app,"div",undefined,"survey-top");
- const p=add(top,"div",undefined,"progress-note");add(p,"span",step<n?"Question "+(step+1)+" of "+n:step===n?"Shared tasks":step===n+1?"Adventure interests":"Review & submit");add(p,"span",step<n?(phase==="own"?"Your answer":"Your prediction"):"Discovery");
+ const p=add(top,"div",undefined,"progress-note");add(p,"span",step<n?"Question "+(step+1)+" of "+n:step===n?"Shared tasks":step===n+1?"Adventure interests":"Review & submit");add(p,"span",step<n?(phase==="own"?"Your answer":"Optional prediction"):"Discovery");
  const units=n*2+3;progress(top,step<n?step*2+(phase==="pred"?1:0):n*2+step-n,units);
  if(step<n){
   const q=d.questions[step],a=draft.answers[q.id]??(draft.answers[q.id]={});
   heroQuestion(q,q.title);const wrap=add(app,"section",undefined,"question-section");
-  if(phase==="pred"){add(wrap,"div","You chose: "+(q.options[a.own]??"Skipped"),"selection-note");choiceGroup(wrap,"What do you think "+first(view.partnerName)+" would choose?",q.options,a.pred,v=>a.pred=v,true)}
-  else choiceGroup(wrap,"What would you choose?",q.options,a.own,v=>a.own=v,true);
+  if(phase==="pred"){add(wrap,"div","You chose: "+(q.options[a.own]??"Skipped"),"selection-note");choiceGroup(wrap,"What do you think "+first(view.partnerName)+" would choose?",q.options,a.pred,v=>{a.pred=v;changedSurvey()},true)}
+  else choiceGroup(wrap,"What would you choose?",q.options,a.own,v=>{a.own=v;changedSurvey()},true);
   if(q.purpose)info(app,"Why this matters",q.purpose);
  }else if(step===n){
   heading("What could we do together?","Pick up to three tasks that matter to you.","Shared accomplishments");
   const field=add(app,"fieldset");add(field,"legend","Your ideas");
-  for(const t of d.taskOptions){const l=add(field,"label",undefined,"choice"),b=el("input");b.type="checkbox";b.checked=draft.tasks.includes(t);b.onchange=()=>{if(b.checked&&draft.tasks.length>=3){b.checked=false;setAlert("Choose up to three suggestions.");return}draft.tasks=b.checked?[...draft.tasks,t]:draft.tasks.filter(x=>x!==t);setAlert("")};l.append(b);add(l,"span",t,"choice-text")}
-  textField(app,"Add your own idea (optional)",draft.custom,v=>draft.custom=v)
+  for(const t of d.taskOptions){const l=add(field,"label",undefined,"choice"),b=el("input");b.type="checkbox";b.checked=draft.tasks.includes(t);b.onchange=()=>{if(b.checked&&draft.tasks.length>=3){b.checked=false;setAlert("Choose up to three suggestions.");return}draft.tasks=b.checked?[...draft.tasks,t]:draft.tasks.filter(x=>x!==t);setAlert("");changedSurvey()};l.append(b);add(l,"span",t,"choice-text")}
+  textField(app,"Add your own idea (optional)",draft.custom,v=>{draft.custom=v;changedSurvey(true)})
  }else if(step===n+1){
   heading("What sounds fun together?","Choose a general interest. We'll plan the details separately with Paraclete.","Adventure interests");
-  const c=card("flat");choiceGroup(c,"What are you drawn to?",d.adventureOptions,d.adventureOptions.indexOf(draft.style),i=>draft.style=d.adventureOptions[i]);
+  const c=card("flat");choiceGroup(c,"What are you drawn to?",d.adventureOptions,d.adventureOptions.indexOf(draft.style),i=>{draft.style=d.adventureOptions[i];changedSurvey()});
  }else{
   heading("Your discoveries are ready.","Only you can see your answers until you both explicitly agree to share.","Review & submit");
   const c=card("sage");add(c,"h2","Sharing with "+first(view.partnerName));add(c,"p","Sharing includes your answers, predictions, tasks and general adventure interest. Detailed date planning is separate, and your plans remain private until you both approve sharing.");
   const l=add(c,"label",undefined,"choice"),b=el("input");b.type="checkbox";b.checked=draft.consent;b.onchange=()=>{draft.consent=b.checked;submit.textContent=b.checked?"Submit & approve sharing":"Submit privately"};l.append(b);add(l,"span","I agree to share my Discovery answers and plans with "+first(view.partnerName)+".","choice-text");
-  const submit=button(app,draft.consent?"Submit & approve sharing":"Submit privately",()=>mutate("submit",{response:draft},()=>{draft=null;screen="today";root="today"},"Your Discovery was saved."));
-  button(app,"Back",()=>draftSave(step-1),"secondary");add(app,"p","You can submit now and plan your date another time.","survey-save");return
+  const submit=button(app,draft.consent?"Submit & approve sharing":"Submit privately",submitSurvey);
+  button(app,"Back",()=>draftSave(step-1),"secondary");button(app,"Save for later",deferSurvey,"secondary");add(app,"p","You can submit now and plan your date another time.","survey-save");const saved=add(app,"p",view.draft?"Saved privately on Anthos":"Your answers remain private until you explicitly submit.","survey-save");saved.id="discoverySaveStatus";saved.setAttribute("role","status");return
  }
  const actions=add(app,"div",undefined,"bottom-actions");
- button(actions,step<n&&phase==="own"?"Continue to prediction":"Continue",()=>{
-  if(step<n){const a=draft.answers[d.questions[step].id];if(a[phase]===undefined){setAlert("Choose an answer or select Prefer to skip.");return}if(phase==="own")draftSave(step,"pred");else draftSave(step+1)}
+ button(actions,step<n&&phase==="own"?"Continue to optional prediction":"Continue",()=>{
+  if(step<n){const a=draft.answers[d.questions[step].id];if(phase==="own"&&a.own===undefined){setAlert("Choose an answer or select Prefer to skip.");return}if(phase==="own")draftSave(step,"pred");else{if(a.pred===undefined)a.pred=null;draftSave(step+1)}}
   else if(step===n+1&&!draft.style)setAlert("Choose an adventure interest.");
   else draftSave(step+1)
  });
+ if(step<n){button(actions,"Skip prediction",()=>{const a=draft.answers[d.questions[step].id];if(a.own===undefined){setAlert("Choose an answer or skip your own answer first.");return}a.pred=null;draftSave(step+1)},"secondary")}
  button(actions,step===0&&phase==="own"?"Save & return":"Back",()=>{
-  if(step===0&&phase==="own")mutate("save-draft",{response:draft,step},()=>{screen=root;draft=null},"Draft saved");
+  if(step===0&&phase==="own")deferSurvey();
   else if(step<n&&phase==="pred")draftSave(step,"own");else if(step>0)draftSave(step-1,step-1<n?"pred":"own");
  },"secondary");
- add(actions,"p",view.draft?"Draft saved · continue from this link":"Your progress saves as you continue.","survey-save");
+ if(!(step===0&&phase==="own"))button(actions,"Save for later",deferSurvey,"secondary");const save=add(actions,"p",view.draft?"Saved privately on Anthos":"Changes save automatically as you answer.","survey-save");save.id="discoverySaveStatus";save.setAttribute("role","status");
 }
 function comparison(x){if(x.own==="Skipped"||x.partner==="Skipped")return "One or both skipped";return x.own===x.partner?"A shared perspective":"Two perspectives"}
 function revealList(){
@@ -191,7 +230,7 @@ function revealList(){
  coupleStatus(c);button(c,"Start the reveal",()=>{revealIndex=0;go("reveal")});
  sectionTitle(view.reveal.length+" conversation starters");const list=add(app,"div",undefined,"reveal-list");
  view.reveal.forEach((x,i)=>{const b=add(list,"button");b.type="button";img(b,topicArt(x.id));const t=add(b,"div",undefined,"list-text");add(t,"strong",x.title);add(t,"small",comparison(x));add(b,"span","›","chevron");b.onclick=()=>{revealIndex=i;go("reveal")}});
- const next=card("sand");add(next,"h2","The story that follows");add(next,"p",view.shared?.title||"Your Shared Deep Dive");button(next,"Open our shared story",()=>showEpisode("shared"),"secondary",!view.shared)
+ const next=card("sand");add(next,"h2","The story that follows");add(next,"p",view.shared?.title||"Your theme’s Deep Dive is being prepared. You can revisit these discoveries anytime.");if(view.shared)button(next,"Open our shared story",()=>showEpisode("shared"),"secondary");else button(next,"Return to our journey",()=>go("journey"),"secondary")
 }
 function reveal(){
  const x=view.reveal[revealIndex],n=view.reveal.length;const top=add(app,"div",undefined,"survey-top"),p=add(top,"div",undefined,"progress-note");add(p,"span","Discovery "+(revealIndex+1)+" of "+n);add(p,"span",comparison(x));progress(top,revealIndex+1,n);heroQuestion(x,x.title);
@@ -202,7 +241,7 @@ function reveal(){
  }
  const c=add(app,"section",undefined,"sophia"),r=add(c,"div",undefined,"sophia-label");add(r,"span","✳");add(r,"strong","A moment with Sophia");add(c,"p",x.reflection);
  if(x.purpose)info(app,"Why this matters",x.purpose);
- button(app,revealIndex===n-1?"Continue to our shared story":"Next discovery",()=>{if(revealIndex<n-1){revealIndex++;render(true)}else showEpisode("shared")});
+ button(app,revealIndex===n-1?(view.shared?"Continue to our shared story":"Return to our journey"):"Next discovery",()=>{if(revealIndex<n-1){revealIndex++;render(true)}else if(view.shared)showEpisode("shared");else go("journey")});
  if(revealIndex>0)button(app,"Previous discovery",()=>{revealIndex--;render(true)},"secondary");
  button(app,"All discoveries",()=>go("reveal-list"),"ghost");
 }
@@ -357,5 +396,6 @@ function render(scroll=true){
   if(resetter)resetter.onclick=()=>update(true);return;
  }
  setInterval(()=>{if(!document.hidden&&!["survey","intake"].includes(screen))refresh()},20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ROOTS.has(screen))refresh()})}catch(e){fatal(e.message)}})();
+
 
 
