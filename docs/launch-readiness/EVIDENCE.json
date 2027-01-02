@@ -1297,6 +1297,54 @@
       "blocker": "There is still no sealed, approved comic edition assigned to a customer, no approved reader adapter producing real checkpoint receipts, and no owner visual/end-to-end acceptance of this increment.",
       "nextAction": "Work through approved edition and reader gates R13–R16, connect exact certified reader events, verify both devices and owner acceptance; keep R09 open.",
       "candidateSha": "48e9e02a4c973935721a11631afd0c45d3a9edac"
+    },
+    {
+      "id": "R01",
+      "contract": "2027-v1",
+      "criterion": "Pin release candidate SHA; compare main and production branch; reconcile PR/base, no destructive merge, preserve old pilots and rollback target.",
+      "sha": "48e9e02a4c973935721a11631afd0c45d3a9edac",
+      "environment": "Exact R09 candidate; preceding production baseline and repository audit",
+      "timestamp": "2027-01-02T16:34:30Z",
+      "verifier": "GitHub comparison, original R09 candidate CI, previous production metadata and permanent registry review",
+      "approval": null,
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Verified the preceding production SHA 91d57d0, main is 514 commits behind with zero independent commits; exact R09 candidate adds one focused commit; PR #164 preserves the old production rollback target.",
+      "link": "https://github.com/drbellschool/Anthos/pull/164",
+      "blocker": "Main integration, owner approval and a real rollback exercise still outstanding.",
+      "nextAction": "Reconcile main non-destructively and rehearse rollback."
+    },
+    {
+      "id": "R02",
+      "contract": "2027-v2",
+      "criterion": "Diagnose general app, Discovery/Paraclete and Atlas gate failures; pass engineering checks on the exact pinned candidate with no unjustified critical skips; demonstrate fail-closed native production promotion for missing or failed required checks. Atlas G1–G8, 5.x software/content certification, 2027 P0 and operational evidence, and owner acceptance remain mandatory before paid launch.",
+      "sha": "48e9e02a4c973935721a11631afd0c45d3a9edac",
+      "environment": "Exact R09 candidate; preceding production baseline and repository audit",
+      "timestamp": "2027-01-02T16:34:30Z",
+      "verifier": "GitHub comparison, original R09 candidate CI, previous production metadata and permanent registry review",
+      "approval": null,
+      "status": "blocked",
+      "stage": 2,
+      "result": "Exact R09 code candidate: 910 general application tests passed, zero failed, 11 skipped; mobile, Atlas application tests and all four fidelity jobs passed. Atlas release gate, phase-zero maintenance scope and production release eligibility remain failing.",
+      "link": "https://github.com/drbellschool/Anthos/actions/runs/53325164511",
+      "blocker": "Fail-closed native paid promotion and mandatory software/content/Atlas evidence still not certified.",
+      "nextAction": "Resolve existing paid launch gates; do not waive them."
+    },
+    {
+      "id": "R03",
+      "contract": "2027-v1",
+      "criterion": "Update canonical roadmap scope to 5.x; map superseded legacy gates to equivalent current behavior, preserve research history; replace stale admin progress with evidence-based registry of criteria.",
+      "sha": "48e9e02a4c973935721a11631afd0c45d3a9edac",
+      "environment": "Exact R09 candidate; preceding production baseline and repository audit",
+      "timestamp": "2027-01-02T16:34:30Z",
+      "verifier": "GitHub comparison, original R09 candidate CI, previous production metadata and permanent registry review",
+      "approval": null,
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Existing 36-criterion registry and research history retained; updated the R09 evidence with the exact candidate and live migration verification. Current candidate general tests include the original registry and responsive browser verification.",
+      "link": "https://github.com/drbellschool/Anthos/actions/runs/53325164511",
+      "blocker": "Full governance/supersession and owner tracker acceptance still pending.",
+      "nextAction": "Review the updated Admin Progress and preserve evidence-only statuses."
     }
   ],
   "operations": {
@@ -1447,7 +1495,7 @@
   "ci": {
     "general": "https://github.com/drbellschool/Anthos/actions/runs/53325164511",
     "fidelity": "https://github.com/drbellschool/Anthos/actions/runs/53325164388",
-    "passed": 899,
+    "passed": 910,
     "failed": 0,
     "skipped": 11,
     "legacyGate": "Atlas, phase-zero maintenance scope and paid production eligibility gates remain red.",
