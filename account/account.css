@@ -92,3 +92,6 @@
  .anthos-account .live-cord{max-width:580px}
 }
 @media(max-width:849px){.anthos-account .live-cord{max-width:420px}.anthos-account .yearly-customer{padding:12px}}
+
+.anthos-account .year-sample-toggle{display:block;width:auto;max-width:100%;margin:12px auto 0;min-height:44px;font-size:.8rem;padding:8px 16px}
+.anthos-account .sample-notice{margin:12px 0 0;padding:10px 12px;border:1px solid #bda16b;border-radius:10px;background:#38432b;color:#f5e5c9;font-size:.8rem;line-height:1.5}

@@ -1,9 +1,10 @@
 const q=id=>document.getElementById(id),panes=["login","redeem","today","unavailable"];
-let busy=false,account=null,rawLink=null,month=null,pendingCommand=null,selectedWeek=null,refreshQueued=false,stale=false,yearView=null,cordMode="approved";
+let busy=false,account=null,rawLink=null,month=null,pendingCommand=null,selectedWeek=null,refreshQueued=false,stale=false,yearView=null,cordMode="approved",sampleMode=new URLSearchParams(location.search).get("view")==="sample";
+const sampleAccess=sampleMode;
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";
 const fragment=location.hash.match(/^#s=([A-Za-z0-9_-]{43})$/);
-if(fragment){rawLink=fragment[1];history.replaceState(null,"",location.pathname)}
+if(fragment){rawLink=fragment[1];history.replaceState(null,"",location.pathname+location.search)}
 function show(id){for(const p of panes)q(p).hidden=p!==id;if(id!=="today"){q("headerPair").hidden=true;q("headerLabel").hidden=false}}
 function note(m,error=false){q("notice").textContent=m;q("notice").classList.toggle("error",error)}
 function freshness(message=""){stale=!!message;q("syncStatus").textContent=message;q("syncStatus").hidden=!message}
@@ -31,26 +32,44 @@ function summaryRow(parent,label,metric){
  const row=document.createElement("div"),name=document.createElement("span"),value=document.createElement("strong");name.textContent=label;value.textContent=metric.total?metric.done+" / "+metric.total:"Not assigned";row.append(name,value);parent.append(row);
 }
 function clearYear(){yearView=null;cordMode="approved";q("yearlyCord").hidden=true;q("yearSummary").replaceChildren();q("yearMonths").replaceChildren();q("liveCord").replaceChildren();q("monthChapterStats").replaceChildren();q("monthChapterStats").hidden=true;q("yearHistory").open=false}
+// Fictional display-only examples. Never posted to the account API or stored as completions.
+function makeYearSample(year){
+ const metric=(done,total)=>({done,total});
+ const monthExample=(n,done,shared,solo)=>({monthKey:year+"-"+String(n).padStart(2,"0")+"-01",milestones:metric(done,2),sharedPreview:{...metric(shared,7),mine:shared},soloPreview:metric(solo,7),approvedSharedPages:metric(shared,7)});
+ return {year,assignedMonths:2,milestones:metric(3,4),sharedPreview:metric(11,14),soloPreview:metric(9,14),approvedSharedPages:metric(11,14),months:[monthExample(1,2,7,7),monthExample(2,1,4,2)]};
+}
 function renderYear(year,monthKey){
  if(!year){clearYear();return}
- yearView=year;q("yearlyCord").hidden=false;q("yearLabel").textContent=year.year+" · "+year.assignedMonths+" assigned "+(year.assignedMonths===1?"month":"months");
+ yearView=year;const liveYear=year;year=sampleMode?makeYearSample(year.year):year;
+ q("yearlyCord").hidden=false;q("yearLabel").textContent=year.year+" · "+year.assignedMonths+(sampleMode?" sample months":" assigned "+(year.assignedMonths===1?"month":"months"));
+ q("toggleYearSample").hidden=!sampleAccess;q("yearSampleNotice").hidden=!sampleMode;q("toggleYearSample").textContent=sampleMode?"Return to real progress":"See two sample months";
+ q("yearHistory").querySelector("summary").textContent=sampleMode?"Sample monthly record":"Monthly record";
+ if(sampleMode)q("yearHistory").open=true;
  q("approvedCord").setAttribute("aria-pressed",String(cordMode==="approved"));q("previewCord").setAttribute("aria-pressed",String(cordMode==="preview"));
  const metric=cordMode==="approved"?year.approvedSharedPages:year.sharedPreview;
- q("cordExplanation").textContent=cordMode==="approved"?(metric.total?"Only assigned approved shared pages completed by both spouses color the cord.":"No finished comic editions are assigned yet. The approved cord will grow when genuine approved pages are completed."):"Actual script-preview chapters finished by both spouses. This is pilot progress, not approved comic completion.";
+ q("cordExplanation").textContent=sampleMode?"Fictional example: the percentage measures the 14 sample assigned pages, not the entire year. Colored braid follows the individual calendar months.":cordMode==="approved"?(metric.total?"Only assigned approved shared pages completed by both spouses color the cord.":"No finished comic editions are assigned yet. The approved cord will grow when genuine approved pages are completed."):"Actual script-preview chapters finished by both spouses. This is pilot progress, not approved comic completion.";
  // Rendering is supplementary; progress stays readable if the texture fails.
- if(window.AnthosCord?.mountLive)window.AnthosCord.mountLive(q("liveCord"),{months:year.months,year:year.year,mode:cordMode});else q("liveCord").textContent=metric.total?metric.done+" / "+metric.total:"Not assigned";
+ if(window.AnthosCord?.mountLive)window.AnthosCord.mountLive(q("liveCord"),{months:year.months,year:year.year,mode:cordMode,sample:sampleMode});else q("liveCord").textContent=metric.total?metric.done+" / "+metric.total:"Not assigned";
  const summary=q("yearSummary");summary.replaceChildren();
+ if(sampleMode)summaryRow(summary,"Sample illustrated pages together",year.approvedSharedPages);
  summaryRow(summary,"Assigned milestones together",year.milestones);
  summaryRow(summary,"Shared pilot chapters together",year.sharedPreview);
  summaryRow(summary,"My Solo pilot chapters",year.soloPreview);
  const history=q("yearMonths");history.replaceChildren();
  for(const m of year.months){
-  const row=document.createElement("div");row.className="year-month-row";const name=document.createElement("strong");name.textContent=new Intl.DateTimeFormat("en-US",{month:"long",timeZone:"UTC"}).format(new Date(m.monthKey+"T12:00:00Z"));row.append(name);summaryRow(row,"Milestones",m.milestones);summaryRow(row,"Shared pilot chapters",m.sharedPreview);summaryRow(row,"My Solo pilot chapters",m.soloPreview);history.append(row);
+  const row=document.createElement("div");row.className="year-month-row";const name=document.createElement("strong");name.textContent=new Intl.DateTimeFormat("en-US",{month:"long",timeZone:"UTC"}).format(new Date(m.monthKey+"T12:00:00Z"));row.append(name);if(sampleMode)summaryRow(row,"Sample illustrated pages",m.approvedSharedPages);summaryRow(row,"Milestones",m.milestones);summaryRow(row,"Shared pilot chapters",m.sharedPreview);summaryRow(row,"My Solo pilot chapters",m.soloPreview);history.append(row);
  }
  if(!year.months.length){const p=document.createElement("p");p.textContent="No months assigned yet.";history.append(p)}
- const monthStats=q("monthChapterStats");monthStats.replaceChildren();const m=year.months.find(x=>x.monthKey===monthKey);monthStats.hidden=!m;
+ const monthStats=q("monthChapterStats");monthStats.replaceChildren();const m=liveYear.months.find(x=>x.monthKey===monthKey);monthStats.hidden=!m;
  if(m){summaryRow(monthStats,"Shared pilot chapters together",m.sharedPreview);summaryRow(monthStats,"My shared pilot chapters",{done:m.sharedPreview.mine,total:m.sharedPreview.total});summaryRow(monthStats,"My Solo pilot chapters",m.soloPreview)}
 }
+q("toggleYearSample").addEventListener("click",()=>{
+ if(!yearView||!sampleAccess)return;
+ sampleMode=!sampleMode;cordMode="approved";
+ const url=new URL(location.href);if(sampleMode)url.searchParams.set("view","sample");else url.searchParams.delete("view");
+ history.replaceState(null,"",url.pathname+url.search+url.hash);
+ renderYear(yearView,month?.monthKey);
+});
 q("approvedCord").addEventListener("click",()=>{cordMode="approved";if(yearView)renderYear(yearView,month?.monthKey)});
 q("previewCord").addEventListener("click",()=>{cordMode="preview";if(yearView)renderYear(yearView,month?.monthKey)});
 function renderMonth(v){

@@ -62,6 +62,7 @@ document.addEventListener("DOMContentLoaded",async()=>{try{
  yearly={year:2027,assignedMonths:1,milestones:{done:1,total:2},sharedPreview:{done:2,total:7},soloPreview:{done:1,total:7},approvedSharedPages:{done:0,total:0},months:[{monthKey:"2027-01-01",milestones:{done:1,total:2},sharedPreview:{done:2,total:7,mine:3},soloPreview:{done:1,total:7},approvedSharedPages:{done:0,total:0}}]};
  q("refresh").click();await wait(()=>vis("yearlyCord")&&q("liveCord").querySelector("svg"),"real Yearly Cord");
  await wait(()=>q("liveCord").classList.contains("cord-loaded"),"original rope texture loaded");
+ if(innerWidth!==390){check(vis("yearSampleNotice")&&q("liveCord").textContent.includes("SAMPLE YEARLY CORD"),"sample deep link not honored");q("toggleYearSample").click()}else check(!vis("toggleYearSample")&&!vis("yearSampleNotice"),"sample leaked into normal account");
  check(q("liveCord").textContent.includes("NO APPROVED PAGES ASSIGNED")&&!q("liveCord").textContent.includes("96 CHECKPOINTS"),"fictional denominator");
  check(q("yearSummary").textContent.includes("1 / 2")&&q("monthChapterStats").textContent.includes("3 / 7"),"actual year and own monthly counts");
  const cordWidth=q("liveCord").getBoundingClientRect().width,columns=getComputedStyle(q("journey")).gridTemplateColumns;
@@ -71,6 +72,16 @@ document.addEventListener("DOMContentLoaded",async()=>{try{
  q("previewCord").click();check(q("liveCord").textContent.includes("2 OF 7 ASSIGNED PREVIEW CHAPTERS")&&q("liveCord").querySelectorAll("[data-live-arc]").length===1,"actual pilot section missing");
  check(document.documentElement.scrollWidth<=innerWidth,"yearly cord overflow");
  q("approvedCord").click();check(q("liveCord").querySelectorAll("[data-live-arc]").length===0,"pilot completion leaked into approved cord");
+ if(innerWidth!==390){
+ const beforeSample=mutations,actualMonth=q("monthChapterStats").textContent;
+ q("toggleYearSample").click();
+ check(vis("yearSampleNotice")&&q("liveCord").textContent.includes("SAMPLE YEARLY CORD")&&q("liveCord").textContent.includes("11 OF 14 ASSIGNED PAGES")&&q("liveCord").textContent.includes("79%"),"two-month sample values");
+ check(q("liveCord").querySelectorAll("[data-live-arc]").length===2&&q("yearHistory").open&&q("yearMonths").textContent.includes("January")&&q("yearMonths").textContent.includes("February"),"sample calendar sectors and history");
+ check(q("yearSummary").textContent.includes("3 / 4")&&q("monthChapterStats").textContent===actualMonth&&q("progressLabel").textContent==="1 of 2 assigned milestones complete"&&mutations===beforeSample,"sample mutated real progress");
+ check(new URLSearchParams(location.search).get("view")==="sample"&&document.documentElement.scrollWidth<=innerWidth,"sample URL or overflow");
+ q("toggleYearSample").click();
+ check(!vis("yearSampleNotice")&&!new URLSearchParams(location.search).has("view")&&q("yearSummary").textContent.includes("1 / 2")&&q("liveCord").querySelectorAll("[data-live-arc]").length===0,"real progress not restored");
+ }
  // Revocation on refresh must clear the signed-in DOM just like signout.
  if(innerWidth===430){signed=false;window.dispatchEvent(new Event("online"));await wait(()=>vis("login"),"revoked session")}
  else{q("accountSettings").open=true;q("signout").click();await wait(()=>vis("login"),"signout")}
@@ -81,7 +92,7 @@ document.addEventListener("DOMContentLoaded",async()=>{try{
 const html=(await readFile("account/index.html","utf8")).replace("</body>","<script>"+script+"</script></body>");
 // Keyboard focus is document-wide; concurrent frames steal it from each
 // other. Exercise the full interaction in one active browser frame at a time.
-const parent='<html><body><pre id="result">WAIT</pre><script>const r=[],widths=[360,390,430,1120];let current;function next(){if(current)current.remove();if(r.length===widths.length){document.querySelector("#result").textContent=r.every(x=>x.result==="PASS")?"MOBILE_JOURNEY_BROWSER_PASS":JSON.stringify(r);return}const w=widths[r.length];current=document.createElement("iframe");current.width=w;current.height=850;current.src="/fixture"+(w===360||w===390?"#s="+"a".repeat(43):"");document.body.append(current)}addEventListener("message",e=>{if(e.data?.kind!=="mobile"||e.source!==current?.contentWindow)return;r.push(e.data);next()});next()</script></body></html>';
+const parent='<html><body><pre id="result">WAIT</pre><script>const r=[],widths=[360,390,430,1120];let current;function next(){if(current)current.remove();if(r.length===widths.length){document.querySelector("#result").textContent=r.every(x=>x.result==="PASS")?"MOBILE_JOURNEY_BROWSER_PASS":JSON.stringify(r);return}const w=widths[r.length];current=document.createElement("iframe");current.width=w;current.height=850;current.src="/fixture"+(w!==390?"?view=sample":"")+(w===360||w===390?"#s="+"a".repeat(43):"");document.body.append(current)}addEventListener("message",e=>{if(e.data?.kind!=="mobile"||e.source!==current?.contentWindow)return;r.push(e.data);next()});next()</script></body></html>';
 const server=createServer(async(req,res)=>{try{const path=new URL(req.url,"http://localhost").pathname;if(path==="/"){res.setHeader("Content-Type","text/html");res.end(parent)}else if(path==="/fixture"){res.setHeader("Content-Type","text/html");res.end(html)}else if(["/account/account.css","/account/account.mjs","/discovery-pilot/pilot.css","/paraclete-pilot/experience.css","/paraclete-pilot/journey.css","/experience/yearly-cord.js","/experience/rope-original-960.png"].includes(path)){res.setHeader("Content-Type",path.endsWith("css")?"text/css":path.endsWith("png")?"image/png":"text/javascript");res.end(await readFile("."+path))}else{res.writeHead(404);res.end()}}catch{res.writeHead(500);res.end()}});
 await new Promise(r=>server.listen(0,"127.0.0.1",r));
 try{const child=spawn(process.env.CHROME_BIN||"google-chrome",["--headless","--no-sandbox","--disable-dev-shm-usage","--disable-gpu","--window-size=1600,1000","--virtual-time-budget=20000","--dump-dom","http://127.0.0.1:"+server.address().port]);let out="",err="";child.stdout.on("data",b=>out+=b);child.stderr.on("data",b=>err+=b);const timer=setTimeout(()=>child.kill(),40000);const code=await new Promise((r,j)=>{child.on("error",j);child.on("exit",r)});clearTimeout(timer);assert.equal(code,0,err.slice(-1000));const result=out.match(/<pre id="result">([^<]*)<\/pre>/)?.[1];assert.equal(result,"MOBILE_JOURNEY_BROWSER_PASS",result);console.log(result)}finally{server.close()}

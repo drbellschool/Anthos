@@ -188,7 +188,7 @@
   }
   // Live annual mode: twelve fixed month sectors with evidence-based assigned
   // page denominators. The old 96-checkpoint demonstration remains unchanged.
-  function mountLive(host,{months=[],year,mode="approved",colors=["#1d8f9f","#cba777","#7fa28b"]}={}){
+  function mountLive(host,{months=[],year,mode="approved",sample=false,colors=["#1d8f9f","#cba777","#7fa28b"]}={}){
     mount(host,{colors,checkpoints:0,compact:false});
     const reveal=byId(host,"reveal"), mask=reveal?.closest("mask");
     if(!mask)return;
@@ -211,9 +211,9 @@
     const pct=byId(host,"percent"),caption=byId(host,"count");
     if(pct){pct.textContent=count.total?Math.round(count.done/count.total*100)+"%":"—";pct.setAttribute("fill","#f5e5c9");pct.setAttribute("font-size","72")}
     if(caption){caption.textContent=count.total?count.done+" OF "+count.total+" ASSIGNED "+(mode==="preview"?"PREVIEW CHAPTERS":"PAGES"):"NO "+(mode==="preview"?"PREVIEW CHAPTERS":"APPROVED PAGES")+" ASSIGNED";caption.setAttribute("fill","#d6c6a8");caption.setAttribute("font-size","15")}
-    const text=host.querySelectorAll("g[pointer-events='none'] text");if(text[0]){text[0].textContent=mode==="preview"?"SHARED PREVIEW":"THE YEARLY CORD";text[0].setAttribute("fill","#d6b77e");text[0].setAttribute("font-size","14")}
+    const text=host.querySelectorAll("g[pointer-events='none'] text");if(text[0]){text[0].textContent=sample?(mode==="preview"?"SAMPLE PILOT CHAPTERS":"SAMPLE YEARLY CORD"):mode==="preview"?"SHARED PREVIEW":"THE YEARLY CORD";text[0].setAttribute("fill","#d6b77e");text[0].setAttribute("font-size","14")}
     if(text[3]){text[3].textContent=String(year||"");text[3].setAttribute("fill","#cdd5c6");text[3].setAttribute("font-size","19")}
-    host.setAttribute("aria-label",String(year)+" "+(mode==="preview"?"shared preview chapters":"approved shared pages")+": "+(count.total?count.done+" of "+count.total+" assigned completed":"none assigned"));
+    host.setAttribute("aria-label",(sample?"Sample ":"")+String(year)+" "+(mode==="preview"?"shared preview chapters":"approved shared pages")+": "+(count.total?count.done+" of "+count.total+" assigned completed":"none assigned"));
   }
   window.AnthosCord={mount,mountLive};
 })();
