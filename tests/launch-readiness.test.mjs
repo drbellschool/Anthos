@@ -10,7 +10,7 @@ test("roadmap preserves all 36 stable IDs, six phases and 16 operational gates",
  assert.deepEqual(roadmap.phases.map(p=>p.id),[0,1,2,3,4,5]);assert.equal(roadmap.workstreams.length,12);
  for(const c of roadmap.criteria){assert.ok(c.acceptance&&c.reference&&c.contract);assert.match(c.priority,/^P[012]$/);assert.ok(roadmap.phases.some(p=>p.id===c.phase))}
  const state=readiness(roadmap,evidence);assert.equal(state.verified,0);assert.equal(state.operationalVerified,2);assert.equal(state.releaseEligible,false);
- assert.deepEqual(state.criteria.slice(0,3).map(c=>c.status),["in-progress","blocked","in-progress"]);assert.equal(state.criteria.slice(3,9).every(c=>c.status==="in-progress"),true);assert.equal(state.criteria.slice(9).every(c=>c.status==="open"),true);
+ assert.deepEqual(state.criteria.slice(0,3).map(c=>c.status),["in-progress","blocked","in-progress"]);assert.equal(state.criteria.slice(3,8).every(c=>c.status==="stale"),true);assert.equal(state.criteria.find(c=>c.id==="R09").status,"in-progress");assert.equal(state.criteria.find(c=>c.id==="R09").stage,2);assert.equal(state.criteria.slice(9).every(c=>c.status==="open"),true);
 });
 test("verified status requires pass, exact criterion, SHA and explicit approval; new blocker downgrades",()=>{
  assert.equal(validEvent(pass,c),true);
