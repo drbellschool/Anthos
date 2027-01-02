@@ -62,8 +62,8 @@ const radio=()=>document.querySelector('input[type=radio]');
   check(!document.querySelector('input[type=checkbox]').checked,"consent prechecked");
   check(document.documentElement.scrollWidth<=innerWidth,"review overflow at "+innerWidth);
   await click("Submit privately");
-  await wait(()=>document.body.textContent.includes("Your responses are private"),"private submission");
-  check(submits===1&&data.own.consent===false&&Object.keys(data.own.answers).length===8,"invalid submission");
+  await wait(()=>document.querySelector("#app").textContent.includes("Your responses are private"),"private submission");
+  check(submits===1&&data.own.consent===false&&Object.keys(data.own.answers).length===8,"invalid submission: "+JSON.stringify({submits,consent:data.own?.consent,answers:Object.keys(data.own?.answers||{})}));
   check(Object.values(data.own.answers).every(a=>a.pred===null),"predictions not optional");
   parent.postMessage({ok:true,width:innerWidth,saves,submits},"*");
  }catch(e){parent.postMessage({ok:false,width:innerWidth,error:e.message},"*")}

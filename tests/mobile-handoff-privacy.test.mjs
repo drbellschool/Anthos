@@ -49,7 +49,8 @@ test("Discovery and Paraclete API deny transplanted dashboard handoffs; preserve
   assert.equal((await send(handoffPlan,cookie(a),{action:"concierge-photo-read",who:"own"})).status,404);assert.equal(storageReads,0);
   // Conflict retry must reauthorize using the same cookie, not fall back to bearer-only.
   forceConflict=true;const before=resolutions;
-  assert.equal((await send(handoffA,cookie(a),{action:"save-draft",response:answer(),step:1})).status,401);
+  // Send a genuinely changed draft; an identical save now returns idempotently without a PATCH.
+  assert.equal((await send(handoffA,cookie(a),{action:"save-draft",response:{...answer(),notes:"Changed private draft"},step:1})).status,401);
   assert.equal(resolutions,before+2);assert.equal(writes,1);
   assert.equal((await send(handoffPlan,cookie(a))).status,401);
   assert.equal((await send(legacyA,null)).status,200);
