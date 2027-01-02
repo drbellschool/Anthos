@@ -1,8 +1,9 @@
-import {annualProjection,drawCord,exampleRows,palettes,isColor} from "./annual-cord.mjs?v=2";
-import {marriageStats,monthStoryState} from "./living-story.mjs?v=1";
+import {annualProjection,drawCord,palettes,isColor} from "./annual-cord.mjs?v=3";
+import {marriageStats,monthStoryState} from "./living-story.mjs?v=2";
 const q=id=>document.getElementById(id),panes=["login","redeem","today","unavailable"];
-let busy=false,account=null,rawLink=null,month=null,pendingCommand=null,selectedWeek=null,refreshQueued=false,stale=false,yearView=null,cordMode="approved",sampleMode=new URLSearchParams(location.search).get("view")==="sample";
-const sampleAccess=sampleMode;
+let busy=false,account=null,rawLink=null,month=null,pendingCommand=null,selectedWeek=null,refreshQueued=false,stale=false,yearView=null;
+// Old design preview bookmarks must not change actual customer progress.
+const initialURL=new URL(location.href);if(initialURL.searchParams.get("view")==="sample"){initialURL.searchParams.delete("view");history.replaceState(null,"",initialURL.pathname+initialURL.search+initialURL.hash)}
 let story=null,storyMonth=null,storyDisplay=null,storyUnavailable=false;
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const zone=Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC";
@@ -30,7 +31,7 @@ function render(a){account=a;show("today");q("greeting").textContent="Hello, "+a
 }
 const kindName=k=>({discovery:"Discovery",paraclete:"Paraclete planning","shared-preview":"Shared Deep Dive preview","solo-preview":"Solo Deep Dive preview"}[k]||"Activity");
 function clearMonth(){
- clearStory();q("waitingHelp").replaceChildren();q("waitingHelp").hidden=true;
+ clearStory();q("catchUp").replaceChildren();q("catchUp").hidden=true;q("waitingHelp").replaceChildren();q("waitingHelp").hidden=true;
  q("researchInfo").open=false;q("researchInfo").hidden=true;
  month=null;pendingCommand=null;selectedWeek=null;clearYear();q("monthDetail").replaceChildren();q("journeySettings").open=false;q("monthTitle").textContent="Our journey";q("monthState").textContent="";q("monthLoading").hidden=false;q("monthLoading").replaceChildren(document.createTextNode("Checking your saved month…"));q("monthStart").hidden=true;q("monthAssigned").hidden=true;q("monthRail").replaceChildren();q("nextUp").textContent="";q("nextUp").hidden=true;q("progressLabel").textContent="";q("progressPercent").textContent="";q("progressBar").value=0;q("existingActivities").open=false;
 }
@@ -45,13 +46,7 @@ function adaptPanels(){document.querySelectorAll("[data-adaptive-panel]").forEac
 adaptPanels();adaptive.addEventListener("change",adaptPanels);
 // The exact same monthly controls stay usable when a year projection is absent.
 function placeMonthly(withYear){const target=q(withYear?"monthSlot":"monthHome"),journey=q("monthlyJourney");if(journey.parentElement!==target)target.append(journey)}
-function clearYear(){q("monthMemory").hidden=true;q("memoryDetails").replaceChildren();q("memoryAdventures").replaceChildren();q("memoryQuotes").replaceChildren();storyDisplay=null;storyMonth=null;placeMonthly(false);q("actualMonthNotice").hidden=true;yearView=null;cordMode="approved";q("yearlyCord").hidden=true;q("yearSummary").replaceChildren();q("yearMonths").replaceChildren();q("yearMonthRail").replaceChildren();q("yearMilestones").replaceChildren();q("liveCord").replaceChildren();q("yearDiveStatus").textContent="";q("yearCheckpointCount").textContent="0 / 96";q("monthChapterStats").replaceChildren();q("monthChapterStats").hidden=true;q("yearHistory").open=false;q("whisperInfo").hidden=true;document.querySelectorAll("[data-cord-mini]").forEach(el=>el.replaceChildren())}
-// Fictional display-only examples. Never submitted to the API.
-function makeYearSample(year){
- const metric=(done,total)=>({done,total});
- const monthExample=(n,done,solo)=>({monthKey:year+"-"+String(n).padStart(2,"0")+"-01",milestones:metric(done,2),sharedPreview:{...metric(7,7),mine:7},soloPreview:metric(solo,7),approvedSharedPages:metric(7,7),verifiedCheckpoints:8});
- return {year,assignedMonths:2,milestones:metric(3,4),sharedPreview:metric(14,14),soloPreview:metric(9,14),approvedSharedPages:metric(14,14),months:[monthExample(1,2,7),monthExample(2,1,2)]};
-}
+function clearYear(){q("monthMemory").hidden=true;q("memoryDetails").replaceChildren();q("memoryAdventures").replaceChildren();q("memoryQuotes").replaceChildren();storyDisplay=null;storyMonth=null;placeMonthly(false);yearView=null;q("yearlyCord").hidden=true;q("yearSummary").replaceChildren();q("yearMonths").replaceChildren();q("yearMonthRail").replaceChildren();q("yearMilestones").replaceChildren();q("liveCord").replaceChildren();q("yearDiveStatus").textContent="";q("yearCheckpointCount").textContent="—";q("monthChapterStats").replaceChildren();q("monthChapterStats").hidden=true;q("yearHistory").open=false;q("whisperInfo").hidden=true}
 function updateColors(){
  document.querySelectorAll("[data-strand]").forEach(el=>el.value=colors[Number(el.dataset.strand)]);
  document.querySelectorAll("[data-strand-swatch]").forEach(el=>el.style.backgroundColor=colors[Number(el.dataset.strandSwatch)]);
@@ -96,8 +91,8 @@ function renderQuote(w){
 function renderLife(){
  renderStrandNames();
  const stats=q("lifeStats"),moments=q("lifeMoments");stats.replaceChildren();moments.replaceChildren();
- q("lifeNotice").textContent=story?sampleMode?"Your real marriage statistics and memories · separate from the sample cord.":"":storyUnavailable?"Saved story details are temporarily unavailable.":"Loading our saved memories…";
- q("lifeNotice").hidden=!!story&&!sampleMode;
+ q("lifeNotice").textContent=story?"":storyUnavailable?"Saved story details are temporarily unavailable.":"Loading our saved memories…";
+ q("lifeNotice").hidden=!!story;
  if(!story)return;
  const marriage=marriageStats(story.weddingDate,story.today);
  const stat=(value,label)=>{const box=elt("div",null,"life-stat");box.append(elt("strong",value),elt("small",label));stats.append(box)};
@@ -136,23 +131,21 @@ function renderMonthMemory(){
  const monthBox=q("monthMemory"),details=q("memoryDetails"),adventures=q("memoryAdventures"),quotes=q("memoryQuotes");
  monthBox.hidden=false;details.replaceChildren();adventures.replaceChildren();quotes.replaceChildren();
  q("memoryTitle").textContent=prettyDate(r.key,{month:"long",year:"numeric"});
- q("memoryLabel").textContent=(sampleMode?"ILLUSTRATIVE · ":"")+r.status;
+ q("memoryLabel").textContent=r.status;
  if(r.month){
   if(r.checkpoints===8)details.append(elt("p","Our Deep Dive is complete."));
+  else if(r.assigned)details.append(elt("p",r.checkpoints+" of 8 approved checkpoints completed together."));
   else if(r.pilotDone>0)details.append(elt("p","Shared pilot chapters: "+r.pilotDone+" of "+r.pilotTotal+" together. Verified yearly checkpoints are tracked separately."));
   else details.append(elt("p","Our learning journey is in progress. We haven't verified this month's full Deep Dive yet."));
  }else details.append(elt("p",r.status==="Upcoming"?"A new chapter of our story awaits.":"No journey has been assigned for this month."));
- if(sampleMode){
-  details.append(elt("p","Sample memories are illustrative. Your actual records are shown in Our Life Together.","small"));
-  if(r.checkpoints===8){const demo=elt("div",null,"story-quote");demo.append(elt("div","Sample Love Whisper","pc-eyebrow"),elt("blockquote","“I’m grateful we made time for each other.”"));quotes.append(demo)}
- }else if(story){
+ if(story){
   const prefix=r.key.slice(0,7),trips=story.adventures.filter(x=>x.date.startsWith(prefix)),words=story.whispers.filter(x=>x.monthKey===r.key);
   for(const trip of trips)adventures.append(renderAdventure(trip));
   for(const word of words)quotes.append(renderQuote(word));
   if(!trips.length&&!words.length)details.append(elt("p","No shared memories saved for this month yet.","small"));
   if(r.key<=story.today)quotes.append(memoryButton("Save a Love Whisper",()=>openWhisper(r.key)));
  }
- if(!sampleMode&&r.key===month?.monthKey)details.append(memoryButton("Continue our monthly journey",()=>jump(q("monthlyJourney"))));
+ if(r.key===month?.monthKey)details.append(memoryButton("Continue our monthly journey",()=>jump(q("monthlyJourney"))));
 }
 q("closeMemory").addEventListener("click",()=>{q("monthMemory").hidden=true;storyMonth=null;q("memoryDetails").replaceChildren();q("memoryAdventures").replaceChildren();q("memoryQuotes").replaceChildren();q("yearMonthRail").querySelector("button")?.focus({preventScroll:true})});
 async function refreshStory(){
@@ -177,23 +170,19 @@ document.querySelectorAll("[data-account-nav]").forEach(b=>b.addEventListener("c
 }));
 function renderYear(year,monthKey){
  if(!year){clearYear();return}
- yearView=year;const liveYear=year;year=sampleMode?makeYearSample(year.year):year;
- const annual=annualProjection(year),pilot=cordMode==="preview",display=pilot?year.sharedPreview:annual;
- placeMonthly(true);q("yearlyCord").hidden=false;q("actualMonthNotice").hidden=!sampleMode;q("yearMilestoneTitle").textContent=sampleMode?"Sample Milestones":"Key Milestones";q("yearLabel").textContent=year.year+" · "+(sampleMode?"2 SAMPLE MONTHS":year.assignedMonths+" ASSIGNED "+(year.assignedMonths===1?"MONTH":"MONTHS"));
- q("toggleYearSample").hidden=!sampleAccess;q("yearSampleNotice").hidden=!sampleMode;q("toggleYearSample").textContent=sampleMode?"Return to real progress":"See two sample months";
- q("yearHistory").querySelector("summary").textContent=sampleMode?"Detailed sample progress record":"Detailed progress record";
- q("approvedCord").setAttribute("aria-pressed",String(!pilot));q("previewCord").setAttribute("aria-pressed",String(pilot));
- q("yearCheckpointCount").textContent=annual.done+" / 96";
- q("yearDiveStatus").textContent=annual.complete+" of 12 Deep Dives complete"+(sampleMode?" · illustrative":"");
- q("cordExplanation").textContent=pilot?"Pilot chapters finished by both spouses. These are not certified annual checkpoints.":sampleMode?"Two complete sample Deep Dives weave 16 of 96 checkpoints (17% of the full year).":"The full year contains 96 checkpoints. No final approved comic edition or eighth checkpoint verification is connected yet; pilot progress is separate.";
+ yearView=year;
+ const annual=annualProjection(year);
+ placeMonthly(true);q("yearlyCord").hidden=false;q("yearLabel").textContent=year.year+" · "+year.assignedMonths+" ASSIGNED "+(year.assignedMonths===1?"MONTH":"MONTHS");
+ q("yearCheckpointCount").textContent=annual.assigned?annual.done+" / 96":"—";
+ q("yearDiveStatus").textContent=annual.assigned?annual.done+" of "+annual.assigned+" assigned checkpoints complete together":"Your cord is ready for your first approved Deep Dive";
+ q("cordExplanation").textContent=annual.assigned?annual.complete+" of 12 Deep Dives complete. The circle represents our full-year goal of 96 checkpoints.":"Seven approved pages and a concluding checkpoint will weave each month into your cord. Draft pilot chapters and date plans remain separate.";
  const today=story?.today??(new Date().toISOString().slice(0,10));
- const rows=annual.rows.map((r,i)=>{const key=year.year+"-"+String(i+1).padStart(2,"0")+"-01";return {...r,key,status:monthStoryState({row:{...r,key},currentKey:sampleMode?null:monthKey,today,paused:month?.monthState==="paused",waiting:waitingForPartner(month)})}});
+ const rows=annual.rows.map((r,i)=>{const key=year.year+"-"+String(i+1).padStart(2,"0")+"-01";return {...r,key,status:monthStoryState({row:{...r,key},currentKey:monthKey,today,paused:month?.monthState==="paused",waiting:waitingForPartner(month),unfinished:month?.catchUp?.some(x=>x.monthKey===key)})}});
  storyDisplay={rows};
- drawCord(q("liveCord"),{year:year.year,rows,done:display.done,total:display.total,colors,sample:sampleMode,pilot,onMonth:i=>openMonthMemory(rows[i].key)});
+ drawCord(q("liveCord"),{year:year.year,rows,done:annual.done,total:annual.total,assigned:annual.assigned,colors,onMonth:i=>openMonthMemory(rows[i].key)});
  updateColors();
- document.querySelectorAll("[data-cord-mini]").forEach(el=>{const done=Number(el.dataset.cordMini);drawCord(el,{rows:exampleRows(done),done,colors,mini:true})});
  const marks=q("yearMilestones");marks.replaceChildren();
- const discovery=sampleMode||month?.activities?.some(x=>x.kind==="discovery"&&x.state==="complete");
+ const discovery=month?.activities?.some(x=>x.kind==="discovery"&&x.state==="complete");
  for(const [label,complete] of [["Discovery this month",discovery],["First Deep Dive",annual.complete>=1],["Three Deep Dives",annual.complete>=3],["Six Deep Dives",annual.complete>=6],["Nine Deep Dives",annual.complete>=9],["Yearly Cord complete",annual.complete===12]]){
   const row=document.createElement("div"),icon=document.createElement("span"),name=document.createElement("span");row.className=complete?"achieved":"";icon.textContent=complete?"✓":"○";icon.setAttribute("aria-label",complete?"Complete":"Not complete");name.textContent=label;row.append(icon,name);marks.append(row)
  }
@@ -204,31 +193,36 @@ function renderYear(year,monthKey){
  if(storyMonth&&rows.some(r=>r.key===storyMonth))renderMonthMemory();else q("monthMemory").hidden=true;
  renderLife();
  const summary=q("yearSummary");summary.replaceChildren();
- summaryRow(summary,sampleMode?"Sample annual checkpoints":"Verified annual checkpoints",annual);
+ summaryRow(summary,"Approved assigned checkpoints",{done:annual.done,total:annual.assigned});
  summaryRow(summary,"Assigned milestones together",year.milestones);
  summaryRow(summary,"Shared pilot chapters together",year.sharedPreview);
  summaryRow(summary,"My Solo pilot chapters",year.soloPreview);
  const history=q("yearMonths");history.replaceChildren();
  for(const m of year.months){
   const row=document.createElement("div");row.className="year-month-row";row.dataset.monthKey=m.monthKey;row.tabIndex=-1;const name=document.createElement("strong");name.textContent=new Intl.DateTimeFormat("en-US",{month:"long",timeZone:"UTC"}).format(new Date(m.monthKey+"T12:00:00Z"));row.append(name);
-  summaryRow(row,"Annual checkpoints",{done:annual.rows.find(r=>r.month===m)?.checkpoints||0,total:8});summaryRow(row,"Milestones",m.milestones);summaryRow(row,"Shared pilot chapters",m.sharedPreview);summaryRow(row,"My Solo pilot chapters",m.soloPreview);history.append(row);
+  summaryRow(row,"Approved checkpoints",{done:annual.rows.find(r=>r.month===m)?.checkpoints||0,total:annual.rows.find(r=>r.month===m)?.assigned||0});summaryRow(row,"Milestones",m.milestones);summaryRow(row,"Shared pilot chapters",m.sharedPreview);summaryRow(row,"My Solo pilot chapters",m.soloPreview);history.append(row);
  }
  if(!year.months.length){const p=document.createElement("p");p.textContent="No months assigned yet.";history.append(p)}
- const monthStats=q("monthChapterStats");monthStats.replaceChildren();const m=liveYear.months.find(x=>x.monthKey===monthKey);monthStats.hidden=!m;
+ const monthStats=q("monthChapterStats");monthStats.replaceChildren();const m=year.months.find(x=>x.monthKey===monthKey);monthStats.hidden=!m;
  if(m){summaryRow(monthStats,"Shared pilot chapters together",m.sharedPreview);summaryRow(monthStats,"My shared pilot chapters",{done:m.sharedPreview.mine,total:m.sharedPreview.total});summaryRow(monthStats,"My Solo pilot chapters",m.soloPreview)}
 }
-q("toggleYearSample").addEventListener("click",()=>{
- if(!yearView||!sampleAccess)return;
- sampleMode=!sampleMode;cordMode="approved";storyMonth=null;q("monthMemory").hidden=true;
- const url=new URL(location.href);if(sampleMode)url.searchParams.set("view","sample");else url.searchParams.delete("view");
- history.replaceState(null,"",url.pathname+url.search+url.hash);
- renderYear(yearView,month?.monthKey);
-});
-q("approvedCord").addEventListener("click",()=>{cordMode="approved";if(yearView)renderYear(yearView,month?.monthKey)});
-q("previewCord").addEventListener("click",()=>{cordMode="preview";if(yearView)renderYear(yearView,month?.monthKey)});
+async function resumeJourney(monthKey,kind){
+ const r=await call("journey-open",{monthKey,kind});
+ const prefix="/discovery-pilot/"+(kind.endsWith("-preview")?"?activity="+kind.slice(0,-8):"")+"#";
+ if(typeof r.path!=="string"||!r.path.startsWith(prefix)||!/^[-_A-Za-z0-9]{43}$/.test(r.path.slice(prefix.length)))throw Error("Activity unavailable.");
+ location.assign(r.path);
+}
+function renderCatchUp(v){
+ const box=q("catchUp");box.replaceChildren();box.hidden=!v.catchUp?.length;if(box.hidden)return;
+ box.append(elt("strong","Pick up where we left off"),elt("p","Unfinished activities stay with their original month. Continue when you're ready."));
+ for(const item of v.catchUp){
+  const row=elt("div",null,"catch-up-item");row.append(elt("strong",prettyDate(item.monthKey,{month:"long",year:"numeric"})+" · "+kindName(item.kind)),elt("p",item.state==="unavailable"?"Saved unfinished · invitation unavailable":item.state==="awaiting-partner"?"Waiting for your spouse":"Ready to continue","small"));
+  if(item.available)row.append(memoryButton("Open "+kindName(item.kind),()=>act(()=>resumeJourney(item.monthKey,item.kind))));box.append(row);
+ }
+}
 function renderMonth(v){
  const focusedWeek=document.activeElement?.dataset?.week;const detailFocused=q("monthDetail").contains(document.activeElement);const previousState=month?.monthState;
- if(month?.monthKey!==v.monthKey)selectedWeek=null;month=v;renderYear(v.year,v.monthKey);q("monthLoading").hidden=true;q("monthStart").hidden=v.monthState!=="not-assigned";q("monthAssigned").hidden=v.monthState==="not-assigned";
+ if(month?.monthKey!==v.monthKey)selectedWeek=null;month=v;renderYear(v.year,v.monthKey);renderCatchUp(v);q("monthLoading").hidden=true;q("monthStart").hidden=v.monthState!=="not-assigned";q("monthAssigned").hidden=v.monthState==="not-assigned";
  if(v.monthState==="not-assigned"){q("waitingHelp").replaceChildren();q("waitingHelp").hidden=true;q("researchInfo").hidden=true;q("researchInfo").open=false;q("monthTitle").textContent="Our journey";q("monthState").textContent="Not started";q("zoneLabel").textContent=zone;q("existingActivities").open=true;return}
  if(previousState==="not-assigned"||previousState==null)q("existingActivities").open=false;
  const paused=v.monthState==="paused",label=new Intl.DateTimeFormat("en-US",{month:"long",year:"numeric",timeZone:"UTC"}).format(new Date(v.monthKey+"T12:00:00Z"));
@@ -268,7 +262,7 @@ function renderMonth(v){
   function openActivity(item){
    if(!item?.available)return;
    const b=document.createElement("button");b.type="button";b.className="btn"+(paused?" secondary":"");b.textContent=(item.state==="complete"?"Open ":"Continue ")+kindName(item.kind);
-   b.addEventListener("click",()=>act(async()=>{const r=await call("journey-open",{monthKey:v.monthKey,kind:item.kind});const prefix="/discovery-pilot/"+(item.kind.endsWith("-preview")?"?activity="+item.kind.slice(0,-8):"")+"#";if(typeof r.path!=="string"||!r.path.startsWith(prefix)||!/^[-_A-Za-z0-9]{43}$/.test(r.path.slice(prefix.length)))throw Error("Activity unavailable.");location.assign(r.path)}));panel.append(b);
+   b.addEventListener("click",()=>act(()=>resumeJourney(v.monthKey,item.kind)));panel.append(b);
   }
   if(w.week===2&&activity?.available){const p=document.createElement("p");p.textContent="Script preview · final comic edition not published. Preview progress is separate from monthly milestones.";panel.append(p)}
   if(w.week===3){const solo=previewFor("solo-preview"),p=document.createElement("p");p.textContent="Solo Deep Dive · "+previewText(solo);panel.append(p);if(solo?.available){const note=document.createElement("p");note.textContent="Your private script preview · final comic edition not published.";panel.append(note);openActivity(solo)}}

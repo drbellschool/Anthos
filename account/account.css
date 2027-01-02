@@ -312,3 +312,8 @@
 @media(min-width:1050px){
  .anthos-account .yearly-layout{grid-template-areas:"left center right" "life life life"}
 }
+/* R09 exact prior-month continuity, no artificial progress controls. */
+.catch-up-item{border-top:1px solid #496354;padding:.75rem 0;display:grid;gap:.35rem}
+.catch-up-item p{margin:0}
+.catch-up-item .btn{width:100%}
+#cordGuide a{color:#e7c68d;text-decoration:underline}

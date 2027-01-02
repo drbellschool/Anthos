@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="/discovery-pilot/pilot.css?v=7">
 <link rel="stylesheet" href="/paraclete-pilot/experience.css?v=8">
 <link rel="stylesheet" href="/paraclete-pilot/journey.css?v=6">
-<link rel="stylesheet" href="/account/account.css?v=9"><script type="module" src="/account/account.mjs?v=9"></script>
+<link rel="stylesheet" href="/account/account.css?v=10"><script type="module" src="/account/account.mjs?v=10"></script>
 </head>
 <body class="paraclete-premium anthos-account no-nav">
 <div class="shell">
@@ -38,10 +38,6 @@
    <button type="button" data-account-nav="story">◌ Our story grows</button>
   </nav>
   <div class="cord-heading"><div class="pc-eyebrow" id="yearLabel"></div><h2>The Yearly Cord</h2><p class="year-kicker">A THREEFOLD JOURNEY · 12 DEEP DIVES · 96 CHECKPOINTS</p></div>
-  <div class="year-sample-controls">
-   <div id="yearSampleNotice" class="sample-notice" hidden><strong>Sample · January &amp; February.</strong> Illustrative only; your saved progress is unchanged.</div>
-   <button id="toggleYearSample" class="btn secondary year-sample-toggle" type="button" hidden>See two sample months</button>
-  </div>
   <div class="yearly-layout">
    <aside class="yearly-aside yearly-left">
     <details class="yearly-panel" data-adaptive-panel><summary>Our Threefold Covenant</summary><div class="yearly-panel-body">
@@ -57,8 +53,8 @@
      <p class="small">Colors are saved on this device only.</p>
     </div></details>
     <details class="yearly-panel" id="cordGuide"><summary>How the Cord Works</summary><div class="yearly-panel-body"><p>Seven-day learning experiences and a concluding checkpoint make up the planned annual cord. It tracks participation, not the quality of your marriage or faith.</p><div class="yearly-math">
-     <div><span>Deep Dives per Year</span><strong>12</strong></div><div><span>Checkpoints per Deep Dive</span><strong>8</strong></div><div><span>Braid Units (12 × 8)</span><strong>96</strong></div><div><span>Each Deep Dive</span><strong>8.33%</strong></div><div><span>Each Checkpoint</span><strong>3.75°</strong></div><div><span>Circle Completion</span><strong>360°</strong></div><div><span>Current Progress</span><strong id="yearCheckpointCount">0 / 96</strong></div>
-    </div><h3 class="cord-guide-subhead">Progress at a Glance</h3><div class="yearly-mini-gallery"><div><div data-cord-mini="24"></div><strong>25%</strong><small>24 braid units</small></div><div><div data-cord-mini="48"></div><strong>50%</strong><small>48 braid units</small></div><div><div data-cord-mini="96"></div><strong>100%</strong><small>96 braid units</small></div></div><p class="small">Examples of how your yearly braid grows.</p></div></details>
+     <div><span>Deep Dives per Year</span><strong>12</strong></div><div><span>Checkpoints per Deep Dive</span><strong>8</strong></div><div><span>Braid Units (12 × 8)</span><strong>96</strong></div><div><span>Each Deep Dive</span><strong>8.33%</strong></div><div><span>Each Checkpoint</span><strong>3.75°</strong></div><div><span>Circle Completion</span><strong>360°</strong></div><div><span>Yearly goal progress</span><strong id="yearCheckpointCount">—</strong></div>
+    </div><p class="small">Only completed, approved learning counts toward the cord. <a href="/experience/" target="_blank" rel="noopener">View the separate design demonstration.</a></p></div></details>
    </aside>
    <div class="yearly-center">
     <div class="yearly-ring-caption">A JOURNEY WOVEN ONE CHOICE AT A TIME</div>
@@ -66,7 +62,6 @@
     <div class="mobile-covenant" aria-label="The three strands"><span><i data-strand-swatch="0"></i> <span data-strand-name="0">One of us</span></span><span><i data-strand-swatch="2"></i> <span data-strand-name="2">One of us</span></span><span><i data-strand-swatch="1"></i> God</span></div>
     <div class="yearly-status" id="yearDiveStatus"></div>
     <p id="cordExplanation" class="small"></p>
-    <div class="cord-mode" role="group" aria-label="Choose progress view"><button id="approvedCord" class="btn secondary" type="button" aria-pressed="true">Yearly checkpoints</button><button id="previewCord" class="btn secondary" type="button" aria-pressed="false">Pilot chapters</button></div>
     <button class="btn yearly-continue" type="button" data-account-nav="month">Continue our monthly journey</button>
    </div>
    <aside class="yearly-aside yearly-right">
@@ -85,17 +80,17 @@
    </div></section>
   </div>
   <details id="yearHistory" class="account-options yearly-records"><summary>Detailed progress record</summary><div class="year-summary" id="yearSummary"></div><div id="yearMonths"></div></details>
-  <section id="whisperInfo" class="yearly-panel whisper-info" hidden tabindex="-1"><div class="yearly-panel-body"><h3>Words worth remembering</h3><p>Save your own Love Whisper to our shared story. Private text messages are not imported. Saving here always updates our real shared story, even while viewing sample progress.</p>
+  <section id="whisperInfo" class="yearly-panel whisper-info" hidden tabindex="-1"><div class="yearly-panel-body"><h3>Words worth remembering</h3><p>Save your own Love Whisper to our shared story. Private text messages are not imported.</p>
    <form id="whisperForm"><label for="whisperMonth">Month</label><select id="whisperMonth" required></select><label for="whisperText">Your words (up to 400 characters)</label><textarea id="whisperText" maxlength="400" rows="3" required></textarea>
    <label class="check"><input type="checkbox" id="whisperConsent" required><span>I wrote these words and want to share them with my spouse.</span></label>
    <button class="btn" type="submit">Save to our story</button></form>
   </div></section>
  </section>
  <div id="monthHome"><section class="monthly-column" id="monthlyJourney" tabindex="-1" aria-label="Our current monthly journey">
-  <p id="actualMonthNotice" class="actual-month-note" hidden>Live monthly journey · separate from the illustrative cord</p>
   <div class="month-head"><div><div class="pc-eyebrow">Our monthly journey</div><h2 id="monthTitle">Our journey</h2></div><span id="monthState" class="pill neutral"></span></div>
   <div id="monthLoading"><p>Checking your saved month…</p></div>
   <div id="monthStart" hidden><p>Start this month with your eligible existing activities. Your spouse will see the same assignments; current answers and invitations stay unchanged.</p><p class="small">Calendar time zone: <strong id="zoneLabel"></strong></p><button class="btn" id="startMonth" type="button">Start our month</button></div>
+  <div id="catchUp" class="waiting-help" hidden></div>
   <div id="monthAssigned" hidden>
    <div class="pc-journey account-month-rail">
     <div class="pc-journey-status"><span id="nextUp" class="pc-eyebrow" hidden></span><strong id="progressPercent"></strong></div>

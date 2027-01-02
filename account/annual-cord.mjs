@@ -6,16 +6,16 @@ export const palettes={original:["#df4051","#2c91d4","#21a66a"],heirloom:["#ad69
 export const isColor=value=>typeof value==="string"&&/^#[a-f0-9]{6}$/i.test(value);
 const n=(v,max)=>Number.isInteger(v)&&v>=0&&v<=max?v:0;
 let serial=0;
-// A certified eighth checkpoint must come from an explicit future verified
-// source, not from a pilot chapter, invitation, or inferred completion.
-// Today the actual API supplies no verifiedCheckpoints. The sample has them.
+// Only the exact RPC-projected certified metrics can color the annual rope.
 export function annualProjection(year){
  const rows=Array.from({length:12},(_,i)=>{
   const month=year?.months?.find(m=>Number(m.monthKey.slice(5,7))===i+1);
-  return {name:months[i],month,checkpoints:n(month?.verifiedCheckpoints,8),pilotDone:n(month?.sharedPreview?.done,7),pilotTotal:n(month?.sharedPreview?.total,7)};
+  const p=month?.approvedSharedPages,c=month?.approvedClosing;
+  const valid=p?.total===7&&c?.total===1&&Number.isInteger(p.done)&&p.done>=0&&p.done<=7&&[0,1].includes(c.done)&&(!c.done||p.done===7);
+  return {name:months[i],month,checkpoints:valid?p.done+c.done:0,assigned:valid?8:0,pilotDone:n(month?.sharedPreview?.done,7),pilotTotal:n(month?.sharedPreview?.total,7)};
  });
- const done=rows.reduce((sum,m)=>sum+m.checkpoints,0);
- return {rows,done,total:96,complete:rows.filter(m=>m.checkpoints===8).length};
+ const done=rows.reduce((sum,m)=>sum+m.checkpoints,0),assigned=rows.reduce((sum,m)=>sum+m.assigned,0);
+ return {rows,done,total:96,assigned,complete:rows.filter(m=>m.checkpoints===8).length};
 }
 const point=a=>[280+R*Math.cos(a),280+R*Math.sin(a)];
 const arc=(start,end)=>{const [x,y]=point(start),[xx,yy]=point(end);return "M"+x+" "+y+" A192 192 0 "+(end-start>Math.PI?1:0)+" 1 "+xx+" "+yy};
@@ -23,15 +23,15 @@ const layer=(name,attrs="")=>'<image href="/experience/cord-texture/'+name+'.png
 const matrix=hex=>[1,3,5].map(i=>((parseInt(hex.slice(i,i+2),16)/255)*1.43).toFixed(6)+" 1 0 0 0").join(" ")+" 0 0 0 1 0";
 const attrs=(el,obj)=>{for(const [k,v] of Object.entries(obj))el.setAttribute(k,String(v));return el};
 function svgEl(tag,obj){return attrs(document.createElementNS(NS,tag),obj)}
-export function drawCord(host,{year,rows,done,total=96,colors=palettes.coastal,sample=false,pilot=false,mini=false,onMonth=null}){
+export function drawCord(host,{year,rows,done,total=96,assigned=0,colors=palettes.coastal,onMonth=null}){
  if(!host)return;
- const uid="auth-cord-"+(++serial),label=mini?"Illustrative cord":sample?(pilot?"SAMPLE PILOT CHAPTERS":"SAMPLE YEARLY CORD"):(pilot?"SHARED PILOT CHAPTERS":"THE YEARLY CORD"),safeColors=colors.every(isColor)?colors:palettes.coastal;
- const pct=total?Math.round(done/total*100):0,count=pilot?(total?done+" OF "+total+" ASSIGNED CHAPTERS":"NO PILOT CHAPTERS ASSIGNED"):done+" OF 96 CHECKPOINTS";
+ const uid="auth-cord-"+(++serial),label="THE YEARLY CORD",safeColors=colors.every(isColor)?colors:palettes.coastal;
+ const pct=total?Math.round(done/total*100):0,count=assigned?done+" OF 96 YEARLY GOAL":"NO APPROVED CHECKPOINTS ASSIGNED";
  const filters=safeColors.map((color,i)=>'<filter id="'+uid+'-tint-'+i+'" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="'+matrix(color)+'"/></filter>').join("");
- const center=mini?"":'<g pointer-events="none"><text x="280" y="244" text-anchor="middle" fill="#e7c68d" font-size="11" font-weight="700" letter-spacing="2.5">'+label+'</text><text data-cord-value x="280" y="312" text-anchor="middle" fill="#f5e5c9" font-family="Georgia,serif" font-size="72">'+(pilot&&!total?"—":pct+"%")+'</text><text x="280" y="342" text-anchor="middle" font-size="14" fill="#d6c6a8">'+count+'</text><path d="M243 362 H317 M274 362 q6 -10 12 0 q-6 10 -12 0" stroke="#ba9c65" fill="none" stroke-width="1.2"/><text x="280" y="388" text-anchor="middle" fill="#d8dbcd" font-family="Georgia,serif" font-style="italic" font-size="17">'+(Number.isInteger(year)?year:"")+'</text></g>';
+ const center='<g pointer-events="none"><text x="280" y="244" text-anchor="middle" fill="#e7c68d" font-size="11" font-weight="700" letter-spacing="2.5">'+label+'</text><text data-cord-value x="280" y="312" text-anchor="middle" fill="#f5e5c9" font-family="Georgia,serif" font-size="72">'+(!assigned?"—":pct+"%")+'</text><text x="280" y="342" text-anchor="middle" font-size="'+(assigned?14:10)+'" fill="#d6c6a8">'+count+'</text><path d="M243 362 H317 M274 362 q6 -10 12 0 q-6 10 -12 0" stroke="#ba9c65" fill="none" stroke-width="1.2"/><text x="280" y="388" text-anchor="middle" fill="#d8dbcd" font-family="Georgia,serif" font-style="italic" font-size="17">'+(Number.isInteger(year)?year:"")+'</text></g>';
  host.innerHTML='<svg xmlns="'+NS+'" viewBox="0 0 560 560" role="img" aria-label="'+label+' · '+count+'"><defs>'+filters+'<mask id="'+uid+'-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="560" height="560"><g data-cord-mask></g></mask></defs>'+layer("unwoven",'opacity=".62" data-rope-layer="unwoven"')+'<g mask="url(#'+uid+'-mask)">'+safeColors.map((_,i)=>layer("strand-"+(i+1),'data-rope-layer="strand-'+(i+1)+'" filter="url(#'+uid+'-tint-'+i+')"')).join("")+'</g><g data-month-markers></g>'+center+'</svg>';
  const mask=host.querySelector("[data-cord-mask]"),markers=host.querySelector("[data-month-markers]");
- const fractionFor=m=>pilot?(m?.pilotTotal?Math.min(1,m.pilotDone/m.pilotTotal):0):Math.min(1,(m?.checkpoints||0)/8);
+ const fractionFor=m=>Math.min(1,(m?.checkpoints||0)/8);
  for(let i=0;i<12;i++){
   const fraction=fractionFor(rows[i]),start=-Math.PI/2+i*Math.PI/6;
   if(fraction>0){
@@ -42,13 +42,11 @@ export function drawCord(host,{year,rows,done,total=96,colors=palettes.coastal,s
    }
    mask.append(svgEl("path",{d:arc(start,end),stroke,"stroke-width":86,fill:"none","data-live-arc":i+1}));
   }
-  if(mini)continue;
   const x=280+236*Math.cos(start),y=280+236*Math.sin(start),circle=svgEl("circle",{cx:x,cy:y,r:18,fill:fraction===1?"#d9bd82":"#294b3c",stroke:fraction>0?"#e7c68d":"#728c7b","stroke-width":1.2}),text=svgEl("text",{x,y:y+4,"text-anchor":"middle",fill:fraction===1?"#16362b":"#dfdfd0","font-family":"system-ui,sans-serif","font-size":11,"font-weight":700});
   text.textContent=months[i];
   if(onMonth){const group=svgEl("g",{tabindex:0,role:"button","aria-label":months[i]+", "+(rows[i]?.status||"View month"),"data-cord-month":i+1});const title=svgEl("title",{});title.textContent=months[i]+" · "+(rows[i]?.status||"View month");group.append(title,circle,text);group.addEventListener("click",()=>onMonth(i));group.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();onMonth(i)}});markers.append(group)}
   else markers.append(circle,text);
  }
  if(onMonth){host.setAttribute("role","group");host.querySelector("svg").setAttribute("role","group")}
- host.setAttribute("aria-label",label+" · "+count+(total?" · "+pct+" percent":""));
+ host.setAttribute("aria-label",label+" · "+count+(assigned?" · "+pct+" percent of yearly goal":""));
 }
-export function exampleRows(checkpoints){return Array.from({length:12},(_,i)=>({checkpoints:Math.max(0,Math.min(8,checkpoints-8*i))}))}

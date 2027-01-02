@@ -10,10 +10,11 @@ export function marriageStats(wedding,today){
  const next=today<=thisAnniversary?thisAnniversary:iso(ty+1,wm,wd);
  return {years,days:days(wedding,today),anniversaryDays:days(today,next)};
 }
-export function monthStoryState({row,currentKey,today,paused=false,waiting=false}){
+export function monthStoryState({row,currentKey,today,paused=false,waiting=false,unfinished=false}){
  if(row.checkpoints===8)return "Completed";
  if(row.month?.monthKey===currentKey&&paused)return "Paused";
  if(row.month?.monthKey===currentKey&&waiting)return "Waiting together";
- if(row.month)return "In progress";
+ if(unfinished)return "Unfinished";
+ if(row.month)return row.assigned===0?"Awaiting learning":"In progress";
  return row.key>today?.slice(0,7)+"-01"?"Upcoming":"Not started";
 }

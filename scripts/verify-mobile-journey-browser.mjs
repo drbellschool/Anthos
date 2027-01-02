@@ -6,11 +6,11 @@ import assert from "node:assert/strict";
 const script=String.raw`
 let storyWords=[{monthKey:"2027-01-01",quote:"Fixture shared words",name:"Fixture B",mine:false}],storyPhotoReads=0;
 const story=()=>({ok:true,names:["Fixture A","Fixture B"],today:"2027-01-02",weddingDate:"2015-06-15",dateState:"saved",adventureCount:1,adventures:[{id:"20000000-0000-0000-0000-000000000002",date:"2027-01-01",photos:[0]}],whispers:storyWords});
-let waiting=false,yearly=null,dives=[],state="not-assigned",rev=0,signed=true,offline=false,loseResponse=false,lastCommand=null,mutations=0,replays=0;const alreadyLinked=!!location.hash;
+let waiting=false,yearly=null,catchUp=[],dives=[],state="not-assigned",rev=0,signed=true,offline=false,loseResponse=false,lastCommand=null,mutations=0,replays=0;const alreadyLinked=!!location.hash;
 const q=id=>document.getElementById(id),vis=id=>!q(id).hidden;
 const ok=b=>Response.json(b),fail=()=>Response.json({error:"Sign in"},{status:401});
 const account=()=>({ok:true,name:"Fixture A",pairState:"linked",partnerName:"Fixture B",pairRevision:2,activities:[{kind:"discovery",state:"awaiting-partner"},{kind:"paraclete",state:"continue"}]});
-const journey=()=>state==="not-assigned"?{ok:true,monthState:state,activities:[]}:{ok:true,monthState:state,monthKey:"2027-01-01",zone:"America/Chicago",revision:rev,shared:{done:waiting?0:1,total:2},comicAssigned:false,...(yearly?{year:yearly}:{}),deepDives:dives,nextKind:state==="paused"?null:waiting?"discovery":"paraclete",activities:[{kind:"discovery",week:1,state:waiting?"awaiting-partner":"complete",available:true},{kind:"paraclete",week:3,state:"continue",available:true}]};
+const journey=()=>state==="not-assigned"?{ok:true,monthState:state,activities:[]}:{ok:true,monthState:state,monthKey:"2027-01-01",zone:"America/Chicago",revision:rev,shared:{done:waiting?0:1,total:2},comicAssigned:false,...(yearly?{year:yearly}:{}),deepDives:dives,catchUp,nextKind:state==="paused"?null:waiting?"discovery":"paraclete",activities:[{kind:"discovery",week:1,state:waiting?"awaiting-partner":"complete",available:true},{kind:"paraclete",week:3,state:"continue",available:true}]};
 window.fetch=async(url,opts)=>{const b=JSON.parse(opts.body);if(offline)throw new TypeError("Network unavailable");if(!signed)return fail();if(b.action==="status")return ok(account());if(b.action==="story-status")return ok(story());
 if(b.action==="story-share"){check(b.confirm===true&&b.monthKey==="2027-01-01","unconfirmed quote");storyWords=[...storyWords.filter(w=>!w.mine),{monthKey:b.monthKey,quote:b.quote,name:"Fixture A",mine:true}];return ok(story())}
 if(b.action==="story-remove"){storyWords=storyWords.filter(w=>!w.mine);return ok(story())}
@@ -72,15 +72,14 @@ document.addEventListener("DOMContentLoaded",async()=>{try{
  q("refresh").click();await wait(()=>vis("yearlyCord")&&q("liveCord").querySelector("svg"),"real Yearly Cord");
  const layers=[...q("liveCord").querySelectorAll("[data-rope-layer]")];check(layers.length===4,"authentic rope layers absent");
  await Promise.all(layers.map(el=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>img.naturalWidth===960&&img.naturalHeight===960?resolve():reject(Error("wrong rope dimensions"));img.onerror=()=>reject(Error("rope layer missing"));img.src=el.getAttribute("href")})));
- check(q("yearMonthRail").children.length===12&&document.querySelectorAll("[data-cord-mini] svg").length===3,"full yearly layout missing");
+ check(q("yearMonthRail").children.length===12&&!document.querySelector("[data-cord-mini]"),"full yearly layout missing");
  check(q("monthlyJourney").parentElement===q("monthSlot")&&q("monthHome").children.length===0,"live month not integrated");
  const covenant=document.querySelector(".yearly-left");
  check(covenant.textContent.includes("Fixture A")&&covenant.textContent.includes("Fixture B")&&covenant.textContent.includes("God")&&!covenant.textContent.includes("Gottman")&&!covenant.textContent.includes("Husband"),"incorrect personal covenant");
- check(!q("cordGuide").open&&q("cordGuide").textContent.includes("Braid Units")&&q("cordGuide").textContent.includes("Progress at a Glance"),"math or examples removed or open by default");
+ check(!q("cordGuide").open&&q("cordGuide").textContent.includes("Braid Units")&&q("cordGuide").querySelector('a[href="/experience/"]'),"math or examples removed or open by default");
  q("cordGuide").open=true;check(q("cordGuide").open,"guide inaccessible");q("cordGuide").open=false;
- check(q("actualMonthNotice").hidden===(innerWidth===390),"live month sample distinction missing");
- if(innerWidth!==390){check(vis("yearSampleNotice")&&q("liveCord").textContent.includes("SAMPLE YEARLY CORD"),"sample deep link not honored");q("toggleYearSample").click()}else check(!vis("toggleYearSample")&&!vis("yearSampleNotice"),"sample leaked into normal account");
- check(q("liveCord").textContent.includes("0 OF 96 CHECKPOINTS")&&q("yearCheckpointCount").textContent==="0 / 96","fictional denominator");
+ check(!q("toggleYearSample")&&!q("previewCord")&&!new URLSearchParams(location.search).has("view"),"sample or draft cord leaked into signed-in account");
+ check(q("liveCord").textContent.includes("NO APPROVED CHECKPOINTS ASSIGNED")&&q("yearCheckpointCount").textContent==="—"&&!q("liveCord").querySelector("[data-live-arc]"),"fictional denominator or draft color");
  check(q("yearSummary").textContent.includes("1 / 2")&&q("monthChapterStats").textContent.includes("3 / 7"),"actual year and own monthly counts");
  await wait(()=>q("lifeStats").textContent.includes("11 years")&&!q("refresh").disabled,"actual marriage stats");
  check(q("lifeStats").textContent.includes("4,219")&&q("lifeMoments").textContent.includes("Fixture shared words")&&q("lifeMoments").textContent.includes("Our adventure"),"actual story details not rendered");
@@ -106,25 +105,19 @@ document.addEventListener("DOMContentLoaded",async()=>{try{
  const cordRect=document.querySelector(".yearly-center").getBoundingClientRect(),monthRect=q("monthlyJourney").getBoundingClientRect(),leftRect=document.querySelector(".yearly-left").getBoundingClientRect();
  if(innerWidth>=1050)check(monthRect.left>cordRect.right&&Math.abs(monthRect.top-cordRect.top)<5,"monthly card not alongside cord");
  else check(monthRect.top>=cordRect.bottom&&q("lifeTogether").getBoundingClientRect().top>=monthRect.bottom&&leftRect.top>=q("lifeTogether").getBoundingClientRect().bottom,"phone monthly and life cards not before supplemental controls");
- q("previewCord").click();check(q("liveCord").textContent.includes("2 OF 7 ASSIGNED CHAPTERS")&&q("liveCord").querySelectorAll("[data-live-arc]").length===1,"actual pilot section missing");
+ // Synthetic browser fixture only: an approved three-page shared sequence.
+ const oldYear=yearly;yearly={...yearly,months:[{...yearly.months[0],approvedSharedPages:{done:3,total:7},approvedClosing:{done:0,total:1}}]};
+ catchUp=[{monthKey:"2026-12-01",kind:"discovery",state:"continue",available:true},{monthKey:"2026-11-01",kind:"paraclete",state:"unavailable",available:false}];
+ q("refresh").click();await wait(()=>q("yearCheckpointCount").textContent==="3 / 96"&&!q("refresh").disabled,"certified progression");
+ check(q("liveCord").textContent.includes("3 OF 96 YEARLY GOAL")&&q("liveCord").textContent.includes("3%")&&q("liveCord").querySelectorAll("[data-live-arc]").length===1&&q("yearDiveStatus").textContent.includes("3 of 8"),"certified monthly arc and denominator");
+ check(vis("catchUp")&&q("catchUp").textContent.includes("December 2026")&&q("catchUp").textContent.includes("Saved unfinished")&&q("catchUp").querySelectorAll("button").length===1,"previous month continuity");
  check(document.documentElement.scrollWidth<=innerWidth,"yearly cord overflow");
- q("approvedCord").click();check(q("liveCord").querySelectorAll("[data-live-arc]").length===0,"pilot completion leaked into approved cord");
- if(innerWidth!==390){
- const beforeSample=mutations,actualMonth=q("monthChapterStats").textContent;
- q("toggleYearSample").click();
- check(vis("yearSampleNotice")&&q("liveCord").textContent.includes("SAMPLE YEARLY CORD")&&q("liveCord").textContent.includes("16 OF 96 CHECKPOINTS")&&q("liveCord").textContent.includes("17%"),"two-month sample values");
- check(q("liveCord").querySelectorAll("[data-live-arc]").length===2&&!q("yearHistory").open&&q("yearMonths").textContent.includes("January")&&q("yearMonths").textContent.includes("February"),"sample calendar sectors and history");
- check(q("yearCheckpointCount").textContent==="16 / 96"&&q("yearSummary").textContent.includes("3 / 4")&&q("monthChapterStats").textContent===actualMonth&&q("progressLabel").textContent==="1 of 2 assigned milestones complete"&&mutations===beforeSample,"sample mutated real progress");
- const beforeFilter=q("liveCord").querySelector("feColorMatrix").getAttribute("values");document.querySelector("[data-cord-palette=original]").click();check(q("liveCord").querySelector("feColorMatrix").getAttribute("values")!==beforeFilter&&document.querySelector('.covenant-swatch[data-strand-swatch="0"]').style.backgroundColor!=="" ,"color palette did not tint rope");
+ const beforeFilter=q("liveCord").querySelector("feColorMatrix").getAttribute("values");document.querySelector("[data-cord-palette=original]").click();check(q("liveCord").querySelector("feColorMatrix").getAttribute("values")!==beforeFilter,"color palette did not tint rope");
  document.querySelector("[data-cord-palette=coastal]").click();
  document.querySelector("[data-account-nav=dives]").click();check(q("monthDetail").textContent.includes("Shared Deep Dive"),"Deep Dives navigation");
  document.querySelector("[data-account-nav=dates]").click();check(q("monthDetail").textContent.includes("Solo Deep Dive & planning"),"Date Adventures navigation");
  document.querySelector("[data-account-nav=story]").click();check(!q("yearHistory").open,"story navigation exposed technical record");
- q("yearMonthRail").querySelector('[data-month-key="2027-01-01"]').click();check(q("memoryLabel").textContent.includes("ILLUSTRATIVE")&&q("memoryQuotes").textContent.includes("Sample Love Whisper")&&!q("memoryQuotes").textContent.includes("Fixture shared words"),"sample memory mixed with actual quotes");q("closeMemory").click();
- check(new URLSearchParams(location.search).get("view")==="sample"&&document.documentElement.scrollWidth<=innerWidth,"sample URL or overflow");
- q("toggleYearSample").click();
- check(!vis("yearSampleNotice")&&!new URLSearchParams(location.search).has("view")&&q("yearSummary").textContent.includes("1 / 2")&&q("liveCord").querySelectorAll("[data-live-arc]").length===0,"real progress not restored");
- }
+ yearly=oldYear;catchUp=[];q("refresh").click();await wait(()=>q("yearCheckpointCount").textContent==="—"&&!q("refresh").disabled,"unassigned state restored");check(!q("liveCord").querySelector("[data-live-arc]")&&!vis("catchUp"),"draft completion leaked");
  // A malformed or absent annual projection must not hide the live month.
  const savedYear=yearly;yearly=null;q("refresh").click();await wait(()=>!vis("yearlyCord")&&q("monthlyJourney").parentElement===q("monthHome"),"missing year fallback");
  check(vis("monthAssigned")&&q("monthRail").querySelectorAll("button").length===4&&q("progressLabel").textContent==="1 of 2 assigned milestones complete","live month lost when year unavailable");
@@ -146,7 +139,7 @@ window.fetch=async(url,opts)=>{
  if(url!=="/api/customer-account")return realFetch(url,opts);
  const {action}=JSON.parse(opts.body);if(action==="status")return Response.json({ok:true,name:"Sample Partner",partnerName:"Sample Spouse",pairState:"linked",pairRevision:2,activities:[]});
  if(action==="story-status")return Response.json({ok:true,names:["Sample Partner","Sample Spouse"],today:"2027-01-02",weddingDate:"2015-06-15",dateState:"saved",adventureCount:1,adventures:[{id:"20000000-0000-0000-0000-000000000002",date:"2027-01-01",photos:[0]}],whispers:[{monthKey:"2027-01-01",quote:"I am grateful we made time for each other.",name:"Sample Partner",mine:true}]});
- if(action==="journey-status")return Response.json({ok:true,monthState:"assigned",monthKey:"2027-01-01",zone:"America/Chicago",revision:1,shared:{done:1,total:2},activities:[{kind:"discovery",week:1,state:"complete",available:true},{kind:"paraclete",week:3,state:"continue",available:true}],deepDives:[],nextKind:"paraclete",year:{year:2027,assignedMonths:1,milestones:{done:1,total:2},sharedPreview:{done:2,total:7},soloPreview:{done:1,total:7},approvedSharedPages:{done:0,total:0},months:[{monthKey:"2027-01-01",milestones:{done:1,total:2},sharedPreview:{done:2,total:7,mine:3},soloPreview:{done:1,total:7},approvedSharedPages:{done:0,total:0}}]}});
+ if(action==="journey-status")return Response.json({ok:true,monthState:"assigned",monthKey:"2027-01-01",zone:"America/Chicago",revision:1,shared:{done:1,total:2},activities:[{kind:"discovery",week:1,state:"complete",available:true},{kind:"paraclete",week:3,state:"continue",available:true}],deepDives:[],nextKind:"paraclete",year:{year:2027,assignedMonths:2,milestones:{done:2,total:4},sharedPreview:{done:9,total:14},soloPreview:{done:3,total:14},approvedSharedPages:{done:14,total:14},months:[{monthKey:"2027-01-01",milestones:{done:1,total:2},sharedPreview:{done:2,total:7,mine:3},soloPreview:{done:1,total:7},approvedSharedPages:{done:7,total:7},approvedClosing:{done:1,total:1}},{monthKey:"2027-02-01",milestones:{done:1,total:2},sharedPreview:{done:7,total:7,mine:7},soloPreview:{done:2,total:7},approvedSharedPages:{done:7,total:7},approvedClosing:{done:1,total:1}}]}});
  return Response.json({error:"Read-only fixture"},{status:401});
 };
 `;

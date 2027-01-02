@@ -56,3 +56,11 @@ test("unassigned month still shows actual yearly history; malformed or duplicate
  let b=await (await fn(make({action:"journey-status"}))).json();assert.deepEqual(b.year.milestones,{done:0,total:0});assert.equal(b.year.assignedMonths,0);
  y.months=[{monthKey:"2027-01-01",milestones:{done:5,total:2}}];b=await (await fn(make({action:"journey-status"}))).json();assert.equal(b.year,undefined);
 });
+test("certified projection requires both metrics, exact seven-plus-one denominator and sequential closing",async()=>{
+ const metric=(monthKey,pages,closing)=>({monthKey,milestones:{done:2,total:2},sharedPreview:{done:7,mine:7,total:7},soloPreview:{done:7,total:7},approvedSharedPages:{done:pages,total:7},approvedClosing:{done:closing,total:1},verifiedCheckpoints:8});
+ const fn=createMobileAccountHandler(env,async()=>Response.json({...out,year:{year:2027,months:[metric("2027-01-01",3,0),metric("2027-02-01",7,1),metric("2027-03-01",2,1)]},catchUp:[{monthKey:"2026-12-01",kind:"discovery",state:"continue",available:true,pilotId:"private"},{monthKey:"2026-11-01",kind:"paraclete",state:"unavailable",available:true},{monthKey:"2027-02-01",kind:"discovery",state:"continue",available:true}]}));
+ const b=await (await fn(make({action:"journey-status"}))).json();
+ assert.deepEqual(b.year.approvedSharedPages,{done:10,total:14});assert.deepEqual(b.year.approvedClosing,{done:1,total:2});
+ assert.equal(b.year.months[0].verifiedCheckpoints,undefined);
+ assert.deepEqual(b.catchUp,[{monthKey:"2026-12-01",kind:"discovery",state:"continue",available:true},{monthKey:"2026-11-01",kind:"paraclete",state:"unavailable",available:false}]);
+});
