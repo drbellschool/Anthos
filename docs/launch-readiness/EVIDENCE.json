@@ -1345,6 +1345,23 @@
       "link": "https://github.com/drbellschool/Anthos/actions/runs/53325164511",
       "blocker": "Full governance/supersession and owner tracker acceptance still pending.",
       "nextAction": "Review the updated Admin Progress and preserve evidence-only statuses."
+    },
+    {
+      "id": "R10",
+      "contract": "2027-v1",
+      "criterion": "Discovery template for each launch theme: answers + optional partner prediction, independent autosave, explicit shared reveal, no duplicates; one spouse may defer.",
+      "sha": "48e9e02a4c973935721a11631afd0c45d3a9edac",
+      "candidateSha": "dd18e270cbe8ae3da4ec1520bf411a14bcf18e8f",
+      "environment": "R10 candidate local unit tests and launch-theme catalog audit; exact production and browser evidence will be recorded in issue #4",
+      "timestamp": "2027-01-02T17:05:00Z",
+      "verifier": "Repository catalog audit and local automated two-spouse fixture",
+      "approval": null,
+      "status": "in-progress",
+      "stage": 2,
+      "result": "Eleven new eight-question launch-theme drafts (88 original questions); existing Money & Stewardship draft retained. All 11 targeted unit tests passed, including actor-private autosave/defer, explicit mutual sharing, optional prediction, idempotency and independence from unavailable story assignment. Real browser checks are required in CI.",
+      "link": "https://github.com/drbellschool/Anthos/commit/dd18e270cbe8ae3da4ec1520bf411a14bcf18e8f",
+      "blocker": "Eleven authored templates require editorial approval; live two-device acceptance and exact theme-based story assignment (R11) remain pending.",
+      "nextAction": "Verify browser and source deployment, publish only missing draft templates, then review actual customer flow and continue R11."
     }
   ],
   "operations": {
